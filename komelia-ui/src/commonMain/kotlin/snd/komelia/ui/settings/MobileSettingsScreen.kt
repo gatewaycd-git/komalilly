@@ -45,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.core.screen.uniqueScreenKey
 import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -69,6 +71,10 @@ import snd.komelia.ui.common.cards.windowWidthOfThisScreen
  * section on the right. (From 600 dp, a 7" tablet's right pane broke words in two: "Comi / cs".)
  */
 class MobileSettingsScreen(private val initialSection: SettingsSection? = null) : Screen {
+    // fork (22 Dec): opened at a section, each its own: one opened later took over the saved state of an earlier one,
+    // which had opened its section already, and showed the list of sections instead
+    override val key: ScreenKey = if (initialSection == null) "MobileSettingsScreen" else uniqueScreenKey
+
     @Composable
     override fun Content() {
         val currentNavigator = LocalNavigator.currentOrThrow

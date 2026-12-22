@@ -15,7 +15,10 @@ import io.ktor.client.request.get
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import snd.komelia.offline.api.OfflineUserApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -163,6 +166,9 @@ class LoginViewModelTest {
         }
     }
 
+    // fork (22 Dec): what the app asks: the server, or this device while offline (which takes any password)
+    private var askedApi: Flow<KomgaUserApi> = MutableStateFlow(userApi)
+
     private fun TestScope.login(heartbeat: ServerHeartbeat? = null): LoginViewModel {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val serverUrl = MutableStateFlow(url)
@@ -171,7 +177,7 @@ class LoginViewModelTest {
                 settingsRepository = settings.repo,
                 secretsRepository = secrets,
                 apiKeyStore = ApiKeyStore(serverUrl, ServerSessions(secrets).also { sessions = it }),
-                komgaUserApi = MutableStateFlow(userApi),
+                komgaUserApi = askedApi,
                 komgaLibraryApi = MutableStateFlow(libraryApi),
                 komgaAuthState = KomgaAuthenticationState(
                     MutableStateFlow(userApi), MutableStateFlow(libraryApi), MutableStateFlow(null), serverUrl
@@ -567,6 +573,54 @@ class LoginViewModelTest {
         assertEquals(true, offlineSettings.repo.getOfflineMode().first())
     }
 
+    private fun askThisDeviceWhileOffline() {
+        val device: KomgaUserApi = OfflineUserApi(MutableStateFlow(KomgaUserId("none")), usersRepo)
+        askedApi = offlineSettings.repo.getOfflineMode().map { offline -> if (offline) device else userApi }
+    }
+
+    @Test
+    fun `signing in while offline asks the server, not this device`() = runTest {
+        val home = usedLast("https://komga.home", "ann@example.org")
+        offlineUsers = listOf(offlineUser("none", home.id))
+        offlineSettings.repo.putOfflineMode(true)
+        askThisDeviceWhileOffline()
+        answers["https://komga.home"] = user("ann")
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true, signInTo = home)
+        login.password.value = "secret"
+
+        login.loginWithCredentials()
+
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertEquals(listOf("secret"), passwordsTried)
+        assertEquals("ann", auth.authenticatedUser.value?.id?.value, "who the server says it is")
+        assertEquals(false, offlineSettings.repo.getOfflineMode().first(), "online with it")
+    }
+
+    @Test
+    fun `a sign-in refused while offline leaves the app offline as it was, and Back returns there`() = runTest {
+        val home = usedLast("https://komga.home", "ann@example.org")
+        offlineUsers = listOf(offlineUser("none", home.id))
+        offlineSettings.repo.putOfflineMode(true)
+        askThisDeviceWhileOffline()
+        refusing += "https://other"
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true)
+        login.url.value = "https://other"
+        login.user.value = "bob@example.org"
+        login.password.value = "wrong"
+
+        login.loginWithCredentials()
+
+        login.userLoginError.first { it != null }
+        login.isSigningIn.first { !it }
+        assertIs<LoadState.Error>(login.settled())
+        assertEquals(true, offlineSettings.repo.getOfflineMode().first())
+        login.cancelAdding()
+        assertIs<LoadState.Success<Unit>>(login.settled())
+        assertEquals("https://komga.home", url, "not the address that was tried")
+    }
+
     private fun offlineUser(id: String, server: OfflineMediaServerId) = OfflineUser(
         id = KomgaUserId(id), serverId = server, email = "$id@example.org", roles = emptySet(),
         sharedAllLibraries = true, sharedLibrariesIds = emptySet(), labelsAllow = emptySet(),
@@ -708,7 +762,7 @@ internal val refusedSignIn: Throwable by lazy {
 }
 
 /** The servers known on this device, in memory. [owners]: whose account is on which server. */
-private class Servers : OfflineMediaServerRepository {
+internal class Servers : OfflineMediaServerRepository {
     private val items = linkedMapOf<OfflineMediaServerId, OfflineMediaServer>()
     val owners = mutableMapOf<KomgaUserId, OfflineMediaServerId>()
 

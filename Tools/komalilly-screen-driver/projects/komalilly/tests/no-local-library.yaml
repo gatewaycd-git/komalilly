@@ -1,0 +1,56 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The last library removed is a local one; the app stays open and says that there are none
+steps:
+  - run: parts/changed-files-library.yaml
+  - settings page: Accounts & libraries
+  - tap: Sign out
+    then: ~Your downloaded books stay on this device
+  - tap: Sign out
+    number: -1
+  - wait for: Signed out
+    within: 45
+  - see: Changed Files
+    check: signed out, the local library is still there
+  - tap: Home
+    number: -1
+    then: Changed Files
+  - nowhere: No libraries
+    check: with a local library left, Home shows it
+  - settings page: Accounts & libraries
+  - switch: Show Changed Files in the app
+    to: false
+  - tap: Home
+    number: -1
+    then: No libraries shown
+  - picture: all-hidden
+  - tap: Choose libraries
+    then: Accounts & libraries
+  - switch: Show Changed Files in the app
+    to: true
+  - tap: Home
+    number: -1
+    then: Changed Files
+  - nowhere: No libraries shown
+    check: with every library switched off Home says so, and switched on it is gone
+  - settings page: Accounts & libraries
+  - tap: Remove
+    below: Changed Files
+    then: ~Remove Changed Files?
+  - tap: Remove
+    number: -1
+  - wait until gone: ~Remove Changed Files?
+    within: 30
+  - do not see: [Connect to a server, Sign in to Komga]
+    check: no sign-in page
+  - tap: Home
+    number: -1
+    then: No libraries
+  - see: Set up a library
+    check: Home says that there are no libraries, with a button
+  - picture: home
+  - output: find "/sdcard/KomalillyChanged/Changed Files" -name "*.cbz" | grep -q . && echo there
+    expected: there
+    check: the files are still in their folder
+afterwards:
+  - fresh start
+  - run: parts/signed-in.yaml

@@ -82,7 +82,9 @@ class LoginScreen(
         val viewModelFactory = LocalViewModelFactory.current
         // followed, not read once: the view model is made again when offline mode changes
         val isOffline = LocalOfflineMode.current.collectAsState().value
-        val vm = rememberScreenModel(isOffline.toString()) { viewModelFactory.getLoginViewModel() }
+        // fork: not while adding a server: signing in leaves offline mode, and what was typed would go
+        val vmKey = if (addingServer) "adding" else isOffline.toString()
+        val vm = rememberScreenModel(vmKey) { viewModelFactory.getLoginViewModel() }
         val hasLanPermission = hasLanPermission()
 
         // fork: each view model is started, also the one made when offline mode changes: "Add a local library" on a

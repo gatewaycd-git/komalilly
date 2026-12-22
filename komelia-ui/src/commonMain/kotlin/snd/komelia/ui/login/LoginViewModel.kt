@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import snd.komelia.offline.api.OfflineUserApi
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import snd.komelia.ui.error.certificateWordsText
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.CertificateChecks
@@ -389,7 +393,12 @@ class LoginViewModel(
             addingFrom.value = null
             userLoginError.value = null
             mutableState.value = LoadState.Loading
-            if (backToOffline()) return@launch
+            if (backToOffline()) {
+                // fork (22 Dec): the address typed was kept as the server used last, though nobody signed in there
+                settingsRepository.putServerUrl(previousUrl)
+                settingsRepository.putCurrentUser(previousUser)
+                return@launch
+            }
             url.value = previousUrl
             user.value = previousUser
             mutableState.value = LoadState.Loading
@@ -702,10 +711,35 @@ class LoginViewModel(
         }
     }
 
+    /**
+     * fork (22 Dec): offline, the app asks this device instead of a server, which knows the account and takes any
+     * password: signing in leaves offline mode first. Returns whether the app was offline.
+     */
+    private suspend fun leaveOfflineMode(): Boolean {
+        val settings = offlineSettingsRepository ?: return false
+        if (!settings.getOfflineMode().first()) return false
+        settings.putOfflineMode(false)
+        return true
+    }
+
+    /**
+     * What to ask who is signing in. [byHand]: never this device: the server's API, once the app has left offline mode
+     * (it follows a moment later).
+     */
+    private suspend fun userApiToAsk(byHand: Boolean): KomgaUserApi {
+        if (!byHand) return komgaUserApi.first()
+        return withTimeoutOrNull(API_FOLLOWS_WITHIN) { komgaUserApi.first { it !is OfflineUserApi } }
+            ?: error("Still reading from this device, so the server can't be asked")
+    }
+
     private suspend fun tryUserLogin(username: String?, password: String?) {
         isSigningIn.value = true
+        var wasOffline = false
+        var signedIn = false
         try {
+            wasOffline = leaveOfflineMode()
             tryLogin(username, password, byHand = true)
+            signedIn = true
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
             // fork: the reason, for the logs (the message on screen is a summary)
@@ -742,6 +776,8 @@ class LoginViewModel(
                 }
             }
         } finally {
+            // not signed in (or cancelled): offline as before, so Back and the next start still open the app
+            if (wasOffline && !signedIn) withContext(NonCancellable) { offlineSettingsRepository?.putOfflineMode(true) }
             isSigningIn.value = false
         }
     }
@@ -751,7 +787,7 @@ class LoginViewModel(
         password: String? = null,
         byHand: Boolean = false,
     ) {
-        val userApi = this.komgaUserApi.first()
+        val userApi = userApiToAsk(byHand)
         val libraryApi = this.komgaLibraryApi.first()
         val user =
             if (username != null && password != null) userApi.getMe(username, password, true)
@@ -804,6 +840,9 @@ internal fun sameAddress(one: String, other: String): Boolean =
 
 /** How long each other server gets to answer when the one used last doesn't (several servers, step 5). */
 private val OTHER_SERVER_ANSWERS_WITHIN = 8.seconds
+
+/** How long the app gets to ask the server instead of this device, after leaving offline mode. */
+private val API_FOLLOWS_WITHIN = 10.seconds
 
 /** The address and username a fresh install has stored (upstream's samples), never a real sign-in. */
 private const val SAMPLE_SERVER_URL = "http://localhost:25600"

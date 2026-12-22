@@ -81,7 +81,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_tab_ser
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Loading
-import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.LocalKomgaState
 import snd.komelia.ui.LocalOfflineMode
@@ -201,14 +200,18 @@ class LibraryScreen(
         }
 
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
-            when (val state = vm.state.collectAsState().value) {
-                is Error ->
+            // fork: with no library there is nothing to load: that it can't be is no error
+            val noLibraries = noLibraries()
+            val state = vm.state.collectAsState().value
+            when {
+                state is Error && noLibraries == null ->
                     ErrorContent(exception = state.exception, onReload = vm::reload)
-                Uninitialized, Loading, is Success -> {
+
+                else -> {
                     Column {
                         if (vm.showToolbar.collectAsState().value) {
                             LibraryToolBar(
-                                search = headerSearch,
+                                search = headerSearch.takeIf { noLibraries == null },
                                 libraryIds = vm.libraries.collectAsState().value,
                                 currentTab = vm.currentTab,
                                 collectionsCount = vm.collectionsCount,
@@ -221,7 +224,8 @@ class LibraryScreen(
                             )
                         }
 
-                        when (vm.currentTab) {
+                        if (noLibraries != null) NoLibrariesContent(noLibraries)
+                        else when (vm.currentTab) {
                             // the library's actions (scan, refresh metadata, ...) live only in the libraries drawer
                             SERIES -> BrowseTab(
                                 seriesTabState = vm.seriesTabState,

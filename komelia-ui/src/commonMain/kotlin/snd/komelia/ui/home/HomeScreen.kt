@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.library.noLibraries
 import snd.komelia.ui.common.cards.screenCardWidth
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -84,8 +85,11 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
             )
         }
         ScreenPullToRefreshBox(screenState = vm.state, onRefresh = vm::pullToRefresh) {
-            when (val state = vm.state.collectAsState().value) {
-                is LoadState.Error -> ErrorContent(
+            // fork: with no library there is nothing to load: that it can't be is no error
+            val noLibraries = noLibraries()
+            val state = vm.state.collectAsState().value
+            when {
+                state is LoadState.Error && noLibraries == null -> ErrorContent(
                     exception = state.exception,
                     onReload = vm::reload
                 )
@@ -108,6 +112,7 @@ class HomeScreen(private val libraryId: KomgaLibraryId? = null) : ReloadableScre
                         // the title and no rows, with nothing saying it was on the way)
                         refreshing = vm.refreshing.collectAsState().value ||
                             state is LoadState.Loading || state is LoadState.Uninitialized,
+                        noLibraries = noLibraries,
                         libraryIds = libraryIds,
                         onLibrarySelect = selectLibrary,
 

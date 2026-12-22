@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.library.NoLibrariesContent
+import snd.komelia.ui.library.NoLibraries
 import snd.komelia.ui.common.components.BudTitleRow
 import androidx.compose.material3.FilledTonalIconButton
 import snd.komelia.ui.common.cards.coverGridCells
@@ -105,6 +107,8 @@ fun HomeContent(
     onRetry: () -> Unit = {},
     /** fork: Home shows what it showed the last time and is asking the server: the small bud breathes by its title */
     refreshing: Boolean = false,
+    /** fork: there is no library to show: said in place of the shelves */
+    noLibraries: NoLibraries? = null,
 ) {
     val gridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
@@ -133,6 +137,10 @@ fun HomeContent(
             onLibrarySelect = onLibrarySelect,
             refreshing = refreshing,
         )
+        if (noLibraries != null) {
+            NoLibrariesContent(noLibraries)
+            return@Column
+        }
         if (activeFilterNumber == 0) {
             HomeShelves(
                 hero = if (local) heroLocal else hero,

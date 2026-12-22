@@ -310,7 +310,8 @@ private fun AccountsLibrariesContent(
                         )
                     }
                 }
-                if (hasKomga) signedOut.forEach { server ->
+                // fork (22 Dec): also without an account, as after signing out of the last server
+                signedOut.forEach { server ->
                     KomgaCard(
                         vm = vm,
                         state = KomgaCardState(
@@ -368,8 +369,8 @@ private fun AccountsLibrariesContent(
                 ) {
                     adding = false
                     // fork (several servers, step 1): the server used now stays signed in while another is added;
-                    // without one, the sign-in screen is where a server is added
-                    if (hasKomga && canNameServers) onAddServer()
+                    // so does this device, used without one
+                    if (canNameServers) onAddServer()
                     else if (hasKomga) confirmSwitch = true
                     else onLogout()
                 }
@@ -515,7 +516,8 @@ private fun KomgaCardHeader(state: KomgaCardState, colour: Color, actions: Komga
             Text(
                 listOfNotNull(
                     state.host.takeIf { state.server?.name != null },
-                    if (state.offline) stringResource(Res.string.settings_account_offline_mode) else state.account,
+                    if (state.offline && !state.signedOut) stringResource(Res.string.settings_account_offline_mode)
+                    else state.account,
                     if (state.isAdmin && !state.offline) stringResource(Res.string.accounts_admin) else null,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -629,7 +631,8 @@ private fun KomgaCardButtons(state: KomgaCardState, actions: KomgaCardActions, o
         }
         // a server logged out of offers signing in again and removing it, and nothing that needs a sign-in
         if (state.signedOut) {
-            if (!state.offline) OutlinedButton(onClick = actions.onSignInAgain) {
+            // fork (22 Dec): offline too: signed out of the last server the app is offline, and this is the way back
+            OutlinedButton(onClick = actions.onSignInAgain) {
                 Text(stringResource(Res.string.servers_bar_sign_in))
             }
             actions.onRemove?.let {

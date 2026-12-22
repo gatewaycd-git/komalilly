@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.offline.user.model.accountOf
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.joinAll
 import snd.komelia.AppWindowState
@@ -329,7 +330,8 @@ class ViewModelFactory(
             dataSource = dependencies.komgaApi,
             hasKomgaServer = {
                 val servers = dependencies.offlineDependencies?.repositories?.mediaServerRepository
-                servers == null || servers.findAll().any { !LocalDevice.isLocal(it.id) }
+                // signed out of all of them, there is none to go online with: Settings has Sign in
+                servers == null || servers.findAll().any { !LocalDevice.isLocal(it.id) && it.signedIn }
             },
             rememberedSignInCheck = snd.komelia.remembered.RememberedSignInCheck(
                 authState = dependencies.komgaSharedState,
@@ -861,6 +863,12 @@ class ViewModelFactory(
                 homeFilters = appRepositories.homeScreenFilterRepository,
                 offline = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
             ),
+            offlineAccountOn = { url ->
+                dependencies.offlineDependencies?.repositories?.let { stored ->
+                    val server = stored.mediaServerRepository.findByUrl(url)
+                    server?.let { stored.userRepository.findAll().accountOf(it.id, null, it.username)?.id }
+                }
+            },
         )
     }
 

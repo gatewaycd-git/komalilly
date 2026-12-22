@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.navigation
 
+import snd.komga.client.user.KomgaUserId
+import snd.komelia.offline.user.model.OfflineUser
+import kotlinx.coroutines.CancellationException
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_reset_done
 import org.jetbrains.compose.resources.getString
@@ -48,6 +52,8 @@ import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.user.KomgaUser
 
+private val logger = KotlinLogging.logger("snd.komelia.ui.settings.navigation.SettingsNavigationViewModel")
+
 class SettingsNavigationViewModel(
     private val rootNavigator: Navigator,
     private val appNotifications: AppNotifications,
@@ -68,6 +74,8 @@ class SettingsNavigationViewModel(
     val savedServers: SavedServers? = null,
     private val switchServer: (suspend (url: String, username: String?) -> Unit)? = null,
     private val settingsReset: SettingsReset,
+    /** fork: the account whose downloads from the server at this address are on the device, if any */
+    private val offlineAccountOn: suspend (url: String) -> KomgaUserId? = { null },
 ) : ScreenModel {
     /** fork: (libraries, books) for the Local libraries row; null while loading or without local libraries. */
     val localLibraryCounts = MutableStateFlow<Pair<Int, Int>?>(null)
@@ -167,11 +175,7 @@ class SettingsNavigationViewModel(
 
     fun logout() {
         appNotifications.runCatchingToNotifications(screenModelScope) {
-            if (isOffline.value) {
-                checkNotNull(offlineSettingsRepository).putOfflineMode(false)
-            } else {
-                runCatching { userApi.logout() }
-            }
+            if (!isOffline.value) runCatching { userApi.logout() }
 
             // marked signed out first: that ends the background work with its sign-in, then the sign-in goes
             val url = currentServerUrl.first()
@@ -180,16 +184,37 @@ class SettingsNavigationViewModel(
             komgaSharedState.reset()
             // fork (several servers, step 6): the app goes on with another server signed in to
             val next = savedServers?.all?.value?.firstOrNull { it.signedIn }
-            next?.let { switchServer?.invoke(it.url, it.username) }
             val wentOn = next != null && switchServer != null
+            val staysOpen = !wentOn && platformType != WEB_KOMF && stayOnThisDevice(url)
+            if (!staysOpen) offlineSettingsRepository?.putOfflineMode(false)
+            next?.let { switchServer?.invoke(it.url, it.username) }
 
             when (platformType) {
                 // fork (the user, 6 Dec): going on with another server lands on Accounts & libraries again, not Home
-                MOBILE, DESKTOP -> rootNavigator.replaceAll(LoginScreen(reopenAccounts = wentOn))
+                MOBILE, DESKTOP -> rootNavigator.replaceAll(LoginScreen(reopenAccounts = wentOn || staysOpen))
                 WEB_KOMF -> rootNavigator.replaceAll(KomfMainScreen())
             }
 
 
+        }
+    }
+
+    /**
+     * fork (the user, 22 Dec): signed out of the last server, the app goes on with what is on this device, even if that
+     * is nothing, rather than ending on the sign-in page: with the downloads of [signedOutOf]'s account, or without
+     * an account. The sign-in page passes straight on, as after "Use offline". Returns whether it can.
+     */
+    private suspend fun stayOnThisDevice(signedOutOf: String): Boolean {
+        val settings = offlineSettingsRepository ?: return false
+        return try {
+            settings.putUserId(offlineAccountOn(signedOutOf) ?: OfflineUser.ROOT)
+            settings.putOfflineMode(true)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Couldn't go on without a server; the sign-in page opens instead" }
+            false
         }
     }
 

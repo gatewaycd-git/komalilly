@@ -5,6 +5,19 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Without any library the app stays open, and Home and Browse lead to setting one up** (`NoLibraries.kt`,
+  `HomeScreen.kt`, `LibraryScreen.kt`, `SettingsNavigationViewModel.kt`; tests `NoLibrariesTest`, `SignOutTest`; screen
+  driver tests `no-libraries`, `no-local-library`). Signing out of the last server ended on the first start's page.
+  Now the app goes on with what is on this device, even if that is nothing, and starts that way the next time. With no
+  library, Home and Browse say so, with a button to Accounts & libraries; with every library switched off there, they
+  say that instead. A server signed out of keeps its card there, with Sign in, also offline. Settings opened at a
+  section on a phone opens it every time, not only the first (`MobileSettingsScreen.kt`).
+- **Signing in while offline asks the server** (`LoginViewModel.kt`, `LoginScreen.kt`; tests in `LoginViewModelTest`).
+  In offline mode the form asked this device's copy of the account, which takes any password. Now it leaves offline
+  mode first, and goes back to it when the sign-in is refused or cancelled. Back then keeps the server used before,
+  not the address that was tried.
+- **A tap on a series always opens it** (`ServerAvailability.kt`; test `OpenSeriesTest`). The tap was handled by its
+  card, so one replaced in that instant, as its list refreshed, took the tap with it.
 - **The computer's app icon is in Komalilly's colours** (`desktopApp/src/main/resources/ic_launcher.png` and `.ico`,
   drawn by `work/icons/desktop_icon.py` from `komalilly_mark.xml`): the lily bud cut out of a Komalilly-green disc, as
   on the Welcome screen, for the Windows installer, taskbar and windows and every Linux package (the owner: the black

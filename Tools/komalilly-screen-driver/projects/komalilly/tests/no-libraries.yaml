@@ -1,0 +1,64 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Without any library the app stays open, and Home and Browse lead to setting one up
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+steps:
+  - fresh start
+  - run: parts/signed-in.yaml
+  - settings page: Accounts & libraries
+  - tap: Sign out
+    then: ~Your downloaded books stay on this device
+  - tap: Sign out
+    number: -1
+  - wait for: Signed out
+    within: 45
+    check: signed out of the only server, Accounts & libraries is there again
+  - picture: signed-out
+  - do not see: [Connect to a server, Sign in to Komga]
+    check: no sign-in page
+  - tap: Home
+    number: -1
+    then: No libraries
+  - see: Set up a library
+    check: Home says that there are no libraries, with a button
+  - picture: home
+  - tap: Browse
+    number: -1
+    then: No libraries
+  - see: Set up a library
+    check: Browse says it too
+  - picture: browse
+  - end app
+  - start app
+  - wait for: No libraries
+    within: 45
+    check: the next start opens Home again, not the sign-in page
+  - tap: Set up a library
+    then: Accounts & libraries
+  - see: Signed out
+    check: the button opens Accounts & libraries, with the server signed out of
+  - tap: /^Sign in$/
+    then: Sign in to Komga
+  - send sign-in form: ${host}
+    user: ${KOMGA_USER}
+    password: not the password
+  - wait for: ~The username or password isn't right
+    check: a wrong password is refused here too
+  - back
+  - wait for: Signed out
+    within: 45
+    check: Back returns to Accounts & libraries
+  - tap: /^Sign in$/
+    then: Sign in to Komga
+  - send sign-in form: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - wait for: ~Connected
+    within: 45
+    check: the right one signs in
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+    check: and its library is back
+afterwards:
+  - fresh start    # without a library the app counts as signed in
+  - run: parts/signed-in.yaml

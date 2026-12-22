@@ -44,6 +44,12 @@
     <string name="home_not_on_device">Not on this device</string>
     <string name="home_downloaded_not_started">Downloaded, not started</string>
     <string name="home_nothing_yet">Nothing to show yet. Books from your libraries appear here once there are some; Customize picks the shelves Home shows.</string>
+    <string name="no_libraries_title">No libraries</string>
+    <string name="no_libraries_body">Add a folder of comics or books from this device, or sign in to a Komga server.</string>
+    <string name="no_libraries_set_up">Set up a library</string>
+    <string name="no_libraries_all_hidden_title">No libraries shown</string>
+    <string name="no_libraries_all_hidden">All your libraries are switched off in Accounts &amp; libraries.</string>
+    <string name="no_libraries_choose">Choose libraries</string>
     <string name="home_nothing_on_device">Nothing downloaded yet. Download books from Browse or a series page to read them here without the server.</string>
     <string name="home_book_number">Book %1$d of %2$s</string>
     <string name="home_page_of">Page %1$d of %2$d</string>

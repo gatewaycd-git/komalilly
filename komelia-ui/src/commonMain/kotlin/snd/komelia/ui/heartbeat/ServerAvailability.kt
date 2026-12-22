@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.heartbeat
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_series_message_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unavailable_book_message_offline
@@ -59,7 +61,7 @@ class ServerAvailability(
     private val heartbeat: ServerHeartbeat?,
     private val isOffline: StateFlow<Boolean>,
     private val bookRepository: OfflineBookRepository?,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     /**
      * The server has been down past the timeout and the app already shows the device's copy and downloads: books and
      * series that aren't downloaded still can't be opened (user, 2026-11-19), but the message no longer offers
@@ -107,9 +109,16 @@ class ServerAvailability(
         else open()
     }
 
-    suspend fun openSeries(seriesId: KomgaSeriesId, unreachable: Boolean, open: () -> Unit) {
-        if ((unreachable || isOffline.value) && !hasDownloads(seriesId)) blocked = UnavailableItem.SERIES
-        else open()
+    /**
+     * As [openBook]; what is downloaded is looked up first. fork (22 Dec): only when it matters, and not in the card's
+     * own scope: a card replaced as its list refreshed took the tap with it, and nothing opened.
+     */
+    fun openSeries(seriesId: KomgaSeriesId, unreachable: Boolean, open: () -> Unit) {
+        if (!unreachable && !isOffline.value) open()
+        else scope.launch {
+            val downloaded = hasDownloads(seriesId)
+            withContext(Dispatchers.Main) { if (downloaded) open() else blocked = UnavailableItem.SERIES }
+        }
     }
 
     /** Asks the servers whether the sign-ins still work: whether the one shown accepts it. */
@@ -174,9 +183,8 @@ fun guardBookClick(book: KomeliaBook, onClick: (() -> Unit)?): (() -> Unit)? {
 fun guardSeriesClick(seriesId: KomgaSeriesId, libraryId: KomgaLibraryId, onClick: (() -> Unit)?): (() -> Unit)? {
     val availability = LocalServerAvailability.current ?: return onClick
     if (onClick == null || isLocalLibrary(libraryId)) return onClick
-    val coroutineScope = rememberCoroutineScope()
     val unreachable = isServerUnreachable(libraryId)
-    return { coroutineScope.launch { availability.openSeries(seriesId, unreachable, onClick) } }
+    return { availability.openSeries(seriesId, unreachable, onClick) }
 }
 
 /** App-wide; placed next to [ServerHeartbeatDialogs] in the root navigator's content. */

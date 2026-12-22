@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.library.LocalOpenLibrarySetup
 import snd.komelia.ui.heartbeat.FolderKind
 import snd.komelia.ui.settings.hub.SettingsSection
 import snd.komelia.ui.login.FadeInFromBud
@@ -145,6 +146,8 @@ class MainScreen(
                 LocalSelectHomeLibraries provides { ids -> vm.selectHomeLibraries(ids) },
                 // fork: Home's and Browse's library buttons offer the same library actions
                 LocalLibraryMenuActions provides remember(vm) { vm.getLibraryActions() },
+                // fork: Home and Browse without a library lead there
+                LocalOpenLibrarySetup provides { openSettings(SettingsSection.ACCOUNT, navigator, platform == MOBILE) },
                 LocalLibraryKinds provides LibraryKinds(
                     localIds = vm.localLibraryIds.collectAsState().value,
                     service = vm.localLibraries,
@@ -391,6 +394,11 @@ class MainScreen(
             FolderKind.LOCAL_LIBRARY -> SettingsSection.ACCOUNT
             FolderKind.DOWNLOADS, FolderKind.DOWNLOADED_BOOKS -> SettingsSection.OFFLINE
         }
+        openSettings(section, navigator, mobile)
+    }
+
+    /** Settings at [section]: its tab on phones and tablets, over the app on the desktop. */
+    private fun openSettings(section: SettingsSection, navigator: Navigator, mobile: Boolean) {
         if (mobile) navigator.replaceAll(MobileSettingsScreen(initialSection = section))
         else navigator.parent?.push(SettingsScreen(initialSection = section))
     }
