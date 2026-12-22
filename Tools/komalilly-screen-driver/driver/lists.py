@@ -8,7 +8,7 @@ from .valid import load
 
 LIST = ('name', 'tests', 'devices', 'options', 'values', 'sideways', 'with')
 ENTRY = ('values', 'sideways')
-# which options a list (a config) may give, and their values, is for parts/flags.py to say (21 Dec): one this driver
+# which options a list (a config) may give, and their values, is for gather_flags.py to say (21 Dec): one this driver
 # doesn't know is said there and left out, and the run goes on
 
 
@@ -46,7 +46,7 @@ class Lists:
     def __init__(self, folder):
         self.folder, self.wrong, self.jobs = folder, [], []
         self.devices, self.options = [], {}
-        self.sources = []    # [(where, {flag: value})] of each config, the weakest first: for parts/flags.py
+        self.sources = []    # [(where, {flag: value})] of each config, the weakest first: for gather_flags.py
 
     def add(self, asked):
         for name in asked:

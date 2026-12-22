@@ -22,6 +22,8 @@ class Flags(unittest.TestCase):
         cls.root = Path(tempfile.mkdtemp(prefix='flags-root-'))
         for name in core.FILES: shutil.copy(HOME / name, cls.root / name)
         for folder in core.FOLDERS: shutil.copytree(HOME / folder, cls.root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+        for folder in core.OUTSIDE_FOLDERS: shutil.copytree(HOME / folder, cls.root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+        for name in core.OUTSIDE_FILES: shutil.copy(HOME / name, cls.root / name)
         (cls.root / 'projects' / 'made-up').mkdir(parents=True)
         (cls.root / 'projects' / 'made-up' / 'project.yaml').write_text('name: Made up\napp: com.example.madeup\n', encoding='utf8')
         cls.env = {k: v for k, v in os.environ.items() if not k.startswith('SCREEN_DRIVER_')}

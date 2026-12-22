@@ -1,5 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""gather-flags (FRAME-PLAN.md, section 3a): which flags there are, and what they come to for a run. They can be
+"""gather-flags (FRAME-PLAN.md, section 3a), in the driver's own folder and not in the core (owner, 21 Dec: the flags
+are what is handed into the core, so they are gathered outside it). The core loads it with driver.home.outside():
+the same whichever core runs, and refused if it speaks another version of "flags" than the core. which flags there are, and what they come to for a run. They can be
 given on the command line, written in a config (a list's "options", or a file named with --with), and for one test
 in the test itself ("flags"). The command line wins, because it is what somebody typed and meant; then the test,
 which is what is being invoked; then the configs, a later one over an earlier one. Each override is said.
@@ -14,6 +16,7 @@ import re
 
 from driver.home import HOME
 
+SPEAKS = {'flags': 1}    # frame.py: gather(), parser(), apply(), of_test() as the core calls them
 DOC = 'Runs tests on Android devices, all at the same time: python run.py tests/*.yaml -d all. See README.md.'
 # the flags a config may give, with the kind of value each takes
 IN_CONFIG = {'autopilot': bool, 'fast': bool, 'stay': bool, 'sideways': bool, 'restart': bool, 'app': str, 'verbose': bool,

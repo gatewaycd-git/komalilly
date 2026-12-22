@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""gather-flags (parts/flags.py, FRAME-PLAN.md section 3a): flags from the command line, configs and a test; the
+"""gather-flags (gather_flags.py, FRAME-PLAN.md section 3a): flags from the command line, configs and a test; the
 command line wins, then the test, then the configs, a later one over an earlier one, each override said; a flag on
 the command line nobody knows stops everything with the nearest one known, one in YAML is said and left out; configs
 name configs, loops refused. python -m unittest discover selftest"""
@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from driver.lists import Lists
-from parts import flags
+import gather_flags as flags
 from selftest.pretend import setup
 
 

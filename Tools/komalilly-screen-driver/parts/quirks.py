@@ -41,7 +41,7 @@ ASKS = re.compile(r"""\.(?:quirk|quirks_every)\(\s*['"](\w+)['"]""")
 def asked(core=None):
     """The hooks that are asked for: by the core's code (in core, or the one running), and by the modules."""
     core = Path(core or code_root())
-    places = [*(p for folder in ('driver', 'parts', 'actions') for p in (core / folder).glob('*.py')),
+    places = [*(p for folder in ('driver', 'parts') for p in (core / folder).glob('*.py')), *(HOME / 'actions').glob('*.py'),
               *(HOME / 'modules').glob('*.py'), *HOME.glob('projects/*/modules/*.py'), *HOME.glob('projects/*/*.py')]
     found = set()
     for path in places:

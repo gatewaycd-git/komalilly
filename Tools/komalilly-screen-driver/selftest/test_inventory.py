@@ -8,8 +8,8 @@ import unittest
 
 from driver.home import HOME
 
-CODE = [HOME / 'run.py', *(p for folder in ('driver', 'parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]
-OWN = [HOME / 'run.py', HOME / 'frame.py', *(p for folder in ('parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]    # what was run.py until 21 Dec
+CODE = [HOME / 'run.py', HOME / 'gather_flags.py', *(p for folder in ('driver', 'parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]
+OWN = [HOME / 'run.py', HOME / 'frame.py', HOME / 'gather_flags.py', *(p for folder in ('parts', 'actions') for p in sorted((HOME / folder).glob('*.py')))]    # what was run.py until 21 Dec
 
 
 def written():
@@ -22,9 +22,9 @@ def tree(path):
 
 
 def flags():
-    """Every option string of run.py's command line (declared in parts/flags.py since 21 Dec), and the positional one by its name."""
+    """Every option string of run.py's command line (declared in gather_flags.py since 21 Dec), and the positional one by its name."""
     found = set()
-    for node in ast.walk(tree(HOME / 'parts' / 'flags.py')):
+    for node in ast.walk(tree(HOME / 'gather_flags.py')):
         if isinstance(node, ast.Call) and getattr(node.func, 'attr', '') == 'add_argument':
             found |= {a.value for a in node.args if isinstance(a, ast.Constant)}
     return found

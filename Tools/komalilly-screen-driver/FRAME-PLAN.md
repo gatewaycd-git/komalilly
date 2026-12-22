@@ -72,7 +72,30 @@ Before the new driver replaces the old one:
   in the driver's own folder, each package with its own version and its formats (`SPEAKS`), checked against the
   running core. Moved right after the quirks.
 - **Quirks** are already out (step 5, 21 December): `quirks.yaml` and `quirks/` in the driver's folder.
-- The core snapshot then holds only: `gather-flags`, the parts that run the work, and the screen reading (`driver/`).
+- **gather-flags is not in the core either (owner):** the flags are what is handed into the core, so they are
+  gathered outside it: `gather_flags.py` in the driver's folder, loaded by whichever core runs, its own version, its
+  interface a format of its own (`flags`).
+- **The core is the kernel that talks to the devices (owner, 21 December):** the device process, running a test's
+  steps, reading the screen and doing steps (`droid`, `app`, `steps`, `kit`), and keeping a device healthy (adb,
+  restarts, installs, phones on Wi-Fi). Nothing else. The run's own decisions (the order of each device's work, the
+  instructions from commands, which devices take part, the reports) are packages in the driver's folder, each with
+  its own version, loaded by the frame; the plan's table above already had "ordering of the work" swap on its own.
+  A step of its own, after step 6: today they are `parts/runner.py`, `worker.py`, `told.py`, `choosing.py` and
+  `driver/report.py`, `remedies.py`, `history.py`.
+- The layout as it will be: the "Screen driver layout" diagram (work/driver-diagram, kept as an artifact).
+- **Done 21 December:** `association.yaml`, `actions/` and `gather_flags.py` are out of the core and read from the
+  driver's folder whichever core runs (`core.OUTSIDE_FILES`, `core.OUTSIDE_FOLDERS`, with `quirks/` and `modules/`).
+  Their interface to the core is a format each, `actions` and `flags`: a package that speaks another version is
+  refused before it is used. A run writes down the version of each action package. Still to do, in this order:
+  read modules, quirks and gather-flags again at a test's start when they have changed (the yardstick below); then
+  step 6 with the frame out of the core; then the run's own packages out of the core.
+- **The yardstick (owner, 21 December):** what changes often is the modules, quirks, actions, flags and the
+  association; the frame practically never changes while tests run, and the core very rarely. So everything outside
+  the core can change in the middle of a run, with hundreds of tests going on (tests added, stopped, started, swapped),
+  and takes effect at the next test without disturbing the rest. Only a core swap touches what runs, and it sets each
+  device back one test at most. Each package is therefore read anew when it has changed: modules and quirks at each
+  test's start, gather-flags when a test's own flags are read, the association and actions at every command, the
+  run's own packages at a quiet moment between their decisions.
 
 
 A small part that hardly ever changes. It:
@@ -327,7 +350,7 @@ next, ahead of redos too.
 3. Write the association of flags to packages, with aggregates. **Done 21 December:** `association.yaml`, followed by
    `parts/association.py`; `main`'s branches became its entries in the same order, each action a package
    (`actions/NAME.py`, `do(a)`), `--explain` shows the flat list. In the core snapshot like the frame. Flags written in
-   YAML (section 3a, `gather-flags`) come next, as a step of their own. **3a done 21 December:** `parts/flags.py`;
+   YAML (section 3a, `gather-flags`) come next, as a step of their own. **3a done 21 December:** `gather_flags.py`;
    `--with`, `with:` in configs, lists as configs, a test's own `flags:` (`stay`, `sideways` for now: the flags read
    for each test), the order of the owner's rules, an unknown flag on the command line refused with the nearest one,
    in YAML said and left out. Not yet: `--explain` showing the gathered flags with where each came from (the configs

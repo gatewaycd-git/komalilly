@@ -20,8 +20,11 @@ from .home import HOME
 HANDOVER = 86    # how a run ends that goes on with another core: its launcher starts that one (see run.py)
 WHOLE = '.whole'    # in a snapshot, with its ID: put there last, before the folder gets its name
 KEEP = 3    # older snapshots kept besides those in use, for a look at what an older run ran with
-FILES = ('run.py', 'frame.py', 'association.yaml')    # the frame and the association are in the core: they change only with it (21 Dec)
-FOLDERS = ('driver', 'parts', 'actions')    # not quirks/: they stay with the driver's folder whichever core runs (21 Dec)    # the driver's code besides run.py (21 Dec: run.py was split into parts/ and actions/)
+FILES = ('run.py', 'frame.py')    # the frame goes out of the core with step 6 (owner, 21 Dec)
+FOLDERS = ('driver', 'parts')    # the driver's code besides run.py
+# not in the core (owner, 21 Dec): read from the driver's own folder whichever core runs, each changing by itself
+OUTSIDE_FILES = ('gather_flags.py', 'association.yaml', 'quirks.yaml')
+OUTSIDE_FOLDERS = ('actions', 'quirks', 'modules')
 
 
 class CoreError(Exception):

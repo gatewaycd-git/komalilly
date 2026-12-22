@@ -332,7 +332,7 @@ What counts when a flag is given in several places: the command line, which is w
 the test, which is what is being invoked; then the configs. Each override is said. A flag on the command line that
 the driver doesn't know stops everything, with the nearest one it knows (`--fixd: no such flag; did you mean
 --fixed?`); one in a YAML file is said and left out, and the rest goes on, so a file written for a newer or an older
-driver still runs. The flags are declared in `parts/flags.py`.
+driver still runs. The flags are declared in `gather_flags.py`.
 
 ## Watching a run
 
@@ -915,7 +915,7 @@ after that; it is given up, and the others go on.
 
 | | |
 | --- | --- |
-| `run.py` | starts it all: `parts/flags.py` gathers the flags (command line, configs, tests), `association.yaml` says what they do |
+| `run.py` | starts it all: `gather_flags.py` gathers the flags (command line, configs, tests), `association.yaml` says what they do |
 | `frame.py` | loads the parts in the version the run is to use (`out/versions.yaml`), and keeps every version given (`out/parts/`), so that going back is one line. It is in the core snapshot: it changes only when a run starts |
 | `parts/` | the core elements (split out of `run.py` on 21 December 2026; see `FRAME-PLAN.md`): `runner.py` runs the devices side by side and writes the results; `worker.py` is a device's process as the run sees it, and the order of its work; `device.py` is that process itself, getting the device ready; `tests.py` does one test's steps; `told.py` is what commands tell a run that is going on; `handover.py` hands a run to new code (`--core`); `choosing.py` says what runs where. Tests are read at the start: one that was changed during a run is done as it is now with `--fixed` |
 | `quirks.yaml`, `quirks/` | what one kind of device needs besides the core: small packages, chosen by a device's traits (its Android version, its maker, whether it is an emulator). The core asks with `d.quirk('hook', ...)`; a device with no package for that hook gets the core's own way. Each device's log says its traits and quirks at its start; `run.py --explain -d NAME` says them without a run |

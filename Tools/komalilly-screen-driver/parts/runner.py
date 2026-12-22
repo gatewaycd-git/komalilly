@@ -11,6 +11,7 @@ import types
 from pathlib import Path
 
 import frame
+from parts import association
 from driver import cases, core, disk, health, modules, project
 from driver.cases import SECRET
 from driver.droid import Stuck
@@ -130,7 +131,7 @@ def run(jobs, options, carried=None):
         else:
             todo.write()
             titles = {job.name: job.title() for *_, tests in jobs for job in tests}
-            tell({'event': 'started', 'owes': True, 'speaks': frame.formats(), 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
+            tell({'event': 'started', 'owes': True, 'speaks': frame.formats(), 'actions': association.versions(), 'run': time.strftime('%Y-%m-%d'), 'at': time.strftime('%H:%M:%S'), 'devices': [w.name for w in workers], 'absent': options['absent'], 'tests': titles,
                   'of': {w.name: [job.name for job in w.jobs] for w in workers}, 'core': CORE,
                   'jobs': {name: {'serial': serial, 'tests': [job.told() for job in tests]} for serial, name, tests in jobs},
                   'settings': [name for name in project.Project(options['project']).settings if name in os.environ],    # not what they are: see add()

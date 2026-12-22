@@ -20,6 +20,8 @@ def copy_of_driver():
     root = Path(tempfile.mkdtemp(prefix='core-root-'))
     for name in core.FILES: shutil.copy(HOME / name, root / name)
     for folder in core.FOLDERS: shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+    for folder in core.OUTSIDE_FOLDERS: shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+    for name in core.OUTSIDE_FILES: shutil.copy(HOME / name, root / name)
     return root
 
 

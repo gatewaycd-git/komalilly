@@ -27,7 +27,7 @@ def root_with(**parts):
 
 class Formats(unittest.TestCase):
     def test_the_driver_s_own_parts_agree(self):
-        self.assertEqual(frame.formats(), {'points': 1, 'tests': 1, 'told': 1})
+        self.assertEqual(frame.formats(), {'actions': 1, 'flags': 1, 'points': 1, 'tests': 1, 'told': 1})
 
     def test_speaks_is_read_without_running_the_part(self):
         root = root_with(a="raise SystemExit('ran')\nSPEAKS = {'told': 2}\n")
@@ -76,7 +76,7 @@ class Runs(unittest.TestCase):
     def test_a_line_in_another_format_is_not_taken_and_the_run_goes_on(self):
         run = self.run_py('slow', '-d', 'slow', wait=False)    # 12 seconds
         told = until(self.root, lambda told: events(told, 'begins'))
-        self.assertEqual(told[0]['speaks'], {'points': 1, 'tests': 1, 'told': 1})
+        self.assertEqual(told[0]['speaks'], {'actions': 1, 'flags': 1, 'points': 1, 'tests': 1, 'told': 1})
         line = {'format': 2, 'tests': ['slow'], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': []}
         with open(self.root / 'out' / 'fixed.jsonl', 'a', encoding='utf8') as f: f.write(json.dumps(line) + '\n')
         until(self.root, lambda told: events(told, 'not taken'))

@@ -10,7 +10,7 @@ from pathlib import Path
 from driver import cases, health, inventory, project
 from driver.lists import Job, Lists
 from driver.valid import mistakes
-from parts import flags
+from driver.home import outside
 from parts.handover import changed_since
 
 
@@ -109,7 +109,7 @@ def plan(a):
     configs = Lists(its.folder).configs(getattr(a, 'configs', None) or [])    # --with
     lists.wrong += configs.wrong
     # the flags of the configs: those named as tests, then those of --with over them; the command line over all
-    for said in flags.apply(a, lists.sources + configs.sources): print(said, flush=True)
+    for said in outside('gather_flags').apply(a, lists.sources + configs.sources): print(said, flush=True)
     a.device = a.device or configs.devices or lists.devices
     for job in lists.jobs: job.sideways = job.sideways or a.sideways
     asked = lists.jobs or (list({job.name: job for jobs in a.last.values() for job in jobs}.values()) if a.again else [])

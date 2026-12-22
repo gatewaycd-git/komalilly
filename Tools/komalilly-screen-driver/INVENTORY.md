@@ -92,7 +92,7 @@ programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, 
 not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
 down; only the names of the project's settings that were set are.
 
-**Where flags come from (step 3a, 21 December; `parts/flags.py`, "gather-flags"):** the flags are declared there
+**Where flags come from (step 3a, 21 December; `gather_flags.py`, "gather-flags"):** the flags are declared there
 (`parser`, with `Parser`, which adds the nearest known flag to argparse's "unrecognized arguments"), and gathered
 (`gather`: `a.cli` is what the command line gave). Configs (a list's `options`, a file of options, `--with`, and
 `with:` inside a config, loops refused) are taken by `apply` (`fits`, `flag`), a test's own `flags:` by `of_test` in
@@ -102,9 +102,17 @@ that the driver doesn't know used to stop everything; now it is said and left ou
 line an unknown flag still stops everything. The run keeps `cli` in its options, so a run handed to new code keeps
 it. Self-test: `test_gather`, `test_lists`.
 
+**Outside the core (owner, 21 December):** `association.yaml`, `actions/` and `gather_flags.py` are read from the
+driver's own folder whichever core runs (`association.HERE`, `package_of` makes `actions` importable from there in a
+snapshot, `driver.home.outside` loads `gather_flags.py`); their interface to the core is a format each, `actions` and
+`flags` (`SPEAKS`): an action package or a `gather_flags.py` that speaks another version is refused before it is
+used, and nothing is done. The run writes the version of each action package in `started` (`versions`, `actions`).
+`core.OUTSIDE_FILES`, `core.OUTSIDE_FOLDERS` name what is not in a snapshot. Self-test: `test_association`
+(`OutsideTheCore`).
+
 **What a command line does (step 3, 21 December):** no longer an if-chain in `main`, but `association.yaml`, read and
 followed by `parts/association.py` (`Association`, `run`, `explain`, `is_given`, `defaults_of`, `module`, `check`).
-`main` only gathers the flags (`parts/flags.py`). The entries of `order` are `main`'s old branches, in the
+`main` only gathers the flags (`gather_flags.py`). The entries of `order` are `main`'s old branches, in the
 same order, so the rules between flags above and the order in which commands are tried are as they were (checked by
 `test_flags` through the real command line). Each action is a package, `actions/NAME.py` with `do(a)`: `core-check`,
 `carry-on`, `pause` (also `--resume` of a run that is gone, which goes on as `--again`), `prepare` (the settings of
@@ -144,7 +152,7 @@ Self-test: `test_formats` (7).
 One line per event, read by `--wait`, `--why`, `--again`, `--resume`, `watch-out.py` and the reports. Checks are lines
 without an event (`result`: `PASS`, `FAIL`, `STUCK`, with `why` and `picture`). Events:
 
-`started` (devices, tests, jobs, options, core, settings, speaks); `begins` names its parts and quirks, `begins`, `ends`, `left`, `joined`, `again` (a device's
+`started` (devices, tests, jobs, options, core, settings, speaks, actions); `begins` names its parts and quirks, `begins`, `ends`, `left`, `joined`, `again` (a device's
 process started once more, `gave_up`), `owes` (what has to pass again), `of` (who does what now), `fixed` (a line of
 section 2 taken), `paused`, `rests`, `slow` (a step slower than usual), `moved` (a phone on Wi-Fi under another name),
 `core`, `core refused`, `core failed`, `carried on`, `not taken` (a line of section 2 in another format), `done` (`PASSED` / `FAILED` / `STUCK`). Sent by a device's

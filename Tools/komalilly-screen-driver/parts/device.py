@@ -17,7 +17,8 @@ from driver import cases, health, inventory, modules, project
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.home import CORE
 from driver.valid import mistakes, needs
-from parts import flags, quirks
+from driver.home import outside
+from parts import quirks
 from parts.told import fixes_in, put_off
 
 SPEAKS = {'points': 1, 'tests': 1}    # frame.py: what it writes for the run, and how it calls the tests part
@@ -201,9 +202,9 @@ def work(name, start, shared, to_run):
         device.on_check = point
 
         def turned(job):
-            """Does the test, with the device on its side if that is wanted. A test's own flags (parts/flags.py) count
+            """Does the test, with the device on its side if that is wanted. A test's own flags (gather_flags.py) count
             for it, over a config's and under the command line's."""
-            own, said = flags.of_test(job.test(), options.get('cli', []))
+            own, said = outside('gather_flags').of_test(job.test(), options.get('cli', []))
             for x in said: print(f'    {x}')
             device.stay = own.get('stay', options['stay'])
             try:

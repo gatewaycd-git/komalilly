@@ -11,7 +11,8 @@ import textwrap
 import unittest
 from pathlib import Path
 
-from parts import association, flags as gather
+import gather_flags as gather
+from parts import association
 from parts.association import Association
 
 
@@ -134,6 +135,58 @@ class Made(unittest.TestCase):
             a = p.parse_args(args); a.done = []
             with contextlib.redirect_stdout(io.StringIO()): association.run(a, p, self.folder / 'association.yaml', self.folder / 'actions')
             self.assertEqual(a.done, done, args)
+
+
+class OutsideTheCore(unittest.TestCase):
+    """Owner, 21 Dec: the association, the action packages and gather-flags are not part of the core: read from the
+    driver's own folder whichever core runs, each a version of its own, refused when it doesn't fit the core."""
+
+    def test_none_of_them_is_in_a_core_snapshot(self):
+        from driver import core
+        from driver.home import HOME
+        snapshot = core.files()
+        for name in ('association.yaml', 'gather_flags.py', 'parts/flags.py'): self.assertNotIn(name, snapshot)
+        self.assertFalse([n for n in snapshot if n.startswith('actions/')])
+        self.assertEqual(association.FILE, HOME / 'association.yaml')
+        self.assertIn('fixed', association.versions())
+
+    def test_an_action_package_that_speaks_another_version_is_refused_and_nothing_is_done(self):
+        folder = Path(tempfile.mkdtemp(prefix='association-'))
+        (folder / 'actions').mkdir()
+        (folder / 'actions' / 'fix.py').write_text("SPEAKS = {'actions': 2}\ndef do(a): a.done = True\n", encoding='utf8')
+        (folder / 'association.yaml').write_text('order:\n  - do: [fix]\nvalues: [tests]\n', encoding='utf8')
+        it = Association(folder / 'association.yaml', actions=folder / 'actions')
+        self.assertEqual(it.wrong, [f"{folder / 'association.yaml'}: the action fix speaks other formats than this core (actions 2 against 1, its against the core's)"])
+
+    def test_a_gather_flags_that_speaks_another_version_is_refused_in_plain_words(self):
+        import sys
+        from unittest import mock
+        from driver import home
+        folder = Path(tempfile.mkdtemp(prefix='outside-'))
+        (folder / 'odd_flags.py').write_text("SPEAKS = {'flags': 2}\nraise SystemExit('it ran')\n", encoding='utf8')
+        with mock.patch.object(home, 'HOME', folder), self.assertRaises(SystemExit) as said: home.outside('odd_flags')
+        self.assertEqual(str(said.exception), f"{folder / 'odd_flags.py'} speaks other formats than this core (flags 2 against 1, its against the core's): nothing was done")
+        self.assertNotIn('odd_flags', sys.modules)
+
+    def test_the_actions_package_is_found_in_the_driver_s_folder_from_anywhere(self):
+        import sys
+        from driver.home import HOME
+        sys.modules.pop('actions', None)
+        found = association.package_of(HOME / 'actions')
+        self.assertEqual([Path(p).resolve() for p in found.__path__], [(HOME / 'actions').resolve()])
+        import importlib
+        self.assertTrue(callable(importlib.import_module('actions.reports').write_reports))
+
+    def test_an_actions_package_from_elsewhere_is_put_aside_for_the_driver_s_own(self):
+        import sys
+        import types
+        from driver.home import HOME
+        stray = types.ModuleType('actions'); stray.__path__ = [tempfile.mkdtemp(prefix='stray-actions-')]
+        sys.modules['actions'] = stray; sys.modules['actions.reports'] = types.ModuleType('actions.reports')
+        found = association.package_of(HOME / 'actions')
+        self.assertIsNot(found, stray)
+        self.assertEqual([Path(p).resolve() for p in found.__path__], [(HOME / 'actions').resolve()])
+        self.assertNotIn('actions.reports', sys.modules)
 
 
 if __name__ == '__main__': unittest.main()

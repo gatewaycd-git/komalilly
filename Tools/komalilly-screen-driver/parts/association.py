@@ -1,13 +1,24 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """The association (FRAME-PLAN.md, section 3): association.yaml says what a command line does, in action packages
-(actions/NAME.py, do(a)). This reads it, finds what is wrong with it before anything is done, and follows it."""
+(actions/NAME.py, do(a)). This reads it, finds what is wrong with it before anything is done, and follows it.
+
+association.yaml and actions/ are not part of the core (owner, 21 Dec; step 3 had put them there): they are read from
+the driver's own folder whichever core runs, and each package can change by itself. What a package may use of the
+core is a format of its own, "actions" (SPEAKS below): a package that speaks another version of it than this core is
+refused before it is called, and nothing is done. A package that says nothing speaks version 1."""
+import hashlib
 import importlib
 import importlib.util
+import sys
 from pathlib import Path
 
 import yaml
 
-HERE = Path(__file__).resolve().parent.parent    # the run's code: its association.yaml and actions/
+import frame
+from driver.home import HOME
+
+SPEAKS = {'actions': 1, 'flags': 1}    # frame.py: what this core offers an action package; how it calls gather_flags.py
+HERE = HOME    # the driver's own folder: its association.yaml and actions/, whichever core runs
 FILE = HERE / 'association.yaml'
 DONE = 'done'    # what a package gives back when the command is done there, though its entry would go on
 FLAGS = ('when', 'any', 'with', 'without')
@@ -36,6 +47,9 @@ class Association:
         for name in self.packages:
             try: self.flat([name])
             except ValueError as e: self.wrong.append(f'{self.path}: {e}')
+        for name in sorted(self.named()):
+            why = self.misfit(name)
+            if why: self.wrong.append(f'{self.path}: {why}')
         if flags is not None:
             used = {f for entry in self.order if isinstance(entry, dict) for key in FLAGS for f in entry.get(key) or []} | set(self.values)
             self.wrong += [f'{self.path}: there is no flag {f}' for f in sorted(used - set(flags))]
@@ -67,6 +81,20 @@ class Association:
             else: raise ValueError(f'there is no package {name}: neither under "packages" nor actions/{module(name)}.py')
         return found
 
+    def named(self):
+        """Every action package that an entry or a package calls."""
+        found = set()
+        for names in [*(e['do'] for e in self.order if isinstance(e, dict) and isinstance(e.get('do'), list)), *self.packages.values()]:
+            try: found |= set(self.flat(names if isinstance(names, list) else []))
+            except ValueError: pass    # said already
+        return found
+
+    def misfit(self, name):
+        """Why an action package can't be used with this core, or ''."""
+        try: wrong = frame.differs(frame.speaks(self.actions / f'{module(name)}.py'), SPEAKS)
+        except (OSError, SyntaxError, ValueError) as e: return f'the action {name} can not be read: {type(e).__name__}: {e}'
+        return f'the action {name} speaks other formats than this core ({wrong}, its against the core\'s)' if wrong else ''
+
     def fitting(self, a, defaults):
         """The entries that fit the command line, as they come: up to the first that ends it."""
         for entry in self.order:
@@ -80,7 +108,9 @@ class Association:
 
     def call(self, name, a):
         """Calls one action package; what it gives back."""
-        if self.actions == HERE / 'actions': return importlib.import_module(f'actions.{module(name)}').do(a)
+        if self.actions == HERE / 'actions':
+            package_of(self.actions)
+            return importlib.import_module(f'actions.{module(name)}').do(a)
         spec = importlib.util.spec_from_file_location(f'actions.{module(name)}', self.actions / f'{module(name)}.py')    # another folder: the self-tests'
         package = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(package)
@@ -94,6 +124,25 @@ class Association:
 
 
 def module(name): return name.replace('-', '_')
+
+
+def package_of(folder):
+    """The actions package, from the driver's folder: a core snapshot has none of its own, and the packages import
+    each other as actions.NAME."""
+    found = sys.modules.get('actions')
+    if found is not None and [str(Path(p).resolve()) for p in getattr(found, '__path__', [])] == [str(Path(folder).resolve())]: return found
+    for name in [n for n in sys.modules if n == 'actions' or n.startswith('actions.')]: del sys.modules[name]
+    spec = importlib.util.spec_from_file_location('actions', Path(folder) / '__init__.py', submodule_search_locations=[str(folder)])
+    found = importlib.util.module_from_spec(spec)
+    sys.modules['actions'] = found
+    spec.loader.exec_module(found)
+    return found
+
+
+def versions(folder=None):
+    """{action: version} of the packages there are, for what a run writes down at its start."""
+    folder = Path(folder or HERE / 'actions')
+    return {p.stem.replace('_', '-'): hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in sorted(folder.glob('*.py')) if p.stem != '__init__'}
 
 
 def is_given(a, defaults, flag):
@@ -139,7 +188,7 @@ def explain(it, a, defaults):
 
 def check():
     """For --core-check: a snapshot with an association that is not in order can not run."""
-    from parts import flags
-    parser = flags.parser()
+    from driver.home import outside
+    parser = outside('gather_flags').parser()
     wrong = Association(FILE, flags=defaults_of(parser)).wrong
     if wrong: raise SystemExit('the association of flags and actions is not in order: ' + ' | '.join(wrong))

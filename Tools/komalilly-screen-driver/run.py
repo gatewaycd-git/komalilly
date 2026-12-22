@@ -2,11 +2,12 @@
 """Runs tests on Android devices, all at the same time: python run.py tests/*.yaml -d all. See README.md."""
 import sys
 
-from parts import association, flags
+from driver.home import outside
+from parts import association
 
 
 def main():
-    a, p = flags.gather()    # the flags: parts/flags.py
+    a, p = outside('gather_flags').gather()    # the flags: gather_flags.py, in the driver's folder, not in the core
     sys.stdout.reconfigure(encoding='utf8')
     association.run(a, p)    # what they do: association.yaml
 
