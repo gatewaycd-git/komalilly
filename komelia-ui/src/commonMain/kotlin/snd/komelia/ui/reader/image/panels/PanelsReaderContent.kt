@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.panels
 
+import snd.komelia.ui.reader.image.common.SwipeTurns
+import snd.komelia.ui.reader.image.common.LocalReaderKeys
 import snd.komelia.ui.reader.image.common.NextUpCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +33,7 @@ import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.PagedReadingDirection.RIGHT_TO_LEFT
 import snd.komelia.ui.reader.image.ScreenScaleState
+import snd.komelia.ui.reader.image.common.PageTurnSteps
 import snd.komelia.ui.reader.image.common.PagedReaderHelpDialog
 import snd.komelia.ui.reader.image.common.ReaderControlsOverlay
 import snd.komelia.ui.reader.image.common.ReaderImageContent
@@ -49,8 +52,10 @@ fun BoxScope.PanelsReaderContent(
     onShowSettingsMenuChange: (Boolean) -> Unit,
     screenScaleState: ScreenScaleState,
     panelsReaderState: PanelsReaderState,
-    volumeKeysNavigation: Boolean
+    volumeKeysNavigation: Boolean,
+    turns: PageTurnSteps? = null,
 ) {
+    val keys = LocalReaderKeys.current
     if (showHelpDialog) {
         PagedReaderHelpDialog(onDismissRequest = { onShowHelpDialogChange(false) })
     }
@@ -69,13 +74,22 @@ fun BoxScope.PanelsReaderContent(
         onNexPageClick = panelsReaderState::nextPanel,
         onPrevPageClick = panelsReaderState::previousPanel,
         contentAreaSize = currentContainerSize,
-        // swipe sideways to turn the page, unless the zoomed page can still pan that way
-        swipePaging = { fingerMovesLeft -> screenScaleState.canPanHorizontally(fingerMovesLeft) },
+        // the panels are on one page, so nothing comes in beside it
+        swipeTurns = SwipeTurns(
+            inView = listOf(
+                panelsReaderState.currentPageIndex.collectAsState().value,
+                panelsReaderState.transitionPage.collectAsState().value,
+            ),
+            scale = screenScaleState,
+            canTurn = panelsReaderState::canTurn,
+        ),
+        turns = turns,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
         modifier = Modifier.onKeyEvent { event ->
             pagedReaderOnKeyEvents(
                 event = event,
+                key = keys.keyOf(event),
                 readingDirection = readingDirection,
                 onReadingDirectionChange = panelsReaderState::onReadingDirectionChange,
                 onMoveToNextPage = { coroutineScope.launch { panelsReaderState.nextPanel() } },
@@ -159,6 +173,7 @@ private fun SinglePageLayout(page: PanelsReaderState.PanelsPage) {
 
 private fun pagedReaderOnKeyEvents(
     event: KeyEvent,
+    key: Key,
     readingDirection: PagedReadingDirection,
     onReadingDirectionChange: (PagedReadingDirection) -> Unit,
     onMoveToNextPage: () -> Unit,
@@ -179,7 +194,7 @@ private fun pagedReaderOnKeyEvents(
     }
 
     var consumed = true
-    when (event.key) {
+    when (key) {
         Key.DirectionLeft -> {
             previousPage()
             if (event.isAltPressed) consumed = false

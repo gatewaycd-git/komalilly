@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import snd.komelia.ui.LocalPlatform
+import snd.komelia.ui.platform.PlatformType.DESKTOP
+import snd.komelia.ui.reader.image.common.LocalReaderKeys
+import snd.komelia.ui.reader.image.common.PageTurning
+import snd.komelia.ui.reader.image.common.ReaderKeys
+import snd.komelia.ui.reader.image.common.rememberReaderHint
 import snd.komelia.ui.settings.offline.downloads.rememberMeteredNetworkCheck
 import snd.komelia.ui.reader.image.common.LocalReaderIsLocalCopy
 import snd.komelia.ui.reader.image.common.LocalReaderIsLocalLibrary
@@ -248,8 +254,17 @@ class ImageReaderScreen(
     @Composable
     fun ReaderScreenContent(vm: ReaderViewModel) {
         val navigator = LocalNavigator.currentOrThrow
+        // fork (23 Dec): keys and a mouse: only on a computer
+        val pageTurning = LocalViewModelFactory.current.pageTurning.takeIf { LocalPlatform.current == DESKTOP }
+        val gamerMode = pageTurning?.gamerMode?.collectAsState(false)?.value ?: false
 
+        CompositionLocalProvider(LocalReaderKeys provides ReaderKeys(gamerMode)) { Reader(vm, navigator, pageTurning) }
+    }
+
+    @Composable
+    private fun Reader(vm: ReaderViewModel, navigator: Navigator, pageTurning: PageTurning?) {
         ReaderContent(
+            hint = rememberReaderHint(pageTurning),
             commonReaderState = vm.readerState,
             pagedReaderState = vm.pagedReaderState,
             continuousReaderState = vm.continuousReaderState,

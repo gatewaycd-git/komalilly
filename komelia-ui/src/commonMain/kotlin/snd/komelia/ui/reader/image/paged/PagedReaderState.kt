@@ -18,6 +18,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -47,11 +49,13 @@ import snd.komelia.ui.reader.image.BookState
 import snd.komelia.ui.reader.image.PageMetadata
 import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.ScreenScaleState
+import snd.komelia.ui.reader.image.common.LOADING_PAGE_RATIO
 import snd.komelia.ui.reader.image.SpreadIndex
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
 import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
@@ -120,8 +124,7 @@ class PagedReaderState(
             .drop(1)
             .conflate()
             .onEach {
-                val currentPage = currentSpread.value.pages.first().metadata
-                loadPage(spreadIndexOf(currentPage))
+                loadShownAgain()
             }.launchIn(stateScope)
 
         screenScaleState.transformation.drop(1).conflate()
@@ -176,25 +179,9 @@ class PagedReaderState(
                 val imageHorizontalVisibleWidth =
                     (imageDisplaySize.width * zoomFactor - areaSize.width) / 2
 
-                val imageHorizontalDisplayOffset = when (pages.size) {
-                    1 -> offset.x
-                    2 -> {
-                        //TODO simplify
-                        when (readingDirection) {
-                            LEFT_TO_RIGHT -> {
-                                if (index == 0) offset.x - (imageDisplaySize.width / 2 * zoomFactor)
-                                else offset.x + (imageDisplaySize.width / 2 * zoomFactor)
-                            }
-
-                            RIGHT_TO_LEFT -> {
-                                if (index == 0) offset.x + (imageDisplaySize.width / 2 * zoomFactor)
-                                else offset.x - (imageDisplaySize.width / 2 * zoomFactor)
-                            }
-                        }
-                    }
-
-                    else -> throw IllegalStateException("can't display more than 2 images")   //TODO 3 or more images?
-                }
+                // fork (23 Dec): a page alone lies on one side too, it was taken to be in the middle
+                val side = sideOf(index, pages.map { it.metadata }, layout.value, readingDirection)
+                val imageHorizontalDisplayOffset = offset.x + side * (imageDisplaySize.width / 2 * zoomFactor)
 
                 val top =
                     ((((imageDisplaySize.height * zoomFactor - areaSize.height) / 2) - offset.y) / zoomFactor)
@@ -232,7 +219,7 @@ class PagedReaderState(
         // fork (12 Dec): only the book before or after this one changed (its file was replaced): this one stays put
         if (bookState.currentBookPages == shownPages && currentSpread.value.pages.isNotEmpty()) return
         shownPages = bookState.currentBookPages
-        val pageSpreads = buildSpreadMap(bookState.currentBookPages, layout.value)
+        val pageSpreads = pairPages(bookState.currentBookPages, layout.value, layoutOffset.value)
         this.pageSpreads.value = pageSpreads
 
         if (pageSpreads.isEmpty()) return
@@ -266,6 +253,9 @@ class PagedReaderState(
                 )
             }
 
+            // fork (23 Dec): a book of one page: back to it from "previous book"
+            currentTransitionPage is BookStart -> this.transitionPage.value = null
+
             currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> {
                 stateScope.launch {
                     currentSpread.value = PageSpread(emptyList())
@@ -294,6 +284,9 @@ class PagedReaderState(
                 )
             }
 
+            // fork (23 Dec): a book of one page: back to it from its end
+            currentTransitionPage is BookEnd -> this.transitionPage.value = null
+
             currentTransitionPage is BookStart && currentTransitionPage.previousBook != null -> {
                 stateScope.launch {
                     currentSpread.value = PageSpread(emptyList())
@@ -302,6 +295,121 @@ class PagedReaderState(
                 }
             }
         }
+    }
+
+    /** fork (23 Dec): what the reader's window shows, and how: pages, or the card before or after a book. */
+    data class InView(
+        val spread: PageSpread,
+        val card: TransitionPage?,
+        val at: ScreenScaleState.Transformation,
+        /** Of the window's width; a card counts as all of it. */
+        val width: Float,
+        /** Of two pages the one that is in view now as well: how wide it is. */
+        val staying: Float = 0f,
+    ) {
+        /** The same for as long as it is the same pages, moved, zoomed or still being loaded. */
+        val key: Any get() = card ?: spread.pages.map { it.metadata }
+    }
+
+    fun inView() = InView(
+        spread = currentSpread.value,
+        card = transitionPage.value,
+        at = screenScaleState.transformation.value,
+        width = screenScaleState.widthInView(),
+    )
+
+    /** fork (23 Dec): whether there is something [nextPage] (or [previousPage]) goes to. */
+    fun canTurn(forward: Boolean): Boolean = when (val card = transitionPage.value) {
+        null -> true
+        is BookEnd -> !forward || card.nextBook != null
+        is BookStart -> forward || card.previousBook != null
+    }
+
+    /**
+     * fork (23 Dec): what [nextPage] (or [previousPage]) would show, for the swipe that pulls it in: as it is so far, a
+     * page not loaded yet says so. Null: that isn't known, it is in another book.
+     */
+    suspend fun beside(forward: Boolean): InView? {
+        val here = inView()
+        val pages = pagedOnByOne(forward)?.run { spreads[index] }
+            ?: pageSpreads.value.getOrNull(currentSpreadIndex.value + if (forward) 1 else -1)
+        return when {
+            here.card is BookEnd && !forward || here.card is BookStart && forward -> here.copy(card = null)
+            here.card != null -> null
+            pages != null -> besidePages(pages, here)
+            else -> readerState.booksState.value?.let { books ->
+                val card =
+                    if (forward) BookEnd(books.currentBook, books.nextBook)
+                    else BookStart(books.currentBook, books.previousBook)
+                here.copy(card = card)
+            }
+        }
+    }
+
+    private suspend fun besidePages(metadata: List<PageMetadata>, here: InView): InView {
+        val pages = soFar(metadata)
+        val inViewNow = here.spread.pages.map { it.metadata }
+        val staying = pages.singleOrNull { it.metadata in inViewNow }
+        val isAlone = pages.size == 1 && sideOf(0, metadata, layout.value, readingDirection.value) != 0
+        // from the cover to page 2, or back: what stays is the empty page between them, the cover's inside
+        val isOpening = isAlone && inViewNow.size == 1 && (metadata + inViewNow).run {
+            any { it.isAfterCover(layout.value) } && any { it.pageNumber == 1 && !it.isLandscape() }
+        }
+        fun stayingWidth(width: Float, page: Float?) =
+            if (isOpening) min(width, here.width) / 2 else page ?: 0f
+        // not loaded: it is shown with the zoom of the page before it, until it is (see [loadSpread])
+        if (pages.any { it.imageResult == null }) {
+            val widths = pages.associateWith { widthOf(it, metadata) * here.at.scale }
+            val width = widths.values.sum() * if (isAlone) 2 else 1
+            return InView(PageSpread(pages), null, here.at, width, stayingWidth(width, widths[staying]))
+        }
+        val loaded = completeLoadJob(pages)
+        val at = loaded.scale.transformation.value
+        val width = loaded.scale.widthInView()
+        val stays = stayingWidth(width, staying?.let { widthOf(it, metadata) * at.scale })
+        return InView(loaded.spread, null, at, width, stays)
+    }
+
+    /** The pages as they are now: one not loaded yet has no picture. */
+    private suspend fun soFar(pages: List<PageMetadata>): List<Page> = pages.map { page ->
+        val fetch = imageCache.get(page.toPageId())
+        if (fetch != null && fetch.isCompleted && !fetch.isCancelled) fetch.await() else Page(page, null)
+    }
+
+    /** How wide a page is drawn, one of [shown], before the zoom. */
+    private suspend fun widthOf(page: Page, shown: List<PageMetadata>): Float {
+        val area = screenScaleState.areaSize.value
+        val most = getMaxPageSize(shown, area)
+        val image = (page.imageResult as? ReaderImageResult.Success)?.image
+        val size = image?.calculateSizeForArea(most, readerState.imageStretchToFit.value)
+        return size?.width?.toFloat() ?: (area.height * LOADING_PAGE_RATIO).coerceAtMost(most.width.toFloat())
+    }
+
+    /** With two pages side by side: the book paired anew, one page on (or back). Null: one page, or no more. */
+    private fun pagedOnByOne(forward: Boolean): PagedOn? {
+        if (layout.value == SINGLE_PAGE || transitionPage.value != null) return null
+        return onByOne(pageSpreads.value, currentSpreadIndex.value, forward, layout.value == DOUBLE_PAGES)
+    }
+
+    /**
+     * fork (23 Dec, the owner: "the pages move one at a time so that splash pages don't get missed"): what a swipe
+     * does. Of two pages side by side one stays, so a picture over two pages comes together at some point however they
+     * are paired. A tap or a key goes on by both, from there.
+     */
+    fun onSwipe(forward: Boolean) {
+        val next = pagedOnByOne(forward)
+        if (next == null) {
+            if (forward) nextPage() else previousPage()
+            return
+        }
+        pageChangeFlow.tryEmit(Unit)
+        // before the pages are paired anew: what is still being shown goes by the old numbers
+        pageLoadScope.coroutineContext.cancelChildren()
+        pageSpreads.value = next.spreads
+        currentSpreadIndex.value = next.index
+        val pageNumber = next.spreads[next.index].last().pageNumber
+        stateScope.launch { readerState.onProgressChange(pageNumber) }
+        loadPage(next.index)
     }
 
     fun onPageChange(page: Int) {
@@ -372,7 +480,11 @@ class PagedReaderState(
         if (currentSpreadJob.isActive) {
             delay(10)
             if (currentSpreadJob.isActive) {
-                currentSpread.value = PageSpread(currentSpreadMetadata.map { Page(it, null) })
+                // fork (23 Dec): of two pages the one that is there already stays, it isn't "Downloading" again
+                val pagesSoFar = soFar(currentSpreadMetadata)
+                // another page was turned to meanwhile
+                currentCoroutineContext().ensureActive()
+                currentSpread.value = PageSpread(pagesSoFar)
                 currentSpreadIndex.value = loadSpreadIndex
                 transitionPage.value = null
             }
@@ -465,81 +577,24 @@ class PagedReaderState(
         }
     }
 
+    // fork (23 Dec): a page alone has half of the width too, as it has with one beside it: both can be on the screen at
+    // once while it is swiped over, and there is one picture for them
     private fun getMaxPageSize(pages: List<PageMetadata>, containerSize: IntSize): IntSize {
+        val hasOtherSide = pages.size == 1 && sideOf(0, pages, layout.value, readingDirection.value) != 0
         return IntSize(
-            width = containerSize.width / pages.size,
+            width = containerSize.width / if (hasOtherSide) 2 else pages.size,
             height = containerSize.height
         )
     }
 
-    private fun buildSpreadMap(pages: List<PageMetadata>, layout: PageDisplayLayout): List<List<PageMetadata>> {
-        return when (layout) {
-            SINGLE_PAGE -> pages.map { listOf(it) }
-            DOUBLE_PAGES -> buildSpreadMapForDoublePages(
-                pages = pages,
-                withCover = true,
-                offset = layoutOffset.value
-            )
-
-            DOUBLE_PAGES_NO_COVER -> buildSpreadMapForDoublePages(
-                pages = pages,
-                withCover = false,
-                offset = layoutOffset.value
-            )
-        }
-    }
-
-    data class DoublePageSegment(
-        val singlePages: List<PageMetadata>,
-        val landscapePage: PageMetadata?
-    )
-
-    private fun buildSpreadMapForDoublePages(
-        pages: List<PageMetadata>,
-        withCover: Boolean,
-        offset: Boolean
-    ): List<List<PageMetadata>> {
-        val segments = constructDoublePageSegments(pages, withCover)
-
-        val processedSpreads = mutableListOf<List<PageMetadata>>()
-        for (segment in segments) {
-            val segmentPages = segment.singlePages
-
-            if (offset) {
-                segmentPages.firstOrNull()?.let { processedSpreads.add(listOf(it)) }
-                processedSpreads.addAll(segmentPages.drop(1).chunked(2))
-            } else processedSpreads.addAll(segmentPages.chunked(2))
-
-            segment.landscapePage?.let { processedSpreads.add(listOf(it)) }
-
-        }
-
-        return processedSpreads
-    }
-
-    private fun constructDoublePageSegments(
-        pages: List<PageMetadata>,
-        withCover: Boolean,
-    ): List<DoublePageSegment> {
-        val independentSegments = mutableListOf<DoublePageSegment>()
-
-        val pagesToProcess = if (withCover) {
-            independentSegments.add(DoublePageSegment(listOf(pages.first()), null))
-            pages.drop(1)
-        } else pages
-
-        var segmentPages: MutableList<PageMetadata> = mutableListOf()
-        for (page in pagesToProcess) {
-            if (page.isLandscape()) {
-                independentSegments.add(DoublePageSegment(segmentPages, page))
-                segmentPages = mutableListOf()
-            } else {
-                segmentPages.add(page)
-            }
-        }
-        if (segmentPages.isNotEmpty()) independentSegments.add(DoublePageSegment(segmentPages, null))
-
-        return independentSegments
+    /**
+     * fork (23 Dec): the pages shown now, again, after the layout, the scale or the window's size changed. Between two
+     * books there are none, and the next book comes with the new values anyway: this used to end in an error.
+     */
+    private fun loadShownAgain() {
+        val shown = currentSpread.value.pages.firstOrNull()?.metadata ?: return
+        val index = spreadIndexOf(shown)
+        if (index >= 0) loadPage(index)
     }
 
     private fun spreadIndexOf(page: PageMetadata): SpreadIndex {
@@ -559,10 +614,9 @@ class PagedReaderState(
         stateScope.launch { settingsRepository.putPagedReaderDisplayLayout(layout) }
 
         val pages = readerState.booksState.value?.currentBookPages ?: return
-        pageSpreads.value = buildSpreadMap(pages, layout)
+        pageSpreads.value = pairPages(pages, layout, layoutOffset.value)
 
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        loadShownAgain()
     }
 
     fun onLayoutCycle() {
@@ -577,16 +631,14 @@ class PagedReaderState(
         this.layoutOffset.value = offset
 
         val pages = readerState.booksState.value?.currentBookPages ?: return
-        pageSpreads.value = buildSpreadMap(pages, currentLayout)
+        pageSpreads.value = pairPages(pages, currentLayout, offset)
 
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        loadShownAgain()
     }
 
     fun onScaleTypeChange(scale: LayoutScaleType) {
         this.scaleType.value = scale
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        loadShownAgain()
         stateScope.launch { settingsRepository.putPagedReaderScaleType(scale) }
     }
 

@@ -42,6 +42,9 @@ val LocalReaderIsLocalLibrary = compositionLocalOf { false }
 /** fork (19 Dec): the library of the book being read, to find its folder's mark beside the bud. */
 val LocalReaderLibraryId = compositionLocalOf<String?> { null }
 
+/** Width to height of the sheet shown while a page is loaded. */
+internal const val LOADING_PAGE_RATIO = 0.7f
+
 @Composable
 fun ReaderImageContent(imageResult: ReaderImageResult?) {
     when (imageResult) {
@@ -49,7 +52,7 @@ fun ReaderImageContent(imageResult: ReaderImageResult?) {
         is ReaderImageResult.Error -> PageErrorCard(imageResult.throwable)
 
         null -> Box(
-            modifier = Modifier.fillMaxHeight().aspectRatio(0.7f).background(Color.White),
+            modifier = Modifier.fillMaxHeight().aspectRatio(LOADING_PAGE_RATIO).background(Color.White),
             contentAlignment = Alignment.Center,
             content = {
                 // fork: the tablet and "Loading" for a downloaded copy, the cloud and "Downloading" when streaming

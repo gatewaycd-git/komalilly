@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.continuous
 
+import snd.komelia.ui.reader.image.common.LocalReaderKeys
 import snd.komelia.ui.reader.image.common.LocalReaderPageRetry
 import androidx.compose.runtime.CompositionLocalProvider
 import kotlinx.coroutines.flow.first
@@ -69,6 +70,7 @@ import snd.komelia.settings.model.ContinuousReadingDirection.TOP_TO_BOTTOM
 import snd.komelia.ui.reader.image.PageMetadata
 import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komelia.ui.reader.image.common.ContinuousReaderHelpDialog
+import snd.komelia.ui.reader.image.common.PageTurnSteps
 import snd.komelia.ui.reader.image.common.ReaderControlsOverlay
 import snd.komelia.ui.reader.image.common.ReaderImageContent
 import snd.komelia.ui.reader.image.common.ScalableContainer
@@ -82,8 +84,10 @@ fun BoxScope.ContinuousReaderContent(
     onShowSettingsMenuChange: (Boolean) -> Unit,
     screenScaleState: ScreenScaleState,
     continuousReaderState: ContinuousReaderState,
-    volumeKeysNavigation: Boolean
+    volumeKeysNavigation: Boolean,
+    turns: PageTurnSteps? = null,
 ) {
+    val keys = LocalReaderKeys.current
     val coroutineScope = rememberCoroutineScope()
     val readingDirection = continuousReaderState.readingDirection.collectAsState().value
 
@@ -122,12 +126,15 @@ fun BoxScope.ContinuousReaderContent(
         contentAreaSize = areaSize,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
+        // read from top to bottom, going up with the finger is reading on
+        movesUpwards = { readingDirection == TOP_TO_BOTTOM || screenScaleState.canPanVertically(fingerMovesUp = true) },
+        turns = turns,
         modifier = Modifier.onKeyEvent { event ->
             var consumed = true
 
             when (event.type) {
                 KeyDown -> {
-                    consumed = when (event.key) {
+                    consumed = when (keys.keyOf(event)) {
                         Key.DirectionLeft -> keysState.onLeftKeyDown()
                         Key.DirectionRight -> keysState.onRightKeyDown()
                         Key.DirectionDown -> keysState.onDownKeyDown()
@@ -139,7 +146,7 @@ fun BoxScope.ContinuousReaderContent(
                 }
 
                 KeyUp -> {
-                    consumed = when (event.key) {
+                    consumed = when (keys.keyOf(event)) {
                         Key.MoveHome -> keysState.onScrollToFirstPage()
                         Key.MoveEnd -> keysState.onScrollToLastPage()
                         Key.V -> keysState.onReadingDirectionChange(TOP_TO_BOTTOM)

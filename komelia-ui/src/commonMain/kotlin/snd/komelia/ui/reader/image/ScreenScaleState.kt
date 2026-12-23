@@ -48,6 +48,9 @@ class ScreenScaleState {
     // fork (upstream #178): one finger followed, no fling after a pinch (see GestureVelocity)
     private val gestureVelocity = GestureVelocity()
 
+    @Volatile
+    private var isPageSwiped = false
+
     val scrollOrientation = MutableStateFlow<Orientation?>(null)
     val scrollReversed = MutableStateFlow(false)
     private val scrollState = MutableStateFlow<ScrollableState?>(null)
@@ -196,6 +199,13 @@ class ScreenScaleState {
     /** Whether a drag with the finger moving left (or right) would still pan the page rather than hit its edge. */
     fun canPanHorizontally(fingerMovesLeft: Boolean): Boolean = if (fingerMovesLeft) canPanLeft() else canPanRight()
 
+    /** fork (23 Dec): how much of the window's width the page takes. */
+    fun widthInView(): Float =
+        (targetSize.value.width * transformation.value.scale).coerceAtMost(areaSize.value.width.toFloat())
+
+    /** fork (23 Dec): the same up and down. */
+    fun canPanVertically(fingerMovesUp: Boolean): Boolean = if (fingerMovesUp) canPanUp() else canPanDown()
+
     private fun canPanUp(): Boolean {
         return currentOffset.y > offsetYLimits.value.start
     }
@@ -227,12 +237,27 @@ class ScreenScaleState {
     }
 
     fun addPan(changes: List<PointerInputChange>, pan: Offset) {
+        if (isPageSwiped) return
         gestureVelocity.track(changes)
         addPan(pan)
     }
 
     /** fork: a finger went down: a new gesture, measured afresh. */
-    fun onGestureStart() = gestureVelocity.start()
+    fun onGestureStart() {
+        isPageSwiped = false
+        gestureVelocity.start()
+    }
+
+    /** fork (23 Dec): this gesture turns the page: the finger moves the whole page, not the part of it that shows. */
+    fun onPageSwipe() {
+        isPageSwiped = true
+        gestureVelocity.zoomed()
+    }
+
+    /** fork (23 Dec): a second finger joined: a pinch, and it moves the page as ever. */
+    fun onPageSwipeOver() {
+        isPageSwiped = false
+    }
 
     /** fork: a pinch zoom: this gesture ends without a fling. */
     fun onPinchZoom() = gestureVelocity.zoomed()

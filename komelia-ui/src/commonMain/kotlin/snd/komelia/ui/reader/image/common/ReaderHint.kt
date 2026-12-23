@@ -1,0 +1,214 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.reader.image.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_click_left
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_click_middle
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_click_right
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_controls
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_double_click
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_or_press
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_start
+import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ui.common.components.Button
+
+private val behindTheHint = Color(0xD6090E0B)
+
+/** fork (the user, 23 Dec): the explanation over the first book ever read on this computer. */
+@Stable
+class ReaderHint {
+    var isShown by mutableStateOf(false)
+        private set
+    private var closedWith: Key? = null
+
+    fun show() {
+        isShown = true
+    }
+
+    fun close() {
+        isShown = false
+    }
+
+    /**
+     * A key closes it, and does nothing else, neither when it is let go. The key that opened the book may only come up
+     * now: that one doesn't count. Whether the key was meant for the hint.
+     */
+    fun onKey(event: KeyEvent): Boolean {
+        val isDown = event.type == KeyEventType.KeyDown
+        return when {
+            isShown && isDown && event.key !in leftAlone -> {
+                close()
+                closedWith = event.key
+                true
+            }
+
+            // with F11 the window fills the screen, with Alt and Tab another program comes
+            isShown -> event.key !in leftAlone
+            event.key == closedWith -> {
+                if (!isDown) closedWith = null
+                true
+            }
+
+            else -> false
+        }
+    }
+
+    private companion object {
+        val leftAlone = setOf(
+            Key.AltLeft, Key.AltRight, Key.CtrlLeft, Key.CtrlRight, Key.MetaLeft, Key.MetaRight,
+            Key.ShiftLeft, Key.ShiftRight, Key.F11, Key.PrintScreen,
+        )
+    }
+}
+
+/** The hint, shown when it is due ([pageTurning] null: never, not a computer). */
+@Composable
+internal fun rememberReaderHint(pageTurning: PageTurning?): ReaderHint {
+    val hint = remember { ReaderHint() }
+    LaunchedEffect(pageTurning) { if (pageTurning?.isToBeExplained() == true) hint.show() }
+    return hint
+}
+
+/** How pages turn and where the controls are, each over the part of the page it is about. */
+@Composable
+internal fun ReaderHintOverlay(hint: ReaderHint, way: ReadingWay) {
+    if (!hint.isShown) return
+    val keys = LocalReaderKeys.current
+    val byDoubleClick = LocalReaderGestures.current.controlsByDoubleTap
+    val (left, right) = when (way.direction) {
+        LayoutDirection.Ltr -> way.words.back to way.words.on
+        LayoutDirection.Rtl -> way.words.on to way.words.back
+    }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(behindTheHint)
+            .pointerInput(hint) { detectTapGestures { hint.close() } }
+    ) {
+        val isSmall = maxHeight < 480.dp || maxWidth < 640.dp
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize().padding(vertical = if (isSmall) 12.dp else 26.dp),
+        ) {
+            // left is left, whatever way the app's language is read
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(Modifier.weight(1f)) {
+                    HintPart(
+                        Icons.Rounded.ChevronLeft, stringResource(left),
+                        stringResource(Res.string.reader_hint_click_left), keys.left, isSmall, Modifier.weight(1f),
+                    )
+                    HintPart(
+                        Icons.Rounded.Tune, stringResource(Res.string.reader_hint_controls),
+                        stringResource(
+                            if (byDoubleClick) Res.string.reader_hint_double_click
+                            else Res.string.reader_hint_click_middle
+                        ),
+                        keys.controls, isSmall, Modifier.weight(1f),
+                    )
+                    HintPart(
+                        Icons.Rounded.ChevronRight, stringResource(right),
+                        stringResource(Res.string.reader_hint_click_right), keys.right, isSmall, Modifier.weight(1f),
+                    )
+                }
+            }
+            Button(onClick = hint::close) { Text(stringResource(Res.string.reader_hint_start)) }
+        }
+    }
+}
+
+@Composable
+private fun HintPart(
+    icon: ImageVector,
+    title: String,
+    click: String,
+    key: String,
+    isSmall: Boolean,
+    modifier: Modifier,
+) {
+    val typography = MaterialTheme.typography
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (isSmall) 8.dp else 14.dp, Alignment.CenterVertically),
+        modifier = modifier.fillMaxHeight().padding(horizontal = 12.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(if (isSmall) 44.dp else 72.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape),
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(if (isSmall) 26.dp else 40.dp),
+            )
+        }
+        Text(
+            title,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            style = if (isSmall) typography.titleMedium else typography.headlineSmall,
+        )
+        Text(
+            click,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            style = typography.bodyMedium,
+            modifier = Modifier.widthIn(max = 240.dp),
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                stringResource(Res.string.reader_hint_or_press),
+                color = Color.White,
+                style = typography.bodyMedium,
+            )
+            KeyCap(key)
+        }
+    }
+}

@@ -61,9 +61,20 @@ class SettingsRepositoryWrapper(
                 libraryButtonHomeOnly = true,
                 addLocalLibraryInMenu = false,
                 showSearchTab = false,
+                gamerMode = false,
             )
         }
     }
+
+    override fun getGamerMode(): Flow<Boolean> = wrapper.state.map { it.gamerMode }.distinctUntilChanged()
+
+    override suspend fun putGamerMode(enabled: Boolean) = wrapper.transform { it.copy(gamerMode = enabled) }
+
+    override fun getPageTurnHintShown(): Flow<Boolean> =
+        wrapper.state.map { it.pageTurnHintShown }.distinctUntilChanged()
+
+    override suspend fun putPageTurnHintShown(shown: Boolean) =
+        wrapper.transform { it.copy(pageTurnHintShown = shown) }
 
     override suspend fun putKeepCoverCount(keep: Boolean) {
         wrapper.transform { it.copy(keepCoverCount = keep) }
@@ -344,6 +355,8 @@ class SettingsRepositoryWrapper(
                 allowPlainHttp = it.allowPlainHttp,
                 hiddenLibraries = it.hiddenLibraries,
                 lastOpenedBookId = it.lastOpenedBookId,
+                // explained once is enough
+                pageTurnHintShown = it.pageTurnHintShown,
                 updateLastCheckedTimestamp = it.updateLastCheckedTimestamp,
                 updateLastCheckedReleaseVersion = it.updateLastCheckedReleaseVersion,
                 updateDismissedVersion = it.updateDismissedVersion,

@@ -80,11 +80,12 @@ private fun PagedDialogContent(
     elementsModifier: Modifier = Modifier,
 ) {
     val platform = LocalPlatform.current
+    val keys = LocalReaderKeys.current
     KeyDescriptionColumn(
         "Reader Navigation",
         mapOf(
-            listOf("←") to "Previous page",
-            listOf("→") to "Next page",
+            listOf(keys.left) to "Previous page",
+            listOf(keys.right) to "Next page",
             listOf("Home") to "First page",
             listOf("End") to "Last page",
             if (platform == PlatformType.WEB_KOMF) {
@@ -102,7 +103,7 @@ private fun PagedDialogContent(
             listOf("L") to "Left to right",
             listOf("R") to "Right to left",
             listOf("C") to "Cycle scale",
-            listOf("D") to "Cycle page layout",
+            listOf(keys.pageLayout) to "Cycle page layout",
             listOf("O") to "Toggle double page offset",
             listOf("U") to "Toggle image stretch to fit",
             listOf("Alt", "C") to "Disable color correction",
@@ -114,7 +115,7 @@ private fun PagedDialogContent(
     KeyDescriptionColumn(
         "Menus",
         mapOf(
-            listOf("M") to "Show/hide menu",
+            listOf(keys.controls) to "Show/hide menu",
             listOf("H") to "Show/hide help",
             listOf("ALT", "←") to "Return to series screen"
         ),
@@ -128,15 +129,18 @@ private fun ContinuousDialogContent(
     elementsModifier: Modifier = Modifier,
 ) {
     val platform = LocalPlatform.current
+    val keys = LocalReaderKeys.current
     val scrollDirection = when (orientation) {
         Vertical -> mapOf(
             listOf("↑") to "Scroll up",
             listOf("↓") to "Scroll down",
+            listOf(keys.left) to "Back by a screen",
+            listOf(keys.right) to "On by a screen",
         )
 
         Horizontal -> mapOf(
-            listOf("←") to "Scroll left",
-            listOf("→") to "Scroll right",
+            listOf(keys.left) to "Scroll left",
+            listOf(keys.right) to "Scroll right",
         )
     }
     KeyDescriptionColumn(
@@ -169,7 +173,7 @@ private fun ContinuousDialogContent(
     KeyDescriptionColumn(
         "Menus",
         mapOf(
-            listOf("M") to "Show/hide menu",
+            listOf(keys.controls) to "Show/hide menu",
             listOf("H") to "Show/hide help",
             listOf("ALT", "←") to "Return to series screen"
         ),

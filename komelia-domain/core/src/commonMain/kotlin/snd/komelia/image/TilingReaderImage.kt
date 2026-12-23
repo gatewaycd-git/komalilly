@@ -89,6 +89,10 @@ abstract class TilingReaderImage(
     @Volatile
     protected var lastUsedScaleFactor: Double? = null
 
+    // fork (23 Dec): the room the picture was last made for
+    @Volatile
+    private var lastDisplayArea: IntSize? = null
+
     data class UpdateRequest(
         val visibleDisplaySize: IntRect,
         val zoomFactor: Float,
@@ -307,12 +311,14 @@ abstract class TilingReaderImage(
         displayScaleFactor: Double,
         displayArea: IntSize
     ) {
-        if (lastUsedScaleFactor == scaleFactor) {
+        // fork (23 Dec): as large, but in other room, it is another picture: it was drawn too big or too small there
+        if (lastUsedScaleFactor == scaleFactor && lastDisplayArea == displayArea) {
             error.value?.let { throw (it) }
             return
         }
 
         lastUsedScaleFactor = scaleFactor
+        lastDisplayArea = displayArea
         val dstWidth = (image.width * scaleFactor).roundToInt()
         val dstHeight = (image.pageHeight * scaleFactor).roundToInt()
 
@@ -417,6 +423,7 @@ abstract class TilingReaderImage(
             }
         }
         lastUsedScaleFactor = scaleFactor
+        lastDisplayArea = displayArea
     }
 
     /** The image cut into squares of [tileSize] pixels, row by row (the last row and column may be smaller). */

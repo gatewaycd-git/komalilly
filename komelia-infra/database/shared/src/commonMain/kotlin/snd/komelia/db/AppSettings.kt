@@ -61,6 +61,10 @@ data class AppSettings(
     val keepCoverCount: Boolean = false,
     /** fork: "Enable experimental features" (V50): the experimental switches are shown; off turns them all off. */
     val experimentalFeatures: Boolean = false,
+    /** fork: Experimental "Gamer Mode" (V54): A, D and the spacebar in the comic reader on a computer. */
+    val gamerMode: Boolean = false,
+    /** fork: the reader on a computer explained how pages turn (V54); it does so once. */
+    val pageTurnHintShown: Boolean = false,
     /** fork: the library menu has boxes to show several libraries at once (V51). */
     val chooseSeveralLibraries: Boolean = true,
     /** fork: the desktop sidebar is shown, and the servers and folders folded in it (V52). */

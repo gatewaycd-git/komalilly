@@ -109,6 +109,8 @@ class SettingsNavigationViewModel(
     val experimentalFeatures = settingsRepository.getExperimentalFeatures().stateIn(screenModelScope, Eagerly, false)
     fun setExperimentalFeatures(enabled: Boolean) =
         screenModelScope.launch { settingsRepository.putExperimentalFeatures(enabled) }
+    val gamerMode = settingsRepository.getGamerMode().stateIn(screenModelScope, Eagerly, false)
+    fun setGamerMode(enabled: Boolean) = screenModelScope.launch { settingsRepository.putGamerMode(enabled) }
 
     fun setLayout(layout: SettingsLayout) = screenModelScope.launch { settingsRepository.putSettingsLayout(layout) }
 

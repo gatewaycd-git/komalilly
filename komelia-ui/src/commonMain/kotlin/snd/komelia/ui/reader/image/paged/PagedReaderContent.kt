@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.paged
 
+import androidx.compose.foundation.layout.Box
+import snd.komelia.ui.reader.image.common.SwipeTurns
+import snd.komelia.ui.reader.image.common.SwipedPages
+import snd.komelia.ui.reader.image.common.SwipedView
+import androidx.compose.ui.graphics.graphicsLayer
+import snd.komelia.settings.model.PageDisplayLayout
+import snd.komelia.ui.reader.image.common.LocalReaderKeys
 import snd.komelia.ui.reader.image.common.NextUpCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -33,6 +40,7 @@ import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.PagedReadingDirection.RIGHT_TO_LEFT
 import snd.komelia.ui.reader.image.ScreenScaleState
+import snd.komelia.ui.reader.image.common.PageTurnSteps
 import snd.komelia.ui.reader.image.common.PagedReaderHelpDialog
 import snd.komelia.ui.reader.image.common.ReaderControlsOverlay
 import snd.komelia.ui.reader.image.common.ReaderImageContent
@@ -52,8 +60,10 @@ fun BoxScope.PagedReaderContent(
     onShowSettingsMenuChange: (Boolean) -> Unit,
     screenScaleState: ScreenScaleState,
     pagedReaderState: PagedReaderState,
-    volumeKeysNavigation: Boolean
+    volumeKeysNavigation: Boolean,
+    turns: PageTurnSteps? = null,
 ) {
+    val keys = LocalReaderKeys.current
     if (showHelpDialog) {
         PagedReaderHelpDialog(onDismissRequest = { onShowHelpDialogChange(false) })
     }
@@ -64,10 +74,25 @@ fun BoxScope.PagedReaderContent(
         RIGHT_TO_LEFT -> LayoutDirection.Rtl
     }
     val pages = pagedReaderState.currentSpread.collectAsState().value.pages
+    val transitionPage = pagedReaderState.transitionPage.collectAsState().value
     val layout = pagedReaderState.layout.collectAsState().value
     val layoutOffset = pagedReaderState.layoutOffset.collectAsState().value
 
     val currentContainerSize = screenScaleState.areaSize.collectAsState().value
+
+    // fork (23 Dec): the page a swipe pulls in, or the one it takes out
+    val picture: (PagedReaderState.InView) -> SwipedView = {
+        SwipedView(if (it.card == null) it.width else currentContainerSize.width.toFloat(), it.staying) {
+            Box(
+                Modifier.graphicsLayer {
+                    scaleX = it.at.scale
+                    scaleY = it.at.scale
+                    translationX = it.at.offset.x
+                    translationY = it.at.offset.y
+                }
+            ) { PagesOrCard(it.spread.pages, it.card, layout, readingDirection, onContinue = {}) }
+        }
+    }
 
     val coroutineScope = rememberCoroutineScope()
     ReaderControlsOverlay(
@@ -75,13 +100,24 @@ fun BoxScope.PagedReaderContent(
         onNexPageClick = pagedReaderState::nextPage,
         onPrevPageClick = pagedReaderState::previousPage,
         contentAreaSize = currentContainerSize,
-        // swipe sideways to turn the page, unless the zoomed page can still pan that way
-        swipePaging = { fingerMovesLeft -> screenScaleState.canPanHorizontally(fingerMovesLeft) },
+        swipeTurns = SwipeTurns(
+            inView = transitionPage ?: pages.map { it.metadata },
+            scale = screenScaleState,
+            canTurn = pagedReaderState::canTurn,
+            pages = SwipedPages(
+                here = { picture(pagedReaderState.inView()) },
+                beside = { forward -> pagedReaderState.beside(forward)?.let(picture) },
+            ),
+            onTurn = pagedReaderState::onSwipe,
+        ),
+        movesUpwards = { screenScaleState.canPanVertically(fingerMovesUp = true) },
+        turns = turns,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
         modifier = Modifier.onKeyEvent { event ->
             pagedReaderOnKeyEvents(
                 event = event,
+                key = keys.keyOf(event),
                 readingDirection = readingDirection,
                 layoutOffset = layoutOffset,
                 onReadingDirectionChange = pagedReaderState::onReadingDirectionChange,
@@ -99,17 +135,24 @@ fun BoxScope.PagedReaderContent(
         ScalableContainer(scaleState = screenScaleState) {
             // fork: Try again on a failed page
             CompositionLocalProvider(LocalReaderPageRetry provides pagedReaderState::retryCurrentSpread) {
-                val transitionPage = pagedReaderState.transitionPage.collectAsState().value
-                if (transitionPage != null) {
-                    TransitionPage(transitionPage, onContinue = pagedReaderState::nextPage)
-                } else {
-                    when (layout) {
-                        SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
-                        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, readingDirection)
-                    }
-                }
+                PagesOrCard(pages, transitionPage, layout, readingDirection, onContinue = pagedReaderState::nextPage)
             }
         }
+    }
+}
+
+@Composable
+private fun PagesOrCard(
+    pages: List<Page>,
+    card: TransitionPage?,
+    layout: PageDisplayLayout,
+    readingDirection: PagedReadingDirection,
+    onContinue: () -> Unit,
+) {
+    if (card != null) TransitionPage(card, onContinue)
+    else when (layout) {
+        SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
+        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, layout, readingDirection)
     }
 }
 
@@ -170,6 +213,7 @@ private fun SinglePageLayout(page: Page) {
 @Composable
 private fun DoublePageLayout(
     pages: List<Page>,
+    layout: PageDisplayLayout,
     readingDirection: PagedReadingDirection,
 ) {
     Layout(content = {
@@ -192,15 +236,11 @@ private fun DoublePageLayout(
                     RIGHT_TO_LEFT -> it.reversed()
                 }
             }
-        val startPadding: Int
-        if (measured.size == 1 && !pages.first().metadata.isLandscape()) {
-            startPadding = when (readingDirection) {
-                LEFT_TO_RIGHT -> (constraints.maxWidth - (measured.first().width * 2)) / 2
-                RIGHT_TO_LEFT -> ((constraints.maxWidth - (measured.first().width * 2)) / 2) + measured.first().width
-            }
-        } else {
-            val totalWidth = measured.fold(0) { acc, placeable -> acc + placeable.width }
-            startPadding = (constraints.maxWidth - totalWidth) / 2
+        val totalWidth = measured.fold(0) { acc, placeable -> acc + placeable.width }
+        var startPadding = (constraints.maxWidth - totalWidth) / 2
+        if (pages.size == 1) { // alone, it leaves the other side empty
+            val side = sideOf(0, pages.map { it.metadata }, layout, readingDirection)
+            startPadding += side * totalWidth / 2
         }
 
         var widthTaken = startPadding
@@ -216,6 +256,7 @@ private fun DoublePageLayout(
 
 private fun pagedReaderOnKeyEvents(
     event: KeyEvent,
+    key: Key,
     readingDirection: PagedReadingDirection,
     layoutOffset: Boolean,
     onReadingDirectionChange: (PagedReadingDirection) -> Unit,
@@ -242,7 +283,7 @@ private fun pagedReaderOnKeyEvents(
     }
 
     var consumed = true
-    when (event.key) {
+    when (key) {
         Key.DirectionLeft -> {
             previousPage()
             if (event.isAltPressed) consumed = false

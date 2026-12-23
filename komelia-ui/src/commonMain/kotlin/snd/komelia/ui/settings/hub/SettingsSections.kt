@@ -15,6 +15,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_l
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_hide_local_edit_tools
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.faults_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.faults_row_desc
@@ -621,6 +623,16 @@ private fun ExperimentalFeatures(vm: SettingsNavigationViewModel, keepNext: Keep
             vm.showSearchTab.collectAsState().value,
             { vm.setShowSearchTab(it) },
         )
+        // fork (the user, 23 Dec): keys, so only on a computer
+        if (LocalPlatform.current == PlatformType.DESKTOP) {
+            RowDivider()
+            HubSwitchRow(
+                stringResource(Res.string.experimental_gamer_mode),
+                stringResource(Res.string.experimental_gamer_mode_desc),
+                vm.gamerMode.collectAsState().value,
+                { vm.setGamerMode(it) },
+            )
+        }
         if (keepNext != null) {
             RowDivider()
             HubSwitchRow(

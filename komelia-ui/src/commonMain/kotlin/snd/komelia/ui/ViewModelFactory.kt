@@ -10,6 +10,7 @@ import snd.komelia.api.RemoteUserApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.server.ServerConnection
 import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.ui.reader.image.common.PageTurning
 import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsModels
 import kotlinx.coroutines.flow.stateIn
@@ -404,6 +405,9 @@ class ViewModelFactory(
         readListApi = komgaApi.readListApi,
         collectionApi = komgaApi.collectionsApi,
     )
+
+    /** fork (23 Dec): "Gamer Mode", and the explanation that comes with the first book on a computer. */
+    val pageTurning = PageTurning(appRepositories.settingsRepository)
 
     fun getBookReaderViewModel(
         navigator: Navigator,
