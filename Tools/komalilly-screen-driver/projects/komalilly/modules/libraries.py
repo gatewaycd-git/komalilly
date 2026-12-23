@@ -23,7 +23,10 @@ def opened(d, s):
 def find_series(d, name):
     for k in range(3):
         d.browse(); s, n = d.reveal('^' + re.escape(name) + '$')
-        if n: return d.tap('^' + re.escape(name) + '$', expect=lambda s: opened(d, s)) and d.still()
+        # tried again: a tap can come to nothing while the list takes in what is new on the server (the Moto on 20 Dec,
+        # Android 12 on 22 Dec, both just after it was given a book). The log says where such a tap went
+        if n and d.tap('^' + re.escape(name) + '$', expect=lambda s: opened(d, s), must=k == 2): return d.still()
+        if n: continue
         time.sleep(4)    # a scan may not have finished
     return None
 
@@ -37,7 +40,10 @@ def add(d, *path):
     # its title or its button: a small screen shows only one of them, depending on how far it is scrolled
     if not d.until('^(Name this library|Add and scan)$', 60, 'the sheet'): d.stop('the sheet to add the library did not come')
     any_field = lambda s: next((n for n in s.nodes if n.cls == 'EditText'), None)
-    d.tap('^Name it yourself$', expect=any_field)
+    # a folder added before brings its name back ("Added in Komalilly before"), in a field that is there already; the
+    # sheet may show "Name it yourself" for a moment until it has read that
+    if not any_field(d.still()): d.tap('^Name it yourself$', expect=any_field, must=False)
+    if not d.until(any_field, 10, 'the field for the name'): d.stop('there is no field to name the library in')
     d.fill('.', path[-1])
     d.tap('^Add and scan$', expect=lambda s: not s.find('^Add and scan$'), secs=60)
 

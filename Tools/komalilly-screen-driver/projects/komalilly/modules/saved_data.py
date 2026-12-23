@@ -42,8 +42,9 @@ def damage_saved_data(d, which):
     end(d)
     database = f'{files(d)}/{FILES[which]}.sqlite'
     words = 'DAMAGED-BY-THE-SCREEN-DRIVER-' * 4
-    # "1<>": opened to write without being cut short (Android 8's dd has no conv=notrunc)
-    as_root(d, f'for x in {database} {database}-wal; do if [ -f $x ]; then printf {words} 1<>$x || exit 1; fi; done')
+    # quirks/write-over-without-dd.py (Android 8)
+    write = d.quirk('write_over', words, '$x') or f'printf {words} | dd of=$x conv=notrunc 2>/dev/null'
+    as_root(d, f'for x in {database} {database}-wal; do if [ -f $x ]; then {write} || exit 1; fi; done')
 
 
 @step('put back saved data', needs='root')

@@ -140,8 +140,8 @@ def becomes(d, test, within):
         screen = d.look()
         slowest = max(slowest, time.time() - began)
         try: ok, why = test(screen)
-        except Stuck:    # another app in front, or nothing yet: that can be for a moment only (the status bar, on Android 8)
-            if time.time() > first + 3: raise
+        except Stuck:    # another app in front, or nothing yet: quirks/status-bar-for-a-moment.py (Android 8)
+            if time.time() > first + (d.quirk('other_app_for_a_moment') or 0): raise
             d.pause(.5); continue
         if ok: return True, ''
         if time.time() > end:
@@ -221,10 +221,13 @@ def turn_device(d, way):
     if way == 'by itself': d.sh('settings put system accelerometer_rotation 1')
     else:
         now = d.look()
+        # always said, also when it lies right already: with its own turning off, Android goes by what was said last
+        # (23 Dec: a tablet lying on its side was asked for sideways, and stood up)
+        turned = now.turned if now.wide == (way == 'sideways') else (now.turned + 1) % 2
+        d.sh(f'settings put system user_rotation {turned}')
         d.sh('settings put system accelerometer_rotation 0')
-        if now.wide != (way == 'sideways'):
-            d.sh(f'settings put system user_rotation {(now.turned + 1) % 2}')
         time.sleep(2)
+        if d.look().wide != (way == 'sideways'): d.stop(f'the device did not turn {way}')
 
 
 @step('go')

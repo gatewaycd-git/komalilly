@@ -111,6 +111,22 @@ class Modules(unittest.TestCase):
         self.assertIn('guarded thing', steps.STEPS)
         self.assertTrue(hasattr(modules.loaded[self.folder / 'guard.py'], 'joins'), 'a Stuck is no fault of the module')
 
+    def test_a_stop_from_the_run_in_a_hook_is_not_the_module_going_wrong(self):
+        # 20 Dec: a core swap or --fast stops a device while a module's hook is talking to it; its hooks stay on
+        self.write('careful', '''
+            import sys
+            Halted = sys.modules['driver.droid'].Halted
+            def before(d): raise Halted()
+            def after(d): d.done.append('after')
+        ''')
+        self.load()
+        from driver.droid import Halted
+        with self.assertRaises(Halted): modules.around('before', Device())
+        d = Device()
+        modules.around('after', d)
+        self.assertEqual(d.done, ['after'])
+        self.assertTrue(hasattr(modules.loaded[self.folder / 'careful.py'], 'before'))
+
     def test_any_other_error_in_a_hook_leaves_its_hooks_out_and_keeps_its_steps(self):
         self.write('sloppy', '''
             from driver.kit import step

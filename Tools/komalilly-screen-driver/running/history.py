@@ -8,8 +8,9 @@ import time
 from pathlib import Path
 
 from driver import disk
-from driver.remedies import GOT_ON
+from running.remedies import GOT_ON
 
+SPEAKS = {'run': 1}    # frame.py: what a History holds
 FILE = 'history.jsonl'
 MOST = 20000    # lines kept
 
@@ -65,7 +66,7 @@ class History:
 
     def mark(self, name):
         tests = self.project / 'tests'
-        shared = [*Path(__file__).parent.glob('*.py'), *self.project.glob('*.py'), *self.project.glob('*.yaml'), *tests.glob('parts/*.yaml')]
+        shared = [*Path(disk.__file__).parent.glob('*.py'), *Path(__file__).parent.glob('*.py'), *self.project.glob('*.py'), *self.project.glob('*.yaml'), *tests.glob('parts/*.yaml')]
         return mark_of(tests.rglob(f'{name}.yaml')), mark_of(sorted(shared))
 
 

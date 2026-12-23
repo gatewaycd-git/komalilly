@@ -131,16 +131,18 @@ def line(d, state, to, speed=100):
     port = int(found[1])
     if port not in d.lines: d.lines[port] = Line(port)
     it = d.lines[port]
-    it.set(state, float(speed) if state == 'slow' else None)
+    # adb ends altogether, for every device, when a device calls on a way that was just taken away ("disallowed connect",
+    # 20 and 23 Dec). An app whose connection is cut calls again at once: so the way goes first, then what is open on it
+    if state != 'cut': it.set(state, float(speed) if state == 'slow' else None)
 
     def direct():
         d.lines.pop(port, None)
+        d.reach(to)    # first the new way, then the end of the old one: see above
         it.door.close()
         it.set('cut')
-        d.reach(to)
     d.at_end[f'line {port}'] = direct
     # without the way there the device is told at once that nobody is there, as by a computer whose server has ended
-    if state == 'cut': d.adb('reverse', '--remove', f'tcp:{port}')
+    if state == 'cut': d.adb('reverse', '--remove', f'tcp:{port}'); it.set('cut')
     else: d.reach(to)
 
 
@@ -157,9 +159,8 @@ def wifi(d, state):
         left_off.touch()
         d.at_end['wifi'] = lambda: wifi(d, 'on')
     switch = f'svc wifi {"enable" if on else "disable"}'
-    refused = 'Killed' in d.sh(switch + ' 2>&1')    # Android 8 and older don't let adb do it; on an emulator root may
-    if refused and d.serial.startswith('emulator-'): d.sh(f'su 0 {switch}')
-    elif refused: raise Stuck(f'Android {d.sh("getprop ro.build.version.release").strip()} does not let adb turn Wi-Fi on or off')
+    # quirks/wifi-needs-root.py (Android 8, an emulator)
+    if 'Killed' in d.sh(switch + ' 2>&1') and not d.quirk('wifi_refused', switch): raise Stuck(f'Android {d.sh("getprop ro.build.version.release").strip()} does not let adb turn Wi-Fi on or off')
     end = time.time() + 40
     while time.time() < end:
         there = 'wlan0' in d.sh('ip -4 addr show wlan0 2>/dev/null | grep inet')

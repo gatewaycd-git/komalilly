@@ -31,6 +31,7 @@ class Ear:
     def clear(self):
         """A test begins: what was before says nothing of it."""
         self.crashed, self.jammed, self.ended = [], '', ''
+        self.adb_ended = False    # adb's server on this computer went, and with it each device's way to a server here
         self.said = deque(maxlen=50)    # (when, what the app complained of)
 
     def listen(self):
@@ -41,6 +42,7 @@ class Ear:
                 with self.connect() as log:
                     for line in log.makefile(encoding='utf8', errors='replace'): self.hear(line.rstrip())
             except OSError as e:
+                if isinstance(e, ConnectionResetError): self.adb_ended = True    # a device that goes only ends its log
                 if str(e) != told: told = str(e); print(f'    the log is not listened to: {e}')    # once, not every second
             time.sleep(1)
 

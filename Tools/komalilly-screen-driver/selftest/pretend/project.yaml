@@ -1,0 +1,4 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# A made-up project for the self-tests on pretend devices (selftest/test_pretend.py): its steps only pretend.
+name: Pretend
+app: com.example.pretend

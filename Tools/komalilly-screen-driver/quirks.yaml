@@ -1,0 +1,44 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# Which quirk packages a device uses, by its traits (FRAME-PLAN.md section 6; read by parts/quirks.py). The core is
+# the same on every device; what one kind of device needs besides is a package in quirks/, named here. A device uses
+# every entry whose traits all fit it; "when: {}" fits every device.
+#
+# These live in the driver's own folder, not in the core: whichever core runs, it uses these, and a core that never
+# asks for a hook of a package named here is refused (21 Dec, owner).
+#
+# Traits: android (its version: 8, 10, 17), maker (as it says, in small letters: google, motorola, tcl), emulator
+# (true or false); and of its screen, width and height in pixels as it was made to be held, and dp, the shorter side as
+# apps count it (a phone about 360 to 450, a tablet 600 and more). The driver reads them from the device: nothing has
+# to be written down for it, and one a device doesn't say fits no entry. A trait is written as it is ("maker: motorola", "emulator: true") or compared ("android: <= 9", "dp: < 600"); one that begins with > goes in
+# quotation marks (android: ">= 13").
+# A trait or a package that this driver doesn't know is said, and that entry is left out: the rest goes on.
+# run.py --explain -d NAME says what a device has and uses.
+quirks:
+  # asked for by the core. Found on one kind of device, and done on every device as before: what the code sees decides
+  # whether each does anything. Narrowed to traits only once that is proven on the devices
+  - when: {}
+    use: [picker-show-internal-storage,  # Android 10
+          picker-allow-access-button,    # Android 10
+          picker-select-button,          # Android 8
+          turn-again-after-start,        # Android 10
+          screen-dump-tries,             # Android 12
+          close-the-shade,               # Android 12
+          wait-past-the-waiting-page,    # a Motorola; before the next one, which looks once more
+          first-page-look-again,         # Android 12
+          status-bar-for-a-moment]       # Android 8
+  # --- asked for by modules (the self-tests' copy has no modules, and is cut off here)
+  - when: {}
+    use: [open-by-name-in-files]         # Android 10
+  - when: {android: <= 9}
+    use: [browse-folder-from-the-top]    # the Files app crashes when it is asked for a folder: it is walked to it
+  - when: {android: <= 9, emulator: true}
+    use: [wifi-needs-root]               # Android 8
+  - when: {emulator: true}
+    use: [battery-is-made-up]
+  # only this project's modules ask for these: they are left out where the project isn't there
+  - when: {android: <= 9}
+    project: komalilly
+    use: [write-over-without-dd]         # Android 8
+  - when: {android: ">= 13"}
+    project: komalilly
+    use: [asks-about-notifications]

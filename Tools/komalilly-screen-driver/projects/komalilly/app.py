@@ -5,7 +5,7 @@ from driver import kit
 
 
 class App(kit.App):
-    COUNT = r'^\d+ / \d+$'    # the reader's page count
+    COUNT = r'^\d+(-\d+)? / \d+$'    # the reader's page count; 2-3 / 8 with two pages side by side
     READ = r'^(Start|Continue|Read|Read again|Start reading|Read #.*)$'    # what opens a book, on its page
 
     def own_screens(self): return [*super().own_screens(), ('an open book', self.open_book, self.back)]

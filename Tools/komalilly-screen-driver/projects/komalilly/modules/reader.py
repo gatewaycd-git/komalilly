@@ -1,7 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """An open book: opening it, turning pages, how it is read, and leaving it."""
+import io
 import re
 import time
+
+from PIL import Image, ImageChops
 
 from driver.kit import step
 
@@ -37,7 +40,8 @@ def middle(d):
 def go_on(d, n=1):
     """n pages on, or back when n is below 0."""
     s = d.look()
-    for _ in range(abs(n)): d.xy(int(s.W * (.95 if n > 0 else .05)), s.H // 2, .5)
+    # not nearer to the edge: held sideways, Android's three buttons can be along it, over the page (Android 12, 23 Dec)
+    for _ in range(abs(n)): d.xy(int(s.W * (.88 if n > 0 else .12)), s.H // 2, .5)
 
 
 def go_to(d, page):
@@ -76,7 +80,10 @@ def go_to(d, page):
     d.stop(f'page {page} was not reached, but {now}')
 
 
-def count(d): return [int(n) for n in page_now(d).split(' / ')]
+def count(d):
+    """The page, the first of two side by side, and how many there are."""
+    now, book = page_now(d).split(' / ')
+    return min(int(n) for n in now.split('-')), int(book)
 
 
 def leave(d):
@@ -114,6 +121,18 @@ def turn(d, n): go_on(d, int(n))
 def turn_to(d, page): go_to(d, int(page))
 
 
+@step('swipe the page')
+def swipe_the_page(d, way, dp=None, ms=250, askew=0.0):
+    """The finger goes left, right or up over the middle of the page: dp far (120, up two fifths of the screen), in ms.
+    askew: how far it goes up as well, for each step sideways, or sideways for each step up."""
+    s = d.look()
+    far = dp * d.dp() if dp else s.H * .4 if way == 'up' else 120 * d.dp()
+    x, y = {'left': (-far, -far * askew), 'right': (far, -far * askew), 'up': (-far * askew, -far)}.get(way) or d.stop(f'not a way to swipe: {way}')
+    d.guard(s)
+    d.sh(f'input swipe {int((s.W - x) / 2)} {int((s.H - y) / 2)} {int((s.W + x) / 2)} {int((s.H + y) / 2)} {int(ms)}')
+    time.sleep(.6)    # it slides to its place
+
+
 @step('page')
 def page(d, _): return page_now(d)
 
@@ -148,6 +167,58 @@ def reading_mode(d, mode):
         ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
 
 
+@step('page layout')
+def page_layout(d, layout):
+    """Single page, Double pages or Double pages (no cover), for paged reading; the app keeps it for the next books."""
+    chosen, panel = '^' + re.escape(layout) + '$', '^Page layout$'
+    for _ in range(3):    # the first tap can go to the hint shown as a book opens
+        if d.until(lambda s: s.find('^Reading settings$') or s.find(panel), 4, ''): break
+        middle(d)
+    if d.look().find('^Reading settings$'):
+        d.tap('^Reading settings$', expect='^Reading mode$')
+        d.tap('^Reading mode$', expect='^Reader type$')
+    if not d.reveal(chosen)[1]: d.tap(panel, expect=chosen)    # a list on wide screens, buttons in the phone's sheet
+    d.tap(chosen, i=-1, expect=None)
+    d.go(lambda s: not s.find(panel) and not s.find(d.COUNT), [
+        ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
+        ('the list in the panel', lambda s: s.find('^Single page$') and s.find('^Double pages$'), lambda: d.tap(chosen, i=-1, expect=None)),
+        ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
+
+
+def words_at(page):
+    """Where the white words are on a page of the test comics: left, top and bottom, in parts of its height."""
+    bright = ImageChops.darker(ImageChops.darker(*page.split()[:2]), page.split()[2]).point(lambda v: 255 * (v > 200))
+    # not at the edges: Android's bars can lie over the page there
+    w, h = page.size
+    box = bright.crop((0, int(h * .08), w, int(h * .9))).getbbox()
+    return box and [round(n / h, 3) for n in (box[0], box[1], box[3])]
+
+
+def drawn_alike(png):
+    """Whether two pages side by side have their words in the same places, as the test comics do, and what they are."""
+    screen = Image.open(io.BytesIO(png)).convert('RGB')
+    small = screen.resize((screen.width // 8, screen.height // 8), Image.NEAREST)
+    paper = max((c for c in small.getcolors(small.width * small.height) if max(c[1]) > 40 and min(c[1]) < 200), default=None)
+    if not paper: return False, 'no page of the test comics is there'
+    same = ImageChops.difference(screen, Image.new('RGB', screen.size, paper[1])).convert('L').point(lambda v: 255 * (v < 12))
+    left, top, right, bottom = same.getbbox()
+    half = (right - left) // 2
+    one, other = (words_at(screen.crop((x, top, x + half, bottom))) for x in (left, left + half))
+    ok = bool(one and other) and all(abs(a - b) <= .02 for a, b in zip(one, other))
+    return ok, f'the words (left, top, bottom) are at {one} on the left page and at {other} on the right one'
+
+
+@step('two pages are')
+def two_pages_are(d, how, within=5):
+    """alike: both drawn at the same size (23 Dec: one was twice too big and cut off, and its number was right)."""
+    if how != 'alike': d.stop(f'two pages are: alike, not {how}')
+    end = time.time() + within
+    while True:
+        ok, words = drawn_alike(d.picture())
+        if ok or time.time() > end: return ok, words
+        time.sleep(.5)
+
+
 @step('reader controls')
 def reader_controls(d, _):
     """Opens them, and leaves them open."""
@@ -155,6 +226,20 @@ def reader_controls(d, _):
         if d.until(d.COUNT, 3, 'the controls'): return
         middle(d)
     d.stop('the reader shows no controls')
+
+
+@step('reader controls are')
+def reader_controls_are(d, state):
+    """open or closed. A page has no words of its own to see or not to see: the app in front, and the count, tell."""
+    if state not in ('open', 'closed'): d.stop(f'the controls are open or closed, not {state}')
+    if state == 'open': return bool(d.until(d.COUNT, 5, 'the controls')), f'they are closed; this is {d.where()}'
+    end = time.time() + 2    # they take a moment to come up
+    while time.time() < end:
+        s = d.look()
+        if s.pkg != d.pkg: d.stop(f'the app is not in front, {s.pkg} is')
+        if s.find(d.COUNT): return False, 'they are open'
+        time.sleep(.3)
+    return True, ''
 
 
 @step('leave reader')

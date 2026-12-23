@@ -68,8 +68,11 @@ made_keys = {}
 def api_key(d, server, user, password):
     """Makes a new API key on the test server, as Komga's web page does, for the account given. Keep it with "save as";
     "delete api key" takes it away again."""
-    made = web(d, f'{server}/api/v2/users/me/api-keys', method='POST', user=user, password=password,
-               send={'comment': f'Screen driver {d.out.name if hasattr(d.out, "name") else d.out}'})
+    keys, name = f'{server}/api/v2/users/me/api-keys', f'Screen driver {d.out.name if hasattr(d.out, "name") else d.out}'
+    # Komga refuses a second key of the same name: a test that was cut off left its own there
+    for old in web(d, keys, user=user, password=password):
+        if old['comment'] == name: web(d, f"{keys}/{old['id']}", method='DELETE', user=user, password=password)
+    made = web(d, keys, method='POST', user=user, password=password, send={'comment': name})
     made_keys[made['key']] = made['id']
     return made['key']
 

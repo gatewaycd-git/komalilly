@@ -186,6 +186,11 @@ class Dev:
         self.stay = False    # don't end the app between tests (--stay)
         os.makedirs(out, exist_ok=True)
         self.sdk = int(self.sh('getprop ro.build.version.sdk').strip() or 0)
+        # what this kind of device needs besides the core, before anything is done on it (parts/quirks.py): every
+        # device that is made has them, in a run, a look or a map alike
+        from parts import quirks
+        self.traits, self.quirks, self.quirk_said = quirks.for_device(self)
+        for said in self.quirk_said: print(f'    {said}', flush=True)
         self.turn_back()
         self.lines, self.card, self.at_end = {}, None, {}    # what a test took away from around the app, see around.py
         self.made = None    # see size()
@@ -197,6 +202,16 @@ class Dev:
 
     # --- the device
     step_ends = None    # when the step it is in has to be done
+    quirks = None    # the quirk packages this device uses (parts/quirks.py), set as its process makes it
+
+    def quirk(self, hook, *args):
+        """What this device's quirk package does instead of the core, or None: then the core does what it does
+        everywhere (parts/quirks.py)."""
+        return self.quirks.ask(self, hook, *args) if self.quirks else None
+
+    def quirks_every(self, hook, *args):
+        """What every quirk package of this device with this hook gives back, in order (parts/quirks.py)."""
+        return self.quirks.every(self, hook, *args) if self.quirks else []
 
     def alive(self):
         """Says that this is getting on: run.py starts a device again that says nothing for minutes. A step that does
@@ -311,7 +326,8 @@ class Dev:
         """Screen on, lock screen away, notification shade closed: a just-started Android 12 can leave the shade pulled
         down over everything when its lock screen goes, and nothing of the app is seen then (17 Dec, three minutes lost).
         "collapse" is said even when nothing is open; a device without the command says so, and that is all."""
-        self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard'); self.sh('cmd statusbar collapse')
+        self.sh('input keyevent KEYCODE_WAKEUP'); self.sh('wm dismiss-keyguard')
+        self.quirks_every('woken')    # quirks/close-the-shade.py (Android 12)
 
     def start(self):
         """Opens it as its icon does. Not with "monkey": that turns the screen upright again when it ends."""
@@ -322,11 +338,7 @@ class Dev:
         self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
         s = self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
         if s and self.on_side is not None and s.wide != self.on_side and not self.until(lambda s: s.wide == self.on_side, 10, ''):
-            # Android 10 keeps the home screen's upright after a start; the turn, set once more, is taken
-            wanted = self.sh('settings get system user_rotation').strip()
-            self.sh(f"settings put system user_rotation {'1' if wanted == '0' else '0'}")
-            time.sleep(.5)
-            self.sh(f'settings put system user_rotation {wanted}')
+            self.quirk('turned_wrong_after_start')    # quirks/turn-again-after-start.py (Android 10)
             if not self.until(lambda s: s.wide == self.on_side, 10, ''):
                 self.stop('the screen did not stay turned, so this would be tested upright')
         self.meant_to_run = True
@@ -478,7 +490,7 @@ class Dev:
             time.sleep(.5)
             self.reader = fast_reader(self.serial)
         said = ''
-        for k in range(20):    # this one can crash while a screen is changing (Android 12)
+        for k in range(self.quirk('screen_dump_tries') or 1):    # quirks/screen-dump-tries.py (Android 12)
             said = self.adb('exec-out', 'rm -f /sdcard/u.xml; uiautomator dump ' + ('--compressed ' if k % 2 else '')
                             + '/sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
             if '<node' in said: return Screen(said, self.size())
@@ -529,6 +541,16 @@ class Dev:
         if self.reader: self.reader.click(x, y)
         else: self.sh(f'input tap {x} {y}')
 
+    def got(self, x, y):
+        """Whether Android got a tap there among its last touches, in words. Where it did and nothing came of it, the
+        app lost it; where it didn't, the driver's tap never arrived (22 Dec: three such taps in all runs, and no telling)."""
+        try: said = self.sh('dumpsys input', timeout=15).partition('RecentQueue')[2]
+        except Stuck: said = ''
+        touches = re.findall(r'MotionEvent\(.*?pointers=\[0: \((-?[\d.]+), (-?[\d.]+)\)', said)
+        if not touches: return 'whether Android got it is not known'
+        there = any(abs(float(a) - x) < 2 and abs(float(b) - y) < 2 for a, b in touches)
+        return 'Android got it, so the app did nothing with it' if there else 'Android never got it'
+
     def press_back(self):
         if self.halt and self.halt.is_set(): raise Halted()
         if self.reader: self.reader.press('back')
@@ -578,6 +600,7 @@ class Dev:
             self.guard(s); self.touch(t.x, t.y); time.sleep(.3)
             if not ok: return True
             if self.until(ok, secs, expect): return True
+            print(f'    nothing came of the tap on {rx} at {t.x}, {t.y}: it was at {t.box}, on a screen of {s.W} x {s.H}; {self.got(t.x, t.y)}', flush=True)
             if self.still().key() != s.key(): break    # something else came: a second tap could do anything
         if must: self.stop(f'tapped {rx}, but {expect if isinstance(expect, str) else "what should come"} did not come')
         return False
@@ -644,6 +667,7 @@ class Dev:
 
     def begin(self):
         """Before each test."""
+        self.boot = self.since = ''    # the last test's say nothing of this one, should the device be gone before it begins
         self.close_crash()
         self.from_now()
         self.closed = 0
@@ -694,6 +718,7 @@ class Dev:
             except Exception as e: print(f'    {name} was not put back: {type(e).__name__}: {e}')
 
     boot = ''    # tells one start of the device from another
+    since = ''    # when the test began, on the device's clock; '' as long as it hasn't
 
     def boot_id(self): return self.sh('cat /proc/sys/kernel/random/boot_id').strip()
 
@@ -726,6 +751,7 @@ class Dev:
 
     def crashes(self):
         """What the device's log says of the app crashing, hanging, or ending in native code, since the test began."""
+        if not self.since: return list(self.ear.crashed)    # the device went before the test began (23 Dec)
         app = re.escape(self.pkg)
         try: found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d', '-T', self.since))
         except Stuck: found = []

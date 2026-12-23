@@ -10,6 +10,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from driver import core
 from driver.home import HOME
@@ -18,8 +19,10 @@ from driver.home import HOME
 def copy_of_driver():
     """The driver's code in a folder of its own, to be changed by a test."""
     root = Path(tempfile.mkdtemp(prefix='core-root-'))
-    shutil.copy(HOME / 'run.py', root / 'run.py')
-    shutil.copytree(HOME / 'driver', root / 'driver', ignore=shutil.ignore_patterns('__pycache__'))
+    for name in core.FILES: shutil.copy(HOME / name, root / name)
+    for folder in core.FOLDERS: shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+    for folder in core.OUTSIDE_FOLDERS: shutil.copytree(HOME / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+    for name in core.OUTSIDE_FILES: shutil.copy(HOME / name, root / name)
     return root
 
 
@@ -37,6 +40,22 @@ class Core(unittest.TestCase):
         self.assertEqual((place / 'run.py').read_bytes(), (self.root / 'run.py').read_bytes())
         self.assertEqual(core.snapshot(self.out, self.root), first)
         self.assertEqual(self.made(), [first], 'only the snapshot itself, no part left over')
+
+    def test_a_folder_windows_holds_for_a_moment_is_tried_again(self):
+        real, tries = os.rename, []
+
+        def refused_twice(*names):
+            tries.append(names)
+            if len(tries) < 3: raise PermissionError(13, 'Access is denied')
+            return real(*names)
+        with mock.patch.object(core.os, 'rename', refused_twice): made = core.snapshot(self.out, self.root)
+        self.assertEqual((len(tries), self.made()), (3, [made]))
+
+    def test_one_it_never_lets_go_of_is_said_and_leaves_nothing(self):
+        with mock.patch.object(core.os, 'rename', side_effect=PermissionError(13, 'Access is denied')), mock.patch.object(core.disk, 'PATIENCE', .3), \
+                self.assertRaises(core.CoreError) as said: core.snapshot(self.out, self.root)
+        self.assertIn('no snapshot of the driver could be made', str(said.exception))
+        self.assertEqual(self.made(), [])
 
     def test_changed_code_gets_a_snapshot_of_its_own_and_the_old_one_stays(self):
         first = core.snapshot(self.out, self.root)

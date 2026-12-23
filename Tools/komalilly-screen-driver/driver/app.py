@@ -111,7 +111,8 @@ class App(Dev):
         if path[0] == 'memory card': path, names = path[1:], {'SD card', 'Virtual SD card', self.card[2] if self.card else ''}
         picker = lambda s: 'documentsui' in s.pkg
         top = lambda s: [n for n in s.nodes if n.label and n.y < s.H * .22 and n.cls != 'EditText']
-        use = '^(USE THIS FOLDER|Use this folder|SELECT|Select|ALLOW ACCESS TO ".*"|Allow access to ".*")$'    # the last: Android 10
+        labels = ['USE THIS FOLDER', 'Use this folder', *(x for more in self.quirks_every('picker_use_labels') for x in more)]
+        use = '^(' + '|'.join(labels) + ')$'    # more from quirks/picker-allow-access-button.py (Android 10), picker-select-button.py
 
         def deepest(s):
             """How far down path the folder shown is (0: somewhere else, or at the top)."""
@@ -144,25 +145,11 @@ class App(Dev):
         def choose_root():
             s = self.still(); n = roots(s); self.touch(n.x, n.y); time.sleep(1.5)
 
-        def hidden(s):
-            """Android 10 and older hide the device's own storage among the places until it is asked for (it is then
-            shown from there on)."""
-            return picker(s) and s.find('^Open from$') and not roots(s) and s.find('^More options$')
-
-        def show_internal():
-            self.tap('^More options$', expect=None); time.sleep(1)
-            s = self.still()
-            if not s.find('^Show internal storage$'):
-                self.back()
-                why = 'it is shown, yet not among the places' if s.find('^Hide internal storage$') else 'nor has a way to show it'
-                self.stop(f"the picker doesn't list the device's own storage: {why}", s)
-            self.tap('^Show internal storage$', expect=None); time.sleep(1.5)
-
         self.go(lambda s: not picker(s) and s.pkg == self.pkg, self.anywhere + [
             ('that folder', lambda s: picker(s) and deepest(s) == len(path), lambda: (self.tap(use), time.sleep(1.5))),
             ('access is asked', lambda s: s.find('^(ALLOW|Allow)$'), lambda: self.tap('^(ALLOW|Allow)$')),
             ('the list of places', lambda s: picker(s) and (s.find('^Open from$') or not s.find('^(List view|Grid view)$')) and roots(s), choose_root),
-            ("the device's own storage hidden", hidden, show_internal),
+            *(way for ways in self.quirks_every('picker_ways', picker, roots) for way in ways),    # quirks/picker-show-internal-storage.py
             ('a folder on the way', lambda s: picker(s) and (deepest(s) or at_top(s)), down),
             ('another folder', picker, to_top),
         ])
@@ -185,12 +172,8 @@ def fresh_start(d, _):
     d.meant_to_run = False
     d.sh(f'pm clear {d.pkg}')
     d.start()
-    # a cleared app begins at its first page; until then the screen can still show the old one, or the app's own
-    # "Waiting for the server" while it starts (a Motorola, 20 Dec): what came before is not the first page
-    first = lambda s: d.first(s) or s.pkg in PICKERS
-    d.until(first, 30, 'the first page of a cleared app')
-    # a look taken while the app starts can still hold what came before (Android 12, 20 Dec): once it is still, again
-    if not first(d.still()): d.until(first, 30, 'the first page of a cleared app')
+    # a cleared app begins at its first page: quirks/wait-past-the-waiting-page.py (a Motorola), first-page-look-again.py (Android 12)
+    d.quirks_every('first_page_shown', lambda s: d.first(s) or s.pkg in PICKERS)
 
 
 @step('open page')

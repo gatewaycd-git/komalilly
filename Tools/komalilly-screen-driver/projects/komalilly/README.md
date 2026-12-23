@@ -37,6 +37,8 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `missing-file` | a book's file goes away while it is read, and comes back |
 | `kept-place` | a book opens on the page it was left on, also after the app was ended |
 | `turned-device` | turning the device there and back, three times, keeps the page |
+| `swiped-pages` | swiping turns the page, also slowly, briefly or askew; with its setting on, a swipe up opens the controls |
+| `swiped-two-pages` | two pages open, upright and sideways: the page after the cover is alone on the right; a swipe goes on by one page, a tap by two |
 | `moved-files` | books are moved, renamed and deleted while the app is in the background |
 | `missing-folder` | a library's whole folder goes away, and comes back |
 | `missing-downloads` | downloaded books are deleted with another app |
@@ -106,6 +108,10 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `reading mode: Continuous` | `Paged`, `Panels` or `Continuous`, for the open book |
 | `read again` | from a book's page |
 | `turn to page: 5`, `turn pages: 4`, `page is: 3 / 8` ✓, `page:`, `reader controls`, `leave reader` | in the reader; `/ 8` is any page of eight; `page:` is for `save as` |
+| `page layout: Double pages` | in the open book; the app keeps it |
+| `two pages are: alike` ✓ | side by side, both of a test comic: their words are in the same places, so neither is drawn too big or cut off |
+| `reader controls are: closed` ✓ | `open` or `closed`: an open page has no words that `see` or `do not see` could go by |
+| `swipe the page: left` | `left`, `right` or `up` over the middle of the page; `dp:` how far (120), `ms:` how long it takes (250), `askew:` how far aside for each step on (0) |
 | `continue reading is: book` ✓, `continue reading is not: book` ✓ | the book Home's Continue reading card offers; `within: 15` looks again until then |
 | `clear problems` | empties Settings > Advanced > Problems, so a test counts only its own faults |
 | `no fault shortly before` | (the driver's `crash` module) waits until the app's last crash is over 2 minutes old: the app counts one shortly before another as failing again at once |

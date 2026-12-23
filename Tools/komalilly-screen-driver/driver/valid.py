@@ -11,7 +11,7 @@ import yaml
 from . import modules, steps
 
 WORDS = ('check', 'save as', 'optional')    # what any step can have besides its own options
-TOP = ('name', 'needs', 'values', 'steps', 'afterwards', 'one device at a time')
+TOP = ('name', 'needs', 'values', 'steps', 'afterwards', 'one device at a time', 'flags')    # flags: see gather_flags.py
 PATTERNS = ('text', 'texts', 'then', 'until', 'field')    # options that name something on screen
 NUMBERS = ('n', 'seconds', 'times', 'within', 'number')
 NAME = re.compile(r'\$\{([^}]+)\}')

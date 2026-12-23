@@ -16,12 +16,15 @@ import webbrowser
 from pathlib import Path
 
 sys.dont_write_bytecode = True    # not even Python's own copies of what it imports, beside the driver's files
-from driver import beholder, party, remedies    # noqa: E402
+from driver import beholder, party    # noqa: E402
+from running import remedies    # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'
 COLOURS = {'green': '\033[32m', 'red': '\033[31m', 'yellow': '\033[33m', 'orange': '\033[38;5;208m', 'grey': '\033[90m', 'bold': '\033[1m',
-           'blue': '\033[36m', 'chosen': '\033[30;46m', 'heads': '\033[30;42m'}
+           'blue': '\033[36m',
+           'again': '\033[38;5;66m',    # still to come, as what is grey, with a little of the blue: passed, and done once more
+           'chosen': '\033[30;46m', 'heads': '\033[30;42m'}
 # for the devices' names where their logs run together; not those that mean something: red, orange, yellow, green
 OWN = ('own 1', 'own 2', 'own 3', 'own 4', 'own 5', 'own 6')
 COLOURS |= dict(zip(OWN, (f'\033[38;5;{n}m' for n in (75, 176, 80, 180, 141, 109))))
@@ -49,23 +52,23 @@ GREEN, RED, BROWN = '00aa00', 'aa0000', 'aa5500'    # CGA's palette 0
 EGA, STONE = '0000aa', '2c2824'
 LOOKS = {
     # a PC of 1981 with a CGA card: black, cyan, magenta and white
-    'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), bold=ink(WHITE),
+    'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), again=ink(CYAN), bold=ink(WHITE),
                 chosen=ink('000000', CYAN), heads=ink('000000', MAGENTA),
                 own_1=ink(CYAN), own_2=ink(MAGENTA), own_3=ink(WHITE), own_4=ink(CYAN), own_5=ink(MAGENTA), own_6=ink(WHITE)),
     # the same card's other palette: green, red and brown, the one nobody chose
-    'cga2': look(BROWN, green=ink(GREEN), grey=ink(GREEN), red=ink(RED), orange=ink(BROWN), yellow=ink(BROWN), blue=ink(GREEN), bold=ink(BROWN),
+    'cga2': look(BROWN, green=ink(GREEN), grey=ink(GREEN), red=ink(RED), orange=ink(BROWN), yellow=ink(BROWN), blue=ink(GREEN), again=ink(GREEN), bold=ink(BROWN),
                  chosen=ink('000000', GREEN), heads=ink('000000', RED),
                  own_1=ink(GREEN), own_2=ink(RED), own_3=ink(BROWN), own_4=ink(GREEN), own_5=ink(RED), own_6=ink(BROWN)),
     # the BIOS of a PC-98: eight colours, each of red, green and blue on or off, and what is chosen the other way round
     'pc98': look('ffffff', green=ink('00ff00'), grey=ink('00ffff'), red=ink('ff0000'), orange=ink('ff00ff'), yellow=ink('ffff00'), blue=ink('00ffff'),
-                 bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
+                 again=ink('00ffff'), bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
                  own_1=ink('00ffff'), own_2=ink('ffff00'), own_3=ink('00ff00'), own_4=ink('ff00ff'), own_5=ink('ffffff'), own_6=ink('00ffff')),
     # a PC of 1984 with an EGA card: its sixteen colours, on blue
-    'ega': look('ffffff', EGA, green='55ff55', grey='aaaaaa', red='ff5555', orange='ff55ff', yellow='ffff55', blue='55ffff', bold='ffff55',
+    'ega': look('ffffff', EGA, green='55ff55', grey='aaaaaa', red='ff5555', orange='ff55ff', yellow='ffff55', blue='55ffff', again='00aaaa', bold='ffff55',
                 chosen=ink('000000', '00aaaa'), heads=ink('ffff55', 'aa0000'),
                 own_1='55ffff', own_2='ffff55', own_3='55ff55', own_4='ff55ff', own_5='ffffff', own_6='aaaaaa'),
     # Eye of the Beholder, 1991: a wall of stone, torchlight and old gold
-    'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', bold='f0b848',
+    'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', again='94a4ac', bold='f0b848',
                      chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
 JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'cga2': 'Palette 2 of 2. The other one is better.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
@@ -121,14 +124,16 @@ def fit(text, wide):
     return out + '…' + OFF
 
 
-def box(title, rows, wide, high, right=''):
-    """rows in a border, with a title on its top line."""
+def box(title, rows, wide, high, right='', more=None):
+    """rows in a border, with a title on its top line. more: for one that scrolls, whether there is more (above, below) what it
+    shows: an arrow at the right end of the top and of the bottom line, solid if there is, an outline if not."""
     title, right = f' {title} ', f' {right} ' if right else ''
     line = '─' * max(0, wide - 4 - length(title) - length(right))
     edge = lambda t: paint(t, 'grey')
+    up, down = (edge('─'), edge('─')) if more is None else (paint(s, 'bold') if there else edge(o) for there, s, o in zip(more, '▲▼', '△▽'))
     rows = (list(rows) + [''] * high)[:high - 2]
-    return [edge('╭─') + paint(title, 'bold') + edge(line) + right + edge('─╮'),
-            *(edge('│') + ' ' + fit(r, wide - 4) + ' ' + edge('│') for r in rows), edge('╰' + '─' * (wide - 2) + '╯')]
+    return [edge('╭─') + paint(title, 'bold') + edge(line) + right + up + edge('╮'),
+            *(edge('│') + ' ' + fit(r, wide - 4) + ' ' + edge('│') for r in rows), edge('╰' + '─' * (wide - 3)) + down + edge('╯')]
 
 
 def lasted(secs): return f'{int(secs) // 60} min {int(secs) % 60} s' if secs >= 60 else f'{int(secs)} s'
@@ -152,6 +157,7 @@ class Run:
         self.second = False    # whether such a run checks everything again, with another app
         self.owed = {}    # device: {test: how many times it has to pass again}
         self.core = ''    # the driver's code the run is in now (run.py --core changes it)
+        self.trials = {}    # device: the core it tries, which the others don't have (run.py --core -d)
         self.switch = None    # while one core hands the run over to another: the "core" line that said so
         self.trouble = ''    # why the newest driver code isn't the one the run is in, when it was refused or failed
         self.open = {}    # (test, device): what didn't pass the last time it was done, until it passes
@@ -244,13 +250,27 @@ class Run:
             else: how = 'each device ended the test it was in first'
             self.say(line, 'NOTE', f"new driver code {line['to']} asked for", f"{how}; handing over from {line['from']}", about='driver')
         elif line.get('event') == 'carried on':
-            self.switch, self.core = None, line['core']
+            self.switch, self.core, self.trials = None, line['core'], {}
             if not line.get('back'): self.trouble = ''
             for d, tests in (line.get('again') or {}).items():
                 for t in tests: self.ends.pop((t, d), None)    # cut off by the switch: to do again, not a result
             again = '; '.join(f"{', '.join(t)} on {d} from the start" for d, t in (line.get('again') or {}).items())
             if line.get('back'): self.say(line, 'WARN', f"back on the driver code it had ({line['core']})", 'the new code could not go on with the run', about='driver')
             else: self.say(line, 'NOTE', f"driver code {line['core']} has taken over", (f'done again: {again}' if again else 'nothing to do again'), about='driver')
+        elif line.get('event') == 'trial':    # a core on some devices first; each trouble counted as it goes
+            self.trials[line['device']] = line['core']
+            count = f"trouble in {line['trouble']}" + (f" of {line['of']}" if line.get('of') else '')
+            if line['trouble']: self.say(line, 'WARN', f"trial core {line['core']}, {count}", f"{line['in']}: {line['why']}", about='driver')
+            else: self.say(line, 'NOTE', f"on trial core {line['core']}", 'from its next test on; it counts apart from the others' + (f", and falls back after trouble in {line['of']} tests" if line.get('of') else ''), about='driver')
+        elif line.get('event') == 'trial over':
+            self.trials.pop(line['device'], None)
+            for t in line.get('again') or []: self.ends.pop((t, line['device']), None)    # done again in the others' core
+            self.say(line, 'WARN' if line['how'] == 'fell back' else 'NOTE', f"trial core {line['core']} {line['how']}",
+                     '; '.join(x for x in (f"after {line['why']}" if line.get('why') else '', f"done again: {', '.join(line['again'])}" if line.get('again') else '') if x), about='driver')
+        elif line.get('event') == 'running':    # the run's own packages were changed (running/): taken, or why not
+            if line['why']: self.say(line, 'WARN', "the run's own packages were not taken", line['why'], about='running')
+            else: self.say(line, 'NOTE', "the run's own packages were changed", f"set {line['set']} from now on", about='running')
+        elif line.get('event') == 'swap settled': self.say(line, 'NOTE', 'the core swap has settled', line['why'], about='driver')
         elif line.get('event') == 'core refused':    # run.py --core tried it and it could not run: the run never had it
             self.trouble = 'new driver code refused'
             self.say(line, 'ERROR', 'new driver code refused', f"{line['why']}. The run goes on as it was", about='driver')
@@ -323,7 +343,7 @@ class Run:
             through += bool(kinds) and self.through(*at)
         of = lambda n: n / max(1, len(every))
         again = min(of(self.again_left(None)), max(0, share - of(through)))
-        return (max(0, share - of(through) - again), 'green'), (again, 'blue'), *((of(n), MARKS[r][0]) for r, n in bad.items())
+        return (max(0, share - of(through) - again), 'green'), (again, 'again'), *((of(n), MARKS[r][0]) for r, n in bad.items())
 
     def tests_done(self, device):
         """How many of its tests this device is through with: passed, or failed with no fix that waits to be tried."""
@@ -375,7 +395,7 @@ class Run:
         step = next((m for m in (re.match(r'(\d\d:\d\d:\d\d) (\d+)\. (.*)', x) for x in reversed(self.log(device))) if m), None)
         if not step: return test, 'starting', None, part(0)
         of = lambda t: sum(int(x) * y for x, y in zip(t.split(':'), (3600, 60, 1)))
-        return test, ('pauses after this · ' if device in self.paused else '') + step[3], (of(time.strftime('%H:%M:%S')) - of(step[1])) % 86400, part(int(step[2]) - 1)
+        return test, (f'trial core {self.trials[device]} · ' if device in self.trials else '') + ('pauses after this · ' if device in self.paused else '') + step[3], (of(time.strftime('%H:%M:%S')) - of(step[1])) % 86400, part(int(step[2]) - 1)
 
     def state(self, test, device):
         """How a test stands on a device, in a mark."""
@@ -383,9 +403,9 @@ class Run:
         how = self.ends.get((test, device))
         if test not in self.of(device): return paint('· no run', 'grey')    # it doesn't have what the test needs
         if how == 'running' and self.running(): return paint('… running', 'blue')
-        if left := self.again(test, device): return paint('✓', 'green') + paint(' ↻ again' + (f' {left}x' if left > 1 else ''), 'blue')
+        if left := self.again(test, device): return paint('✓', 'green') + paint(' ↻ again' + (f' {left}x' if left > 1 else ''), 'again')
         if how == 'passed': return paint('✓ fixed' if any(c['result'] != 'PASS' for c in mine) else '✓ passed', 'green')
-        if how == 'outdated': return paint('↻ recheck', 'blue')
+        if how == 'outdated': return paint('↻ recheck', 'again')
         for r in ('FAIL', 'STUCK'):
             if any(c['result'] == r for c in mine): return paint(MARKS[r][1] + ' ' + r.lower(), MARKS[r][0])
         if how: return paint('– stopped', 'grey')    # cut off before its end: that says nothing
@@ -554,7 +574,7 @@ class View:
         now = [t for t in run.tests if 'running' in (run.ends.get((t, d)) for d in run.devices)]
         line = f"{paint(f'tests {done}/{len(run.tests)} done', 'bold')} on {len(run.devices)} device{'s' * (len(run.devices) != 1)}"
         if now: line += f" · now {paint(', '.join(now), 'blue')}"
-        if left := run.again_left(None): line += paint(f' · ↻ {left} that passed are done once more, with what is new', 'blue')
+        if left := run.again_left(None): line += paint(f' · ↻ {left} that passed are done once more, with what is new', 'again')
         if run.before:
             tests, result = run.before
             colour_before, said = ENDS.get(result, ('yellow', 'was cut off'))
@@ -589,7 +609,7 @@ class View:
     def bar_of(self, name, share):
         left, all_of_it = self.run.again_left(name), max(1, len(self.run.of(name)))
         again = min(share, left / all_of_it)
-        return meter(share, 19, (share - again, self.run.colour(name)), (again, 'blue'), again=left)
+        return meter(share, 19, (share - again, self.run.colour(name)), (again, 'again'), again=left)
 
     def panes(self, wide, high):
         """The boxes that are on, in two columns where there is room."""
@@ -641,11 +661,14 @@ class View:
             shown = [t for t in shown if t not in hidden]
         # only the mark where there is no room for its word
         cell = lambda state: state if length(state) < each else re.sub(r'(\S) [^\033]*', r'\1', state, count=1)
+        every, last = list(run.tests), shown[-1] if shown else None
+        below = len(every) - 1 - every.index(last) if shown else more    # the rest of what is left out stands above it, or between
         for t in shown:
             row = fit(t, first_wide) + ''.join(fit(cell(run.state(t, d)), each - 1) + ' ' for d in devices)
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if here and t == list(run.tests)[self.test] else row)
         where = f'{self.test + 1}/{len(run.tests)} · ' if here else f'Tab: {more} more · ' if more else ''
-        return box('¹tests' + (' · ↑↓' if here else ''), rows, wide, high, where + paint(f'{len(through)}/{len(run.tests)} passed', 'green' if len(through) == len(run.tests) else 'grey'))
+        return box('¹tests' + (' · ↑↓' if here else ''), rows, wide, high, where + paint(f'{len(through)}/{len(run.tests)} passed', 'green' if len(through) == len(run.tests) else 'grey'),
+                   more=(more > below, below > 0))
 
     def box_checks(self, wide, high):
         listed, room = self.listed(), high - 3
@@ -659,7 +682,8 @@ class View:
             rows.append(paint(fit(ANSI.sub('', row), wide - 4), 'chosen') if i == at else row)
         if not listed: rows.append('Everything passed so far.' if self.only_bad and self.run.checks else 'Nothing yet.')
         where = 'newest' if not self.back else f'{at + 1}/{len(listed)}'
-        return box('²checks' + (' · not passed' if self.only_bad else '') + (f' · {self.chosen()}' if self.chosen() else ''), rows, wide, high, paint(where, 'grey'))
+        return box('²checks' + (' · not passed' if self.only_bad else '') + (f' · {self.chosen()}' if self.chosen() else ''), rows, wide, high, paint(where, 'grey'),
+                   more=(end > room, end < len(listed)))
 
     def box_check(self, wide, high):
         c, inner = self.selected(), wide - 4
@@ -717,7 +741,8 @@ class View:
             first = max(0, min(self.item - room // 2, max(0, len(items) - room)))
         done = sum(map(remedies.through, items))
         more = f'{self.item + 1}/{len(items)} · ' if self.within == 'todo' else f'Tab: {len(items) - room} more · ' if len(items) > room else ''
-        return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'))
+        return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'),
+                   more=(first > 0, first + room < len(items)))
 
     def box_log(self, wide, high):
         device = self.chosen()
@@ -732,7 +757,8 @@ class View:
         room = high - 2
         self.log_back = max(0, min(self.log_back, len(rows) - room))
         end = len(rows) - self.log_back
-        return box(f"⁴log · {device or 'all'}", rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'))
+        return box(f"⁴log · {device or 'all'}", rows[max(0, end - room):end], wide, high, paint('[ ]', 'bold'),
+                   more=(end > room, end < len(rows)))
 
     def foot(self, wide):
         keys = [('1-5', 'Boxes'), ('←→', 'Device'), ('↑↓', {'todo': 'To do', 'tests': 'Test'}.get(self.within, 'Check')), ('Tab', 'Next box'), ('G', 'Newest'), ('f', 'All' if self.only_bad else 'Not passed'),
