@@ -155,5 +155,5 @@ private fun BookCard(label: String, book: KomeliaBook, isLow: Boolean, button: @
     }
 }
 
-/** Below this the card with the cover above the words doesn't fit. */
-private val LOW_SCREEN = 500.dp
+/** Below this the card with the cover above the words, both buttons and a long title may not fit. */
+private val LOW_SCREEN = 600.dp

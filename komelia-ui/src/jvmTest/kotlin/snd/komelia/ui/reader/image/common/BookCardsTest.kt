@@ -5,6 +5,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -12,7 +13,9 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import kotlinx.coroutines.runBlocking
+import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.vm.TestData
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -157,6 +160,34 @@ class BookCardsTest {
         assertTrue(bottomOf("Start from the cover") < 340.dp)
         assertTrue(bottomOf("Continue from page 4") < 340.dp)
     }
+
+    /** A phone upright, split in two, a small tablet sideways, and the heights at which the card changes its shape. */
+    @Test
+    fun `both buttons fit in windows of every size, with long titles too`() {
+        val sizes = listOf(360 to 340, 640 to 340, 360 to 500, 360 to 599, 360 to 600, 360 to 640, 960 to 600)
+        val cutOff = sizes.filter { (width, height) ->
+            var isCutOff = false
+            runComposeUiTest {
+                ReaderInTest().use { small ->
+                    small.open(
+                        this, at = 0, width = width.dp, height = height.dp, previous = true, previousPages = 5,
+                        previousBook = left("before", 3).titled("The Before and the Long, Long Way Back to the Start"),
+                        book = TestData.book("book").titled("The Book That Has a Title of Three Lines on a Phone"),
+                    )
+                    press(Key.DirectionLeft)
+                    // one without room for it is made less high, or has no place at all: that isn't displayed
+                    isCutOff = !listOf("Continue from page 3", "Start from the cover").all {
+                        val bounds = onNodeWithText(it).getUnclippedBoundsInRoot()
+                        onNodeWithText(it).isDisplayed() && bounds.bottom <= height.dp && bounds.height >= 40.dp
+                    }
+                }
+            }
+            isCutOff
+        }
+        assertEquals(emptyList(), cutOff)
+    }
+
+    private fun KomeliaBook.titled(title: String) = copy(metadata = metadata.copy(title = title))
 
     private fun ComposeUiTest.bottomOf(button: String) = onNodeWithText(button).getUnclippedBoundsInRoot().bottom
 }

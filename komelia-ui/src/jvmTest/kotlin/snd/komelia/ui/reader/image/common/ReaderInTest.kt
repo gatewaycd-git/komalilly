@@ -56,7 +56,7 @@ import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 
 /** The comic reader with a book of which the pages never arrive: which page it is at is all that counts. */
 @OptIn(ExperimentalTestApi::class)
-internal class ReaderInTest(markReadProgress: Boolean = false) {
+internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
     /** What was saved of which book, with markReadProgress. */
     val saved = ConcurrentLinkedQueue<Pair<String, Int>>()
     val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -108,7 +108,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) {
     var exits = 0
     val hint = ReaderHint()
 
-    fun close() = scope.cancel()
+    override fun close() = scope.cancel()
 
     val page get() = paged.currentSpreadIndex.value + 1
 
@@ -124,14 +124,16 @@ internal class ReaderInTest(markReadProgress: Boolean = false) {
         platform: PlatformType = PlatformType.DESKTOP,
         type: ReaderType = ReaderType.PAGED,
         height: Dp = 600.dp,
+        width: Dp = 900.dp,
         previousPages: Int = 0,
         nextPages: Int = 0,
         nextBook: KomeliaBook = TestData.book("after"),
         previousBook: KomeliaBook = TestData.book("before"),
+        book: KomeliaBook = TestData.book("book"),
     ) {
         reader.readerType.value = type
         reader.booksState.value = BookState(
-            currentBook = TestData.book("book"),
+            currentBook = book,
             currentBookPages = pages(pages),
             previousBook = previousBook.takeIf { previous },
             previousBookPages = (1..previousPages).map { PageMetadata(KomgaBookId("before"), it, null) },
@@ -151,7 +153,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) {
                 LocalWindowHeight provides WindowSizeClass.FULL,
                 LocalReaderKeys provides ReaderKeys(gamerMode),
             ) {
-                Box(Modifier.size(900.dp, height).testTag("reader")) {
+                Box(Modifier.size(width, height).testTag("reader")) {
                     ReaderContent(
                         commonReaderState = reader,
                         pagedReaderState = paged,
