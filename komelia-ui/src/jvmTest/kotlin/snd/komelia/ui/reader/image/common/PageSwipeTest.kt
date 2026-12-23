@@ -80,6 +80,26 @@ class PageSwipeTest {
         return bounds.x.roundToInt()
     }
 
+    /** Seen on a phone that stuttered, 23 Dec: Android can tell only where the finger went down and was lifted. */
+    @Test
+    fun `a swipe turns the page also when nothing is heard of the way between its ends`() = runComposeUiTest {
+        fun ends(by: Offset) {
+            touch {
+                down(center)
+                updatePointerTo(0, center + by)
+                up()
+            }
+            waitForIdle()
+        }
+        open(at = 2)
+        ends(Offset(-200f, 0f))
+        assertEquals(4, reader.page)
+        ends(Offset(200f, 40f))
+        assertEquals(3, reader.page)
+        ends(Offset(60f, 200f))
+        assertEquals(3, reader.page, "down the page is no swipe to turn it")
+    }
+
     @Test
     fun `a quick swipe turns the page, either way`() = runComposeUiTest {
         open(at = 2)

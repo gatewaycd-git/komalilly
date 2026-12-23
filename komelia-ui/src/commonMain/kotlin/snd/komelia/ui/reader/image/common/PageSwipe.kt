@@ -26,6 +26,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
@@ -330,8 +331,10 @@ private class SwipeGesture(
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull { it.id == down.id }
                 if (event.changes.size > 1 || change == null) return
-                if (!change.pressed) return lifted(change)
-                moved(change)
+                val isLifted = !change.pressed
+                // a device that stutters can leave out the way there: only where the finger was lifted is told then
+                if (!isLifted || !change.isConsumed && change.positionChangedIgnoreConsumed()) moved(change)
+                if (isLifted) return lifted(change)
             }
         } finally {
             // a second finger, or the reader is gone or laid out anew

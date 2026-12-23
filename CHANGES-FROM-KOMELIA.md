@@ -10,8 +10,9 @@ automated tests, they are named. These are the changes made leading up to versio
   shorter than an eighth of the screen or more than 34 degrees askew did nothing, and gave no sign. Now the page goes
   with the finger and the next one comes in beside it. Let go 40 dp from where the finger went down (the same on every
   screen), or after a flick of 16 dp, it turns, else it goes back; there is no time limit, and 45 degrees askew is
-  fine. A swipe Android takes for Back, or that a second finger joins, turns nothing. A page zoomed in on is moved
-  first, as before. Panel by panel the page goes with the finger too, but nothing comes in beside it.
+  fine. On a device that stutters, where Android tells only the swipe's two ends, it turns too. A swipe Android takes
+  for Back, or that a second finger joins, turns nothing. A page zoomed in on is moved first, as before. Panel by panel
+  the page goes with the finger too, but nothing comes in beside it.
 - **With two pages side by side a swipe goes on by one** (new `PagePairs.kt`, with Komelia's pairing from
   `PagedReaderState.kt`; `PageSwipe.kt`; tests `PagePairsTest`, `PageSwipeTest`): pages 2 and 3, then 3 and 4, so a
   picture over two pages is seen whole however the book is paired. The page that stays goes over to the other side. A
