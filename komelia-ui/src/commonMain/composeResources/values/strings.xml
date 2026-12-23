@@ -808,7 +808,7 @@
     <string name="settings_image_swipe_pages">Swipe to turn pages</string>
     <string name="settings_image_swipe_pages_desc">Comics read page by page or panel by panel: swipe sideways for the next or previous page. A zoomed-in page pans first. The EPUB readers swipe on their own.</string>
     <string name="settings_image_controls_double_tap">Reader controls by double tap or swipe up</string>
-    <string name="settings_image_controls_double_tap_desc">Comics: a tap in the middle no longer opens the controls; double-tap anywhere or swipe a long way up instead. Taps on the sides still turn pages.</string>
+    <string name="settings_image_controls_double_tap_desc">Comics: a tap in the middle no longer opens the controls; double-tap anywhere instead, or swipe a long way up where that doesn’t move the page. Taps on the sides still turn pages.</string>
     <string name="settings_use_new_lookups">Use Komga's newer lookups</string>
     <string name="settings_use_new_lookups_desc">Only turn off if your Komga server is older than 1.26.0.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
