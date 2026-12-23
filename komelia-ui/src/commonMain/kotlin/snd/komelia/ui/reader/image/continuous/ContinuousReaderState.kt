@@ -126,8 +126,16 @@ class ContinuousReaderState(
     val currentBookPages = readerState.booksState.filterNotNull().map { it.currentBookPages }
     val currentBookPageIndex = readerState.readProgressPage.map { it - 1 }
 
-    private val nextBook = readerState.booksState.filterNotNull().map { it.nextBook }
-    private val previousBook = readerState.booksState.filterNotNull().map { it.previousBook }
+    /** The book that is read, with its pages in the list. */
+    private val bookInView = combine(pageIntervals, currentIntervalIndex) { books, index -> books.getOrNull(index) }
+
+    /** Whether the first or the last book in the list is the series' first or last, or its neighbour is looked up. */
+    val isAtStart = combine(currentIntervalIndex, readerState.booksState) { index, books ->
+        index == 0 && books?.previousBook == null
+    }
+    val isAtEnd = combine(pageIntervals, currentIntervalIndex, readerState.booksState) { shown, index, books ->
+        index == shown.lastIndex && books?.nextBook == null
+    }
 
     private val imageCache = Cache.Builder<PageId, Deferred<ReaderImageResult>>()
         .maximumCacheSize(10)
@@ -219,14 +227,15 @@ class ContinuousReaderState(
 
         if (newState.previousBook == null) {
             currentIntervalIndex.value = 0
-            lazyListState.scrollToItem(currentBookPageIndex.first() + 1)
         } else {
             currentIntervalIndex.value = 1
-            val bookStartIndex = pageIntervals.value.first().pages.size
-            val readProgress = currentBookPageIndex.first()
-            lazyListState.scrollToItem(bookStartIndex + readProgress + 2)
         }
+        lazyListState.scrollToItem(itemOf(currentIntervalIndex.value, readerState.readProgressPage.value))
     }
+
+    /** Where in the list a page of the book at [interval] is: there is a card before each book, the first one too. */
+    private fun itemOf(interval: Int, pageNumber: Int) =
+        pageIntervals.value.take(interval).sumOf { it.pages.size + 1 } + pageNumber
 
     /**
      * fork (12 Dec): still the same book: the file of one of the books changed (see OpenBookWatch), so its pages are
@@ -255,8 +264,7 @@ class ContinuousReaderState(
         }
         pageIntervals.value = updated
         if (updated[readNow] == currentIntervals[readNow]) return
-        val before = updated.take(readNow).sumOf { it.pages.size + 1 }
-        lazyListState.requestScrollToItem(before + readerState.readProgressPage.value)
+        lazyListState.requestScrollToItem(itemOf(readNow, readerState.readProgressPage.value))
     }
 
     /** Scrolled back into the previous book: its own previous book is put in front, if not there yet. */
@@ -325,30 +333,46 @@ class ContinuousReaderState(
     }
 
     suspend fun onCurrentPageChange(page: PageMetadata) {
-        when (page.bookId) {
-            nextBook.first()?.id -> {
-                readerState.loadNextBook()
-                readerState.onProgressChange(page.pageNumber)
-            }
+        val isInOtherBook = page.bookId != readerState.booksState.value?.currentBook?.id
+        if (isInOtherBook && !goToBook(page.bookId, page.pageNumber)) return
+        checkAndLoadMissingIntervalPagesAt(page)
+        // the page come to with its book is saved by then, or not on purpose: a begun book's place is kept until
+        // another page of it is reached, as in the paged reader
+        if (readerState.readProgressPage.value != page.pageNumber) readerState.onProgressChange(page.pageNumber)
+    }
 
-            previousBook.first()?.id -> {
-                readerState.loadPreviousBook()
-                readerState.onProgressChange(page.pageNumber)
-            }
+    /**
+     * fork (23 Dec): makes [book] the one that is read, on [page], by way of the books between when it isn't the one
+     * before or after (very short ones can be scrolled past at once). False when the reader stays where it is: the
+     * user would rather have the next book's newer version, or it opens by itself.
+     */
+    private suspend fun goToBook(book: KomgaBookId, page: Int): Boolean {
+        while (true) {
+            val current = readerState.booksState.value?.currentBook?.id
+            if (current == book) return true
+            val books = pageIntervals.value.map { it.book.id }
+            val from = books.indexOf(current)
+            val to = books.indexOf(book)
+            if (from < 0 || to < 0) return false
+            if (to > from) readerState.loadNextBook(if (to == from + 1) page else 1)
+            else readerState.loadPreviousBook(if (to == from - 1) page else null)
 
-            else -> {
-                checkAndLoadMissingIntervalPagesAt(page)
-                readerState.onProgressChange(page.pageNumber)
-            }
+            val now = readerState.booksState.value?.currentBook?.id
+            if (now == current) return false
+            bookInView.first { it?.book?.id == now }
         }
     }
 
-    /** fork: a book beside the one read that has no pages to scroll on to: it can't be read, or is an EPUB. */
-    fun openWithoutPages(book: KomeliaBook) {
-        stateScope.launch {
-            if (book.id == nextBook.first()?.id) readerState.loadNextBook() else readerState.loadPreviousBook()
-        }
+    /** fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. */
+    fun openBook(book: KomeliaBook, page: Int) {
+        stateScope.launch { if (goToBook(book.id, page)) scrollToBookPage(page) }
     }
+
+    fun wayInto(book: BookPagesInterval) =
+        readerState.wayInto(book.book, pages = book.pages.lastOrNull()?.pageNumber ?: 0)
+
+    /** Whether the book at [interval] is still to come, seen from the one that is read. */
+    fun isAhead(interval: Int) = interval > currentIntervalIndex.value
 
     private suspend fun checkAndLoadMissingIntervalPagesAt(page: PageMetadata) {
         val currentIntervalIndex = currentIntervalIndex.value
@@ -397,15 +421,8 @@ class ContinuousReaderState(
             }
         }
 
-        val intervals = pageIntervals.value
-        val bookStartIndex = intervals.subList(0, currentIntervalIndex)
-            .fold(0) { acc, value -> acc + value.pages.size } - 1
-
-        if (hasMissingPages) {
-            lazyListState.requestScrollToItem(bookStartIndex + pageNumber + currentIntervalIndex + 1)
-        } else {
-            lazyListState.scrollToItem(bookStartIndex + pageNumber + currentIntervalIndex + 1)
-        }
+        val item = itemOf(currentIntervalIndex, pageNumber)
+        if (hasMissingPages) lazyListState.requestScrollToItem(item) else lazyListState.scrollToItem(item)
     }
 
     suspend fun scrollScreenForward() {

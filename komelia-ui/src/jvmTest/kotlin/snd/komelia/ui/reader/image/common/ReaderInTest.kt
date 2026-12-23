@@ -52,6 +52,7 @@ import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.Store
 import snd.komelia.ui.vm.TestData
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookPage
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 
 /** The comic reader with a book of which the pages never arrive: which page it is at is all that counts. */
@@ -62,11 +63,23 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
     val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     val settings = Store(ImageReaderSettingsRepository::class.java).repo
 
+    /** The books of the series beyond those a test opens the reader with, in order, each with its number of pages. */
+    val series = mutableListOf<Pair<KomeliaBook, Int>>()
+
+    private fun beside(book: Any?, step: Int): KomeliaBook? {
+        val index = series.indexOfFirst { it.first.id.value == "$book" }
+        return if (index < 0) null else series.getOrNull(index + step)?.first
+    }
+
     // the pages never arrive: which one it is is all that counts
     val bookApi = fake<KomgaBookApi> { method, args ->
         when {
             method.name.startsWith("getPage") -> suspending(args) { awaitCancellation() }
             method.name.startsWith("isContentLocal") -> false
+            method.name.startsWith("getBookSiblingNext") -> beside(args[0], 1)
+            method.name.startsWith("getBookSiblingPrevious") -> beside(args[0], -1)
+            method.name.startsWith("getBookPages") -> series.first { it.first.id.value == "${args[0]}" }.second
+                .let { count -> (1..count).map { KomgaBookPage(it, "$it.jpg", "image/jpeg", 1000, 1500, 1, "1") } }
             method.name.startsWith("markReadProgress") -> {
                 saved += "${args[0]}" to (args[1] as KomgaBookReadProgressUpdateRequest).page!!
                 Unit

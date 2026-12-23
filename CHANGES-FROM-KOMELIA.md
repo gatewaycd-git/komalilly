@@ -25,6 +25,15 @@ automated tests, they are named. These are the changes made leading up to versio
   before. Coming to the cover of a book that was begun or read keeps its place until a page is turned in it; going on to
   the next book used to set it to page 1. On a phone held sideways the cover is beside the words: the button was below
   the screen.
+- **Continuous mode has the same card between two books** (`ContinuousReaderContent.kt`, `ContinuousReaderState.kt`; tests
+  in `ContinuousCardsTest`, on devices `next-book-scrolled.yaml`), with the cover and both ways in, in place of
+  "Previous:" and "Current:". It is "Next up" when come to from the book before, "Previous book" from the one after. It
+  replaces the line of text for a book that opens by itself, too. Home goes to the first page, not to the card.
+- **Reading on in Continuous mode keeps the places in the books** (same files). Scrolling on into a book left halfway set
+  it to page 1, and back into the one before marked that as read. When the next book's newer version was asked for
+  instead, the pages scrolled to in it were saved for the book just finished. Several books shorter than the window, and
+  scrolled past at once, had their pages saved for the wrong book. The page a book opened on was one off after a book
+  without pages.
 - **"Next up" stays when the device is turned, and when it is turned to very fast** (`PagedReaderState.kt`,
   `PanelsReaderState.kt`; tests in `PageTurnLoadTest`). Only going to a page puts the card away now, not the loading of
   one, which a new window size starts again.

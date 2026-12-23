@@ -7,16 +7,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import snd.komelia.ui.LocalTheme
-import snd.komelia.ui.common.components.FilledTonalButton
-import org.jetbrains.compose.resources.stringResource
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_opens_alone
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_opens_alone_open
+import snd.komelia.ui.reader.image.common.BookCards
+import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
+import kotlinx.coroutines.flow.Flow
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.max
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -29,14 +32,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.LayoutDirection.Rtl
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import snd.komelia.image.ReaderImageResult
-import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.model.ContinuousReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.ContinuousReadingDirection.RIGHT_TO_LEFT
 import snd.komelia.settings.model.ContinuousReadingDirection.TOP_TO_BOTTOM
@@ -114,7 +113,7 @@ fun BoxScope.ContinuousReaderContent(
             scrollBy = continuousReaderState::scrollBy,
             scrollForward = { coroutineScope.launch { continuousReaderState.scrollScreenForward() } },
             scrollBackward = { coroutineScope.launch { continuousReaderState.scrollScreenBackward() } },
-            scrollToFirstPage = { coroutineScope.launch { continuousReaderState.scrollToBookPage(0) } },
+            scrollToFirstPage = { coroutineScope.launch { continuousReaderState.scrollToBookPage(1) } },
             scrollToLastPage = { coroutineScope.launch { continuousReaderState.scrollToLastPage() } },
             changeReadingDirection = continuousReaderState::onReadingDirectionChange
         )
@@ -212,7 +211,7 @@ private fun VerticalLayout(
         contentPadding = PaddingValues(start = sidePadding, end = sidePadding),
         userScrollEnabled = false,
     ) {
-        continuousPagesLayout(pageIntervals, state::openWithoutPages) { page ->
+        continuousPagesLayout(state, pageIntervals) { page ->
             var displaySize by remember { mutableStateOf(state.guessPageDisplaySize(page)) }
             LaunchedEffect(Unit) {
                 state.getPageDisplaySize(page).collect { displaySize = it }
@@ -251,7 +250,7 @@ private fun HorizontalLayout(
         userScrollEnabled = false,
         reverseLayout = reversed
     ) {
-        continuousPagesLayout(pageIntervals, state::openWithoutPages) { page ->
+        continuousPagesLayout(state, pageIntervals) { page ->
             var displaySize by remember { mutableStateOf(state.guessPageDisplaySize(page)) }
             LaunchedEffect(Unit) {
                 state.getPageDisplaySize(page).collect { displaySize = it }
@@ -277,72 +276,74 @@ private fun HorizontalLayout(
     LaunchedEffect(Unit) { handlePageScrollEvents(state) }
 }
 
+/** fork (23 Dec): a card before each book and after the last one; a book without pages has only its card. */
 private fun LazyListScope.continuousPagesLayout(
-    pageIntervals: List<BookPagesInterval>,
-    onOpenWithoutPages: (KomeliaBook) -> Unit,
+    state: ContinuousReaderState,
+    books: List<BookPagesInterval>,
     pageContent: @Composable (PageMetadata) -> Unit,
 ) {
-    item {
-        Box(
-            modifier = Modifier.sizeIn(minHeight = 300.dp, minWidth = 300.dp).fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("Reached the start of the series", style = MaterialTheme.typography.titleLarge)
+    books.forEachIndexed { index, book ->
+        // the key keeps the place in the list when the book before this one is put in front of it
+        item(key = "before ${book.book.id.value}") {
+            if (index == 0) StartOfSeries(state, book) else CardBetween(state, index, books[index - 1], book)
         }
+        items(book.pages, key = { it }) { page -> pageContent(page) }
     }
-    pageIntervals.forEachIndexed { index, interval ->
-        if (index != 0) {
-            item {
-                Column(
-                    modifier = Modifier.sizeIn(minHeight = 300.dp, minWidth = 300.dp).fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    pageIntervals.getOrNull(index - 1)?.let { previous ->
-                        Column {
-                            Text("Previous:", style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                previous.book.metadata.title,
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                        }
-                    }
-                    Spacer(Modifier.size(50.dp))
-                    Column {
-                        Text("Current:", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            interval.book.metadata.title,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                }
-            }
-        }
-        items(interval.pages, key = { it }) { page -> pageContent(page) }
-        if (interval.pages.isEmpty()) item { BookWithoutPages(interval.book, onOpenWithoutPages) }
-    }
+    item(key = "end") { books.lastOrNull()?.let { EndOfSeries(state, it) } }
+}
 
-    item {
-        Box(
-            modifier = Modifier.sizeIn(minHeight = 300.dp, minWidth = 300.dp).fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) { Text("Reached the end of the series", style = MaterialTheme.typography.titleLarge) }
-    }
-
+/**
+ * The card between two books: come to from the one before, the next book; come to from the one after, the one before.
+ * It stays what it was for as long as it is on screen, also when the first page beside it is.
+ */
+@Composable
+private fun CardBetween(state: ContinuousReaderState, index: Int, before: BookPagesInterval, after: BookPagesInterval) {
+    val isNextUp = remember(before.book.id) { state.isAhead(index) }
+    val other = if (isNextUp) after else before
+    val way = remember(other) { state.wayInto(other) }
+    BookCards(
+        page = if (isNextUp) TransitionPage.BookEnd(before.book, after.book)
+        else TransitionPage.BookStart(after.book, before.book),
+        wayInto = { way },
+        onOpen = { page -> state.openBook(other.book, page) },
+        modifier = Modifier.inWholeWindow(state),
+    )
 }
 
 @Composable
-private fun BookWithoutPages(book: KomeliaBook, onOpen: (KomeliaBook) -> Unit) {
-    Column(
-        modifier = Modifier.sizeIn(minHeight = 300.dp, minWidth = 300.dp).fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(book.metadata.title, style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(Res.string.reader_opens_alone), style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.size(16.dp))
-        FilledTonalButton(onClick = { onOpen(book) }) { Text(stringResource(Res.string.reader_opens_alone_open)) }
+private fun StartOfSeries(state: ContinuousReaderState, first: BookPagesInterval) =
+    EdgeOfSeries(state, first, state.isAtStart, TransitionPage.BookStart(first.book, null))
+
+@Composable
+private fun EndOfSeries(state: ContinuousReaderState, last: BookPagesInterval) =
+    EdgeOfSeries(state, last, state.isAtEnd, TransitionPage.BookEnd(last.book, null))
+
+/** Before the first book and after the last; while the book beyond is still looked up, it doesn't say there is none. */
+@Composable
+private fun EdgeOfSeries(
+    state: ContinuousReaderState,
+    book: BookPagesInterval,
+    isKnown: Flow<Boolean>,
+    page: TransitionPage,
+) {
+    when {
+        // nothing of it is shown but its card, on the other side
+        book.pages.isEmpty() -> Spacer(Modifier.size(1.dp))
+        isKnown.collectAsState(true).value ->
+            BookCards(page, wayInto = { state.wayInto(book) }, onOpen = {}, modifier = Modifier.inWholeWindow(state))
+
+        else -> Box(Modifier.inWholeWindow(state), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
     }
+}
+
+/** As wide as the window, over the padding at the pages' sides, or in a row as high; no larger than the window. */
+@Composable
+private fun Modifier.inWholeWindow(state: ContinuousReaderState): Modifier {
+    val window = state.screenScaleState.areaSize.collectAsState().value
+    val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
+    return if (state.readingDirection.collectAsState().value == TOP_TO_BOTTOM)
+        requiredWidth(width).padding(vertical = 40.dp).heightIn(min = 220.dp, max = max(height, 220.dp))
+    else requiredHeight(height).widthIn(min = 300.dp, max = max(width, 300.dp))
 }
 
 private suspend fun handlePageScrollEvents(state: ContinuousReaderState) {

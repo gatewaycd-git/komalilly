@@ -41,6 +41,7 @@ tests:
   - missing-folder
   - moved-downloads
   - moved-files
+  - next-book-scrolled
   - next-book
   - older-copy
   - reader-back

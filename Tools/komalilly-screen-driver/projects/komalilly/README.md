@@ -112,6 +112,7 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `page layout: Double pages` | in the open book; the app keeps it |
 | `two pages are: alike` ✓ | side by side, both of a test comic: their words are in the same places, so neither is drawn too big or cut off |
 | `reader controls are: closed` ✓ | `open` or `closed`: an open page has no words that `see` or `do not see` could go by |
+| `turn until: label` | taps on, or with `way: back` back, until label is shown (`times:` 12 at most); for Continuous mode, where a tap goes by a screen |
 | `swipe the page: left` | `left`, `right` or `up` over the middle of the page; `dp:` how far (120), `ms:` how long it takes (250), `askew:` how far aside for each step on (0) |
 | `continue reading is: book` ✓, `continue reading is not: book` ✓ | the book Home's Continue reading card offers; `within: 15` looks again until then |
 | `clear problems` | empties Settings > Advanced > Problems, so a test counts only its own faults |

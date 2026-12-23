@@ -121,6 +121,16 @@ def turn(d, n): go_on(d, int(n))
 def turn_to(d, page): go_to(d, int(page))
 
 
+@step('turn until')
+def turn_until(d, label, way='on', times=12):
+    """On, or back, until label is shown: in Continuous mode a tap goes by a screen, however many pages that is."""
+    if way not in ('on', 'back'): d.stop(f'the pages are turned on or back, not {way}')
+    for _ in range(times):
+        if d.still().find(label): return
+        go_on(d, 1 if way == 'on' else -1)
+    if not d.still().find(label): d.stop(f'{label} is not come to in {times} turns')
+
+
 @step('swipe the page')
 def swipe_the_page(d, way, dp=None, ms=250, askew=0.0):
     """The finger goes left, right or up over the middle of the page: dp far (120, up two fifths of the screen), in ms.

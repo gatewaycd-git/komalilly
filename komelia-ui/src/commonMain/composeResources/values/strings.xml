@@ -2261,7 +2261,6 @@
     <string name="unreadable_book_komga_password">This book is protected with a password, and Komga can’t open those.</string>
     <string name="unreadable_book_komga_solid">This comic is a solid RAR file, and Komga can’t open those.</string>
     <string name="unreadable_book_komga_not_yet">Komga hasn’t looked through this book’s file yet. Try again in a moment.</string>
-    <string name="reader_opens_alone">This book opens on a page of its own.</string>
     <string name="reader_opens_alone_open">Open it</string>
     <!-- fork: a file another app asked to have opened ("Open with") -->
     <string name="open_file_getting">Getting the file…</string>
