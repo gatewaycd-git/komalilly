@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
@@ -360,7 +361,28 @@ class ReaderState(
      */
     var beforeNextBook: (suspend (KomeliaBook) -> Boolean)? = null
 
-    suspend fun loadNextBook() {
+    /** The page shown last of each book read here: newer than what was looked up of the book when it was opened. */
+    private val shownLast = MutableStateFlow<Map<KomgaBookId, Int>>(emptyMap())
+
+    /** fork (23 Dec, the user): how the book before or after the open one can be gone on to. */
+    data class WayIn(
+        /** The page it was left on; null: not begun, or read to its end. */
+        val leftOffAt: Int?,
+        /** It isn't read as pictures, or its pages couldn't be looked up: it opens by itself, where it was left. */
+        val opensAlone: Boolean,
+    )
+
+    fun wayInto(book: KomeliaBook): WayIn {
+        val pages = booksState.value?.pagesOf(book.id).orEmpty()
+        val page = shownLast.value[book.id] ?: book.pageReached.takeIf { book.readProgress?.completed == false }
+        return WayIn(leftOffAt = page?.takeIf { it > 1 && it < pages.size }, opensAlone = pages.isEmpty())
+    }
+
+    private fun isRead(book: KomeliaBook, pages: Int) =
+        shownLast.value[book.id]?.let { it >= pages } ?: (book.readProgress?.completed == true)
+
+    /** The book after this one, on [page]. */
+    suspend fun loadNextBook(page: Int = 1) {
         val booksState = requireNotNull(booksState.value)
         if (isPageUnsaved) onProgressChange(readProgressPage.value)
         if (booksState.nextBook != null) {
@@ -370,7 +392,12 @@ class ReaderState(
 
             // fork (upstream #186): the page first, then the book, as loadPreviousBook does. The other way round, the
             // reader could look for the old book's page in a shorter new book and crash
-            readProgressPage.value = 1
+            // fork (23 Dec): coming to the cover of one that was begun, or read, doesn't change its place: only turning
+            // a page in it does, as when it is opened
+            val keepsItsPlace = page == 1 &&
+                (wayInto(booksState.nextBook).leftOffAt != null ||
+                    isRead(booksState.nextBook, booksState.nextBookPages.size))
+            readProgressPage.value = page
             this.booksState.value = BookState(
                 currentBook = booksState.nextBook,
                 currentBookPages = booksState.nextBookPages,
@@ -380,7 +407,7 @@ class ReaderState(
                 nextBook = nextBook,
                 nextBookPages = nextBookPages
             )
-            onProgressChange(1)
+            if (!keepsItsPlace) onProgressChange(page)
         } else if (OpenedFiles.isOne(booksState.currentBook.id)) {
             // fork: a file from another app has no series to show; under the reader is the way back to that app
             navigator.pop()
@@ -392,7 +419,8 @@ class ReaderState(
         }
     }
 
-    suspend fun loadPreviousBook() {
+    /** The book before this one, on [page]; null: on its last. Its place is kept until a page is turned in it. */
+    suspend fun loadPreviousBook(page: Int? = null) {
         val booksState = requireNotNull(booksState.value)
         if (booksState.previousBook != null) {
             if (booksState.previousBookPages.isEmpty()) return openAnew(booksState.previousBook)
@@ -401,7 +429,7 @@ class ReaderState(
             }
 
             isPageUnsaved = false
-            readProgressPage.value = booksState.previousBookPages.size
+            readProgressPage.value = page ?: booksState.previousBookPages.size
             this.booksState.value = BookState(
                 currentBook = booksState.previousBook,
                 currentBookPages = booksState.previousBookPages,
@@ -419,6 +447,7 @@ class ReaderState(
     suspend fun onProgressChange(page: Int) {
         readProgressPage.value = page
         isPageUnsaved = false
+        booksState.value?.currentBook?.let { book -> shownLast.update { it + (book.id to page) } }
 
         if (markReadProgress) {
             appNotifications.runCatchingToNotifications {
@@ -561,6 +590,14 @@ data class BookState(
     val nextBook: KomeliaBook?,
     val nextBookPages: List<PageMetadata>,
 ) {
+    /** fork: the pages of the book read now, or of the one before or after it; none for another book. */
+    fun pagesOf(book: KomgaBookId): List<PageMetadata> = when (book) {
+        currentBook.id -> currentBookPages
+        previousBook?.id -> previousBookPages
+        nextBook?.id -> nextBookPages
+        else -> emptyList()
+    }
+
     /** fork: [book] with its [pages] in place of what was known of it, wherever it is: read now, before or after. */
     fun withPages(book: KomeliaBook, pages: List<PageMetadata>) = copy(
         currentBook = if (currentBook.id == book.id) book else currentBook,

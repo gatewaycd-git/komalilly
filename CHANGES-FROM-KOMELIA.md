@@ -18,6 +18,15 @@ automated tests, they are named. These are the changes made leading up to versio
   (the card is out); on a computer a file in use is tried again a few times first. After moving the downloads, Settings
   says how many old copies are still in the old location. A finished download that can't be saved has its own words too:
   it said that the server couldn't be reached (test `DownloadErrorsTest`).
+- **The pages before and after a book are alike, and lead to its cover or to where it was left** (`BookCards.kt`,
+  `ReaderState.kt`; tests in `BookCardsTest`, on devices `next-book.yaml`). The one before a book was text only; it has
+  the previous book's cover now, as "Next up" has the next one's. Both have "Start from the cover" and, for a book left
+  halfway, "Continue from page 12". Turning the page still goes to the next book's cover, or to the last page of the one
+  before. Coming to the cover of a book that was begun or read keeps its place until a page is turned in it; going on to
+  the next book used to set it to page 1. On a phone held sideways the cover is beside the words: the button was below
+  the screen.
+- **"Next up" stays also when it is turned to very fast** (`PagedReaderState.kt`, `PanelsReaderState.kt`; test in
+  `PageTurnLoadTest`). The card is put away by the turn itself now, not while the page turned to is loading.
 - **A failed download says why, in plain words, wherever you are** (`DownloadPlacing.kt`, `BookDownloadService.kt`,
   `DownloadWorker.kt`, `FailedDownloads.kt`; tests in `DownloadIntegrationTest`, `FailedDownloadsTest`,
   `KeepNextDownloaderTest`, on devices `card-downloads.yaml`). With the download folder gone (a card taken out) Android's

@@ -8,19 +8,12 @@ import snd.komelia.ui.reader.image.common.SwipedView
 import androidx.compose.ui.graphics.graphicsLayer
 import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
-import snd.komelia.ui.reader.image.common.NextUpCard
-import androidx.compose.foundation.layout.Arrangement
+import snd.komelia.ui.reader.image.common.BookCards
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -31,7 +24,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES_NO_COVER
@@ -47,10 +39,10 @@ import snd.komelia.ui.reader.image.common.ReaderImageContent
 import snd.komelia.ui.reader.image.common.ScalableContainer
 import snd.komelia.ui.reader.image.common.LocalReaderPageRetry
 import androidx.compose.runtime.CompositionLocalProvider
+import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState.Page
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
 
 @Composable
 fun BoxScope.PagedReaderContent(
@@ -90,7 +82,11 @@ fun BoxScope.PagedReaderContent(
                     translationX = it.at.offset.x
                     translationY = it.at.offset.y
                 }
-            ) { PagesOrCard(it.spread.pages, it.card, layout, readingDirection, onContinue = {}) }
+            ) {
+                PagesOrCard(
+                    it.spread.pages, it.card, layout, readingDirection, pagedReaderState::wayInto, onOpenOther = {},
+                )
+            }
         }
     }
 
@@ -135,7 +131,11 @@ fun BoxScope.PagedReaderContent(
         ScalableContainer(scaleState = screenScaleState) {
             // fork: Try again on a failed page
             CompositionLocalProvider(LocalReaderPageRetry provides pagedReaderState::retryCurrentSpread) {
-                PagesOrCard(pages, transitionPage, layout, readingDirection, onContinue = pagedReaderState::nextPage)
+                PagesOrCard(
+                    pages, transitionPage, layout, readingDirection,
+                    wayInto = pagedReaderState::wayInto,
+                    onOpenOther = pagedReaderState::openOtherBook,
+                )
             }
         }
     }
@@ -147,56 +147,16 @@ private fun PagesOrCard(
     card: TransitionPage?,
     layout: PageDisplayLayout,
     readingDirection: PagedReadingDirection,
-    onContinue: () -> Unit,
+    wayInto: (KomeliaBook) -> ReaderState.WayIn,
+    onOpenOther: (page: Int) -> Unit,
 ) {
-    if (card != null) TransitionPage(card, onContinue)
+    if (card != null) BookCards(card, wayInto, onOpenOther)
     else when (layout) {
         SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
         DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, layout, readingDirection)
     }
 }
 
-
-@Composable
-private fun TransitionPage(page: TransitionPage, onContinue: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        when (page) {
-            is BookEnd -> NextUpCard(
-                finished = page.currentBook,
-                next = page.nextBook,
-                onContinue = onContinue,
-            )
-
-            is BookStart -> {
-                if (page.previousBook != null) {
-                    Column {
-                        Text("Previous:", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            page.previousBook.metadata.title,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                } else {
-                    Text("There's no previous book")
-
-                }
-                Spacer(Modifier.size(50.dp))
-                Column {
-                    Text("Current:", style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        page.currentBook.metadata.title,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-
-            }
-        }
-    }
-}
 
 @Composable
 private fun SinglePageLayout(page: Page) {

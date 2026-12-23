@@ -256,13 +256,7 @@ class PagedReaderState(
             // fork (23 Dec): a book of one page: back to it from "previous book"
             currentTransitionPage is BookStart -> this.transitionPage.value = null
 
-            currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> {
-                stateScope.launch {
-                    currentSpread.value = PageSpread(emptyList())
-                    transitionPage.value = null
-                    readerState.loadNextBook()
-                }
-            }
+            currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> goToBook { loadNextBook() }
         }
     }
 
@@ -287,15 +281,27 @@ class PagedReaderState(
             // fork (23 Dec): a book of one page: back to it from its end
             currentTransitionPage is BookEnd -> this.transitionPage.value = null
 
-            currentTransitionPage is BookStart && currentTransitionPage.previousBook != null -> {
-                stateScope.launch {
-                    currentSpread.value = PageSpread(emptyList())
-                    transitionPage.value = null
-                    readerState.loadPreviousBook()
-                }
-            }
+            currentTransitionPage is BookStart && currentTransitionPage.previousBook != null ->
+                goToBook { loadPreviousBook() }
         }
     }
+
+    private fun goToBook(load: suspend ReaderState.() -> Unit) {
+        stateScope.launch {
+            currentSpread.value = PageSpread(emptyList())
+            transitionPage.value = null
+            readerState.load()
+        }
+    }
+
+    /** fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. */
+    fun openOtherBook(page: Int) {
+        val card = transitionPage.value
+        if (card?.otherBook == null) return
+        goToBook { if (card is BookEnd) loadNextBook(page) else loadPreviousBook(page) }
+    }
+
+    fun wayInto(book: KomeliaBook) = readerState.wayInto(book)
 
     /** fork (23 Dec): what the reader's window shows, and how: pages, or the card before or after a book. */
     data class InView(
@@ -432,6 +438,9 @@ class PagedReaderState(
     }
 
     private fun loadPage(spreadIndex: Int) {
+        // fork (23 Dec): here, and not once the page has loaded: the next turn may have brought the next card by then
+        // ("Next up"), which went away again (CI run 314)
+        transitionPage.value = null
         if (spreadIndex != currentSpreadIndex.value) {
             val pageNumber = pageSpreads.value[spreadIndex].last().pageNumber
             stateScope.launch { readerState.onProgressChange(pageNumber) }
@@ -477,9 +486,6 @@ class PagedReaderState(
                 .values.forEach { drawAhead(it) }
         }
 
-        // fork (23 Dec): once the page is shown as loading, a turn leads on to the card after it ("Next up"), which
-        // went away again when the page was there
-        var isShownLoading = false
         if (currentSpreadJob.isActive) {
             delay(10)
             if (currentSpreadJob.isActive) {
@@ -489,15 +495,12 @@ class PagedReaderState(
                 currentCoroutineContext().ensureActive()
                 currentSpread.value = PageSpread(pagesSoFar)
                 currentSpreadIndex.value = loadSpreadIndex
-                transitionPage.value = null
-                isShownLoading = true
             }
         }
 
         val completedPagesJob = currentSpreadJob.await()
         currentSpread.value = completedPagesJob.spread
         currentSpreadIndex.value = loadSpreadIndex
-        if (!isShownLoading) transitionPage.value = null
 
         val newScale = completedPagesJob.scale
         screenScaleState.apply(newScale)
@@ -790,14 +793,23 @@ class PagedReaderState(
 
 
     sealed interface TransitionPage {
+        val currentBook: KomeliaBook
+
+        /** The one it leads to. */
+        val otherBook: KomeliaBook?
+
         data class BookEnd(
-            val currentBook: KomeliaBook,
+            override val currentBook: KomeliaBook,
             val nextBook: KomeliaBook?,
-        ) : TransitionPage
+        ) : TransitionPage {
+            override val otherBook get() = nextBook
+        }
 
         data class BookStart(
-            val currentBook: KomeliaBook,
+            override val currentBook: KomeliaBook,
             val previousBook: KomeliaBook?,
-        ) : TransitionPage
+        ) : TransitionPage {
+            override val otherBook get() = previousBook
+        }
     }
 }

@@ -17,9 +17,52 @@ steps:
   - page is: 1 / 8
     within: 20
     check: the next book begins on its first page
+  - turn pages: -1
+  - wait for: Previous book
+    check: back from the first page, says which book comes before
+  - see: ~Beta 02
+    check: and that is the one just read
+  - picture: previous-book
+  - tap: Start from the cover
+  - page is: 1 / 8
+    within: 20
+    check: the button leads to that book's first page
+  - picture: from-the-cover
+  - turn pages: -1
+  - wait for: Previous book
+  - see: ~Beta 01
+    check: it is the book before, not the one that was open
+  - turn pages: 1
   - leave reader
   - open series: Beta
   - tap: Beta 02
     then: /^(Start|Continue|Read|Read again|Start reading)$/
   - see: ~Read · last
-    check: the book before it counts as read
+    check: the book before it counts as read, also after its cover was looked at again
+  # a book left halfway: gone on with from the book after it
+  - open series: Beta
+  - read: Beta 01
+  - turn to page: 3
+  - leave reader
+  - open series: Beta
+  - read: Beta 02
+  - page is: 1 / 8
+  - turn pages: -1
+  - wait for: Continue from page 3
+    check: offers the page the book before was left on
+  - see: Start from the cover
+    check: and its cover
+  - picture: left-halfway
+  - turn device: sideways
+  - see: Continue from page 3
+  - see: Start from the cover
+    check: both are on the screen with the device held sideways too
+  - picture: left-halfway-sideways
+  - turn device: upright
+  - tap: Continue from page 3
+  - page is: 3 / 16
+    within: 20
+    check: that leads to the page it was left on
+  - leave reader
+afterwards:
+  - turn device: by itself

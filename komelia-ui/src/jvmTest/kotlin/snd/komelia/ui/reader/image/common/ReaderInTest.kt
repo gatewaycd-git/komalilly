@@ -8,8 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.Navigator
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,10 +28,12 @@ import snd.komelia.image.ReaderImageFactory
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.ReaderType
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LocalKeyEvents
+import snd.komelia.ui.LocalKomgaEvents
 import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowHeight
@@ -48,10 +52,13 @@ import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.Store
 import snd.komelia.ui.vm.TestData
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 
 /** The comic reader with a book of which the pages never arrive: which page it is at is all that counts. */
 @OptIn(ExperimentalTestApi::class)
-internal class ReaderInTest {
+internal class ReaderInTest(markReadProgress: Boolean = false) {
+    /** What was saved of which book, with markReadProgress. */
+    val saved = ConcurrentLinkedQueue<Pair<String, Int>>()
     val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     val settings = Store(ImageReaderSettingsRepository::class.java).repo
 
@@ -60,6 +67,11 @@ internal class ReaderInTest {
         when {
             method.name.startsWith("getPage") -> suspending(args) { awaitCancellation() }
             method.name.startsWith("isContentLocal") -> false
+            method.name.startsWith("markReadProgress") -> {
+                saved += "${args[0]}" to (args[1] as KomgaBookReadProgressUpdateRequest).page!!
+                Unit
+            }
+
             else -> null
         }
     }
@@ -82,7 +94,7 @@ internal class ReaderInTest {
         appNotifications = AppNotifications(),
         readerSettingsRepository = settings,
         currentBookId = MutableStateFlow(null),
-        markReadProgress = false,
+        markReadProgress = markReadProgress,
         stateScope = scope,
         bookSiblingsContext = BookSiblingsContext.Series,
         colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
@@ -111,15 +123,20 @@ internal class ReaderInTest {
         gamerMode: Boolean = false,
         platform: PlatformType = PlatformType.DESKTOP,
         type: ReaderType = ReaderType.PAGED,
+        height: Dp = 600.dp,
+        previousPages: Int = 0,
+        nextPages: Int = 0,
+        nextBook: KomeliaBook = TestData.book("after"),
+        previousBook: KomeliaBook = TestData.book("before"),
     ) {
         reader.readerType.value = type
         reader.booksState.value = BookState(
             currentBook = TestData.book("book"),
             currentBookPages = pages(pages),
-            previousBook = TestData.book("before").takeIf { previous },
-            previousBookPages = emptyList(),
-            nextBook = TestData.book("after").takeIf { next },
-            nextBookPages = emptyList(),
+            previousBook = previousBook.takeIf { previous },
+            previousBookPages = (1..previousPages).map { PageMetadata(KomgaBookId("before"), it, null) },
+            nextBook = nextBook.takeIf { next },
+            nextBookPages = (1..nextPages).map { PageMetadata(KomgaBookId("after"), it, null) },
         )
         paged.pageSpreads.value = pages(pages).map { listOf(it) }
         paged.currentSpreadIndex.value = at
@@ -128,12 +145,13 @@ internal class ReaderInTest {
                 LocalPlatform provides platform,
                 LocalNotifications provides AppNotifications(),
                 LocalKeyEvents provides MutableSharedFlow(),
+                LocalKomgaEvents provides MutableSharedFlow(),
                 LocalWindowState provides fake<AppWindowState>(),
                 LocalWindowWidth provides WindowSizeClass.FULL,
                 LocalWindowHeight provides WindowSizeClass.FULL,
                 LocalReaderKeys provides ReaderKeys(gamerMode),
             ) {
-                Box(Modifier.size(900.dp, 600.dp).testTag("reader")) {
+                Box(Modifier.size(900.dp, height).testTag("reader")) {
                     ReaderContent(
                         commonReaderState = reader,
                         pagedReaderState = paged,

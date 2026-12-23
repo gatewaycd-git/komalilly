@@ -1494,8 +1494,11 @@
     <string name="experimental_keep_next_description">Adds a switch to series pages that automatically keeps the next unfinished books of that series downloaded as you read.</string>
     <string name="reader_finished">Finished:</string>
     <string name="reader_next_up">Next up</string>
-    <string name="reader_next_up_continue">Continue</string>
+    <string name="reader_continue_from">Continue from page %1$d</string>
+    <string name="reader_from_cover">Start from the cover</string>
     <string name="reader_no_next_book">There's no next book</string>
+    <string name="reader_now_reading">You’re reading:</string>
+    <string name="reader_no_previous_book">There’s no previous book</string>
     <string name="welcome_title">Welcome to Komalilly</string>
     <string name="welcome_intro">Read the comics and books on your Komga server, and download them to read anywhere, even without a connection.</string>
     <string name="welcome_connect">Connect to a server</string>

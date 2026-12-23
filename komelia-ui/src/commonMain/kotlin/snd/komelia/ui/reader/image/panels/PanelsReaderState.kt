@@ -53,6 +53,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.measureTimedValue
+import snd.komelia.komga.api.model.KomeliaBook
 
 private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.panels.PanelsReaderState")
 
@@ -294,13 +295,7 @@ class PanelsReaderState(
             // fork (23 Dec): a book of one page: back to it from "previous book"
             currentTransitionPage is BookStart -> this.transitionPage.value = null
 
-            currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> {
-                stateScope.launch {
-                    currentPage.value = null
-                    transitionPage.value = null
-                    readerState.loadNextBook()
-                }
-            }
+            currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> goToBook { loadNextBook() }
         }
     }
 
@@ -356,15 +351,27 @@ class PanelsReaderState(
             // fork (23 Dec): a book of one page: back to it from its end
             currentTransitionPage is BookEnd -> this.transitionPage.value = null
 
-            currentTransitionPage is BookStart && currentTransitionPage.previousBook != null -> {
-                stateScope.launch {
-                    currentPage.value = null
-                    transitionPage.value = null
-                    readerState.loadPreviousBook()
-                }
-            }
+            currentTransitionPage is BookStart && currentTransitionPage.previousBook != null ->
+                goToBook { loadPreviousBook() }
         }
     }
+
+    private fun goToBook(load: suspend ReaderState.() -> Unit) {
+        stateScope.launch {
+            currentPage.value = null
+            transitionPage.value = null
+            readerState.load()
+        }
+    }
+
+    /** fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. */
+    fun openOtherBook(page: Int) {
+        val card = transitionPage.value
+        if (card?.otherBook == null) return
+        goToBook { if (card is BookEnd) loadNextBook(page) else loadPreviousBook(page) }
+    }
+
+    fun wayInto(book: KomeliaBook) = readerState.wayInto(book)
 
     fun onPageChange(page: Int) {
         if (currentPageIndex.value.page == page) return
@@ -380,6 +387,8 @@ class PanelsReaderState(
     }
 
     private fun launchPageLoad(pageIndex: Int) {
+        // fork (23 Dec): as in the paged reader: here, and not once the page has loaded
+        transitionPage.value = null
         if (pageIndex != currentPageIndex.value.page) {
             val pageNumber = pageIndex + 1
             stateScope.launch { readerState.onProgressChange(pageNumber) }
@@ -396,16 +405,13 @@ class PanelsReaderState(
         val downloadJob = launchDownload(pageMeta)
         preloadImagesBetween(pageIndex)
 
-        // fork (23 Dec): as in the paged reader: the card turned to meanwhile stays when the page is there
-        val isShownLoading = downloadJob.isActive
-        if (isShownLoading) {
+        if (downloadJob.isActive) {
             currentPage.value = PanelsPage(
                 metadata = pageMeta,
                 imageResult = null,
                 panelData = null
             )
             currentPageIndex.update { PageIndex(pageIndex, 0, false) }
-            transitionPage.value = null
             screenScaleState.enableOverscrollArea(false)
             screenScaleState.setZoom(0f)
         }
@@ -424,7 +430,6 @@ class PanelsReaderState(
         val scale = getScaleFor(sortedPanelsPage, containerSize)
         updateImageState(sortedPanelsPage, scale)
         currentPageIndex.update { PageIndex(pageIndex, 0, false) }
-        if (!isShownLoading) transitionPage.value = null
         logger.info { "current page value $sortedPanelsPage" }
         currentPage.value = sortedPanelsPage
         screenScaleState.enableOverscrollArea(true)

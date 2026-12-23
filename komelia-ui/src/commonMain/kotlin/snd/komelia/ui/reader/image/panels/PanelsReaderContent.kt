@@ -3,16 +3,9 @@ package snd.komelia.ui.reader.image.panels
 
 import snd.komelia.ui.reader.image.common.SwipeTurns
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
-import snd.komelia.ui.reader.image.common.NextUpCard
-import androidx.compose.foundation.layout.Arrangement
+import snd.komelia.ui.reader.image.common.BookCards
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,7 +20,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
@@ -40,9 +32,6 @@ import snd.komelia.ui.reader.image.common.ReaderImageContent
 import snd.komelia.ui.reader.image.common.ScalableContainer
 import snd.komelia.ui.reader.image.common.LocalReaderPageRetry
 import androidx.compose.runtime.CompositionLocalProvider
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
 
 @Composable
 fun BoxScope.PanelsReaderContent(
@@ -103,7 +92,7 @@ fun BoxScope.PanelsReaderContent(
             CompositionLocalProvider(LocalReaderPageRetry provides panelsReaderState::retryCurrentPage) {
                 val transitionPage = panelsReaderState.transitionPage.collectAsState().value
                 if (transitionPage != null) {
-                    TransitionPage(transitionPage, onContinue = panelsReaderState::nextPanel)
+                    BookCards(transitionPage, panelsReaderState::wayInto, panelsReaderState::openOtherBook)
                 } else {
                     page?.let {
                         Box(contentAlignment = Alignment.Center) {
@@ -117,47 +106,6 @@ fun BoxScope.PanelsReaderContent(
     }
 }
 
-
-@Composable
-private fun TransitionPage(page: TransitionPage, onContinue: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        when (page) {
-            is BookEnd -> NextUpCard(
-                finished = page.currentBook,
-                next = page.nextBook,
-                onContinue = onContinue,
-            )
-
-            is BookStart -> {
-                if (page.previousBook != null) {
-                    Column {
-                        Text("Previous:", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            page.previousBook.metadata.title,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                } else {
-                    Text("There's no previous book")
-
-                }
-                Spacer(Modifier.size(50.dp))
-                Column {
-                    Text("Current:", style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        page.currentBook.metadata.title,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-
-            }
-        }
-    }
-}
 
 @Composable
 private fun SinglePageLayout(page: PanelsReaderState.PanelsPage) {

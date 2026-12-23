@@ -16,6 +16,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import snd.komelia.AppNotifications
 import snd.komelia.color.repository.BookColorCorrectionRepository
@@ -139,10 +141,14 @@ class PageTurnLoadTest {
             readerState.booksState.value = BookState(
                 TestData.book("book"), pages, null, emptyList(), TestData.book("next"), emptyList(),
             )
+            // at the very moment the reader is on it (CI run 314: the card was put away right after it had come)
+            val turnedOn = scope.launch(Dispatchers.Unconfined) {
+                reader.currentSpreadIndex.first { it == 7 }
+                reader.nextPage()
+            }
             reader.onPageChange(7)
-            repeat(200) { if (reader.currentSpreadIndex.value != 7 || asked[8] == null) delay(5) }
+            turnedOn.join()
             assertEquals(null, arrived[8], "the page is still loading")
-            reader.nextPage()
             assertIs<TransitionPage.BookEnd>(reader.transitionPage.value)
 
             repeat(200) { if (arrived[8] == null) delay(25) }
