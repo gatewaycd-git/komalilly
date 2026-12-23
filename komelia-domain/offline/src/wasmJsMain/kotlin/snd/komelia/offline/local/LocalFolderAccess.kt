@@ -24,6 +24,7 @@ actual class LocalFolderAccess actual constructor() {
     actual fun fileOf(key: String): PlatformFile = error("Local libraries aren't available in the web app")
     actual fun readBytes(key: String): ByteArray = error("Local libraries aren't available in the web app")
     actual fun deleteFile(folderKey: String, name: String) = Unit
+    actual suspend fun putBackDownload(key: String): Boolean = false
     actual fun goesWithTheApp(key: String): Boolean = false
     actual fun copyFile(sourceKey: String, folderKey: String, name: String): String =
         error("Local libraries aren't available in the web app")
