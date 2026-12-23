@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
@@ -324,12 +325,13 @@ fun AppliedFilterChip(filter: AppliedFilter) {
 }
 
 /**
- * "Split by letter": an outlined chip, filled while on. No tick: it made the chip wider, which on a phone moved it to a
- * row of its own.
+ * "Split by letter": an outlined chip, filled with a tick while on. The tick's room is there while off too, shared out
+ * on both sides of the text: a chip that grew moved to a row of its own on a phone.
  */
 @Composable
 private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val tickRoom = 20.dp
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -340,8 +342,12 @@ private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
             .clip(pillShape())
             .toggleable(value = split, role = Role.Switch, onValueChange = onSplitChange)
             .cursorForHand()
-            .padding(horizontal = 11.dp, vertical = 6.dp),
+            .padding(horizontal = if (split) 11.dp else 11.dp + tickRoom / 2, vertical = 6.dp),
     ) {
+        if (split) {
+            Icon(Icons.Default.Check, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(tickRoom - 16.dp))
+        }
         Text(
             stringResource(Res.string.browse_split_by_letter),
             style = MaterialTheme.typography.labelLarge,

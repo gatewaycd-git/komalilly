@@ -1030,8 +1030,8 @@ automated tests, they are named. These are the changes made leading up to versio
     while scrolling, and each letter starts a new row; jumps land on the heading. Off, one continuous grid.
   - **Nothing moves as it loads** (the user, 22 Dec): the strip comes together with the covers, grey until its letters
     are counted; it used to come afterwards, and the covers made room for it then. They also stay put when books are
-    selected. The Split by letter chip is filled while on, without a tick: that made it wider, and on a phone moved it
-    to a row of its own. If the letters can't be counted there is no strip, and they are counted again with the next
+    selected. The Split by letter chip keeps the room of its tick while off: with the tick it grew, and on a phone
+    moved to a row of its own. If the letters can't be counted there is no strip, and they are counted again with the next
     load. Test: `ChipsRowTest`.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
   only never-opened books). Settings > Appearance > Badge options > "Count shows total books" (off) makes it count all
