@@ -13,8 +13,11 @@ def downloads_folder(d, path):
     d.tap('^Downloads & offline$', expect='^(Prefer downloaded files when online|Download over Wi-Fi only|Change location|Keep a copy of the Komga library list)$')
     if path == 'app storage':
         there = "^This app's own storage"
-        if d.reveal('^Change location$')[1] and not d.still().find(there):
-            d.tap('^Use app storage$', expect=there, secs=60)    # the downloads move first
+        # 23 Dec, Android 8: the page had not scrolled to it, and the downloads stayed on a card that was gone, unsaid
+        if not d.reveal('^Change location$')[1]:
+            do(d, 'settings page', 'Downloads & offline')
+            if not d.reveal('^Change location$')[1]: d.stop('where the downloads are kept is nowhere on the page')
+        if not d.still().find(there): d.tap('^Use app storage$', expect=there, secs=60)    # the downloads move first
         return
     chosen = re.escape(re.sub('^memory card/', 'SD card or USB drive/', path).replace('/', ' › ')) + '$'
     if d.reveal(chosen)[1]: return
