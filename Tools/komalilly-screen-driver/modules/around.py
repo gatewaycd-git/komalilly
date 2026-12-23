@@ -131,16 +131,18 @@ def line(d, state, to, speed=100):
     port = int(found[1])
     if port not in d.lines: d.lines[port] = Line(port)
     it = d.lines[port]
-    it.set(state, float(speed) if state == 'slow' else None)
+    # adb ends altogether, for every device, when a device calls on a way that was just taken away ("disallowed connect",
+    # 20 and 23 Dec). An app whose connection is cut calls again at once: so the way goes first, then what is open on it
+    if state != 'cut': it.set(state, float(speed) if state == 'slow' else None)
 
     def direct():
         d.lines.pop(port, None)
+        d.reach(to)    # first the new way, then the end of the old one: see above
         it.door.close()
         it.set('cut')
-        d.reach(to)
     d.at_end[f'line {port}'] = direct
     # without the way there the device is told at once that nobody is there, as by a computer whose server has ended
-    if state == 'cut': d.adb('reverse', '--remove', f'tcp:{port}')
+    if state == 'cut': d.adb('reverse', '--remove', f'tcp:{port}'); it.set('cut')
     else: d.reach(to)
 
 

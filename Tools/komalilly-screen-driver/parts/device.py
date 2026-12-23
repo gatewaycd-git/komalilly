@@ -159,6 +159,7 @@ def trouble_of(device, result):
     if device.ear.jammed or any('too slow to tell' in c['why'] for c in result['checks']): return 'the device was too slow'
     lost = device.lost()
     if lost: return lost
+    if getattr(device.ear, 'adb_ended', False): return 'adb itself ended during the test, and with it the way to a server on this computer'
     return None if health.answers(device.serial) else 'the device did not answer'
 
 
