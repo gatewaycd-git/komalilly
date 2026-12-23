@@ -461,7 +461,7 @@ So that none is moved without a home. Of the frame: `use`, `id_of`, `code_of`, `
 `part`, `current`, `own`, `load`, `in_use`, `tell`, `device_process`. Module level: `longest_wait`, `run_test`, `steps_of`, `stop_with_run`,
 `left_alone`, `get_ready`, `install`, `asking`, `quoted`, `put_off`, `build`, `trouble_of`, `work`, `manifest_takes`,
 `run`, `before_run`, `take_fix`, `carry_on`, `swap_core`, `launch`, `took_over`, `still_alive`, `in_words`,
-`finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `add`,
+`finish`, `excluded`, `absent`, `chosen`, `last_run`, `fixes_in`, `tell_run`, `taken`, `jobs_of`, `fixed`, `gone`, `add`,
 `remove`, `pause`, `brief`, `setup`, `check_sanity`, `load_step`, `look`, `make_app`, `main`, `write_reports`,
 `its_folder`, `changed_since`, `plan`, `parser`, `gather`, `apply`, `fits`, `flag`, `of_test`, and each package's `do`.
 Classes: `Test`, `Worker`, `Association`, `Parser`.
