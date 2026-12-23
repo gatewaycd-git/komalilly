@@ -111,6 +111,8 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.commons.compress)
             api(libs.directories)
+            // fork: its types are in what LinuxSecretService calls; the version third_party/secret-service uses
+            implementation(libs.dbus.java.core)
             implementation(libs.java.keyring)
             implementation(libs.jbr.api)
             api(libs.ktor.client.okhttp)
