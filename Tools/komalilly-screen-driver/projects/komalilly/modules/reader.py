@@ -37,7 +37,8 @@ def middle(d):
 def go_on(d, n=1):
     """n pages on, or back when n is below 0."""
     s = d.look()
-    for _ in range(abs(n)): d.xy(int(s.W * (.95 if n > 0 else .05)), s.H // 2, .5)
+    # not nearer to the edge: held sideways, Android's three buttons can be along it, over the page (Android 12, 23 Dec)
+    for _ in range(abs(n)): d.xy(int(s.W * (.88 if n > 0 else .12)), s.H // 2, .5)
 
 
 def go_to(d, page):
@@ -76,7 +77,10 @@ def go_to(d, page):
     d.stop(f'page {page} was not reached, but {now}')
 
 
-def count(d): return [int(n) for n in page_now(d).split(' / ')]
+def count(d):
+    """The page, the first of two side by side, and how many there are."""
+    now, book = page_now(d).split(' / ')
+    return min(int(n) for n in now.split('-')), int(book)
 
 
 def leave(d):
@@ -157,6 +161,24 @@ def reading_mode(d, mode):
     d.go(lambda s: not s.find(panel) and not s.find(d.COUNT), [
         ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
         ('the list in the panel', lambda s: s.find(chosen) and s.find('^Panels$') and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
+        ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
+
+
+@step('page layout')
+def page_layout(d, layout):
+    """Single page, Double pages or Double pages (no cover), for paged reading; the app keeps it for the next books."""
+    chosen, panel = '^' + re.escape(layout) + '$', '^Page layout$'
+    for _ in range(3):    # the first tap can go to the hint shown as a book opens
+        if d.until(lambda s: s.find('^Reading settings$') or s.find(panel), 4, ''): break
+        middle(d)
+    if d.look().find('^Reading settings$'):
+        d.tap('^Reading settings$', expect='^Reading mode$')
+        d.tap('^Reading mode$', expect='^Reader type$')
+    if not d.reveal(chosen)[1]: d.tap(panel, expect=chosen)    # a list on wide screens, buttons in the phone's sheet
+    d.tap(chosen, i=-1, expect=None)
+    d.go(lambda s: not s.find(panel) and not s.find(d.COUNT), [
+        ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
+        ('the list in the panel', lambda s: s.find('^Single page$') and s.find('^Double pages$'), lambda: d.tap(chosen, i=-1, expect=None)),
         ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
 
 
