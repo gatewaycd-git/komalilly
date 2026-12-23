@@ -34,6 +34,7 @@ class App(Kit):
 
     ear = Ear()
     at_end, lines, card = {}, {}, None
+    boot = 'pretend'    # begun, as a real one is: '' is a device that went before the test began
     step_ends, patient, due = None, False, None
 
     def look(self): return Screen()

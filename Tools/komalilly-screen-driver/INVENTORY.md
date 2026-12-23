@@ -9,7 +9,7 @@ here, so nothing new can slip past this list.
 **Where it lives (step 1, 21 December):** `run.py` was split, with no line of code changed (checked by comparing
 every function's syntax tree before and after; the one change is `brief` reading `HOME`, which `HERE` was the same
 as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `actions/prepare.py` (`its_folder`); `parts/tests.py`
-(`Test`, `run_test`, `steps_of`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
+(`Test`, `run_test`, `steps_of`, `whether_it_crashed`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
 `asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `running/worker.py`
 (`Worker`, `QUIET`); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`,
 `MANIFEST`); `running/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
@@ -454,6 +454,7 @@ like one (a word in a list, a check of the serial, a wait): eight more packages.
 | 21 Dec | `--again` crashed on `only_failed` | `last_run` | `test_again` |
 | 21 Dec | A killed run counted as going on for 60 s more | `cases.gone`, `run` | `test_gone` |
 | 21 Dec | `--setup` wrote a device named after its own serial down a second time, and `devices.yaml` was out of order for every command after it; its report said such a device was "not in the file yet" | `inventory.known` | `test_setup` |
+| 23 Dec | "The app did not crash" passed on a device that had gone: its log could not be asked | `whether_it_crashed` | `test_crash_told` |
 
 ## 13. Every function of `run.py` (now in `run.py`, `parts/` and `actions/`), and of `frame.py`
 

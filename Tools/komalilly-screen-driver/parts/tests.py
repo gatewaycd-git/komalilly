@@ -112,6 +112,21 @@ def in_the_driver(e):
     return False
 
 
+def whether_it_crashed(device):
+    """Checks that the app did not crash; what the device's log says of it, when it did. 23 Dec: a device that has gone
+    has no log to ask, and that passed as if it had been asked: it can't be told then, which is not the app's doing."""
+    crashes = device.crashes()
+    lost = device.lost() or ('' if getattr(device, 'boot', True) else 'the device went before the test began')
+    if not lost:
+        device.check('the app did not crash', not crashes, crashes[:3])
+        return crashes
+    if crashes: print(f'    before the device went its log said: {crashes[0]}')
+    # said once: a test that got no further has the same reason already
+    if any(c['result'] == 'STUCK' for c in device.checks): print(f'    whether the app crashed can not be told: {lost}')
+    else: device.add('the app did not crash', 'STUCK', lost)
+    return []
+
+
 def steps_of(job, device, given, trouble):
     t = Test(job, device, given)
     result = {'test': t.test['name'], 'name': job.name, **job.told(), 'passed': False, 'stopped': False, 'step': 0, 'seconds': 0,
@@ -142,8 +157,7 @@ def steps_of(job, device, given, trouble):
     # where to start it again: the first check that didn't pass, or how far it came
     result['step'] = next((c['step'] for c in result['checks'] if c['result'] != 'PASS'), t.at)
     with device.unstoppable():
-        crashes = device.crashes()
-        device.check('the app did not crash', not crashes, crashes[:3])
+        crashes = whether_it_crashed(device)
         # before what comes afterwards, and the next test: both would only meet the window that says so
         result['app_gone'] = device.opens_again() if crashes else ''
         after = t.test.get('afterwards') or []
