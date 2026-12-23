@@ -40,7 +40,10 @@ def add(d, *path):
     # its title or its button: a small screen shows only one of them, depending on how far it is scrolled
     if not d.until('^(Name this library|Add and scan)$', 60, 'the sheet'): d.stop('the sheet to add the library did not come')
     any_field = lambda s: next((n for n in s.nodes if n.cls == 'EditText'), None)
-    d.tap('^Name it yourself$', expect=any_field)
+    # a folder added before brings its name back ("Added in Komalilly before"), in a field that is there already; the
+    # sheet may show "Name it yourself" for a moment until it has read that
+    if not any_field(d.still()): d.tap('^Name it yourself$', expect=any_field, must=False)
+    if not d.until(any_field, 10, 'the field for the name'): d.stop('there is no field to name the library in')
     d.fill('.', path[-1])
     d.tap('^Add and scan$', expect=lambda s: not s.find('^Add and scan$'), secs=60)
 
