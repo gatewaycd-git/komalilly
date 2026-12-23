@@ -55,6 +55,7 @@ import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
 import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
@@ -178,25 +179,9 @@ class PagedReaderState(
                 val imageHorizontalVisibleWidth =
                     (imageDisplaySize.width * zoomFactor - areaSize.width) / 2
 
-                val imageHorizontalDisplayOffset = when (pages.size) {
-                    1 -> offset.x
-                    2 -> {
-                        //TODO simplify
-                        when (readingDirection) {
-                            LEFT_TO_RIGHT -> {
-                                if (index == 0) offset.x - (imageDisplaySize.width / 2 * zoomFactor)
-                                else offset.x + (imageDisplaySize.width / 2 * zoomFactor)
-                            }
-
-                            RIGHT_TO_LEFT -> {
-                                if (index == 0) offset.x + (imageDisplaySize.width / 2 * zoomFactor)
-                                else offset.x - (imageDisplaySize.width / 2 * zoomFactor)
-                            }
-                        }
-                    }
-
-                    else -> throw IllegalStateException("can't display more than 2 images")   //TODO 3 or more images?
-                }
+                // fork (23 Dec): a page alone lies on one side too, it was taken to be in the middle
+                val side = sideOf(index, pages.map { it.metadata }, layout.value, readingDirection)
+                val imageHorizontalDisplayOffset = offset.x + side * (imageDisplaySize.width / 2 * zoomFactor)
 
                 val top =
                     ((((imageDisplaySize.height * zoomFactor - areaSize.height) / 2) - offset.y) / zoomFactor)
@@ -365,16 +350,24 @@ class PagedReaderState(
         val pages = soFar(metadata)
         val inViewNow = here.spread.pages.map { it.metadata }
         val staying = pages.singleOrNull { it.metadata in inViewNow }
+        val isAlone = pages.size == 1 && sideOf(0, metadata, layout.value, readingDirection.value) != 0
+        // from the cover to page 2, or back: what stays is the empty page between them, the cover's inside
+        val isOpening = isAlone && inViewNow.size == 1 && (metadata + inViewNow).run {
+            any { it.isAfterCover(layout.value) } && any { it.pageNumber == 1 && !it.isLandscape() }
+        }
+        fun stayingWidth(width: Float, page: Float?) =
+            if (isOpening) min(width, here.width) / 2 else page ?: 0f
         // not loaded: it is shown with the zoom of the page before it, until it is (see [loadSpread])
         if (pages.any { it.imageResult == null }) {
             val widths = pages.associateWith { widthOf(it, pages.size) * here.at.scale }
-            val stays = widths[staying] ?: 0f
-            return InView(PageSpread(pages), null, here.at, widths.values.sum(), stays)
+            val width = widths.values.sum() * if (isAlone) 2 else 1
+            return InView(PageSpread(pages), null, here.at, width, stayingWidth(width, widths[staying]))
         }
         val loaded = completeLoadJob(pages)
         val at = loaded.scale.transformation.value
-        val stayingWidth = staying?.let { widthOf(it, pages.size) * at.scale } ?: 0f
-        return InView(loaded.spread, null, at, loaded.scale.widthInView(), stayingWidth)
+        val width = loaded.scale.widthInView()
+        val stays = stayingWidth(width, staying?.let { widthOf(it, pages.size) * at.scale })
+        return InView(loaded.spread, null, at, width, stays)
     }
 
     /** The pages as they are now: one not loaded yet has no picture. */

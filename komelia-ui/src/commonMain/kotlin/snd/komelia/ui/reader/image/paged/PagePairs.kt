@@ -6,6 +6,8 @@ import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES
 import snd.komelia.settings.model.PageDisplayLayout.DOUBLE_PAGES_NO_COVER
 import snd.komelia.settings.model.PageDisplayLayout.SINGLE_PAGE
+import snd.komelia.settings.model.PagedReadingDirection
+import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.ui.reader.image.PageMetadata
 
 /** A book's pages as they are shown: one by one, or two side by side. */
@@ -43,10 +45,12 @@ private fun buildSpreadMapForDoublePages(
     val segments = constructDoublePageSegments(pages, withCover)
 
     val processedSpreads = mutableListOf<List<PageMetadata>>()
-    for (segment in segments) {
+    segments.forEachIndexed { index, segment ->
         val segmentPages = segment.singlePages
 
-        if (offset) {
+        // fork (23 Dec): as in a printed book: the page after the cover is on the right, across from the cover's inside
+        val isFirstAlone = if (withCover && index == 1) !offset else offset
+        if (isFirstAlone) {
             segmentPages.firstOrNull()?.let { processedSpreads.add(listOf(it)) }
             processedSpreads.addAll(segmentPages.drop(1).chunked(2))
         } else processedSpreads.addAll(segmentPages.chunked(2))
@@ -83,13 +87,30 @@ private fun constructDoublePageSegments(
     return independentSegments
 }
 
+/** Whether this is the page after the cover, which lies across from the cover's inside while it is alone. */
+internal fun PageMetadata.isAfterCover(layout: PageDisplayLayout) =
+    layout == DOUBLE_PAGES && pageNumber == 2 && !isLandscape()
+
+/** The side one of these pages lies on: -1 left, 1 right, 0 in the middle (one page at a time, or as wide as two). */
+internal fun sideOf(
+    index: Int,
+    pages: List<PageMetadata>,
+    layout: PageDisplayLayout,
+    direction: PagedReadingDirection,
+): Int {
+    val isAlone = pages.size == 1
+    if (layout == SINGLE_PAGE || isAlone && pages.single().isLandscape()) return 0
+    val isFirst = if (isAlone) !pages.single().isAfterCover(layout) else index == 0
+    return if (isFirst == (direction == LEFT_TO_RIGHT)) -1 else 1
+}
+
 /** A book's pages, paired as they are shown side by side, and which of these is in view. */
 internal class PagedOn(val spreads: List<List<PageMetadata>>, val index: Int)
 
 /**
  * One page on (or back) from the pages in view, which may be two: pages 2 and 3, then 3 and 4. The rest of the book is
- * paired anew from there. A page as wide as two is always alone, and so is the cover, [withCover]. Null: there is no
- * page that way.
+ * paired anew from there. A page as wide as two is always alone, and so is the cover, [withCover]; its empty inside
+ * counts as a page: the cover, then that and page 2, then 2 and 3. Null: there is no page that way.
  */
 internal fun onByOne(spreads: List<List<PageMetadata>>, index: Int, forward: Boolean, withCover: Boolean): PagedOn? {
     val pages = spreads.flatten()
@@ -101,8 +122,10 @@ internal fun onByOne(spreads: List<List<PageMetadata>>, index: Int, forward: Boo
     // the page in view next to it stays, unless one of the two is always alone
     val shown = if (forward) {
         if (pairs.isPair(new - 1)) new - 1..new else pairs.from(new)
-    } else {
-        if (pairs.isPair(new)) new..new + 1 else pairs.upTo(new)
+    } else when {
+        pairs.isPair(new) -> new..new + 1
+        withCover && new == 0 && inView.size == 2 -> 1..1
+        else -> pairs.upTo(new)
     }
     val before = generateSequence(shown) { if (it.first > 0) pairs.upTo(it.first - 1) else null }.drop(1).toList()
     val after = generateSequence(shown) { if (it.last < pages.lastIndex) pairs.from(it.last + 1) else null }.drop(1)
@@ -117,6 +140,7 @@ private class Pairs(private val pages: List<PageMetadata>, private val withCover
         return !pages[first].isLandscape() && !pages[first + 1].isLandscape()
     }
 
-    fun from(first: Int) = if (isPair(first)) first..first + 1 else first..first
+    /** From there on, where it isn't in view with the page before it: the one after the cover is alone then. */
+    fun from(first: Int) = if (isPair(first) && !(withCover && first == 1)) first..first + 1 else first..first
     fun upTo(last: Int) = if (isPair(last - 1)) last - 1..last else last..last
 }

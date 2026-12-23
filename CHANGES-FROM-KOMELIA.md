@@ -17,6 +17,11 @@ automated tests, they are named. These are the changes made leading up to versio
   picture over two pages is seen whole however the book is paired. The page that stays goes over to the other side. A
   tap or a key goes on by both, from there. On a wide screen with one page the next one comes in from the edge at once.
   A page that is there already no longer turns into "Downloading" while the one beside it is loaded.
+- **Two pages side by side open like a printed book** (`PagePairs.kt`, `PagedReaderState.kt`, `PagedReaderContent.kt`;
+  tests `PagePairsTest`, `PageSwipeTest`). After the cover, page 2 is alone on the right, with the left side empty where
+  the inside of the cover would be; a swipe moves it over and page 3 comes in. It was paired with page 3, so every pair
+  a tap showed was one page off from the printed one. In a book read right to left the sides are swapped. "Offset pages"
+  still pairs them the other way, and "Double pages (no cover)" is as it was.
 - **A changed reading direction counts for swipes at once** (`ReaderContent.kt`; test `PageSwipeTest`). Swipes went on
   the old way until the book was opened again or the screen turned.
 - **"Reader controls by double tap or swipe up" leaves reading on alone** (`PageSwipe.kt`, `ReaderContent.kt`; tests in

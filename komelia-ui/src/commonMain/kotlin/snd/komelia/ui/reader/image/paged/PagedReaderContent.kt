@@ -152,7 +152,7 @@ private fun PagesOrCard(
     if (card != null) TransitionPage(card, onContinue)
     else when (layout) {
         SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
-        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, readingDirection)
+        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, layout, readingDirection)
     }
 }
 
@@ -213,6 +213,7 @@ private fun SinglePageLayout(page: Page) {
 @Composable
 private fun DoublePageLayout(
     pages: List<Page>,
+    layout: PageDisplayLayout,
     readingDirection: PagedReadingDirection,
 ) {
     Layout(content = {
@@ -235,15 +236,11 @@ private fun DoublePageLayout(
                     RIGHT_TO_LEFT -> it.reversed()
                 }
             }
-        val startPadding: Int
-        if (measured.size == 1 && !pages.first().metadata.isLandscape()) {
-            startPadding = when (readingDirection) {
-                LEFT_TO_RIGHT -> (constraints.maxWidth - (measured.first().width * 2)) / 2
-                RIGHT_TO_LEFT -> ((constraints.maxWidth - (measured.first().width * 2)) / 2) + measured.first().width
-            }
-        } else {
-            val totalWidth = measured.fold(0) { acc, placeable -> acc + placeable.width }
-            startPadding = (constraints.maxWidth - totalWidth) / 2
+        val totalWidth = measured.fold(0) { acc, placeable -> acc + placeable.width }
+        var startPadding = (constraints.maxWidth - totalWidth) / 2
+        if (pages.size == 1) { // alone, it leaves the other side empty
+            val side = sideOf(0, pages.map { it.metadata }, layout, readingDirection)
+            startPadding += side * totalWidth / 2
         }
 
         var widthTaken = startPadding

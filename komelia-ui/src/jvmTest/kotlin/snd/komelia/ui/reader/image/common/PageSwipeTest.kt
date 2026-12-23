@@ -355,32 +355,58 @@ class PageSwipeTest {
     @Test
     fun `two pages side by side - a swipe goes on by one, so none that belong together are missed`() =
         runComposeUiTest {
-            openTwoPages(2)
+            openTwoPages(3)
             swipe(-200f)
-            assertEquals(listOf(3, 4), shown())
+            assertEquals(listOf(4, 5), shown())
             swipe(-400f, ms = 600)
-            assertEquals(listOf(4, 5), shown(), "a long swipe too")
+            assertEquals(listOf(5, 6), shown(), "a long swipe too")
             swipe(200f)
-            assertEquals(listOf(3, 4), shown())
+            assertEquals(listOf(4, 5), shown())
             swipe(-30f, ms = 1000)
-            assertEquals(listOf(3, 4), shown(), "too short")
+            assertEquals(listOf(4, 5), shown(), "too short")
         }
 
+    /** The owner, 23 Dec: "That would reproduce actually reading the book". */
     @Test
-    fun `two pages side by side - a tap goes on by both, from where the swipe came to`() = runComposeUiTest {
-        openTwoPages(2)
+    fun `two pages side by side - the book opens like a printed one`() = runComposeUiTest {
+        openLoading(at = 1)
+        reader.paged.onLayoutChange(PageDisplayLayout.DOUBLE_PAGES)
+        swipe(200f)
+        assertEquals(listOf(1), shown())
+        val opened = runBlocking { reader.paged.beside(forward = true)!! }
+        assertEquals(opened.width / 2, opened.staying, "the cover's empty inside stays, and goes over to the left")
         swipe(-200f)
+        assertEquals(listOf(2), shown(), "alone, on the right")
+        swipe(-200f)
+        assertEquals(listOf(2, 3), shown())
+        swipe(200f)
+        assertEquals(listOf(2), shown())
+        swipe(200f)
+        assertEquals(listOf(1), shown())
         touch { click(Offset(width * .9f, height / 2f)) }
         waitForIdle()
-        assertEquals(listOf(5, 6), shown())
-        touch { click(Offset(width * .1f, height / 2f)) }
+        assertEquals(listOf(2), shown(), "a tap opens it the same way")
+        touch { click(Offset(width * .9f, height / 2f)) }
         waitForIdle()
         assertEquals(listOf(3, 4), shown())
     }
 
     @Test
+    fun `two pages side by side - a tap goes on by both, from where the swipe came to`() = runComposeUiTest {
+        openTwoPages(3)
+        swipe(-200f)
+        touch { click(Offset(width * .9f, height / 2f)) }
+        waitForIdle()
+        assertEquals(listOf(6, 7), shown())
+        touch { click(Offset(width * .1f, height / 2f)) }
+        waitForIdle()
+        assertEquals(listOf(4, 5), shown())
+    }
+
+    @Test
     fun `two pages side by side - at the book's ends a swipe shows their cards`() = runComposeUiTest {
-        openTwoPages(6)
+        openTwoPages(5)
+        swipe(-200f)
         swipe(-200f)
         assertEquals(listOf(7, 8), shown())
         waitUntil(timeoutMillis = 5_000) {
