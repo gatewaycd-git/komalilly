@@ -114,6 +114,18 @@ def turn(d, n): go_on(d, int(n))
 def turn_to(d, page): go_to(d, int(page))
 
 
+@step('swipe the page')
+def swipe_the_page(d, way, dp=None, ms=250, askew=0.0):
+    """The finger goes left, right or up over the middle of the page: dp far (120, up two fifths of the screen), in ms.
+    askew: how far it goes up as well, for each step sideways, or sideways for each step up."""
+    s = d.look()
+    far = dp * d.dp() if dp else s.H * .4 if way == 'up' else 120 * d.dp()
+    x, y = {'left': (-far, -far * askew), 'right': (far, -far * askew), 'up': (-far * askew, -far)}.get(way) or d.stop(f'not a way to swipe: {way}')
+    d.guard(s)
+    d.sh(f'input swipe {int((s.W - x) / 2)} {int((s.H - y) / 2)} {int((s.W + x) / 2)} {int((s.H + y) / 2)} {int(ms)}')
+    time.sleep(.6)    # it slides to its place
+
+
 @step('page')
 def page(d, _): return page_now(d)
 
@@ -155,6 +167,20 @@ def reader_controls(d, _):
         if d.until(d.COUNT, 3, 'the controls'): return
         middle(d)
     d.stop('the reader shows no controls')
+
+
+@step('reader controls are')
+def reader_controls_are(d, state):
+    """open or closed. A page has no words of its own to see or not to see: the app in front, and the count, tell."""
+    if state not in ('open', 'closed'): d.stop(f'the controls are open or closed, not {state}')
+    if state == 'open': return bool(d.until(d.COUNT, 5, 'the controls')), f'they are closed; this is {d.where()}'
+    end = time.time() + 2    # they take a moment to come up
+    while time.time() < end:
+        s = d.look()
+        if s.pkg != d.pkg: d.stop(f'the app is not in front, {s.pkg} is')
+        if s.find(d.COUNT): return False, 'they are open'
+        time.sleep(.3)
+    return True, ''
 
 
 @step('leave reader')

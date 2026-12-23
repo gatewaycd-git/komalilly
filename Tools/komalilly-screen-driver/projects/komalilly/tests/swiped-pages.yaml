@@ -1,0 +1,64 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Swiping turns the page, also slowly, briefly or askew; and the controls by a swipe up
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 02
+  - reading mode: Paged
+  - turn to page: 4
+  - page is: 4 / 8
+  - swipe the page: left
+  - page is: 5 / 8
+    check: a swipe turns the page
+  - swipe the page: left
+    ms: 1500
+  - page is: 6 / 8
+    check: a slow one does too (23 Dec, it had to be done in 0.6 s)
+  - swipe the page: left
+    dp: 50
+    ms: 500
+  - page is: 7 / 8
+    check: a short one does too, on every screen
+  - swipe the page: left
+    dp: 20
+    ms: 800
+  - page is: 7 / 8
+    check: hardly any way at all doesn't
+  - swipe the page: right
+    askew: .85
+  - page is: 6 / 8
+    check: one askew goes back
+  - swipe the page: up
+  - reader controls are: closed
+    check: a swipe up does nothing without its setting
+  - leave reader
+  - settings page: Reading
+  - switch: Reader controls by double tap or swipe up
+    to: true
+  - open series: Beta
+  - read: Beta 02
+  - swipe the page: up
+  - reader controls are: open
+    check: with it, it opens the controls
+  - picture: controls
+  - back
+  - reader controls are: closed
+  - swipe the page: up
+    askew: .3
+  - reader controls are: open
+    check: also askew
+  - see: 6 / 8
+    check: and it turns no page
+  - back
+  - swipe the page: left
+  - swipe the page: up
+  - reader controls are: open
+    check: and again on the next page
+  - see: 7 / 8
+    check: sideways it turns the page as ever
+  - back
+  - leave reader
+afterwards:
+  - settings page: Reading
+  - switch: Reader controls by double tap or swipe up
+    to: false
