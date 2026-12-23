@@ -53,6 +53,18 @@ def the_view(out):
     return watch_out, watch_out.View(run)
 
 
+class Looks(unittest.TestCase):
+    """Every look says what each colour becomes: one left out would show as plain text, as if it meant nothing."""
+
+    def test_none_lacks_a_colour(self):
+        out = Path(tempfile.mkdtemp(prefix='watch-out-'))
+        self.addCleanup(shutil.rmtree, out, True)
+        a_run(out)
+        watch_out, _ = the_view(out)
+        for name, look in watch_out.LOOKS.items():
+            self.assertEqual([], [c for c, code in watch_out.COLOURS.items() if code not in look], name)
+
+
 class Arrows(unittest.TestCase):
     """A pane that scrolls says so at the right end of its top and bottom line: solid where there is more."""
 

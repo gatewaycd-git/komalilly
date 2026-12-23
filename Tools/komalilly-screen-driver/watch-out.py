@@ -22,7 +22,9 @@ from running import remedies    # noqa: E402
 HERE = Path(__file__).resolve().parent
 OFF = '\033[0m'
 COLOURS = {'green': '\033[32m', 'red': '\033[31m', 'yellow': '\033[33m', 'orange': '\033[38;5;208m', 'grey': '\033[90m', 'bold': '\033[1m',
-           'blue': '\033[36m', 'chosen': '\033[30;46m', 'heads': '\033[30;42m'}
+           'blue': '\033[36m',
+           'again': '\033[38;5;66m',    # still to come, as what is grey, with a little of the blue: passed, and done once more
+           'chosen': '\033[30;46m', 'heads': '\033[30;42m'}
 # for the devices' names where their logs run together; not those that mean something: red, orange, yellow, green
 OWN = ('own 1', 'own 2', 'own 3', 'own 4', 'own 5', 'own 6')
 COLOURS |= dict(zip(OWN, (f'\033[38;5;{n}m' for n in (75, 176, 80, 180, 141, 109))))
@@ -50,23 +52,23 @@ GREEN, RED, BROWN = '00aa00', 'aa0000', 'aa5500'    # CGA's palette 0
 EGA, STONE = '0000aa', '2c2824'
 LOOKS = {
     # a PC of 1981 with a CGA card: black, cyan, magenta and white
-    'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), bold=ink(WHITE),
+    'cga': look(WHITE, green=ink(CYAN), grey=ink(CYAN), red=ink(MAGENTA), orange=ink(WHITE), yellow=ink(WHITE), blue=ink(WHITE), again=ink(CYAN), bold=ink(WHITE),
                 chosen=ink('000000', CYAN), heads=ink('000000', MAGENTA),
                 own_1=ink(CYAN), own_2=ink(MAGENTA), own_3=ink(WHITE), own_4=ink(CYAN), own_5=ink(MAGENTA), own_6=ink(WHITE)),
     # the same card's other palette: green, red and brown, the one nobody chose
-    'cga2': look(BROWN, green=ink(GREEN), grey=ink(GREEN), red=ink(RED), orange=ink(BROWN), yellow=ink(BROWN), blue=ink(GREEN), bold=ink(BROWN),
+    'cga2': look(BROWN, green=ink(GREEN), grey=ink(GREEN), red=ink(RED), orange=ink(BROWN), yellow=ink(BROWN), blue=ink(GREEN), again=ink(GREEN), bold=ink(BROWN),
                  chosen=ink('000000', GREEN), heads=ink('000000', RED),
                  own_1=ink(GREEN), own_2=ink(RED), own_3=ink(BROWN), own_4=ink(GREEN), own_5=ink(RED), own_6=ink(BROWN)),
     # the BIOS of a PC-98: eight colours, each of red, green and blue on or off, and what is chosen the other way round
     'pc98': look('ffffff', green=ink('00ff00'), grey=ink('00ffff'), red=ink('ff0000'), orange=ink('ff00ff'), yellow=ink('ffff00'), blue=ink('00ffff'),
-                 bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
+                 again=ink('00ffff'), bold=ink('ffff00'), chosen=ink('000000', 'ffffff'), heads=ink('ffffff', '0000ff'),
                  own_1=ink('00ffff'), own_2=ink('ffff00'), own_3=ink('00ff00'), own_4=ink('ff00ff'), own_5=ink('ffffff'), own_6=ink('00ffff')),
     # a PC of 1984 with an EGA card: its sixteen colours, on blue
-    'ega': look('ffffff', EGA, green='55ff55', grey='aaaaaa', red='ff5555', orange='ff55ff', yellow='ffff55', blue='55ffff', bold='ffff55',
+    'ega': look('ffffff', EGA, green='55ff55', grey='aaaaaa', red='ff5555', orange='ff55ff', yellow='ffff55', blue='55ffff', again='00aaaa', bold='ffff55',
                 chosen=ink('000000', '00aaaa'), heads=ink('ffff55', 'aa0000'),
                 own_1='55ffff', own_2='ffff55', own_3='55ff55', own_4='ff55ff', own_5='ffffff', own_6='aaaaaa'),
     # Eye of the Beholder, 1991: a wall of stone, torchlight and old gold
-    'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', bold='f0b848',
+    'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', again='94a4ac', bold='f0b848',
                      chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
                      own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
 JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'cga2': 'Palette 2 of 2. The other one is better.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
@@ -341,7 +343,7 @@ class Run:
             through += bool(kinds) and self.through(*at)
         of = lambda n: n / max(1, len(every))
         again = min(of(self.again_left(None)), max(0, share - of(through)))
-        return (max(0, share - of(through) - again), 'green'), (again, 'blue'), *((of(n), MARKS[r][0]) for r, n in bad.items())
+        return (max(0, share - of(through) - again), 'green'), (again, 'again'), *((of(n), MARKS[r][0]) for r, n in bad.items())
 
     def tests_done(self, device):
         """How many of its tests this device is through with: passed, or failed with no fix that waits to be tried."""
@@ -401,9 +403,9 @@ class Run:
         how = self.ends.get((test, device))
         if test not in self.of(device): return paint('· no run', 'grey')    # it doesn't have what the test needs
         if how == 'running' and self.running(): return paint('… running', 'blue')
-        if left := self.again(test, device): return paint('✓', 'green') + paint(' ↻ again' + (f' {left}x' if left > 1 else ''), 'blue')
+        if left := self.again(test, device): return paint('✓', 'green') + paint(' ↻ again' + (f' {left}x' if left > 1 else ''), 'again')
         if how == 'passed': return paint('✓ fixed' if any(c['result'] != 'PASS' for c in mine) else '✓ passed', 'green')
-        if how == 'outdated': return paint('↻ recheck', 'blue')
+        if how == 'outdated': return paint('↻ recheck', 'again')
         for r in ('FAIL', 'STUCK'):
             if any(c['result'] == r for c in mine): return paint(MARKS[r][1] + ' ' + r.lower(), MARKS[r][0])
         if how: return paint('– stopped', 'grey')    # cut off before its end: that says nothing
@@ -572,7 +574,7 @@ class View:
         now = [t for t in run.tests if 'running' in (run.ends.get((t, d)) for d in run.devices)]
         line = f"{paint(f'tests {done}/{len(run.tests)} done', 'bold')} on {len(run.devices)} device{'s' * (len(run.devices) != 1)}"
         if now: line += f" · now {paint(', '.join(now), 'blue')}"
-        if left := run.again_left(None): line += paint(f' · ↻ {left} that passed are done once more, with what is new', 'blue')
+        if left := run.again_left(None): line += paint(f' · ↻ {left} that passed are done once more, with what is new', 'again')
         if run.before:
             tests, result = run.before
             colour_before, said = ENDS.get(result, ('yellow', 'was cut off'))
@@ -607,7 +609,7 @@ class View:
     def bar_of(self, name, share):
         left, all_of_it = self.run.again_left(name), max(1, len(self.run.of(name)))
         again = min(share, left / all_of_it)
-        return meter(share, 19, (share - again, self.run.colour(name)), (again, 'blue'), again=left)
+        return meter(share, 19, (share - again, self.run.colour(name)), (again, 'again'), again=left)
 
     def panes(self, wide, high):
         """The boxes that are on, in two columns where there is room."""
