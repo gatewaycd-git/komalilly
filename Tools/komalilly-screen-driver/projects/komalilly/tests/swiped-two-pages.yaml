@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-name: Held sideways with two pages open, the book opens like a printed one; a swipe goes on by one page, a tap by two
+name: With two pages open, upright and sideways, the book opens like a printed one; a swipe goes on by one page, a tap by two
 steps:
   - run: parts/changed-files-library.yaml
   - turn device: upright    # sideways the choice of layout is under a phone's gesture bar
@@ -7,6 +7,26 @@ steps:
   - read: Beta 02
   - reading mode: Paged
   - page layout: Double pages
+  - turn to page: 1
+  - swipe the page: left
+  - page is: 2 / 8
+    check: upright, the first page after the cover is alone
+  - picture: upright-opened
+  - swipe the page: left
+  - two pages are: alike
+    check: upright, it is as large as the one that comes in beside it (23 Dec, twice too big)
+  - picture: upright-two
+  - turn pages: 3
+  - page is: 8 / 8
+    check: upright, the last page is alone
+  - swipe the page: right
+  - page is: 7-8 / 8
+    check: upright, and it goes over for the one before it
+  - two pages are: alike
+    check: upright, both as large
+  - swipe the page: right
+  - two pages are: alike
+    check: upright, and so are the two before them
   - turn device: sideways
   - turn to page: 1
   - page is: 1 / 8
@@ -19,10 +39,14 @@ steps:
   - swipe the page: left
   - page is: 2-3 / 8
     check: then it moves over and the next one comes in
+  - two pages are: alike
+    check: both as large
   - picture: two-pages
   - swipe the page: left
   - page is: 3-4 / 8
     check: a swipe goes on by one, so that a picture over two pages is seen whole
+  - two pages are: alike
+    check: and so are the next two
   - picture: one-on
   - swipe the page: left
     dp: 300

@@ -1,7 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """An open book: opening it, turning pages, how it is read, and leaving it."""
+import io
 import re
 import time
+
+from PIL import Image, ImageChops
 
 from driver.kit import step
 
@@ -180,6 +183,40 @@ def page_layout(d, layout):
         ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
         ('the list in the panel', lambda s: s.find('^Single page$') and s.find('^Double pages$'), lambda: d.tap(chosen, i=-1, expect=None)),
         ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
+
+
+def words_at(page):
+    """Where the white words are on a page of the test comics: left, top and bottom, in parts of its height."""
+    bright = ImageChops.darker(ImageChops.darker(*page.split()[:2]), page.split()[2]).point(lambda v: 255 * (v > 200))
+    # not at the edges: Android's bars can lie over the page there
+    w, h = page.size
+    box = bright.crop((0, int(h * .08), w, int(h * .9))).getbbox()
+    return box and [round(n / h, 3) for n in (box[0], box[1], box[3])]
+
+
+def drawn_alike(png):
+    """Whether two pages side by side have their words in the same places, as the test comics do, and what they are."""
+    screen = Image.open(io.BytesIO(png)).convert('RGB')
+    small = screen.resize((screen.width // 8, screen.height // 8), Image.NEAREST)
+    paper = max((c for c in small.getcolors(small.width * small.height) if max(c[1]) > 40 and min(c[1]) < 200), default=None)
+    if not paper: return False, 'no page of the test comics is there'
+    same = ImageChops.difference(screen, Image.new('RGB', screen.size, paper[1])).convert('L').point(lambda v: 255 * (v < 12))
+    left, top, right, bottom = same.getbbox()
+    half = (right - left) // 2
+    one, other = (words_at(screen.crop((x, top, x + half, bottom))) for x in (left, left + half))
+    ok = bool(one and other) and all(abs(a - b) <= .02 for a, b in zip(one, other))
+    return ok, f'the words (left, top, bottom) are at {one} on the left page and at {other} on the right one'
+
+
+@step('two pages are')
+def two_pages_are(d, how, within=5):
+    """alike: both drawn at the same size (23 Dec: one was twice too big and cut off, and its number was right)."""
+    if how != 'alike': d.stop(f'two pages are: alike, not {how}')
+    end = time.time() + within
+    while True:
+        ok, words = drawn_alike(d.picture())
+        if ok or time.time() > end: return ok, words
+        time.sleep(.5)
 
 
 @step('reader controls')
