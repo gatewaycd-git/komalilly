@@ -205,6 +205,14 @@ class PageTurnLoadTest {
         images.getValue(4).painter.value = ColorPainter(Color.Black)
         // then the one behind; pages 5 and 6 are only fetched
         drawingIs(2, 3, 4, 1)
+
+        // a swipe pulls in page 3 as it will be: 100 x 150 on a screen of 1000 x 1500, whatever the zoom of this one
+        screen.setZoom(3f)
+        val beside = reader.beside(forward = true)!!
+        assertEquals(listOf(3), beside.spread.pages.map { it.metadata.pageNumber })
+        assertTrue(beside.spread.pages.single().imageResult != null)
+        assertEquals(1f, beside.at.scale)
+        assertEquals(3f, screen.transformation.value.scale)
     }
 
     private companion object {

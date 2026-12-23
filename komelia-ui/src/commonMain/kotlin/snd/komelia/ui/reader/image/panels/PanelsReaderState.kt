@@ -231,6 +231,13 @@ class PanelsReaderState(
     }
 
 
+    /** fork (23 Dec): whether there is something [nextPanel] (or [previousPanel]) goes to. */
+    fun canTurn(forward: Boolean): Boolean = when (val card = transitionPage.value) {
+        null -> true
+        is BookEnd -> !forward || card.nextBook != null
+        is BookStart -> forward || card.previousBook != null
+    }
+
     fun nextPanel() {
         val pageIndex = currentPageIndex.value
         val currentPage = currentPage.value

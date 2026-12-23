@@ -126,6 +126,8 @@ fun BoxScope.ContinuousReaderContent(
         contentAreaSize = areaSize,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
+        // read from top to bottom, going up with the finger is reading on
+        movesUpwards = { readingDirection == TOP_TO_BOTTOM || screenScaleState.canPanVertically(fingerMovesUp = true) },
         turns = turns,
         modifier = Modifier.onKeyEvent { event ->
             var consumed = true

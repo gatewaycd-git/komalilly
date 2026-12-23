@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.panels
 
+import snd.komelia.ui.reader.image.common.SwipeTurns
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
 import snd.komelia.ui.reader.image.common.NextUpCard
 import androidx.compose.foundation.layout.Arrangement
@@ -73,8 +74,15 @@ fun BoxScope.PanelsReaderContent(
         onNexPageClick = panelsReaderState::nextPanel,
         onPrevPageClick = panelsReaderState::previousPanel,
         contentAreaSize = currentContainerSize,
-        // swipe sideways to turn the page, unless the zoomed page can still pan that way
-        swipePaging = { fingerMovesLeft -> screenScaleState.canPanHorizontally(fingerMovesLeft) },
+        // the panels are on one page, so nothing comes in beside it
+        swipeTurns = SwipeTurns(
+            inView = listOf(
+                panelsReaderState.currentPageIndex.collectAsState().value,
+                panelsReaderState.transitionPage.collectAsState().value,
+            ),
+            scale = screenScaleState,
+            canTurn = panelsReaderState::canTurn,
+        ),
         turns = turns,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },

@@ -1,16 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
@@ -24,155 +16,29 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
-import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.Navigator
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import snd.komelia.AppNotifications
-import snd.komelia.AppWindowState
-import snd.komelia.color.repository.BookColorCorrectionRepository
-import snd.komelia.image.BookImageLoader
-import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.ReaderImageFactory
-import snd.komelia.komga.api.KomgaBookApi
-import snd.komelia.komga.api.KomgaReadListApi
-import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.settings.CommonSettingsRepository
-import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.PagedReadingDirection
-import snd.komelia.settings.model.ReaderType
-import snd.komelia.ui.BookSiblingsContext
-import snd.komelia.ui.LocalKeyEvents
-import snd.komelia.ui.LocalNotifications
-import snd.komelia.ui.LocalPlatform
-import snd.komelia.ui.LocalWindowHeight
-import snd.komelia.ui.LocalWindowState
-import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.fake
 import snd.komelia.ui.platform.PlatformType
-import snd.komelia.ui.platform.WindowSizeClass
-import snd.komelia.ui.reader.image.BookState
-import snd.komelia.ui.reader.image.PageMetadata
-import snd.komelia.ui.reader.image.ReaderState
-import snd.komelia.ui.reader.image.ScreenScaleState
-import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.Store
-import snd.komelia.ui.vm.TestData
-import snd.komga.client.book.KomgaBookId
 
 /** Turning pages on a computer: the arrows at the sides, the explanation that comes once, and Gamer Mode's keys. */
 @OptIn(ExperimentalTestApi::class)
 class PageTurningTest {
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val settings = Store(ImageReaderSettingsRepository::class.java).repo
-
-    // the pages never arrive: which one it is is all that counts
-    private val bookApi = fake<KomgaBookApi> { method, args ->
-        when {
-            method.name.startsWith("getPage") -> suspending(args) { awaitCancellation() }
-            method.name.startsWith("isContentLocal") -> false
-            else -> null
-        }
-    }
-    private val loader = BookImageLoader(
-        MutableStateFlow(bookApi), fake<KomeliaImageDecoder>(), fake<ReaderImageFactory>(), diskCache = null,
-    )
-    private val navigator: Navigator = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").let { field ->
-        field.isAccessible = true
-        val unsafe = field.get(null)
-        val allocate = unsafe.javaClass.getMethod("allocateInstance", Class::class.java)
-        allocate.invoke(unsafe, Navigator::class.java) as Navigator
-    }
-    private val pageChanges = MutableSharedFlow<Unit>()
-    private val scale = ScreenScaleState()
-    private val reader = ReaderState(
-        bookApi = bookApi,
-        seriesApi = fake<KomgaSeriesApi>(),
-        readListApi = fake<KomgaReadListApi>(),
-        navigator = navigator,
-        appNotifications = AppNotifications(),
-        readerSettingsRepository = settings,
-        currentBookId = MutableStateFlow(null),
-        markReadProgress = false,
-        stateScope = scope,
-        bookSiblingsContext = BookSiblingsContext.Series,
-        colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
-        pageChangeFlow = pageChanges,
-    )
-    private val paged = PagedReaderState(scope, settings, AppNotifications(), reader, loader, pageChanges, scale)
-    private val continuous = ContinuousReaderState(
-        scope, reader, loader, settings, AppNotifications(), fake<ReaderImageFactory>(), pageChanges, scale,
-    )
-
-    private var exits = 0
-    private val hint = ReaderHint()
+    private val reader = ReaderInTest()
 
     @AfterTest
-    fun cleanup() = scope.cancel()
-
-    private fun pages(count: Int) = (1..count).map { PageMetadata(KomgaBookId("book"), it, null) }
-
-    private fun ComposeUiTest.open(
-        pages: Int = 8,
-        at: Int = 2,
-        previous: Boolean = false,
-        next: Boolean = false,
-        gamerMode: Boolean = false,
-        platform: PlatformType = PlatformType.DESKTOP,
-    ) {
-        reader.readerType.value = ReaderType.PAGED
-        reader.booksState.value = BookState(
-            currentBook = TestData.book("book"),
-            currentBookPages = pages(pages),
-            previousBook = TestData.book("before").takeIf { previous },
-            previousBookPages = emptyList(),
-            nextBook = TestData.book("after").takeIf { next },
-            nextBookPages = emptyList(),
-        )
-        paged.pageSpreads.value = pages(pages).map { listOf(it) }
-        paged.currentSpreadIndex.value = at
-        setContent {
-            CompositionLocalProvider(
-                LocalPlatform provides platform,
-                LocalNotifications provides AppNotifications(),
-                LocalKeyEvents provides MutableSharedFlow(),
-                LocalWindowState provides fake<AppWindowState>(),
-                LocalWindowWidth provides WindowSizeClass.FULL,
-                LocalWindowHeight provides WindowSizeClass.FULL,
-                LocalReaderKeys provides ReaderKeys(gamerMode),
-            ) {
-                Box(Modifier.size(900.dp, 600.dp).testTag("reader")) {
-                    ReaderContent(
-                        commonReaderState = reader,
-                        pagedReaderState = paged,
-                        continuousReaderState = continuous,
-                        panelsReaderState = null,
-                        onnxRuntimeSettingsState = null,
-                        screenScaleState = scale,
-                        isColorCorrectionActive = false,
-                        onColorCorrectionClick = {},
-                        onExit = { exits++ },
-                        hint = hint,
-                    )
-                }
-            }
-        }
-        waitForIdle()
-    }
+    fun cleanup() = reader.close()
 
     private fun ComposeUiTest.mouseTo(x: Float) =
         onNodeWithTag("reader").performMouseInput { moveTo(Offset(width * x, height / 2f)) }
@@ -185,11 +51,9 @@ class PageTurningTest {
         waitForIdle()
     }
 
-    private val page get() = paged.currentSpreadIndex.value + 1
-
     @Test
     fun `the arrow on the mouse's side says what a click does and which key does the same`() = runComposeUiTest {
-        open()
+        reader.open(this)
         assertFalse(isShown("Next page"), "nothing before the mouse moves")
 
         mouseTo(.9f)
@@ -206,7 +70,7 @@ class PageTurningTest {
 
     @Test
     fun `the arrows go when the mouse rests, and when it leaves`() = runComposeUiTest {
-        open()
+        reader.open(this)
         mouseTo(.9f)
         mainClock.advanceTimeBy(2000)
         assertTrue(isShown("Next page"))
@@ -222,33 +86,33 @@ class PageTurningTest {
 
     @Test
     fun `clicks go to the page, also where the arrows are`() = runComposeUiTest {
-        open(at = 2)
+        reader.open(this, at = 2)
         // on the arrow itself
         onNodeWithTag("reader").performMouseInput { click(Offset(width - 56f, height / 2f)) }
         waitForIdle()
-        assertEquals(4, page)
+        assertEquals(4, reader.page)
         assertTrue(isShown("4 / 8"), "still shown after the click")
         onNodeWithTag("reader").performMouseInput { click(Offset(56f, height / 2f)) }
         waitForIdle()
-        assertEquals(3, page)
+        assertEquals(3, reader.page)
     }
 
     @Test
     fun `read from right to left the sides are swapped`() = runComposeUiTest {
-        paged.readingDirection.value = PagedReadingDirection.RIGHT_TO_LEFT
-        open(at = 2)
+        reader.paged.readingDirection.value = PagedReadingDirection.RIGHT_TO_LEFT
+        reader.open(this, at = 2)
         mouseTo(.1f)
         assertTrue(isShown("Next page"))
         onNodeWithTag("reader").performMouseInput { click(Offset(width * .1f, height / 2f)) }
         waitForIdle()
-        assertEquals(4, page)
+        assertEquals(4, reader.page)
         mouseTo(.9f)
         assertTrue(isShown("Previous page"))
     }
 
     @Test
     fun `the first page of the first book has no way back`() = runComposeUiTest {
-        open(at = 0)
+        reader.open(this, at = 0)
         mouseTo(.1f)
         assertTrue(isShown("1 / 8"))
         assertFalse(isShown("Previous page"))
@@ -257,7 +121,7 @@ class PageTurningTest {
 
     @Test
     fun `the books before and after are named`() = runComposeUiTest {
-        open(pages = 1, at = 0, previous = true, next = true)
+        reader.open(this, pages = 1, at = 0, previous = true, next = true)
         mouseTo(.1f)
         assertTrue(isShown("Previous book"))
         mouseTo(.9f)
@@ -266,49 +130,49 @@ class PageTurningTest {
 
     @Test
     fun `the last page of the last book leads to its end`() = runComposeUiTest {
-        open(at = 7)
+        reader.open(this, at = 7)
         mouseTo(.9f)
         assertTrue(isShown("End of the book"))
     }
 
     @Test
     fun `a book of one page - from its end and from before it there is a way back to it`() = runComposeUiTest {
-        open(pages = 1, at = 0)
+        reader.open(this, pages = 1, at = 0)
         press(Key.DirectionRight)
-        assertTrue(paged.transitionPage.value is PagedReaderState.TransitionPage.BookEnd)
+        assertTrue(reader.paged.transitionPage.value is PagedReaderState.TransitionPage.BookEnd)
         press(Key.DirectionLeft)
-        assertEquals(null, paged.transitionPage.value)
+        assertEquals(null, reader.paged.transitionPage.value)
         press(Key.DirectionLeft)
-        assertTrue(paged.transitionPage.value is PagedReaderState.TransitionPage.BookStart)
+        assertTrue(reader.paged.transitionPage.value is PagedReaderState.TransitionPage.BookStart)
         press(Key.DirectionRight)
-        assertEquals(null, paged.transitionPage.value)
+        assertEquals(null, reader.paged.transitionPage.value)
     }
 
     @Test
     fun `a finger shows no arrows`() = runComposeUiTest {
-        open()
+        reader.open(this)
         onNodeWithTag("reader").performTouchInput { click(Offset(width * .9f, height / 2f)) }
         waitForIdle()
-        assertEquals(4, page, "the tap turned the page")
+        assertEquals(4, reader.page, "the tap turned the page")
         assertFalse(isShown("Next page"))
     }
 
     @Test
     fun `on a phone or tablet there are none at all, also with a mouse`() = runComposeUiTest {
-        open(platform = PlatformType.MOBILE)
+        reader.open(this, platform = PlatformType.MOBILE)
         mouseTo(.9f)
         assertFalse(isShown("Next page"))
     }
 
     @Test
     fun `Gamer Mode - A and D turn, and the arrow keys still do`() = runComposeUiTest {
-        open(at = 2, gamerMode = true)
+        reader.open(this, at = 2, gamerMode = true)
         press(Key.D)
-        assertEquals(4, page)
+        assertEquals(4, reader.page)
         press(Key.A)
-        assertEquals(3, page)
+        assertEquals(3, reader.page)
         press(Key.DirectionRight)
-        assertEquals(4, page)
+        assertEquals(4, reader.page)
         mouseTo(.9f)
         assertTrue(isShown("D"))
         mouseTo(.1f)
@@ -317,60 +181,60 @@ class PageTurningTest {
 
     @Test
     fun `Gamer Mode - P changes the page layout, and Alt and A don't leave the book`() = runComposeUiTest {
-        open(at = 2, gamerMode = true)
-        val layout = paged.layout.value
+        reader.open(this, at = 2, gamerMode = true)
+        val layout = reader.paged.layout.value
         press(Key.P)
-        assertTrue(paged.layout.value != layout)
-        val before = page
+        assertTrue(reader.paged.layout.value != layout)
+        val before = reader.page
         onRoot().performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.A) } }
         waitForIdle()
-        assertEquals(0, exits)
-        assertEquals(before, page)
+        assertEquals(0, reader.exits)
+        assertEquals(before, reader.page)
     }
 
     @Test
     fun `without Gamer Mode A does nothing and D changes the page layout`() = runComposeUiTest {
-        open(at = 2)
-        val layout = paged.layout.value
+        reader.open(this, at = 2)
+        val layout = reader.paged.layout.value
         press(Key.A)
-        assertEquals(3, page)
+        assertEquals(3, reader.page)
         press(Key.D)
-        assertTrue(paged.layout.value != layout)
+        assertTrue(reader.paged.layout.value != layout)
     }
 
     @Test
     fun `between two books, with no page shown, the layout and the scale can be changed`() = runComposeUiTest {
-        open(at = 2)
-        assertTrue(paged.currentSpread.value.pages.isEmpty())
-        val (layout, scale) = paged.layout.value to paged.scaleType.value
+        reader.open(this, at = 2)
+        assertTrue(reader.paged.currentSpread.value.pages.isEmpty())
+        val (layout, scale) = reader.paged.layout.value to reader.paged.scaleType.value
         press(Key.D)
         press(Key.O)
         press(Key.C)
-        assertTrue(paged.layout.value != layout)
-        assertTrue(paged.layoutOffset.value)
-        assertTrue(paged.scaleType.value != scale)
+        assertTrue(reader.paged.layout.value != layout)
+        assertTrue(reader.paged.layoutOffset.value)
+        assertTrue(reader.paged.scaleType.value != scale)
     }
 
     @Test
     fun `the explanation goes with a key, which doesn't turn the page as well`() = runComposeUiTest {
-        open(at = 0)
-        hint.show()
+        reader.open(this, at = 0)
+        reader.hint.show()
         waitForIdle()
         assertTrue(isShown("Click on the right of the page"))
         assertTrue(isShown("Start reading"))
 
         press(Key.DirectionRight)
         assertFalse(isShown("Start reading"))
-        assertEquals(1, page)
+        assertEquals(1, reader.page)
         press(Key.DirectionRight)
-        assertEquals(2, page, "the next one turns")
+        assertEquals(2, reader.page, "the next one turns")
     }
 
     @Test
     fun `the key that opened the book doesn't take the explanation away`() = runComposeUiTest {
-        open(at = 0)
+        reader.open(this, at = 0)
         onRoot().performKeyInput { keyDown(Key.Enter) }
-        hint.show()
+        reader.hint.show()
         waitForIdle()
         onRoot().performKeyInput { keyUp(Key.Enter) }
         waitForIdle()
@@ -378,24 +242,24 @@ class PageTurningTest {
         onNodeWithText("Start reading", useUnmergedTree = true).performClick()
         waitForIdle()
         assertFalse(isShown("Start reading"))
-        assertEquals(1, page)
+        assertEquals(1, reader.page)
     }
 
     @Test
     fun `a click anywhere takes the explanation away and doesn't turn the page`() = runComposeUiTest {
-        open(at = 0)
-        hint.show()
+        reader.open(this, at = 0)
+        reader.hint.show()
         waitForIdle()
         onNodeWithTag("reader").performMouseInput { click(Offset(width * .9f, height * .2f)) }
         waitForIdle()
         assertFalse(isShown("Start reading"))
-        assertEquals(1, page)
+        assertEquals(1, reader.page)
     }
 
     @Test
     fun `the explanation names Gamer Mode's keys`() = runComposeUiTest {
-        open(at = 0, gamerMode = true)
-        hint.show()
+        reader.open(this, at = 0, gamerMode = true)
+        reader.hint.show()
         waitForIdle()
         assertTrue(isShown("A") && isShown("D") && isShown("Space"))
     }

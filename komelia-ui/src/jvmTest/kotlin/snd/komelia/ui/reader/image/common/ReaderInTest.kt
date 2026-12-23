@@ -1,0 +1,154 @@
+// Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+package snd.komelia.ui.reader.image.common
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.navigator.Navigator
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import snd.komelia.AppNotifications
+import snd.komelia.AppWindowState
+import snd.komelia.color.repository.BookColorCorrectionRepository
+import snd.komelia.image.BookImageLoader
+import snd.komelia.image.KomeliaImageDecoder
+import snd.komelia.image.ReaderImageFactory
+import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaReadListApi
+import snd.komelia.komga.api.KomgaSeriesApi
+import snd.komelia.settings.ImageReaderSettingsRepository
+import snd.komelia.settings.model.ReaderType
+import snd.komelia.ui.BookSiblingsContext
+import snd.komelia.ui.LocalKeyEvents
+import snd.komelia.ui.LocalNotifications
+import snd.komelia.ui.LocalPlatform
+import snd.komelia.ui.LocalWindowHeight
+import snd.komelia.ui.LocalWindowState
+import snd.komelia.ui.LocalWindowWidth
+import snd.komelia.ui.fake
+import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.platform.WindowSizeClass
+import snd.komelia.ui.reader.image.BookState
+import snd.komelia.ui.reader.image.PageMetadata
+import snd.komelia.ui.reader.image.ReaderState
+import snd.komelia.ui.reader.image.ScreenScaleState
+import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
+import snd.komelia.ui.reader.image.paged.PagedReaderState
+import snd.komelia.ui.suspending
+import snd.komelia.ui.vm.Store
+import snd.komelia.ui.vm.TestData
+import snd.komga.client.book.KomgaBookId
+
+/** The comic reader with a book of which the pages never arrive: which page it is at is all that counts. */
+@OptIn(ExperimentalTestApi::class)
+internal class ReaderInTest {
+    val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    val settings = Store(ImageReaderSettingsRepository::class.java).repo
+
+    // the pages never arrive: which one it is is all that counts
+    val bookApi = fake<KomgaBookApi> { method, args ->
+        when {
+            method.name.startsWith("getPage") -> suspending(args) { awaitCancellation() }
+            method.name.startsWith("isContentLocal") -> false
+            else -> null
+        }
+    }
+    val loader = BookImageLoader(
+        MutableStateFlow(bookApi), fake<KomeliaImageDecoder>(), fake<ReaderImageFactory>(), diskCache = null,
+    )
+    val navigator: Navigator = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").let { field ->
+        field.isAccessible = true
+        val unsafe = field.get(null)
+        val allocate = unsafe.javaClass.getMethod("allocateInstance", Class::class.java)
+        allocate.invoke(unsafe, Navigator::class.java) as Navigator
+    }
+    val pageChanges = MutableSharedFlow<Unit>()
+    val scale = ScreenScaleState()
+    val reader = ReaderState(
+        bookApi = bookApi,
+        seriesApi = fake<KomgaSeriesApi>(),
+        readListApi = fake<KomgaReadListApi>(),
+        navigator = navigator,
+        appNotifications = AppNotifications(),
+        readerSettingsRepository = settings,
+        currentBookId = MutableStateFlow(null),
+        markReadProgress = false,
+        stateScope = scope,
+        bookSiblingsContext = BookSiblingsContext.Series,
+        colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
+        pageChangeFlow = pageChanges,
+    )
+    val paged = PagedReaderState(scope, settings, AppNotifications(), reader, loader, pageChanges, scale)
+    val continuous = ContinuousReaderState(
+        scope, reader, loader, settings, AppNotifications(), fake<ReaderImageFactory>(), pageChanges, scale,
+    )
+
+    var exits = 0
+    val hint = ReaderHint()
+
+    fun close() = scope.cancel()
+
+    val page get() = paged.currentSpreadIndex.value + 1
+
+    fun pages(count: Int) = (1..count).map { PageMetadata(KomgaBookId("book"), it, null) }
+
+    fun open(
+        test: ComposeUiTest,
+        pages: Int = 8,
+        at: Int = 2,
+        previous: Boolean = false,
+        next: Boolean = false,
+        gamerMode: Boolean = false,
+        platform: PlatformType = PlatformType.DESKTOP,
+        type: ReaderType = ReaderType.PAGED,
+    ) {
+        reader.readerType.value = type
+        reader.booksState.value = BookState(
+            currentBook = TestData.book("book"),
+            currentBookPages = pages(pages),
+            previousBook = TestData.book("before").takeIf { previous },
+            previousBookPages = emptyList(),
+            nextBook = TestData.book("after").takeIf { next },
+            nextBookPages = emptyList(),
+        )
+        paged.pageSpreads.value = pages(pages).map { listOf(it) }
+        paged.currentSpreadIndex.value = at
+        test.setContent {
+            CompositionLocalProvider(
+                LocalPlatform provides platform,
+                LocalNotifications provides AppNotifications(),
+                LocalKeyEvents provides MutableSharedFlow(),
+                LocalWindowState provides fake<AppWindowState>(),
+                LocalWindowWidth provides WindowSizeClass.FULL,
+                LocalWindowHeight provides WindowSizeClass.FULL,
+                LocalReaderKeys provides ReaderKeys(gamerMode),
+            ) {
+                Box(Modifier.size(900.dp, 600.dp).testTag("reader")) {
+                    ReaderContent(
+                        commonReaderState = reader,
+                        pagedReaderState = paged,
+                        continuousReaderState = continuous,
+                        panelsReaderState = null,
+                        onnxRuntimeSettingsState = null,
+                        screenScaleState = scale,
+                        isColorCorrectionActive = false,
+                        onColorCorrectionClick = {},
+                        onExit = { exits++ },
+                        hint = hint,
+                    )
+                }
+            }
+        }
+        test.waitForIdle()
+    }
+}

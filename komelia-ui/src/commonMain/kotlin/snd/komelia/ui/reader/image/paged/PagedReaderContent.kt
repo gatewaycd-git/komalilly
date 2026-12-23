@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.paged
 
+import androidx.compose.foundation.layout.Box
+import snd.komelia.ui.reader.image.common.SwipeTurns
+import snd.komelia.ui.reader.image.common.SwipedPages
+import androidx.compose.ui.graphics.graphicsLayer
+import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
 import snd.komelia.ui.reader.image.common.NextUpCard
 import androidx.compose.foundation.layout.Arrangement
@@ -68,10 +73,25 @@ fun BoxScope.PagedReaderContent(
         RIGHT_TO_LEFT -> LayoutDirection.Rtl
     }
     val pages = pagedReaderState.currentSpread.collectAsState().value.pages
+    val transitionPage = pagedReaderState.transitionPage.collectAsState().value
     val layout = pagedReaderState.layout.collectAsState().value
     val layoutOffset = pagedReaderState.layoutOffset.collectAsState().value
 
     val currentContainerSize = screenScaleState.areaSize.collectAsState().value
+
+    // fork (23 Dec): the page a swipe pulls in, or the one it takes out
+    val picture: (PagedReaderState.InView) -> (@Composable () -> Unit) = {
+        {
+            Box(
+                Modifier.graphicsLayer {
+                    scaleX = it.at.scale
+                    scaleY = it.at.scale
+                    translationX = it.at.offset.x
+                    translationY = it.at.offset.y
+                }
+            ) { PagesOrCard(it.spread.pages, it.card, layout, readingDirection, onContinue = {}) }
+        }
+    }
 
     val coroutineScope = rememberCoroutineScope()
     ReaderControlsOverlay(
@@ -79,8 +99,16 @@ fun BoxScope.PagedReaderContent(
         onNexPageClick = pagedReaderState::nextPage,
         onPrevPageClick = pagedReaderState::previousPage,
         contentAreaSize = currentContainerSize,
-        // swipe sideways to turn the page, unless the zoomed page can still pan that way
-        swipePaging = { fingerMovesLeft -> screenScaleState.canPanHorizontally(fingerMovesLeft) },
+        swipeTurns = SwipeTurns(
+            inView = transitionPage ?: pages.map { it.metadata },
+            scale = screenScaleState,
+            canTurn = pagedReaderState::canTurn,
+            pages = SwipedPages(
+                here = { picture(pagedReaderState.inView()) },
+                beside = { forward -> pagedReaderState.beside(forward)?.let(picture) },
+            ),
+        ),
+        movesUpwards = { screenScaleState.canPanVertically(fingerMovesUp = true) },
         turns = turns,
         isSettingsMenuOpen = showSettingsMenu,
         onSettingsMenuToggle = { onShowSettingsMenuChange(!showSettingsMenu) },
@@ -105,17 +133,24 @@ fun BoxScope.PagedReaderContent(
         ScalableContainer(scaleState = screenScaleState) {
             // fork: Try again on a failed page
             CompositionLocalProvider(LocalReaderPageRetry provides pagedReaderState::retryCurrentSpread) {
-                val transitionPage = pagedReaderState.transitionPage.collectAsState().value
-                if (transitionPage != null) {
-                    TransitionPage(transitionPage, onContinue = pagedReaderState::nextPage)
-                } else {
-                    when (layout) {
-                        SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
-                        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, readingDirection)
-                    }
-                }
+                PagesOrCard(pages, transitionPage, layout, readingDirection, onContinue = pagedReaderState::nextPage)
             }
         }
+    }
+}
+
+@Composable
+private fun PagesOrCard(
+    pages: List<Page>,
+    card: TransitionPage?,
+    layout: PageDisplayLayout,
+    readingDirection: PagedReadingDirection,
+    onContinue: () -> Unit,
+) {
+    if (card != null) TransitionPage(card, onContinue)
+    else when (layout) {
+        SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
+        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, readingDirection)
     }
 }
 

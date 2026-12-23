@@ -5,6 +5,19 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Swiping turns the page as the finger goes** (new `PageSwipe.kt`; `ReaderContent.kt`, `PagedReaderContent.kt`,
+  `PagedReaderState.kt`, `ScreenScaleState.kt`; test `PageSwipeTest`). A swipe that took longer than 0.6 seconds, was
+  shorter than an eighth of the screen or more than 34 degrees askew did nothing, and gave no sign. Now the page goes
+  with the finger and the next one comes in beside it. Let go 40 dp from where the finger went down (the same on every
+  screen), or after a flick of 16 dp, it turns, else it goes back; there is no time limit, and 45 degrees askew is
+  fine. A swipe Android takes for Back, or that a second finger joins, turns nothing. A page zoomed in on is moved
+  first, as before. Panel by panel the page goes with the finger too, but nothing comes in beside it.
+- **A changed reading direction counts for swipes at once** (`ReaderContent.kt`; test `PageSwipeTest`). Swipes went on
+  the old way until the book was opened again or the screen turned.
+- **"Reader controls by double tap or swipe up" leaves reading on alone** (`PageSwipe.kt`, `ReaderContent.kt`; tests in
+  `PageSwipeTest`). With it on, scrolling on in continuous mode, or down a page taller than the screen, opened the
+  controls each time. Now a swipe up opens them where it doesn't move the page; a double tap does everywhere. Where no
+  page was under the finger, a drag also counted as a tap.
 - **On a computer the comic reader shows how pages turn** (new `PageTurnSigns.kt`, `PageTurnWords.kt`, `ReaderHint.kt`,
   `PageTurning.kt`; `ReaderContent.kt` and the three readers; test `PageTurningTest`). Nothing on screen said that a
   click at the side turns the page. While the mouse moves, a round arrow is at each side where there is something to

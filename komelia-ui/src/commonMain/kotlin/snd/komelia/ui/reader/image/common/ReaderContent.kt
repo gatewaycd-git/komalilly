@@ -1,16 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import kotlin.math.abs
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.LocalTheme
@@ -254,11 +249,10 @@ fun ReaderControlsOverlay(
     onSettingsMenuToggle: () -> Unit,
     contentAreaSize: IntSize,
     modifier: Modifier,
-    /**
-     * Paged and panel modes: whether a sideways drag would still pan the page (finger moving left or right); a
-     * swipe turns the page only when it wouldn't. Null: no sideways swipes (continuous mode scrolls instead).
-     */
-    swipePaging: ((fingerMovesLeft: Boolean) -> Boolean)? = null,
+    /** Paged and panel modes: what a sideways swipe turns to. Null: none (continuous mode scrolls instead). */
+    swipeTurns: SwipeTurns? = null,
+    /** fork (23 Dec): whether a finger that goes up moves the page: then it doesn't open the controls. */
+    movesUpwards: () -> Boolean = { false },
     /** fork (23 Dec): what the sides do now, shown while the mouse moves over the page. Null: not shown (no mouse). */
     turns: PageTurnSteps? = null,
     content: @Composable () -> Unit,
@@ -278,6 +272,18 @@ fun ReaderControlsOverlay(
         else if (readingDirection == LayoutDirection.Ltr) coroutineScope.launch { onNexPageClick() }
         else coroutineScope.launch { onPrevPageClick() }
     }
+
+    val swipe = remember { PageSwipe(coroutineScope) }
+    // as it is now, also for a swipe that goes on while the reading direction or a setting changes
+    val swipes = rememberUpdatedState(
+        ReaderSwipes(
+            turns = swipeTurns.takeIf { gestures.swipeToTurnPages && !isSettingsMenuOpen },
+            direction = readingDirection,
+            onTurn = { forward -> coroutineScope.launch { if (forward) onNexPageClick() else onPrevPageClick() } },
+            onSwipeUp = onSettingsMenuToggle.takeIf { gestures.controlsByDoubleTap && !isSettingsMenuOpen },
+            movesUpwards = movesUpwards,
+        )
+    )
 
     Box(
         modifier = modifier
@@ -301,20 +307,8 @@ fun ReaderControlsOverlay(
                 } else detectTapGestures { onTap(it) }
             }
             .then(
-                if (swipePaging == null && !gestures.controlsByDoubleTap) Modifier
-                else Modifier.readerSwipes(
-                    areaSize = contentAreaSize,
-                    onSwipe = { fingerMovesLeft ->
-                        if (!isSettingsMenuOpen) {
-                            val forward = (readingDirection == LayoutDirection.Ltr) == fingerMovesLeft
-                            coroutineScope.launch { if (forward) onNexPageClick() else onPrevPageClick() }
-                        }
-                    },
-                    canSwipeSideways = { fingerMovesLeft ->
-                        swipePaging != null && gestures.swipeToTurnPages && !swipePaging(fingerMovesLeft)
-                    },
-                    onSwipeUp = { if (gestures.controlsByDoubleTap && !isSettingsMenuOpen) onSettingsMenuToggle() },
-                )
+                if (swipeTurns == null && !gestures.controlsByDoubleTap) Modifier
+                else Modifier.readerSwipes(swipe, swipes)
             )
             .then(if (turns == null) Modifier else Modifier.watchedBy(mouse))
             .pointerHoverIcon(
@@ -322,7 +316,7 @@ fun ReaderControlsOverlay(
             ),
         contentAlignment = Alignment.Center
     ) {
-        content()
+        if (swipeTurns == null) content() else SwipedPage(swipe, swipeTurns.inView, content)
         // with the controls open, a click anywhere closes them
         if (turns != null && !isSettingsMenuOpen) PageTurnSigns(turns, mouse, readingDirection)
     }
@@ -389,50 +383,3 @@ private fun ReaderTypeNotification(
 data class ReaderGestures(val swipeToTurnPages: Boolean = true, val controlsByDoubleTap: Boolean = false)
 
 val LocalReaderGestures = staticCompositionLocalOf { ReaderGestures() }
-
-/**
- * Watches whole swipes without consuming them (the page's own pan and zoom still get every event): a quick
- * sideways swipe of at least an eighth of the width calls [onSwipe] when [canSwipeSideways] allows it (checked at
- * the start, so a zoomed page pans first); a long swipe up (a quarter of the height) calls [onSwipeUp].
- * One finger only; a pinch never counts.
- */
-private fun Modifier.readerSwipes(
-    areaSize: IntSize,
-    onSwipe: (fingerMovesLeft: Boolean) -> Unit,
-    canSwipeSideways: (fingerMovesLeft: Boolean) -> Boolean,
-    onSwipeUp: () -> Unit,
-): Modifier = pointerInput(areaSize) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        // decided at the start: could the page pan each way, or is it at its edge
-        val allowLeft = canSwipeSideways(true)
-        val allowRight = canSwipeSideways(false)
-        val swipe = awaitSwipeEnd(down) ?: return@awaitEachGesture
-        val dx = swipe.x
-        val dy = swipe.y
-        val sideways = abs(dx) > areaSize.width / 8f && abs(dx) > abs(dy) * 1.5f && swipe.quick
-        val up = -dy > areaSize.height / 4f && abs(dy) > abs(dx) * 1.5f
-        when {
-            sideways && dx < 0 && allowLeft -> onSwipe(true)
-            sideways && dx > 0 && allowRight -> onSwipe(false)
-            up -> onSwipeUp()
-        }
-    }
-}
-
-private class SwipeEnd(val x: Float, val y: Float, val quick: Boolean)
-
-/** Follows the first finger until it lifts; null when a second finger joined (a pinch is never a swipe). */
-private suspend fun AwaitPointerEventScope.awaitSwipeEnd(down: PointerInputChange): SwipeEnd? {
-    var multiTouch = false
-    var last: PointerInputChange = down
-    do {
-        val event = awaitPointerEvent(PointerEventPass.Initial)
-        if (event.changes.size > 1) multiTouch = true
-        val change = event.changes.firstOrNull { it.id == down.id }
-        if (change != null) last = change
-    } while (change != null && change.pressed)
-    if (multiTouch) return null
-    val delta = last.position - down.position
-    return SwipeEnd(delta.x, delta.y, quick = last.uptimeMillis - down.uptimeMillis < 600)
-}

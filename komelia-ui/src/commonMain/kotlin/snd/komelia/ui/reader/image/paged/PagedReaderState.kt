@@ -309,6 +309,52 @@ class PagedReaderState(
         }
     }
 
+    /** fork (23 Dec): what the reader's window shows, and how: pages, or the card before or after a book. */
+    data class InView(val spread: PageSpread, val card: TransitionPage?, val at: ScreenScaleState.Transformation) {
+        /** The same for as long as it is the same pages, moved, zoomed or still being loaded. */
+        val key: Any get() = card ?: spread.pages.map { it.metadata }
+    }
+
+    fun inView() = InView(currentSpread.value, transitionPage.value, screenScaleState.transformation.value)
+
+    /** fork (23 Dec): whether there is something [nextPage] (or [previousPage]) goes to. */
+    fun canTurn(forward: Boolean): Boolean = when (val card = transitionPage.value) {
+        null -> true
+        is BookEnd -> !forward || card.nextBook != null
+        is BookStart -> forward || card.previousBook != null
+    }
+
+    /**
+     * fork (23 Dec): what [nextPage] (or [previousPage]) would show, for the swipe that pulls it in: as it is so far, a
+     * page not loaded yet says so. Null: that isn't known, it is in another book.
+     */
+    suspend fun beside(forward: Boolean): InView? {
+        val here = inView()
+        val pages = pageSpreads.value.getOrNull(currentSpreadIndex.value + if (forward) 1 else -1)
+        return when {
+            here.card is BookEnd && !forward || here.card is BookStart && forward -> here.copy(card = null)
+            here.card != null -> null
+            pages != null -> besidePages(pages, here)
+            else -> readerState.booksState.value?.let { books ->
+                val card =
+                    if (forward) BookEnd(books.currentBook, books.nextBook)
+                    else BookStart(books.currentBook, books.previousBook)
+                here.copy(card = card)
+            }
+        }
+    }
+
+    private suspend fun besidePages(metadata: List<PageMetadata>, here: InView): InView {
+        val pages = metadata.map { page ->
+            val fetch = imageCache.get(page.toPageId())
+            if (fetch != null && fetch.isCompleted && !fetch.isCancelled) fetch.await() else Page(page, null)
+        }
+        // not loaded: it is shown with the zoom of the page before it, until it is (see [loadSpread])
+        if (pages.any { it.imageResult == null }) return here.copy(spread = PageSpread(pages))
+        val loaded = completeLoadJob(pages)
+        return InView(loaded.spread, null, loaded.scale.transformation.value)
+    }
+
     fun onPageChange(page: Int) {
         if (currentSpreadIndex.value == page) return
         pageChangeFlow.tryEmit(Unit)
