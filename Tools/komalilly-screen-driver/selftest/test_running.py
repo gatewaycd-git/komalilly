@@ -109,10 +109,11 @@ class Runs(unittest.TestCase):
 
     def change(self, name, was, becomes):
         path = self.root / 'running' / f'{name}.py'
-        text = path.read_text(encoding='utf8')
+        # as it was, to the byte: Git gives the files Windows line endings in a new folder, and other endings are a change
+        before, text = path.read_bytes(), path.read_text(encoding='utf8')
         self.assertEqual(text.count(was), 1, f'{name} is not as this test changes it')
         path.write_text(text.replace(was, becomes), encoding='utf8', newline='\n')
-        return text
+        return before
 
     def over(self, tests=None):
         code = self.run_now.wait(120)
@@ -144,7 +145,7 @@ class Runs(unittest.TestCase):
         code, said = setup.run_py(self.root, '--add', 'short')
         self.assertIn("nothing was done: the run's own packages can not be used: running/told.py, line", said)
         self.assertNotIn('Traceback', said)
-        (self.root / 'running' / 'told.py').write_text(good, encoding='utf8', newline='\n')
+        (self.root / 'running' / 'told.py').write_bytes(good)
         told, said = self.over()
         self.assertEqual(len(events(told, 'running')), 1, 'put right as it was: nothing new')
 

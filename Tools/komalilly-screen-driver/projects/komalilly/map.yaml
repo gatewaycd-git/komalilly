@@ -425,8 +425,8 @@ pages:
     - 'Comics read page by page or panel by panel: swipe sideways for the next or previous page. A zoomed-in page pans first. The EPUB readers
       swipe on their own.'
     - Reader controls by double tap or swipe up
-    - 'Comics: a tap in the middle no longer opens the controls; double-tap anywhere or swipe a long way up instead. Taps on the sides still turn
-      pages.'
+    - 'Comics: a tap in the middle no longer opens the controls; double-tap anywhere instead, or swipe a long way up where that doesn’t move the
+      page. Taps on the sides still turn pages.'
     - Volume keys navigation
     - Volume down turns to the next page (or scrolls on), volume up to the previous one. While reading comics the buttons then don't change the
       volume.
