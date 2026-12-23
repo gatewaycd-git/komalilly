@@ -4,6 +4,7 @@ package snd.komelia.ui.reader.image.paged
 import androidx.compose.foundation.layout.Box
 import snd.komelia.ui.reader.image.common.SwipeTurns
 import snd.komelia.ui.reader.image.common.SwipedPages
+import snd.komelia.ui.reader.image.common.SwipedView
 import androidx.compose.ui.graphics.graphicsLayer
 import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
@@ -80,8 +81,8 @@ fun BoxScope.PagedReaderContent(
     val currentContainerSize = screenScaleState.areaSize.collectAsState().value
 
     // fork (23 Dec): the page a swipe pulls in, or the one it takes out
-    val picture: (PagedReaderState.InView) -> (@Composable () -> Unit) = {
-        {
+    val picture: (PagedReaderState.InView) -> SwipedView = {
+        SwipedView(if (it.card == null) it.width else currentContainerSize.width.toFloat(), it.staying) {
             Box(
                 Modifier.graphicsLayer {
                     scaleX = it.at.scale
@@ -107,6 +108,7 @@ fun BoxScope.PagedReaderContent(
                 here = { picture(pagedReaderState.inView()) },
                 beside = { forward -> pagedReaderState.beside(forward)?.let(picture) },
             ),
+            onTurn = pagedReaderState::onSwipe,
         ),
         movesUpwards = { screenScaleState.canPanVertically(fingerMovesUp = true) },
         turns = turns,

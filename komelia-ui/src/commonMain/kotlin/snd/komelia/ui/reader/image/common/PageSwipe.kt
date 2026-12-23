@@ -18,7 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -29,16 +31,16 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import snd.komelia.ui.reader.image.ScreenScaleState
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 // let go this far from where the finger went down, the page turns, however slowly it went: about 6 mm on any screen
 private val TURN_DISTANCE = 40.dp
@@ -80,15 +82,23 @@ class SwipeTurns(
     val canTurn: (forward: Boolean) -> Boolean,
     /** Null: what is turned to isn't another page beside this one (the panels of a page). */
     val pages: SwipedPages? = null,
+    /** Null: the same as a tap on that side. */
+    val onTurn: ((forward: Boolean) -> Unit)? = null,
 )
 
-/** The pages a swipe slides, drawn beside the one the reader shows itself. */
+/** The pages a swipe moves, drawn beside the one the reader shows itself. */
 class SwipedPages(
     /** The page in view as it is now, to be drawn still when the reader has gone on. */
-    val here: () -> (@Composable () -> Unit),
+    val here: () -> SwipedView,
     /** What going on or back leads to; null: not known yet (another book). */
-    val beside: suspend (forward: Boolean) -> (@Composable () -> Unit)?,
+    val beside: suspend (forward: Boolean) -> SwipedView?,
 )
+
+/**
+ * What fills the reader's window, with the page (or both) [width] pixels wide in the middle of it. [staying]: how wide
+ * the one of two pages is that is in view now and stays; 0 if none does.
+ */
+class SwipedView(val width: Float, val staying: Float = 0f, val content: @Composable () -> Unit)
 
 /** Whether a page let go [moved] from its place, at [speed] (a second), turns; both to the same side alike signed. */
 internal fun Density.isPageTurn(moved: Float, speed: Float): Boolean {
@@ -106,6 +116,10 @@ internal fun Density.isPageTurn(moved: Float, speed: Float): Boolean {
  *
  * The reader turns at once when the page is let go; what is left is only the picture of it: the old page goes on its
  * way out beside the new one. So a swipe that begins before that is over finds the reader where it should be.
+ *
+ * Two pages side by side go on by one, so that a picture over two pages is seen whole whichever way they are paired:
+ * the page that stays goes from one side to the other, and the next one follows it. What shows is only as wide as the
+ * two pages, or that one would be seen waiting beside them.
  */
 @Stable
 internal class PageSwipe(private val scope: CoroutineScope) {
@@ -114,38 +128,64 @@ internal class PageSwipe(private val scope: CoroutineScope) {
     private var start by mutableStateOf<Start?>(null)
     private var turned by mutableStateOf<Turned?>(null)
     private var beside by mutableStateOf<Beside?>(null)
+
+    /** How far a page goes until the next one is in its place. */
+    private var step by mutableFloatStateOf(0f)
+
+    /** How much of the window's width shows, in the middle; null: all of it. */
+    var seen by mutableStateOf<Float?>(null)
+        private set
     private var settling: Job? = null
     private var finding: Job? = null
 
     /** What the reader shows, as of the last time it was drawn. */
     var inView by mutableStateOf<Any?>(null)
 
-    private class Start(val inView: Any, val here: (@Composable () -> Unit)?, val step: Float)
+    /** The window a swipe goes over. [isWhole]: the page isn't wider, so there is nothing to move it for. */
+    class Window(val width: Float, val gap: Float, val isWhole: Boolean)
+
+    private class Start(val inView: Any, val here: SwipedView?, val window: Window) {
+        val width = here?.width ?: window.width
+    }
+
     private class Turned(val isLeftward: Boolean)
-    private class Beside(val isLeftward: Boolean, val content: (@Composable () -> Unit)?)
+    private class Beside(val isLeftward: Boolean, val view: SwipedView?)
 
     val isOn get() = start != null
 
-    /** A swipe begins, on the page as it is, also if it is still on its way to its place. [step]: to the next page. */
-    fun begin(turns: SwipeTurns, step: Float): Float {
+    /** A swipe begins, on the page as it is, also if it is still on its way to its place. */
+    fun begin(turns: SwipeTurns, window: Window): Float {
         settling?.cancel()
         moved = pageX(turns.inView)
-        startOn(turns, step)
+        startOn(turns, window)
         return moved
     }
 
-    private fun startOn(turns: SwipeTurns, step: Float) {
+    private fun startOn(turns: SwipeTurns, window: Window) {
         turned = null
         beside = null
-        start = Start(turns.inView, turns.pages?.here?.invoke(), step)
+        start = Start(turns.inView, turns.pages?.here?.invoke(), window).also { stepBeside(it, null) }
+    }
+
+    /** Sets how [view] comes in beside the page that [began] is about. */
+    private fun stepBeside(began: Start, view: SwipedView?) {
+        val window = began.window
+        if (view != null && view.staying > 0f && window.isWhole) {
+            step = (began.width + view.width) / 2 - view.staying
+            seen = max(began.width, view.width)
+        } else {
+            // just outside the window, so on a wide one it comes in at once, not after a dark stretch
+            step = (window.width + max(began.width, view?.width ?: 0f)) / 2 + window.gap
+            seen = null
+        }
     }
 
     /** The finger has taken the page to [x]. */
     fun dragTo(x: Float, swipes: ReaderSwipes) {
         val turns = swipes.turns ?: return
-        val step = start?.step ?: return
+        val began = start ?: return
         // the page changed under the finger: a key, or the swipe before this one
-        if (start?.inView != turns.inView) startOn(turns, step)
+        if (began.inView != turns.inView) startOn(turns, began.window)
         val isLeftward = x < 0
         val forward = swipes.isForward(isLeftward)
         moved = if (turns.canTurn(forward)) x.coerceIn(-step, step) else x * NOTHING_THERE
@@ -155,20 +195,26 @@ internal class PageSwipe(private val scope: CoroutineScope) {
     private fun find(isLeftward: Boolean, forward: Boolean, turns: SwipeTurns) {
         finding?.cancel()
         beside = Beside(isLeftward, null)
+        val began = start ?: return
+        stepBeside(began, null)
         val pages = turns.pages ?: return
         if (!turns.canTurn(forward)) return
-        finding = scope.launch { beside = Beside(isLeftward, pages.beside(forward)) }
+        finding = scope.launch {
+            val view = pages.beside(forward)
+            stepBeside(began, view)
+            beside = Beside(isLeftward, view)
+        }
     }
 
     /** The finger is off, or it was no swipe after all: the page goes back to its place. */
-    fun back(speed: Float = 0f) = settle(0f, speed) { end() }
+    fun back(speed: Float = 0f) = settle({ 0f }, speed) { end() }
 
     /** Let go for a turn, which the reader does now: the page goes on out; back, where none comes in beside it. */
     fun turn(isLeftward: Boolean, speed: Float) {
         val began = start ?: return
         if (began.here == null) return back()
         turned = Turned(isLeftward)
-        settle(if (isLeftward) -began.step else began.step, speed) {
+        settle({ if (isLeftward) -step else step }, speed) {
             val shown = withTimeoutOrNull(TURN_SHOWN_MS) { snapshotFlow { inView }.first { it != began.inView } }
             // nothing came of it (the next book couldn't be opened): the page is still the same, and comes back
             if (shown == null) {
@@ -178,10 +224,13 @@ internal class PageSwipe(private val scope: CoroutineScope) {
         }
     }
 
-    private fun settle(target: Float, speed: Float, then: suspend () -> Unit) {
-        val from = moved
+    private fun settle(to: () -> Float, speed: Float, then: suspend () -> Unit) {
         settling?.cancel()
         settling = scope.launch {
+            // how far it goes is only known with what comes in; that is no wait, a page not loaded yet says so
+            finding?.join()
+            val from = moved
+            val target = to()
             val towards = if (sign(speed) == sign(target - from)) speed else 0f
             animate(from, target, towards, spring(stiffness = SETTLE_STIFFNESS, visibilityThreshold = 1f)) { x, _ ->
                 moved = x.coerceIn(min(from, target), max(from, target))
@@ -196,6 +245,7 @@ internal class PageSwipe(private val scope: CoroutineScope) {
         start = null
         beside = null
         turned = null
+        seen = null
     }
 
     /** The turn made, once the reader shows what it led to. */
@@ -203,39 +253,42 @@ internal class PageSwipe(private val scope: CoroutineScope) {
 
     /** Where the page is that the reader shows, [inView]: beside the old one once it has turned. */
     fun pageX(inView: Any): Float {
-        val step = start?.step ?: return 0f
+        if (!isOn) return 0f
         val turn = turnShown(inView) ?: return moved
         return if (turn.isLeftward) moved + step else moved - step
     }
 
     /** Where the other one is that shows, [other]: the old one, or the one coming in. */
-    fun otherX(inView: Any): Float {
-        val step = start?.step ?: return 0f
-        return if (turnShown(inView) != null) moved else if (moved < 0) moved + step else moved - step
-    }
+    fun otherX(inView: Any): Float =
+        if (turnShown(inView) != null) moved else if (moved < 0) moved + step else moved - step
 
     fun other(inView: Any): (@Composable () -> Unit)? =
-        if (turnShown(inView) != null) start?.here else beside?.content
+        (if (turnShown(inView) != null) start?.here else beside?.view)?.content
+
 }
+
+/** Where the swipe has the page the reader shows, or the other one. */
+private fun Modifier.swiped(swipe: PageSwipe, inView: Any, isOther: Boolean): Modifier =
+    drawWithContent {
+        val seen = swipe.seen ?: size.width
+        if (!swipe.isOn) drawContent()
+        else clipRect(left = (size.width - seen) / 2, right = (size.width + seen) / 2) {
+            this@drawWithContent.drawContent()
+        }
+    }.graphicsLayer { translationX = if (isOther) swipe.otherX(inView) else swipe.pageX(inView) }
 
 /** [content], the page the reader shows, where the swipe has it, and beside it what comes in or goes out. */
 @Composable
 internal fun SwipedPage(swipe: PageSwipe, inView: Any, content: @Composable () -> Unit) {
     SideEffect { swipe.inView = inView }
     Box(
-        modifier = Modifier.fillMaxSize().graphicsLayer {
-            translationX = swipe.pageX(inView)
-            clip = swipe.isOn
-        },
+        modifier = Modifier.fillMaxSize().swiped(swipe, inView, isOther = false),
         contentAlignment = Alignment.Center,
     ) { content() }
     swipe.other(inView)?.let { other ->
         Box(
             // only a picture of it: a screen reader hears of the page that is there
-            modifier = Modifier.fillMaxSize().clearAndSetSemantics { }.graphicsLayer {
-                translationX = swipe.otherX(inView)
-                clip = true
-            },
+            modifier = Modifier.fillMaxSize().clearAndSetSemantics { }.swiped(swipe, inView, isOther = true),
             contentAlignment = Alignment.Center,
         ) { other() }
     }
@@ -320,7 +373,8 @@ private class SwipeGesture(
                 if (turns == null || !isTurn) return
                 turns.scale.onPageSwipe()
                 // from here on, so the page doesn't jump
-                pageStart = swipe.begin(turns, step = size.width + PAGE_GAP.toPx()) - sign(gone.x) * slop
+                val window = PageSwipe.Window(size.width.toFloat(), PAGE_GAP.toPx(), isWhole = leftTurns && rightTurns)
+                pageStart = swipe.begin(turns, window) - sign(gone.x) * slop
             }
 
             abs(gone.y) >= slop * 3 -> way = Way.OTHER

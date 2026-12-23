@@ -17,18 +17,23 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import snd.komelia.settings.model.PagedReadingDirection
-import snd.komelia.settings.model.ReaderType
-import snd.komelia.ui.platform.PlatformType
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
-import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
-import kotlinx.coroutines.runBlocking
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import snd.komelia.settings.model.PageDisplayLayout
+import snd.komelia.settings.model.PagedReadingDirection
+import snd.komelia.settings.model.ReaderType
+import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
+import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
 
 /**
  * Swiping to turn the page (the owner, 23 Dec: "maybe it has to be in too tight an area or too short a swipe"). The
@@ -335,6 +340,92 @@ class PageSwipeTest {
         reader.paged.previousPage()
         reader.paged.currentSpreadIndex.value = 0
         runBlocking { assertTrue(beside(false)?.card is BookStart) }
+    }
+
+    /** Opens the book with two pages side by side, at these. */
+    private fun ComposeUiTest.openTwoPages(first: Int) {
+        openLoading(at = first - 1)
+        reader.paged.onLayoutChange(PageDisplayLayout.DOUBLE_PAGES)
+        waitForIdle()
+        assertEquals(listOf(first, first + 1), shown())
+    }
+
+    private fun shown() = reader.paged.pageSpreads.value[reader.paged.currentSpreadIndex.value].map { it.pageNumber }
+
+    @Test
+    fun `two pages side by side - a swipe goes on by one, so none that belong together are missed`() =
+        runComposeUiTest {
+            openTwoPages(2)
+            swipe(-200f)
+            assertEquals(listOf(3, 4), shown())
+            swipe(-400f, ms = 600)
+            assertEquals(listOf(4, 5), shown(), "a long swipe too")
+            swipe(200f)
+            assertEquals(listOf(3, 4), shown())
+            swipe(-30f, ms = 1000)
+            assertEquals(listOf(3, 4), shown(), "too short")
+        }
+
+    @Test
+    fun `two pages side by side - a tap goes on by both, from where the swipe came to`() = runComposeUiTest {
+        openTwoPages(2)
+        swipe(-200f)
+        touch { click(Offset(width * .9f, height / 2f)) }
+        waitForIdle()
+        assertEquals(listOf(5, 6), shown())
+        touch { click(Offset(width * .1f, height / 2f)) }
+        waitForIdle()
+        assertEquals(listOf(3, 4), shown())
+    }
+
+    @Test
+    fun `two pages side by side - at the book's ends a swipe shows their cards`() = runComposeUiTest {
+        openTwoPages(6)
+        swipe(-200f)
+        assertEquals(listOf(7, 8), shown())
+        waitUntil(timeoutMillis = 5_000) {
+            reader.paged.currentSpread.value.pages.lastOrNull()?.metadata?.pageNumber == 8
+        }
+        mainClock.advanceTimeBy(500)
+        swipe(-200f)
+        assertTrue(reader.paged.transitionPage.value is BookEnd)
+        swipe(200f)
+        assertEquals(null, reader.paged.transitionPage.value)
+        assertEquals(listOf(7, 8), shown())
+    }
+
+    /** A swipe over a window 900 wide that has come 100 to the left, and what comes in there. */
+    private fun ComposeUiTest.swiped(here: Float, beside: SwipedView, check: (PageSwipe) -> Unit) {
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val pages = SwipedPages(here = { SwipedView(here) {} }, beside = { beside })
+        val turns = SwipeTurns("page", reader.scale, canTurn = { true }, pages = pages)
+        val swipe = PageSwipe(scope)
+        swipe.begin(turns, PageSwipe.Window(width = 900f, gap = 16f, isWhole = true))
+        swipe.dragTo(-100f, ReaderSwipes(turns, LayoutDirection.Ltr, onTurn = {}, onSwipeUp = null, { false }))
+        check(swipe)
+        scope.cancel()
+    }
+
+    @Test
+    fun `on a wide screen the next page comes in from the edge at once`() = runComposeUiTest {
+        swiped(here = 300f, SwipedView(300f) {}) {
+            // both are drawn in the middle of the window, 450: its left side is at 450 + 516 - 150
+            assertEquals(516f, it.otherX("page"))
+            assertEquals(null, it.seen)
+        }
+        // a wider one (two pages scanned as one) doesn't stand in the window before the finger has moved
+        swiped(here = 300f, SwipedView(600f) {}) { assertEquals(666f, it.otherX("page")) }
+    }
+
+    @Test
+    fun `of two pages the one that stays goes over to the other side, and only the two are seen`() = runComposeUiTest {
+        swiped(here = 600f, SwipedView(600f, staying = 300f) {}) {
+            assertEquals(-100f, it.pageX("page"))
+            assertEquals(200f, it.otherX("page"), "the page in both pictures lies on itself")
+            assertEquals(600f, it.seen)
+        }
+        // pages 300, 300 and 200 wide
+        swiped(here = 600f, SwipedView(500f, staying = 300f) {}) { assertEquals(150f, it.otherX("page")) }
     }
 
     private fun ComposeUiTest.isMenuOpen() =

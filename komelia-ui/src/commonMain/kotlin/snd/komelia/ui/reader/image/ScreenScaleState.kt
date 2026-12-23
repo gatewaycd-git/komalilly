@@ -199,6 +199,10 @@ class ScreenScaleState {
     /** Whether a drag with the finger moving left (or right) would still pan the page rather than hit its edge. */
     fun canPanHorizontally(fingerMovesLeft: Boolean): Boolean = if (fingerMovesLeft) canPanLeft() else canPanRight()
 
+    /** fork (23 Dec): how much of the window's width the page takes. */
+    fun widthInView(): Float =
+        (targetSize.value.width * transformation.value.scale).coerceAtMost(areaSize.value.width.toFloat())
+
     /** fork (23 Dec): the same up and down. */
     fun canPanVertically(fingerMovesUp: Boolean): Boolean = if (fingerMovesUp) canPanUp() else canPanDown()
 

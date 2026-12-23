@@ -12,6 +12,11 @@ automated tests, they are named. These are the changes made leading up to versio
   screen), or after a flick of 16 dp, it turns, else it goes back; there is no time limit, and 45 degrees askew is
   fine. A swipe Android takes for Back, or that a second finger joins, turns nothing. A page zoomed in on is moved
   first, as before. Panel by panel the page goes with the finger too, but nothing comes in beside it.
+- **With two pages side by side a swipe goes on by one** (new `PagePairs.kt`, with Komelia's pairing from
+  `PagedReaderState.kt`; `PageSwipe.kt`; tests `PagePairsTest`, `PageSwipeTest`): pages 2 and 3, then 3 and 4, so a
+  picture over two pages is seen whole however the book is paired. The page that stays goes over to the other side. A
+  tap or a key goes on by both, from there. On a wide screen with one page the next one comes in from the edge at once.
+  A page that is there already no longer turns into "Downloading" while the one beside it is loaded.
 - **A changed reading direction counts for swipes at once** (`ReaderContent.kt`; test `PageSwipeTest`). Swipes went on
   the old way until the book was opened again or the screen turned.
 - **"Reader controls by double tap or swipe up" leaves reading on alone** (`PageSwipe.kt`, `ReaderContent.kt`; tests in

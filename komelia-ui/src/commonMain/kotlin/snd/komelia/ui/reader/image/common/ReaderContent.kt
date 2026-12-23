@@ -279,7 +279,10 @@ fun ReaderControlsOverlay(
         ReaderSwipes(
             turns = swipeTurns.takeIf { gestures.swipeToTurnPages && !isSettingsMenuOpen },
             direction = readingDirection,
-            onTurn = { forward -> coroutineScope.launch { if (forward) onNexPageClick() else onPrevPageClick() } },
+            onTurn = swipeTurns?.onTurn ?: { forward ->
+                coroutineScope.launch { if (forward) onNexPageClick() else onPrevPageClick() }
+                Unit
+            },
             onSwipeUp = onSettingsMenuToggle.takeIf { gestures.controlsByDoubleTap && !isSettingsMenuOpen },
             movesUpwards = movesUpwards,
         )
