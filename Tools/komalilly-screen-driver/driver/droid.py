@@ -667,6 +667,7 @@ class Dev:
 
     def begin(self):
         """Before each test."""
+        self.boot = self.since = ''    # the last test's say nothing of this one, should the device be gone before it begins
         self.close_crash()
         self.from_now()
         self.closed = 0
@@ -717,6 +718,7 @@ class Dev:
             except Exception as e: print(f'    {name} was not put back: {type(e).__name__}: {e}')
 
     boot = ''    # tells one start of the device from another
+    since = ''    # when the test began, on the device's clock; '' as long as it hasn't
 
     def boot_id(self): return self.sh('cat /proc/sys/kernel/random/boot_id').strip()
 
@@ -749,6 +751,7 @@ class Dev:
 
     def crashes(self):
         """What the device's log says of the app crashing, hanging, or ending in native code, since the test began."""
+        if not self.since: return list(self.ear.crashed)    # the device went before the test began (23 Dec)
         app = re.escape(self.pkg)
         try: found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d', '-T', self.since))
         except Stuck: found = []

@@ -57,6 +57,21 @@ class Results(Quiet):
         self.d.add('the page opens', 'STUCK', 'no page')
         self.assertEqual(self.d.checks[0]['why'], 'the device was restarted during the test')
 
+    def test_a_device_that_went_before_the_test_began_is_no_fault_of_the_tool(self):
+        """23 Dec: it asked for the log since a moment that never came, and the device was dropped, not started again."""
+        del self.d.boot    # as on a device that has done no test yet
+        self.d.read_screen.side_effect = Stuck('the screen can not be read')
+        with self.assertRaisesRegex(Stuck, 'can not be read'): self.d.begin()
+        self.assertEqual(self.d.crashes(), [])
+        self.d.add('could get on with the test', 'STUCK', 'the screen can not be read')
+        self.assertEqual(self.d.checks[0]['result'], 'STUCK')
+
+    def test_what_the_last_test_knew_is_forgotten_as_the_next_begins(self):
+        self.d.since = '12-23 09:18:00.000'
+        self.d.read_screen.side_effect = Stuck('gone')
+        with self.assertRaises(Stuck): self.d.begin()
+        self.assertEqual((self.d.since, self.d.boot), ('', ''))
+
     def test_a_pass_does_not_ask_the_device_whether_it_restarted(self):
         self.d.boot_id = mock.Mock(side_effect=AssertionError('asked'))
         self.d.add('the page opens', 'PASS')
