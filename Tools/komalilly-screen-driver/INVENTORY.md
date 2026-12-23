@@ -220,7 +220,8 @@ one-at-a-time test).
 - **An emulator whose program is gone** is started again from `emulator.json`; a vanished one gets **60 s** to come
   back before that. Self-test: `test_health`.
 - **An emulator worn out after hours** (busy with no app running) is restarted between tests; not again within
-  `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). Self-test: `test_device`.
+  `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). The same for one whose Wi-Fi is on but not connected
+  (`without_wifi`, 23 Dec). Self-test: `test_device`.
 - **A phone on Wi-Fi** that adb finds again under another name or port (adb adds " (2)", mDNS asked too) is the same
   phone; the run goes on under the new name (`health.Moved`, `found_again`, `moved` event). Over Wi-Fi after a
   restart it can't come back by itself: STUCK with "connect it again". Self-test: `test_health`.

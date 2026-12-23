@@ -148,6 +148,19 @@ class Fitness(Quiet):
         self.assertEqual(self.d.worn_out(), 'the device is worn out: 90% busy with nothing to do')
         self.assertEqual(self.d.busy.call_count, 8)
 
+    def test_wifi_that_is_on_and_not_connected_makes_it_unfit(self):
+        """23 Dec, Android 8: its access point had failed as it started, and no download came."""
+        self.d.worn_out, self.d.alive = mock.Mock(return_value=''), mock.Mock()
+        self.d.sh = mock.Mock(return_value='1\n3: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500')
+        with mock.patch.object(droid.time, 'time', side_effect=[0, 10, 30]):
+            self.assertEqual(self.d.unfit(), 'its Wi-Fi is on, but not connected')
+
+    def test_wifi_that_is_connected_off_or_not_there_is_no_reason(self):
+        for said in ('1\n3: wlan0: <UP>\n    inet 192.168.232.2/21 brd 192.168.239.255', '0\n3: wlan0: <DOWN>',
+                     '1\nDevice "wlan0" does not exist.', ''):
+            self.d.sh = mock.Mock(return_value=said)
+            self.assertEqual(self.d.without_wifi(), '', said)
+
     def test_with_stay_nothing_is_stopped_to_look(self):
         self.d.stay = True
         self.assertEqual(self.d.worn_out(), '')

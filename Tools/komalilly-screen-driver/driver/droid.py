@@ -400,8 +400,20 @@ class Dev:
     def unfit(self):
         """Why it should be started again before the next test, or ''."""
         if self.ear.jammed: return f'the device jammed: {self.ear.jammed}'
-        try: return self.worn_out()
+        try: return self.worn_out() or self.without_wifi()
         except Stuck as e: return str(e)
+
+    def without_wifi(self, secs=20):
+        """Why its Wi-Fi is of no use although it is turned on, or ''. 23 Dec: an emulator's own access point can fail as
+        it starts, until its next start; the app is on mobile data then, and rightly holds its downloads back."""
+        end = time.time() + secs    # after its start it takes a moment to connect
+        while True:
+            said = self.sh('settings get global wifi_on; ip -4 addr show wlan0 2>&1')
+            on, _, there = said.partition('\n')
+            if on.strip() != '1' or 'inet ' in there or 'wlan0' not in there or 'does not exist' in there: return ''
+            if time.time() > end: return 'its Wi-Fi is on, but not connected'
+            self.alive()
+            time.sleep(2)
 
     def worn_out(self):
         """Why a device with no app to run is still at work, or ''. An emulator can wear out after some hours: its own
