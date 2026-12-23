@@ -5,6 +5,22 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **On a computer the comic reader shows how pages turn** (new `PageTurnSigns.kt`, `PageTurnWords.kt`, `ReaderHint.kt`,
+  `PageTurning.kt`; `ReaderContent.kt` and the three readers; test `PageTurningTest`). Nothing on screen said that a
+  click at the side turns the page. While the mouse moves, a round arrow is at each side where there is something to
+  turn to; the one on the mouse's side is lit and says what a click does ("Next page", "Previous book", ...) and which
+  key does the same. The mouse's pointer is a hand there, and the place in the book is shown below. All of it goes when
+  the mouse rests for 2.5 seconds. A book read from right to left has the sides swapped. The first comic opened explains
+  the three parts of the page once, and never again (`page_turn_hint_shown` in settings migration V54), also not after
+  "Reset all". Phones, tablets and touch on a computer show none of this.
+- **Gamer Mode, on a computer** (new `ReaderKeys.kt`, `SettingsSections.kt`; tests `PageTurningTest`,
+  `DatabaseSetupTest`). An experimental feature, off by default: in the comic reader A and D turn the pages and the
+  spacebar opens the controls. The arrow keys and M still do, and P changes the page layout, which D does without it.
+  The help and the arrows name the keys that count. Settings migration V54 (`gamer_mode`).
+- **A book of one page can be come back to from both its ends; the layout can be changed between two books**
+  (`PagedReaderState.kt`, `PanelsReaderState.kt`; tests in `PageTurningTest`). From the page before or after a book of
+  one page there was no way back to it. Changing the page layout, its offset or the scale (or the window's size) in the
+  moment when no page is loaded ended in an error.
 - **Without any library the app stays open, and Home and Browse lead to setting one up** (`NoLibraries.kt`,
   `HomeScreen.kt`, `LibraryScreen.kt`, `SettingsNavigationViewModel.kt`; tests `NoLibrariesTest`, `SignOutTest`; screen
   driver tests `no-libraries`, `no-local-library`). Signing out of the last server ended on the first start's page.

@@ -27,6 +27,14 @@ interface CommonSettingsRepository {
     fun getExperimentalFeatures(): Flow<Boolean>
     suspend fun putExperimentalFeatures(enabled: Boolean)
 
+    /** fork: Experimental "Gamer Mode": A, D and the spacebar in the comic reader on a computer. Off by default. */
+    fun getGamerMode(): Flow<Boolean>
+    suspend fun putGamerMode(enabled: Boolean)
+
+    /** fork: the reader on a computer explained how pages turn. It does so once, also after "Reset all settings". */
+    fun getPageTurnHintShown(): Flow<Boolean>
+    suspend fun putPageTurnHintShown(shown: Boolean)
+
     fun getCurrentUser(): Flow<String>
     suspend fun putCurrentUser(username: String)
 

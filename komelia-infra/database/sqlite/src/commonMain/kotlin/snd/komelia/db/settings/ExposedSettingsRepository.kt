@@ -49,6 +49,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[cardCoverCount] = settings.cardCoverCount
                 it[keepCoverCount] = settings.keepCoverCount
                 it[experimentalFeatures] = settings.experimentalFeatures
+                it[gamerMode] = settings.gamerMode
+                it[pageTurnHintShown] = settings.pageTurnHintShown
                 it[chooseSeveralLibraries] = settings.chooseSeveralLibraries
                 it[sidebarOpen] = settings.sidebarOpen
                 it[sidebarFolded] = settings.sidebarFolded.sorted().joinToString("\n")
@@ -127,6 +129,8 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             cardCoverCount = get(AppSettingsTable.cardCoverCount),
             keepCoverCount = get(AppSettingsTable.keepCoverCount),
             experimentalFeatures = get(AppSettingsTable.experimentalFeatures),
+            gamerMode = get(AppSettingsTable.gamerMode),
+            pageTurnHintShown = get(AppSettingsTable.pageTurnHintShown),
             chooseSeveralLibraries = get(AppSettingsTable.chooseSeveralLibraries),
             sidebarOpen = get(AppSettingsTable.sidebarOpen),
             sidebarFolded = get(AppSettingsTable.sidebarFolded).lines().filter { it.isNotBlank() }.toSet(),

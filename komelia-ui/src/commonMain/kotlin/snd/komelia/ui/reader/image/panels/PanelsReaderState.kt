@@ -284,6 +284,9 @@ class PanelsReaderState(
                 )
             }
 
+            // fork (23 Dec): a book of one page: back to it from "previous book"
+            currentTransitionPage is BookStart -> this.transitionPage.value = null
+
             currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> {
                 stateScope.launch {
                     currentPage.value = null
@@ -342,6 +345,9 @@ class PanelsReaderState(
                     previousBook = bookState.previousBook
                 )
             }
+
+            // fork (23 Dec): a book of one page: back to it from its end
+            currentTransitionPage is BookEnd -> this.transitionPage.value = null
 
             currentTransitionPage is BookStart && currentTransitionPage.previousBook != null -> {
                 stateScope.launch {

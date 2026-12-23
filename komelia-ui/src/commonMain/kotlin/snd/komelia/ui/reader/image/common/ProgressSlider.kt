@@ -44,8 +44,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.LayoutDirection.Ltr
-import androidx.compose.ui.unit.LayoutDirection.Rtl
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -134,15 +132,8 @@ private fun Slider(
 ) {
     var currentPos by remember(currentSpreadIndex) { mutableIntStateOf(currentSpreadIndex) }
     val currentSpread = remember(pageSpreads, currentPos) { pageSpreads.getOrElse(currentPos) { pageSpreads.last() } }
-    val label = remember(currentSpread, pageSpreads, currentPos) {
-        val spread = when (layoutDirection) {
-            Ltr -> currentSpread
-            Rtl -> currentSpread.reversed()
-        }
-        // "12 / 28" (or "12-13 / 28" for a spread): where you are and how much is left
-        val total = pageSpreads.lastOrNull()?.maxOfOrNull { it.pageNumber } ?: 0
-        spread.map { it.pageNumber }.joinToString("-") + " / " + total
-
+    val label = remember(pageSpreads, currentPos, layoutDirection) {
+        placeLabel(pageSpreads, currentPos, layoutDirection).orEmpty()
     }
 
     var showPreview by remember { mutableStateOf(false) }

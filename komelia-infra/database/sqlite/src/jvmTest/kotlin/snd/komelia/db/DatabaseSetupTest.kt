@@ -129,6 +129,32 @@ class DatabaseSetupTest {
     }
 
     @Test
+    fun gamerModeIsKeptAndGoesWithTheExperimentalFeatures() = runBlocking {
+        val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+        val settings = SettingsRepositoryWrapper(SettingsStateWrapper(AppSettings(), repository::save))
+        assertFalse(settings.getGamerMode().first(), "off at first")
+        settings.putExperimentalFeatures(true)
+        settings.putGamerMode(true)
+        assertTrue(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.gamerMode)
+
+        settings.putExperimentalFeatures(false)
+
+        assertFalse(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.gamerMode)
+    }
+
+    @Test
+    fun pageTurningIsExplainedOnceAlsoAfterAllSettingsAreReset() = runBlocking {
+        val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
+        val settings = SettingsRepositoryWrapper(SettingsStateWrapper(AppSettings(), repository::save))
+        assertFalse(settings.getPageTurnHintShown().first())
+        settings.putPageTurnHintShown(true)
+
+        settings.resetToDefaults()
+
+        assertTrue(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.pageTurnHintShown)
+    }
+
+    @Test
     fun anOldServerIsSaidOnceAlsoAfterARestart() = runBlocking {
         val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
         suspend fun start(vararg old: String): List<String> {

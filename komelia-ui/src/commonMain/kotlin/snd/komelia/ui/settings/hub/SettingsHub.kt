@@ -2,7 +2,10 @@
 package snd.komelia.ui.settings.hub
 
 import androidx.compose.runtime.remember
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode
+import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalViewModelFactory
+import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -263,6 +266,7 @@ private fun SearchHits(query: String, sections: List<SettingsSection>, onOpen: (
 private fun searchIndex(): List<SearchEntry> {
     val factory = LocalViewModelFactory.current
     val isServerAdmin = remember { factory.getAdminServers() }.collectAsState(emptySet()).value.isNotEmpty()
+    val isDesktop = LocalPlatform.current == PlatformType.DESKTOP
     fun e(section: SettingsSection, vararg labels: String) = labels.map { SearchEntry(section, it) }
     return buildList {
         addAll(e(SettingsSection.APPEARANCE, stringResource(Res.string.settings_navigation_appearance),
@@ -324,6 +328,7 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.experimental_add_local_library_in_menu),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about),
             stringResource(Res.string.faults_title), stringResource(Res.string.oss_title)))
+        if (isDesktop) addAll(e(SettingsSection.ADVANCED, stringResource(Res.string.experimental_gamer_mode)))
     }
 }
 

@@ -120,8 +120,7 @@ class PagedReaderState(
             .drop(1)
             .conflate()
             .onEach {
-                val currentPage = currentSpread.value.pages.first().metadata
-                loadPage(spreadIndexOf(currentPage))
+                loadShownAgain()
             }.launchIn(stateScope)
 
         screenScaleState.transformation.drop(1).conflate()
@@ -266,6 +265,9 @@ class PagedReaderState(
                 )
             }
 
+            // fork (23 Dec): a book of one page: back to it from "previous book"
+            currentTransitionPage is BookStart -> this.transitionPage.value = null
+
             currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> {
                 stateScope.launch {
                     currentSpread.value = PageSpread(emptyList())
@@ -293,6 +295,9 @@ class PagedReaderState(
                     previousBook = bookState.previousBook
                 )
             }
+
+            // fork (23 Dec): a book of one page: back to it from its end
+            currentTransitionPage is BookEnd -> this.transitionPage.value = null
 
             currentTransitionPage is BookStart && currentTransitionPage.previousBook != null -> {
                 stateScope.launch {
@@ -542,6 +547,16 @@ class PagedReaderState(
         return independentSegments
     }
 
+    /**
+     * fork (23 Dec): the pages shown now, again, after the layout, the scale or the window's size changed. Between two
+     * books there are none, and the next book comes with the new values anyway: this used to end in an error.
+     */
+    private fun loadShownAgain() {
+        val shown = currentSpread.value.pages.firstOrNull()?.metadata ?: return
+        val index = spreadIndexOf(shown)
+        if (index >= 0) loadPage(index)
+    }
+
     private fun spreadIndexOf(page: PageMetadata): SpreadIndex {
         return pageSpreads.value.indexOfFirst { spread ->
             spread.any { it.pageNumber == page.pageNumber }
@@ -561,8 +576,7 @@ class PagedReaderState(
         val pages = readerState.booksState.value?.currentBookPages ?: return
         pageSpreads.value = buildSpreadMap(pages, layout)
 
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        loadShownAgain()
     }
 
     fun onLayoutCycle() {
@@ -579,14 +593,12 @@ class PagedReaderState(
         val pages = readerState.booksState.value?.currentBookPages ?: return
         pageSpreads.value = buildSpreadMap(pages, currentLayout)
 
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        loadShownAgain()
     }
 
     fun onScaleTypeChange(scale: LayoutScaleType) {
         this.scaleType.value = scale
-        val currentPage = currentSpread.value.pages.first().metadata
-        loadPage(spreadIndexOf(currentPage))
+        loadShownAgain()
         stateScope.launch { settingsRepository.putPagedReaderScaleType(scale) }
     }
 

@@ -1,8 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import kotlin.math.abs
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -59,6 +62,7 @@ import snd.komelia.ui.LocalNotifications
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
+import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.backKey
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformType.MOBILE
@@ -86,6 +90,8 @@ fun ReaderContent(
     isColorCorrectionActive: Boolean,
     onColorCorrectionClick: () -> Unit,
     onExit: () -> Unit,
+    /** fork (23 Dec): the explanation over the first book, on a computer. */
+    hint: ReaderHint = remember { ReaderHint() },
 ) {
     var showHelpDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
@@ -119,6 +125,10 @@ fun ReaderContent(
         controlsByDoubleTap = commonReaderState.controlsByDoubleTap.collectAsState().value,
     )
     var hasFocus by remember { mutableStateOf(false) }
+    val keys = LocalReaderKeys.current
+    val readerType = commonReaderState.readerType.collectAsState().value
+    val way = readingWay(readerType, pagedReaderState, continuousReaderState, panelsReaderState)
+    val showsTurns = LocalPlatform.current == DESKTOP
 
     val onBack = { if (showSettingsMenu) showSettingsMenu = false else onExit() }
     BackPressHandler(onBack)
@@ -131,6 +141,7 @@ fun ReaderContent(
                 screenScaleState.setAreaSize(it)
             }
             .backKey(onBack)
+            .onPreviewKeyEvent { hint.onKey(it) }
             .focusable()
             .focusRequester(topLevelFocus)
             .onFocusChanged { hasFocus = it.hasFocus }
@@ -138,7 +149,7 @@ fun ReaderContent(
                 if (event.type != KeyUp) return@onKeyEvent false
 
                 var consumed = true
-                when (event.key) {
+                when (keys.keyOf(event)) {
                     Key.M -> showSettingsMenu = !showSettingsMenu
                     Key.Escape -> showSettingsMenu = false
                     Key.H -> showHelpDialog = true
@@ -162,7 +173,7 @@ fun ReaderContent(
             LocalReaderGestures provides readerGestures,
             LocalContentColor provides textColor,
         ) {
-        when (commonReaderState.readerType.collectAsState().value) {
+        when (readerType) {
             PAGED -> {
                 PagedReaderContent(
                     showHelpDialog = showHelpDialog,
@@ -171,7 +182,8 @@ fun ReaderContent(
                     onShowSettingsMenuChange = { showSettingsMenu = it },
                     screenScaleState = screenScaleState,
                     pagedReaderState = pagedReaderState,
-                    volumeKeysNavigation = volumeKeysNavigation
+                    volumeKeysNavigation = volumeKeysNavigation,
+                    turns = if (showsTurns) pagedTurnSteps(commonReaderState, pagedReaderState) else null,
                 )
             }
 
@@ -183,7 +195,8 @@ fun ReaderContent(
                     onShowSettingsMenuChange = { showSettingsMenu = it },
                     screenScaleState = screenScaleState,
                     continuousReaderState = continuousReaderState,
-                    volumeKeysNavigation = volumeKeysNavigation
+                    volumeKeysNavigation = volumeKeysNavigation,
+                    turns = if (showsTurns) continuousTurnSteps(continuousReaderState, way.words) else null,
                 )
             }
 
@@ -196,7 +209,8 @@ fun ReaderContent(
                     onShowSettingsMenuChange = { showSettingsMenu = it },
                     screenScaleState = screenScaleState,
                     panelsReaderState = panelsReaderState,
-                    volumeKeysNavigation = volumeKeysNavigation
+                    volumeKeysNavigation = volumeKeysNavigation,
+                    turns = if (showsTurns) panelTurnSteps(commonReaderState, panelsReaderState) else null,
                 )
             }
 
@@ -224,6 +238,7 @@ fun ReaderContent(
             flashWith = commonReaderState.flashWith.collectAsState().value,
             flashDuration = commonReaderState.flashDuration.collectAsState().value
         )
+        CompositionLocalProvider(LocalReaderGestures provides readerGestures) { ReaderHintOverlay(hint, way) }
     }
     LaunchedEffect(hasFocus) {
         if (!hasFocus) topLevelFocus.requestFocus()
@@ -244,10 +259,13 @@ fun ReaderControlsOverlay(
      * swipe turns the page only when it wouldn't. Null: no sideways swipes (continuous mode scrolls instead).
      */
     swipePaging: ((fingerMovesLeft: Boolean) -> Boolean)? = null,
+    /** fork (23 Dec): what the sides do now, shown while the mouse moves over the page. Null: not shown (no mouse). */
+    turns: PageTurnSteps? = null,
     content: @Composable () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val gestures = LocalReaderGestures.current
+    val mouse = remember { PageMouse(coroutineScope) }
     val leftAction = {
         if (isSettingsMenuOpen) onSettingsMenuToggle()
         else if (readingDirection == LayoutDirection.Ltr) coroutineScope.launch { onPrevPageClick() }
@@ -272,11 +290,10 @@ fun ReaderControlsOverlay(
                 isSettingsMenuOpen
             ) {
                 val onTap = { offset: Offset ->
-                    val actionWidth = contentAreaSize.width.toFloat() / 3
-                    when (offset.x) {
-                        in 0f..<actionWidth -> leftAction()
-                        in actionWidth..actionWidth * 2 -> centerAction()
-                        else -> rightAction()
+                    when (PagePart.at(offset.x, contentAreaSize.width)) {
+                        PagePart.LEFT -> leftAction()
+                        PagePart.MIDDLE -> centerAction()
+                        PagePart.RIGHT -> rightAction()
                     }
                 }
                 if (gestures.controlsByDoubleTap) {
@@ -298,10 +315,16 @@ fun ReaderControlsOverlay(
                     },
                     onSwipeUp = { if (gestures.controlsByDoubleTap && !isSettingsMenuOpen) onSettingsMenuToggle() },
                 )
+            )
+            .then(if (turns == null) Modifier else Modifier.watchedBy(mouse))
+            .pointerHoverIcon(
+                if (turnsPage(turns, mouse.part, readingDirection)) PointerIcon.Hand else PointerIcon.Default
             ),
         contentAlignment = Alignment.Center
     ) {
         content()
+        // with the controls open, a click anywhere closes them
+        if (turns != null && !isSettingsMenuOpen) PageTurnSigns(turns, mouse, readingDirection)
     }
 }
 

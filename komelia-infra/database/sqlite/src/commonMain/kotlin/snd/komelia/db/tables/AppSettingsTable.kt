@@ -12,6 +12,8 @@ object AppSettingsTable : Table("AppSettings") {
     val cardCoverCount = integer("card_cover_count").nullable()
     val keepCoverCount = bool("keep_cover_count")
     val experimentalFeatures = bool("experimental_features")
+    val gamerMode = bool("gamer_mode")
+    val pageTurnHintShown = bool("page_turn_hint_shown")
     val chooseSeveralLibraries = bool("choose_several_libraries")
     val sidebarOpen = bool("sidebar_open")
     /** One key a line. */
