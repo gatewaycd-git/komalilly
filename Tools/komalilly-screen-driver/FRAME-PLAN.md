@@ -384,6 +384,10 @@ next, ahead of redos too. **Done 23 December** (missed until a check of this pla
    on some devices, instead of a whole core, is not built: packages outside the core already change at each test.
 7. Write the self-tests above.
 8. A run on the emulators to prove it, including a staged swap of one package in the middle of a run, compared test by test with the old driver's last full run (section 0).
+   **Done 23 December:** the comparison (280 results, all the same as on 20 December), and the swap: in a run of 14 tests on five emulators the
+   phone took a core with a changed `parts/tests.py` and `driver/droid.py` on trial while the others kept theirs, passed a
+   test in it, and `--core` gave it to all; the lock went when the last device had it. What it showed: with `--core` for all
+   the devices that are done wait for the slowest one's test (here two and a half minutes), as the run itself is handed over.
 
 ## Also owed to the driver after the release run
 
