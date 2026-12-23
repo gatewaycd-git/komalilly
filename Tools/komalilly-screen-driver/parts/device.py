@@ -240,6 +240,8 @@ def work(name, start, shared, to_run):
                 device.on_check = point
                 rested = time.monotonic()
             frame.part('tests')    # the version this test is done with: taken now, and told with its beginning
+            # what comes before a test takes a moment (quirks, modules, its flags): one that was stopped meanwhile begins none (23 Dec)
+            if stop.is_set(): raise Halted()
             tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()},
                  parts=frame.in_use(), quirks=dict(getattr(device.quirks, 'versions', {})))
             given_up = options.get('given_up', {})    # see Worker.again()

@@ -102,7 +102,7 @@ def parser():
                    'in order: a later one over an earlier one, the command line over them all. Their tests are not run: give a list\'s name as a test for that')
     p.add_argument('--app', help='the app ID to test')
     p.add_argument('--out', default=str(HOME / 'out'), help='the folder for results and pictures, instead of out')
-    p.add_argument('--explain', action='store_true', help='say which action packages this command line calls, in order (association.yaml), and do nothing')
+    p.add_argument('--explain', action='store_true', help='say which action packages this command line calls, in order and with their versions (association.yaml), and where each flag is from, and do nothing')
     return p
 
 
@@ -146,6 +146,24 @@ def apply(a, sources):
             continue
         setattr(a, name, value)
     return said
+
+
+def explain(a, sources, tests):
+    """For --explain: each flag that was given, what it comes to, and where that is from. sources as in apply(); tests:
+    [(name, file)], for the flags they give for themselves. a stays as it is."""
+    from driver.valid import load
+    a, cli = argparse.Namespace(**vars(a)), getattr(a, 'cli', ())
+    said = apply(a, sources)
+    lines = [f'{flag(name)} {getattr(a, name)!r}: the command line' for name in cli if name not in ('explain', 'tests')]
+    where = {str(name).replace('-', '_'): (value, of) for of, given in sources for name, value in given.items()}
+    where = {name: of for name, (value, of) in where.items() if name in IN_CONFIG and name not in cli and fits(value, IN_CONFIG[name])}
+    lines += [f'{flag(name)} {getattr(a, name)!r}: {of}' for name, of in where.items()]
+    for name, file in tests:
+        try: own, left_out = of_test(load(file), cli)
+        except Exception as e: lines.append(f'{name}: it can not be read: {type(e).__name__}'); continue
+        lines += [f'{flag(k)} {v!r}: the test {name}, for itself' for k, v in own.items()] + [f'{name}: {x}' for x in left_out]
+    if getattr(a, 'again', False): lines.append("--again: what else the last run was given counts too, where nothing above says otherwise")
+    return lines + said
 
 
 def of_test(test, cli):

@@ -29,6 +29,7 @@ class Worker:
     def __init__(self, serial, name, jobs, options, shared):
         self.serial, self.name, self.jobs, self.options, self.shared = serial, name, jobs, options, shared
         self.due = set()    # tests with a fix, not done again yet
+        self.next_up = set()    # tests added with --next that it didn't come to yet: before all else, a redo too
         self.result = {'device': name, 'serial': serial, 'android': '', 'screen': '', 'app': '', 'finished': False, 'why': '', 'tests': []}
         self.over, self.starts, self.hung = False, 0, 0
         self.through = False    # whether it left because it had done all it had
@@ -78,14 +79,17 @@ class Worker:
         return self.quiet > QUIET
 
     def left_to_do(self):
-        """First the tests that failed and have a fix now, then those it didn't come to, then those that passed, when
-        the app is another one since. Nothing else is done again without a fix."""
+        """First the tests that somebody said come next (--next), then those that failed and have a fix now, then those it
+        didn't come to, then those that passed, when the app is another one since. Nothing else is done again without a
+        fix. (--next before a redo since 23 Dec: a cleanup meant for before it came after it, TCL, 20 Dec.)"""
         failed = {t['name'] for t in self.result['tests'] if not t['passed']}
         double_back = [job for job in self.jobs if job.name in failed & self.due]
         through = {t['name'] for t in self.result['tests']}
         rest = [job for job in self.jobs if job.name not in through]
         once_more = [job for job in self.jobs if job.name in self.owed]
-        return [replace(job, first=1, kept={}) for job in double_back + rest + once_more]
+        next_up = [job for job in rest if job.name in self.next_up]
+        rest = [job for job in rest if job.name not in self.next_up]
+        return [replace(job, first=1, kept={}) for job in next_up + double_back + rest + once_more]
 
     def again(self, why, jammed=False):
         """Starts it once more, with the test it was in and those after it; gives up the second time."""
@@ -125,13 +129,14 @@ class Worker:
         if next_one:
             names = {job.name for job in new}
             self.jobs = new + [job for job in self.jobs if job.name not in names]
+            self.next_up |= names
         else: self.jobs = self.jobs + [job for job in new if job.name not in known]
 
     def pull(self, names):
         """Tests were taken out (see --remove): those it didn't begin yet. What was done already stays, with its result."""
         stays = {t['name'] for t in self.result['tests']} | {self.at}
         self.jobs = [job for job in self.jobs if job.name not in names or job.name in stays]
-        for name in names: self.owed.pop(name, None); self.due.discard(name)
+        for name in names: self.owed.pop(name, None); self.due.discard(name); self.next_up.discard(name)
 
     def from_now(self, again, listed):
         """What passes after a fix has to pass again so many times; those on the to-do list (listed) that did already, too."""
@@ -238,6 +243,7 @@ class Worker:
         if point.get('event') == 'ends':    # a test done once more counts as it went then
             whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])
+            self.next_up.discard(whole['name'])
             if self.trying(): self.tried[whole['name']] = whole    # what that core brings says nothing of the device's state
             else: self.count_alike(whole)
             self.count(whole)

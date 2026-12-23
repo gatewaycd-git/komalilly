@@ -5,6 +5,7 @@ from driver import cases
 
 DONE = "done"
 
+NEEDS = ('project',)    # from find-project (parts/association.py)
 
 def do(a):
     if not (a.check or a.look) and cases.running(a.out, cases.points(a.out)):    # one run in a folder: what comes meanwhile joins it

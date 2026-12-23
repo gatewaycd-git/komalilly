@@ -50,7 +50,11 @@ Before the new driver replaces the old one:
 - **First on pretend devices (agreed 21 December):** the scenarios of `selftest/test_pretend.py` run on the old driver
   and on the new one, and what each run told (`points.jsonl`) is compared event by event, times left out. Most
   differences show there in two minutes, before any device run. Only when that matches does the device run below
-  begin.
+  begin. **Done 23 December** (work/driver-compare.py, 16 scenarios, the old driver from `3c41000c`): 14 the same, event
+  by event. The other two: `--next` with `--fixed`, changed on purpose (below); and `--fast`, where the new driver let a
+  device begin a test in the moment after another had failed: the stop is looked at once more now, right before a test
+  begins. Two devices that begin in the same instant can still both be in a test, as in the old one. New in what is
+  written: `swap settled`, and the fields `parts`, `quirks`, `format`, `actions`, `speaks`, `cli`, `pause_after_stuck`.
 
 - A full run on all devices with the new driver, compared test by test with the last full run of the old one: the same
   tests pass, nothing new is stuck or slower without a reason found. Any difference is explained before the switch.
@@ -333,7 +337,8 @@ On 20 December, on the TCL:
 The cause is today's ordering: first the tests that failed and have a fix (`--fixed`), then the tests not done yet (a
 `--next` test goes to the front of these), then the tests to do again after a new app. So `--next` means "next among the
 new tests", not "next". With the frame, `--next` becomes its own package with its own self-test: whoever says next means
-next, ahead of redos too.
+next, ahead of redos too. **Done 23 December** (missed until a check of this plan against the code): in the ordering,
+`running/worker.py` `next_up`, which is one of the run's own packages.
 
 ## Order of the work
 
@@ -358,8 +363,9 @@ next, ahead of redos too.
    YAML (section 3a, `gather-flags`) come next, as a step of their own. **3a done 21 December:** `gather_flags.py`;
    `--with`, `with:` in configs, lists as configs, a test's own `flags:` (`stay`, `sideways` for now: the flags read
    for each test), the order of the owner's rules, an unknown flag on the command line refused with the nearest one,
-   in YAML said and left out. Not yet: `--explain` showing the gathered flags with where each came from (the configs
-   are only read once the project is known, which is after the association decides what runs).
+   in YAML said and left out. **Done 23 December:** `--explain` shows the version of each action, and what each flag
+   comes to with where it is from; a package's own "when one fails: go on" (section 5, rule 3); `GIVES` and `NEEDS` for
+   what one action hands to the next (section 4, rule 3).
 4. Add the checks between the parts. **Done 21 December:** `SPEAKS` in each part that shares a format (`told`,
    `points`, `tests`), read by the frame without running the part; refused before use: a part version, an
    instruction, a `--core` or a core whose formats don't fit, each said in plain words, the run going on as it is.

@@ -5,6 +5,7 @@ import yaml
 from driver import cases, project, sanity
 from running.choosing import chosen, excluded
 
+NEEDS = ('project',)    # from find-project (parts/association.py)
 
 def check_sanity(a):
     its = project.Project(a.project)

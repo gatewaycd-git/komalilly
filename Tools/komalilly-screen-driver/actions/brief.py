@@ -7,6 +7,7 @@ from driver.home import HOME
 from running.remedies import line, ToDo
 from driver.valid import load
 
+NEEDS = ('project',)    # from find-project (parts/association.py)
 
 def brief(a):
     """Everything to start with. The lists are made from what is there, so they are never out of date."""

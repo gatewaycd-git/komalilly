@@ -64,6 +64,17 @@ class Configs(unittest.TestCase):
         self.assertIn('lists/odd.yaml gives --quick, which this driver does not take from a config: left out', said)
         self.assertIn("lists/odd.yaml: --recheck: 'twice' is not a int: left out", said)
 
+    def test_explain_says_what_each_flag_comes_to_and_where_it_is_from(self):
+        from parts import association
+        folder = project(**{'lists/base.yaml': 'options: {autopilot: true, recheck: 1}\n', 'lists/more.yaml': 'options: {recheck: 2, odd: 1}\nwith: [base]\n',
+                            'tests/b.yaml': 'name: b\nflags: {stay: true}\nsteps:\n  - slow: 1\n'})
+        a = gathered('b', '--with', 'more', '--project', str(folder), '--no-restart', '--explain')
+        before = dict(vars(a))
+        said = association.flags_from(a)
+        for line in ('--restart False: the command line', '--recheck 2: lists/more.yaml', '--autopilot True: lists/base.yaml', '--stay True: the test b, for itself',
+                     'lists/more.yaml gives --odd, which this driver does not take from a config: left out'): self.assertIn(line, said)
+        self.assertEqual(vars(a), before, 'explaining changes nothing')
+
     def test_the_same_as_before_for_today_s_lists(self):
         # what a list's options did before 21 Dec: the command line's --no-restart stays, a list's restart: false counts
         a = gathered('--no-restart')

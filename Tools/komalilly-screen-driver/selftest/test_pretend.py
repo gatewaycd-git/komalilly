@@ -134,6 +134,7 @@ class Runs(unittest.TestCase):
         run.wait(180)
         told = points(self.root)
         self.assertTrue(events(told, 'carried on'), [p.get('event') for p in told])
+        self.assertEqual([(p['from'], p['to']) for p in events(told, 'core')], [(told[0]['core'], events(told, 'carried on')[0]['core'])])
         self.assertEqual(told[-1]['event'], 'done')
         self.assertEqual(len({p['core'] for p in events(told, 'carried on')} | {told[0]['core']}), 2)
 

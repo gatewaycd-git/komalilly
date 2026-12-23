@@ -1,7 +1,6 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """The order of a device's work, as the old driver has it (INVENTORY.md, section 4). These tests pin today's behaviour
-so the frame can be compared with it; the one known fault (--next behind a redo) is pinned too, by name, and changes
-on purpose with the frame. python -m unittest discover selftest"""
+so the frame can be compared with it. One is not as it was, on purpose: --next goes before a redo too (23 Dec). python -m unittest discover selftest"""
 import os
 import tempfile
 import time
@@ -127,14 +126,30 @@ class AddAndRemove(unittest.TestCase):
         w.more(self.told('x', 'c'), next_one=True)
         self.assertEqual(names(w.jobs), ['x', 'c', 'a', 'b'])
 
-    def test_known_fault_a_redo_still_goes_before_a_next_test(self):
-        # TCL, 20 Dec: the cleanup queued with --next came after the redo of folder-access. The old driver keeps it;
-        # the frame's --next package puts next first. When that is built, this test changes with it, on purpose.
+    def test_a_next_test_goes_before_a_redo(self):
+        # TCL, 20 Dec: the cleanup queued with --next came after the redo of folder-access, which failed again on what
+        # the cleanup would have taken away. Whoever says next means next.
         w = worker('folder-access', 'b')
         ended(w, 'folder-access', False)
         w.more(self.told('cleanup'), next_one=True)
         fix(w, 'folder-access')
-        self.assertEqual(names(w.left_to_do())[:2], ['folder-access', 'cleanup'])
+        self.assertEqual(names(w.left_to_do()), ['cleanup', 'folder-access', 'b'])
+        w.take({'event': 'begins', 'test': 'cleanup'})
+        w.take({'event': 'ends', 'whole': {'name': 'cleanup', 'passed': False, 'stopped': False}})
+        self.assertEqual(names(w.left_to_do()), ['folder-access', 'b'])    # next once; done again only with a fix, as any other
+        fix(w, 'cleanup')
+        self.assertEqual(names(w.left_to_do()), ['cleanup', 'folder-access', 'b'], 'both redos, as they are in its list')
+
+    def test_the_last_next_comes_first_and_one_taken_out_is_forgotten(self):
+        w = worker('a', 'b')
+        ended(w, 'a', False)
+        w.more(self.told('x'), next_one=True)
+        w.more(self.told('y'), next_one=True)
+        fix(w, 'a')
+        self.assertEqual(names(w.left_to_do()), ['y', 'x', 'a', 'b'])
+        w.pull({'x'})
+        w.more(self.told('x'), next_one=False)    # added once more, but not as the next one
+        self.assertEqual(names(w.left_to_do()), ['y', 'a', 'b', 'x'])
 
     def test_a_device_never_gets_a_test_meant_for_others(self):
         w = worker('a')

@@ -2,6 +2,7 @@
 """run.py --setup: writes the connected devices down, and says what there is to test with."""
 from driver import inventory, project
 
+NEEDS = ('project',)    # from find-project (parts/association.py)
 
 def setup(a):
     new = inventory.add_connected()

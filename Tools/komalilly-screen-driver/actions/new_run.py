@@ -7,6 +7,7 @@ from driver.home import CORE
 from running.choosing import plan
 from running.runner import run
 
+NEEDS = ('project',)    # from find-project (parts/association.py)
 
 def do(a):
     if not CORE and not (a.check or a.look): raise SystemExit(frame.launch(a))

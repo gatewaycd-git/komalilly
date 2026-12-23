@@ -6,6 +6,7 @@ python -m unittest discover selftest"""
 import argparse
 import contextlib
 import io
+import re
 import tempfile
 import textwrap
 import unittest
@@ -36,7 +37,17 @@ class Real(unittest.TestCase):
 
     def explained(self, *args):
         a = self.parser.parse_args([*args, '--explain'])
-        return association.explain(self.it, a, association.defaults_of(self.parser)).splitlines()
+        said = association.explain(self.it, a, association.defaults_of(self.parser))
+        for name, version in re.findall(r'([a-z-]+) ([0-9a-f]{12})', said): self.assertEqual(version, association.versions()[name])
+        return re.sub(r' [0-9a-f]{12}', '', said).splitlines()
+
+    def test_every_action_gets_what_it_needs_from_one_before_it(self):
+        self.assertEqual(self.it.short_of(['prepare', 'find-project', 'join', 'new-run']), [])
+        self.assertEqual(self.it.short_of(['prepare', 'new-run']), ['the action new-run needs "project", which no action before it hands on'])
+        d = association.defaults_of(self.parser)
+        for args in ([], ['--brief'], ['--setup'], ['--sanity'], ['--map', 'x'], ['--sanity', '--update'], ['--resume'], ['--again']):
+            fitting = self.it.fitting(self.parser.parse_args(args), d)
+            self.assertEqual(self.it.short_of([n for e in fitting for n in self.it.flat(e.get('do') or [])]), [], args)
 
     def test_explain_shows_what_today_s_command_lines_call(self):
         self.assertEqual(self.explained('--fixed'), ['prepare  (then goes on, unless it is done there)', 'fixed'])
@@ -124,6 +135,37 @@ class Made(unittest.TestCase):
             association.run(a, p, self.folder / 'association.yaml', self.folder / 'actions')
         self.assertIn('nothing was done: the association of flags and actions is not in order', str(said.exception))
         self.assertEqual(a.done, [])
+
+    def fails(self):
+        for name in ('build', 'notes', 'redo'):
+            self.package(name, f'def do(a):\n    a.done.append("{name}")\n    if "{name}" in a.bad: raise SystemExit("no {name}")\n')
+
+    def ran(self, packages, *bad):
+        self.make(f'packages:\n{packages}order:\n  - when: [fixed]\n    do: [all, redo]\nvalues: [tests]\n', 'fixed')
+        p = flags('fixed')
+        a = p.parse_args(['--fixed']); a.done, a.bad = [], bad
+        said = io.StringIO()
+        with self.assertRaises(SystemExit) as end, contextlib.redirect_stdout(said):
+            association.run(a, p, self.folder / 'association.yaml', self.folder / 'actions')
+        return a.done, str(end.exception), said.getvalue()
+
+    def test_a_package_can_say_that_the_others_go_on_when_one_fails(self):
+        self.fails()
+        done, end, said = self.ran('  all: {do: [build, notes], when one fails: go on}\n', 'build')
+        self.assertEqual((done, end), (['build', 'notes', 'redo'], 'did not all work: build'), 'never as if all was well')
+        self.assertIn('build failed, the rest goes on: no build', said)
+
+    def test_the_rule_holds_for_its_own_list_only(self):
+        self.fails()
+        inner = '  deploy: [build, notes]\n  all: {do: [deploy], when one fails: go on}\n'
+        self.assertEqual(self.ran(inner, 'build')[0], ['build', 'redo'], 'inside deploy it stops; all goes on after it')
+        outer = '  deploy: {do: [build, notes], when one fails: go on}\n  all: [deploy]\n'
+        self.assertEqual(self.ran(outer, 'redo')[:2], (['build', 'notes', 'redo'], 'no redo'), 'outside it, one that fails stops')
+
+    def test_a_rule_nobody_knows_is_said(self):
+        self.fails()
+        it = self.make('packages:\n  all: {do: [build], when one fails: shrug}\norder:\n  - when: [fixed]\n    do: [all]\nvalues: [tests]\n', 'fixed')
+        self.assertIn('package all: "when one fails" is "stop" or "go on"', ' | '.join(it.wrong))
 
     def test_go_on_and_done(self):
         self.package('first', 'def do(a): a.done.append("first")\n')

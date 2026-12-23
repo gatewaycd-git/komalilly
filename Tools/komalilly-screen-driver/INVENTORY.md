@@ -47,7 +47,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--remove` | tell | takes out tests a device hasn't begun, and their rechecks | `test_instructions`, `test_order`, `test_flags` |
 | `--pause` | tell | each device ends its test, then waits; `-d` for some | `test_instructions`, `test_events`, `test_flags` |
 | `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | `test_instructions`, `test_flags` |
-| `--next` | with `--add` | added tests go before those still to come (today: not before a redo, see section 4) | `test_order` (with the known fault), `test_pretend` |
+| `--next` | with `--add` | added tests go before all that is still to do, a redo too (section 4) | `test_order`, `test_pretend` |
 | `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | `test_events` |
 | `--brief` | look | one page on how to work with it, made from what is there | `test_setup` |
 | `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
@@ -117,7 +117,7 @@ used, and nothing is done. The run writes the version of each action package in 
 (`OutsideTheCore`).
 
 **What a command line does (step 3, 21 December):** no longer an if-chain in `main`, but `association.yaml`, read and
-followed by `parts/association.py` (`Association`, `run`, `explain`, `is_given`, `defaults_of`, `module`, `check`).
+followed by `parts/association.py` (`Association`, `run`, `explain`, `flags_from`, `said_in`, `is_given`, `defaults_of`, `module`, `check`).
 `main` only gathers the flags (`gather_flags.py`). The entries of `order` are `main`'s old branches, in the
 same order, so the rules between flags above and the order in which commands are tried are as they were (checked by
 `test_flags` through the real command line). Each action is a package, `actions/NAME.py` with `do(a)`: `core-check`,
@@ -170,9 +170,9 @@ work and of the report). The guard (`test_inventory`) reads both kinds since 21 
 one the run began with (`cases.points`). A run that was cut off is known from what passed before it (`cases.through`).
 Self-test: `test_events` (half-written last line, late joiners, `through`, `paused`, `resting`). Writing
 each event: `test_pretend` (`started`, `begins`, `ends`, `fixed`, `again`, `core failed`, `carried on`,
-`done`), `test_instructions` (`fixed`, `owes`, `of`, `joined`, `paused`), `test_order` (`left` on a hand-over);
-`rests`, `slow`, `moved`, `core`, `core refused`, `asks`, `module`, `skips` are read by tests but their writing has
-none yet.
+`core`, `done`), `test_instructions` (`fixed`, `owes`, `of`, `joined`, `paused`), `test_order` (`left` on a hand-over),
+`test_alike` (`rests`), `test_quirks` and `test_gather` (`module`), `test_writes` (`slow`, `moved`, `core refused`,
+`asks`, and what `skips` changes: it is not written itself).
 
 Also in `out`: `alive` (the run's sign of life, touched every other second; since 21 Dec it holds the launcher's
 process number, so a killed run is gone at once: `test_gone`), `<device>/alive` (the device process's sign),
@@ -184,20 +184,20 @@ written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 
 - At the start: the tests as asked, in order; tests that failed on two devices without a fix go last for the others
   (`put_off`). Self-test: `test_pretend` (a test failed on two devices goes last on the third).
-- After a stop (`Worker.left_to_do`): first the tests that failed and have a fix, then those not done yet, then those
+- After a stop (`Worker.left_to_do`): first those added with `--next`, then the tests that failed and have a fix, then those not done yet, then those
   that passed but owe a pass (new app, recheck). Nothing is done again without a fix ("never retest without a fix").
   Self-test: `test_order`.
-- `--add` puts tests at the end; with `--next` before those still to come (`Worker.more`). **Known fault**: a redo
-  (`--fixed`) still goes before a `--next` test (TCL, 20 Dec). Kept as it is in the old driver; the frame changes it
-  (FRAME-PLAN, `--next` package) and the comparison run will show it as an explained difference.
+- `--add` puts tests at the end; with `--next` before all it still has to do, a redo (`--fixed`) too (`Worker.more`,
+  `next_up`). **Changed on purpose 23 December:** in the old driver a redo went before a `--next` test (TCL, 20 Dec),
+  so where both are given the comparison with it shows another order.
 - `--remove` takes out what hasn't begun, and its rechecks (`Worker.pull`).
 - Rechecks: `--recheck N` makes what passes after a fix pass N more times; `--install` makes everything that passed
   with the old app owe one pass, or with `--recheck-failed` only what had failed (`from_now`, `new_app`, `count`).
 - A test only one device may do at a time waits for the others (`when_free`, `its_turn`, shared semaphore).
 - `--pause`: a device ends its test and rests; `--resume` goes on (`rests`). A device paused in a test that is
   restarted does only that test.
-Self-test: `test_order` (20 tests) for `left_to_do`, `more`, `pull`, `from_now`, `new_app`, `count`, `counted`,
-`rests`, `goes_on`, and the known `--next` fault by name; `test_pretend` for `when_free` (never two devices in a
+Self-test: `test_order` for `left_to_do`, `more`, `pull`, `from_now`, `new_app`, `count`, `counted`,
+`rests`, `goes_on`, and `--next` before a redo; `test_pretend` for `when_free` (never two devices in a
 one-at-a-time test).
 
 ## 5. The device process and its recovery

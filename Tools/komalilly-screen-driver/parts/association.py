@@ -6,9 +6,11 @@ association.yaml and actions/ are not part of the core (owner, 21 Dec; step 3 ha
 the driver's own folder whichever core runs, and each package can change by itself. What a package may use of the
 core is a format of its own, "actions" (SPEAKS below): a package that speaks another version of it than this core is
 refused before it is called, and nothing is done. A package that says nothing speaks version 1."""
+import ast
 import hashlib
 import importlib
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
@@ -23,6 +25,7 @@ FILE = HERE / 'association.yaml'
 DONE = 'done'    # what a package gives back when the command is done there, though its entry would go on
 FLAGS = ('when', 'any', 'with', 'without')
 KEYS = {*FLAGS, 'refuse', 'do', 'then'}
+GO_ON = 'go on'    # a package's "when one fails": the others of its list are done all the same; otherwise they are not
 
 
 class Association:
@@ -41,7 +44,10 @@ class Association:
         if not isinstance(self.packages, dict): self.wrong.append(f'{self.path}: "packages" are names, each with a list'); self.packages = {}
         if not isinstance(self.order, list): self.wrong.append(f'{self.path}: "order" is a list, each entry with "- "'); self.order = []
         for name, inside in self.packages.items():
-            if not isinstance(inside, list): self.wrong.append(f'{self.path}: package {name}: a list of packages, as [a, b]')
+            if isinstance(inside, dict):
+                if not isinstance(inside.get('do'), list) or set(inside) - {'do', 'when one fails'}: self.wrong.append(f'{self.path}: package {name}: it has "do", a list of packages, and "when one fails"')
+                if inside.get('when one fails', 'stop') not in ('stop', GO_ON): self.wrong.append(f'{self.path}: package {name}: "when one fails" is "stop" or "{GO_ON}"')
+            elif not isinstance(inside, list): self.wrong.append(f'{self.path}: package {name}: a list of packages, as [a, b]')
         for number, entry in enumerate(self.order, 1):
             self.check(number, entry)
         for name in self.packages:
@@ -76,15 +82,49 @@ class Association:
         found = []
         for name in names:
             if name in chain: raise ValueError(f'the packages loop: {" -> ".join([*chain, name])}')
-            if name in self.packages: found += self.flat(self.packages[name] or [], (*chain, name))
+            if name in self.packages: found += self.flat(self.inside(name), (*chain, name))
             elif (self.actions / f'{module(name)}.py').exists(): found.append(name)
             else: raise ValueError(f'there is no package {name}: neither under "packages" nor actions/{module(name)}.py')
         return found
 
+    def inside(self, name):
+        """The list a package's name stands for."""
+        said = self.packages[name]
+        said = said.get('do') if isinstance(said, dict) else said
+        return said if isinstance(said, list) else []
+
+    def goes_on(self, name):
+        """Whether the others of this package's list are done when one of them fails."""
+        return isinstance(self.packages[name], dict) and self.packages[name].get('when one fails') == GO_ON
+
+    def do(self, names, a, failed, on=False):
+        """Calls what names stand for, in order; DONE when the command is done there. One that fails (SystemExit with
+        words or a number) stops the rest, up to a package that says "when one fails: go on" (on): there it is said,
+        kept in failed, and the next one is done. A package's own rule holds for its own list only."""
+        for name in names:
+            try:
+                if name in self.packages: ended = self.do(self.inside(name), a, failed, self.goes_on(name))
+                else: ended = self.call(name, a)
+            except SystemExit as e:
+                if not on or not e.code: raise
+                print(f'{name} failed, the rest goes on: {e.code}', flush=True)
+                failed.append(name)
+                continue
+            if ended == DONE: return DONE
+
+    def short_of(self, names):
+        """What a package needs from one before it (its NEEDS) and none of them hands on (their GIVES), in words."""
+        given, wrong = set(), []
+        for name in names:
+            says = lambda what: said_in(self.actions / f'{module(name)}.py', what)
+            wrong += [f'the action {name} needs "{x}", which no action before it hands on' for x in says('NEEDS') if x not in given]
+            given |= set(says('GIVES'))
+        return wrong
+
     def named(self):
         """Every action package that an entry or a package calls."""
         found = set()
-        for names in [*(e['do'] for e in self.order if isinstance(e, dict) and isinstance(e.get('do'), list)), *self.packages.values()]:
+        for names in [*(e['do'] for e in self.order if isinstance(e, dict) and isinstance(e.get('do'), list)), *map(self.inside, self.packages)]:
             try: found |= set(self.flat(names if isinstance(names, list) else []))
             except ValueError: pass    # said already
         return found
@@ -126,6 +166,14 @@ class Association:
 def module(name): return name.replace('-', '_')
 
 
+def said_in(path, what):
+    """The names an action package lists under NEEDS (what one before it has to have put on the command line's object
+    a) or GIVES (what it puts there for those after it), read without running it."""
+    for node in ast.parse(Path(path).read_bytes(), str(path)).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == what for t in node.targets): return tuple(ast.literal_eval(node.value))
+    return ()
+
+
 def package_of(folder):
     """The actions package, from the driver's folder: a core snapshot has none of its own, and the packages import
     each other as actions.NAME."""
@@ -164,29 +212,49 @@ def run(a, parser, path=FILE, actions=None):
     defaults = defaults_of(parser)
     it = Association(path, flags=defaults, actions=actions)
     if it.wrong: raise SystemExit('nothing was done: the association of flags and actions is not in order:\n' + '\n'.join(it.wrong))
+    fitting = list(it.fitting(a, defaults))
+    short = it.short_of([name for entry in fitting for name in it.flat(entry.get('do') or [])])
+    if short: raise SystemExit('nothing was done: ' + '; '.join(short))
     if getattr(a, 'explain', False):
-        print(explain(it, a, defaults))
+        print('\n'.join([explain(it, a, defaults), *flags_from(a)]))
         if getattr(a, 'device', None):    # and what those devices are, and the quirks they would use (parts/quirks.py)
-            import os
             from driver import project
             from driver.home import HOME
             from parts import quirks
             quirks.explain(a.device, project.find(a.project or os.environ.get('SCREEN_DRIVER_PROJECT'), HOME).resolve())
         return
-    for entry in it.fitting(a, defaults):
+    failed = []
+    for entry in it.fitting(a, defaults):    # looked at again after each: --resume of a run that is gone becomes --again
         if 'refuse' in entry: raise SystemExit(entry['refuse'])
-        for name in it.flat(entry['do']):
-            if it.call(name, a) == DONE: return
+        if it.do(entry['do'], a, failed) == DONE: break
+    if failed: raise SystemExit(f'did not all work: {", ".join(failed)}')
 
 
 def explain(it, a, defaults):
-    """What this command line calls, as a flat list, without doing it."""
-    lines = []
+    """What this command line calls, as a flat list with the version of each, without doing it."""
+    lines, version = [], versions(it.actions)
     for entry in it.fitting(a, defaults):
         if 'refuse' in entry: lines.append(f'refused: {entry["refuse"]}'); break
-        lines.append(' -> '.join(it.flat(entry['do'])) + ('  (then goes on, unless it is done there)' if entry.get('then') == 'go on' else ''))
+        lines.append(' -> '.join(f'{name} {version[name]}' for name in it.flat(entry['do'])) + ('  (then goes on, unless it is done there)' if entry.get('then') == 'go on' else ''))
     unused = it.unused()
     return '\n'.join(lines + ([f'never called by any command line: {", ".join(unused)}'] if unused else []))
+
+
+def flags_from(a):
+    """For --explain: what the flags come to, each with where it is from: the command line, a config, a test."""
+    from driver import project
+    from driver.home import outside
+    from driver.lists import Lists
+    gather = outside('gather_flags')
+    if not hasattr(gather, 'explain'): return []    # an older one: nothing depends on this
+    sources, tests, wrong = [], [], []
+    if a.tests or getattr(a, 'configs', None):
+        try: folder = project.find(a.project or os.environ.get('SCREEN_DRIVER_PROJECT'), HOME).resolve()
+        except SystemExit as e: return [*gather.explain(a, [], []), f'the lists and configs were not read: {e}']
+        lists = Lists(folder).add(a.tests)
+        configs = Lists(folder).configs(getattr(a, 'configs', None) or [])
+        sources, tests, wrong = lists.sources + configs.sources, lists.jobs, lists.wrong + configs.wrong
+    return [*gather.explain(a, sources, [(job.name, job.file) for job in tests]), *dict.fromkeys(wrong)]
 
 
 def check():
