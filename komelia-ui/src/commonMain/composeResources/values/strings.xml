@@ -1434,6 +1434,9 @@
     <string name="settings_offline_mode_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_offline_mode_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data</string>
     <string name="downloads_title">Downloads</string>
+    <string name="downloads_failed_named">“%1$s” couldn’t be downloaded. %2$s</string>
+    <string name="downloads_failed_several">%1$d books couldn’t be downloaded. %2$s</string>
+    <string name="downloads_failed_unnamed">A book couldn’t be downloaded. %1$s</string>
     <string name="downloads_empty">No downloads yet this session.</string>
     <string name="downloads_section_active">Downloading and waiting</string>
     <string name="downloads_section_finished">Finished</string>

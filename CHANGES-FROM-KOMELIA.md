@@ -18,6 +18,13 @@ automated tests, they are named. These are the changes made leading up to versio
   (the card is out); on a computer a file in use is tried again a few times first. After moving the downloads, Settings
   says how many old copies are still in the old location. A finished download that can't be saved has its own words too:
   it said that the server couldn't be reached (test `DownloadErrorsTest`).
+- **A failed download says why, in plain words, wherever you are** (`DownloadPlacing.kt`, `BookDownloadService.kt`,
+  `DownloadWorker.kt`, `FailedDownloads.kt`; tests in `DownloadIntegrationTest`, `FailedDownloadsTest`,
+  `KeepNextDownloaderTest`, on devices `card-downloads.yaml`). With the download folder gone (a card taken out) Android's
+  notification showed technical text, a computer said that the server couldn't be reached, and the app told of it on
+  the Downloads page only. Now there is a notice too, one for all the books that failed for the same reason. "Keep next
+  downloaded" leaves such a book alone for an hour instead of failing again with each page. A full device is told of in
+  notices too; it was taken for the server not answering.
 - **The card after a book's last page stays when the page has loaded** (`PagedReaderState.kt`, `PanelsReaderState.kt`;
   test in `PageTurnLoadTest`). Turned to while the last page was still loading, "Next up" went away again.
 - **One name for the plain http switch**: "Allow insecure connections", in Settings > Accounts & libraries as on the

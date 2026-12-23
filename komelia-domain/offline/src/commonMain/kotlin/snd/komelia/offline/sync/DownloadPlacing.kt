@@ -1,7 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
+import snd.komelia.offline.isDeviceFull
 
 /** The copy a new download takes the place of, while it does (see [putInPlace]). */
 internal const val REPLACED_DOWNLOAD_SUFFIX = ".komalilly-old"
@@ -25,16 +27,16 @@ internal interface DownloadFolder<F : Any> {
  */
 internal fun <F : Any> DownloadFolder<F>.putInPlace(part: F, name: String): F {
     val old = find(name)
-    if (old == null) return rename(part, name) ?: throw DownloadNotSavedException(name)
+    if (old == null) return rename(part, name) ?: throw DownloadNotSavedException()
 
     // one an app ended in between left behind: the copy at [name] is newer
     find(name + REPLACED_DOWNLOAD_SUFFIX)?.let { delete(it) }
-    val aside = rename(old, name + REPLACED_DOWNLOAD_SUFFIX) ?: throw DownloadNotSavedException(name)
+    val aside = rename(old, name + REPLACED_DOWNLOAD_SUFFIX) ?: throw DownloadNotSavedException()
     val placed = rename(part, name)
     if (placed == null) {
         // refused as well: it stays aside, for putBackLeftAside
         rename(aside, name)
-        throw DownloadNotSavedException(name)
+        throw DownloadNotSavedException()
     }
     delete(aside)
     return placed
@@ -52,13 +54,33 @@ internal fun <F : Any> DownloadFolder<F>.putBackLeftAside(name: String): Boolean
 
 /**
  * A finished download that couldn't be put in its place. Not an IOException: those are taken for the network's, and
- * the user would read that the server can't be reached.
+ * the user would read that the server can't be reached. The book isn't named: wherever this is told, its title is too.
  */
-class DownloadNotSavedException(name: String, cause: Throwable? = null) : Exception(
-    "“$name” was downloaded but couldn't be saved in the download folder. " +
-        "If you had a copy before, it is still there.",
+class DownloadNotSavedException(cause: Throwable? = null) : Exception(
+    "It couldn't be saved in the download folder. If you had a copy before, it is still there.",
     cause,
 )
+
+/**
+ * fork (23 Dec): the download folder can't be written to: a card taken out, a drive not connected, a folder Komalilly
+ * may no longer use. As [DownloadNotSavedException], not an IOException.
+ */
+class DownloadFolderException(cause: Throwable) : Exception(
+    "The download folder can't be used right now. If it's on a memory card or a drive, connect it again. " +
+        "You can also choose another folder in Settings › Downloads & offline.",
+    cause,
+)
+
+/** What fails in [action] is this device's folder, not the server: said so. A full device has words of its own. */
+internal inline fun <T> inDownloadFolder(action: () -> T): T = try {
+    action()
+} catch (e: CancellationException) {
+    throw e
+} catch (e: DownloadNotSavedException) {
+    throw e
+} catch (e: Exception) {
+    throw if (isDeviceFull(e)) e else DownloadFolderException(e)
+}
 
 /**
  * Downloaded files that are still there after they were to be deleted. [isOutOfReach]: the folder they are in can't be

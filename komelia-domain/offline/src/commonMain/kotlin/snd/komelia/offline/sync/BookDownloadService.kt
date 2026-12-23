@@ -174,13 +174,16 @@ class BookDownloadService(
         book: KomgaBook,
     ): DownloadedFile {
         val url = URLBuilder(connection.url).build()
-        val target = prepareOutput(
-            downloadRoot = libraryDownloadPath.first(),
-            serverName = serverDirectoryName(url),
-            libraryName = uniqueDirectoryName(library.name, library.id.value),
-            seriesName = uniqueDirectoryName(series.name, series.id.value),
-            bookFileName = safeFileName(Path(book.url).name),
-        )
+        val root = libraryDownloadPath.first()
+        val target = inDownloadFolder {
+            prepareOutput(
+                downloadRoot = root,
+                serverName = serverDirectoryName(url),
+                libraryName = uniqueDirectoryName(library.name, library.id.value),
+                seriesName = uniqueDirectoryName(series.name, series.id.value),
+                bookFileName = safeFileName(Path(book.url).name),
+            )
+        }
 
         val output = target.sink
         try {
@@ -190,7 +193,9 @@ class BookDownloadService(
                 val channel = response.bodyAsChannel().counted()
 
                 while (!channel.isClosedForRead) {
-                    output.writePacket(channel.readBuffer(DEFAULT_BUFFER_SIZE.toLong()))
+                    // reading fails for the network, writing for the folder (a card taken out in the middle)
+                    val piece = channel.readBuffer(DEFAULT_BUFFER_SIZE.toLong())
+                    inDownloadFolder { output.writePacket(piece) }
                     emit(BookDownloadProgress(book, length, channel.totalBytesRead))
                 }
 
@@ -201,8 +206,11 @@ class BookDownloadService(
                     throw IOException("Incomplete download: received $received of $expected bytes")
                 }
             }
-            output.close()
-            return DownloadedFile(target.commit(), target.replacesExisting)
+            val file = inDownloadFolder {
+                output.close()
+                target.commit()
+            }
+            return DownloadedFile(file, target.replacesExisting)
         } catch (e: Exception) {
             runCatching { output.close() }
             runCatching { target.discard() }

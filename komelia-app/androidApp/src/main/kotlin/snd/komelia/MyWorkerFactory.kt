@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import snd.komelia.offline.OfflineDependencies
 import snd.komelia.offline.sync.DownloadWorker
+import snd.komelia.ui.error.plainErrorText
 
 class MyWorkerFactory(
     private val dependencies: Flow<OfflineDependencies?>
@@ -28,6 +29,7 @@ class MyWorkerFactory(
                 downloadService = currentDependencies.downloadService,
                 logsJournalRepository = currentDependencies.repositories.logJournalRepository,
                 sharedEvents = currentDependencies.bookDownloadEvents,
+                plainText = ::plainErrorText,
             )
         }
     }

@@ -71,25 +71,34 @@ object TestData {
             "deviceId":"","deviceName":""}"""
         } ?: "null"
         val book = KomeliaBook(
-            json.decodeFromString<KomgaBook>(
-                """
-                {"id":"$id","seriesId":"$series","seriesTitle":"$series","libraryId":"$library","name":"$id",
-                "url":"/$id.cbz","number":${number.toInt()},"created":"$DATE","lastModified":"$DATE",
-                "fileLastModified":"$DATE","sizeBytes":1,"size":"1 B",
-                "media":{"status":"READY","mediaType":"application/zip","pagesCount":10,"comment":"",
-                "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"DIVINA"},
-                "metadata":{"title":"$id","titleLock":false,"summary":"","summaryLock":false,"number":"$number",
-                "numberLock":false,"numberSort":$number,"numberSortLock":false,"releaseDate":null,
-                "releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,"isbn":"",
-                "isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
-                "readProgress":$readProgress,"deleted":false,"fileHash":"","oneshot":false}
-                """
-            ),
+            komgaBook(id, series, number, library, readProgress),
             localFileLastModified = if (downloaded) Instant.parse(DATE) else null,
             remoteFileUnavailable = false,
         )
         return if (downloaded) book.copy(downloaded = true) else book
     }
+
+    /** A book as Komga tells of it. */
+    fun komgaBook(
+        id: String,
+        series: String = "s1",
+        number: Float = 1f,
+        library: String = "l1",
+        readProgress: String = "null",
+    ): KomgaBook = json.decodeFromString(
+        """
+        {"id":"$id","seriesId":"$series","seriesTitle":"$series","libraryId":"$library","name":"$id",
+        "url":"/$id.cbz","number":${number.toInt()},"created":"$DATE","lastModified":"$DATE",
+        "fileLastModified":"$DATE","sizeBytes":1,"size":"1 B",
+        "media":{"status":"READY","mediaType":"application/zip","pagesCount":10,"comment":"",
+        "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"DIVINA"},
+        "metadata":{"title":"$id","titleLock":false,"summary":"","summaryLock":false,"number":"$number",
+        "numberLock":false,"numberSort":$number,"numberSortLock":false,"releaseDate":null,
+        "releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,"isbn":"",
+        "isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
+        "readProgress":$readProgress,"deleted":false,"fileHash":"","oneshot":false}
+        """
+    )
 
     fun <T> page(items: List<T>, total: Int = items.size): Page<T> {
         val sort = Sort(sorted = true, unsorted = false, empty = false)

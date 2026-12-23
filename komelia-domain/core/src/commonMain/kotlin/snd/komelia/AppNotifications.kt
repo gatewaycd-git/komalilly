@@ -83,7 +83,8 @@ class AppNotifications {
         KotlinLogging.logger("snd.komelia.AppNotifications").catching(exception)
         // fork: a refused sign-in too: the server check says so in the bar, with Sign in
         // fork: out of memory is worth saying: it answers, and there is something to do about it
-        if (errorKind(exception) == ErrorKind.SERVER_OUT_OF_MEMORY) {
+        // fork (23 Dec): so is a full device, which reads like the network's errors (an IOException)
+        if (errorKind(exception) in setOf(ErrorKind.SERVER_OUT_OF_MEMORY, ErrorKind.DEVICE_FULL)) {
             return add(AppNotification.Error(plainText(exception)))
         }
         val serverTrouble = snd.komelia.heartbeat.isServerUnreachable(exception) ||

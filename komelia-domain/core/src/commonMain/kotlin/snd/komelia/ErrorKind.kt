@@ -8,6 +8,8 @@ import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.isCertificateFailureText
 import snd.komelia.heartbeat.isSignInRefused
+import snd.komelia.offline.isDeviceFull
+import snd.komelia.offline.isDeviceFullText
 import snd.komelia.offline.isSignInPageInFront
 import snd.komelia.offline.isSignInPageInFrontText
 import snd.komelia.offline.isUnreadableAnswer
@@ -68,19 +70,6 @@ fun errorKind(e: Throwable): ErrorKind = when {
     else -> ErrorKind.OWN_WORDS
 }
 
-/**
- * fork (19 Dec): this device's storage is full, in the words each system says it with: Linux and Android ("No space
- * left on device", ENOSPC), Windows ("There is not enough space on the disk") and SQLite ("database or disk is full").
- */
-fun isDeviceFull(e: Throwable): Boolean =
-    generateSequence(e) { it.cause }.take(MAX_CAUSES).any { cause ->
-        val words = cause.message ?: return@any false
-        DEVICE_FULL.any { it in words }
-    }
-
-private val DEVICE_FULL = listOf(
-    "No space left on device", "ENOSPC", "not enough space on the disk", "database or disk is full", "SQLITE_FULL",
-)
 private const val MAX_CAUSES = 10
 
 /**
@@ -127,7 +116,7 @@ fun errorKindOfText(text: String): ErrorKind {
 
         className == "ServerResponseException" -> ErrorKind.NO_ANSWER
         // fork (19 Dec): as in errorKind, before "no answer"
-        DEVICE_FULL.any { it in text } -> ErrorKind.DEVICE_FULL
+        isDeviceFullText(text) -> ErrorKind.DEVICE_FULL
         DAMAGED_DATA.any { it in text } -> ErrorKind.DAMAGED_DATA
         isCertificateFailureText(text) -> ErrorKind.CERTIFICATE
         className in NO_ANSWER_CLASSES -> ErrorKind.NO_ANSWER

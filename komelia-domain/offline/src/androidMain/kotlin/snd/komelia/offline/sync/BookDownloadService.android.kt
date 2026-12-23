@@ -113,7 +113,7 @@ private fun moveIntoPlace(part: File, book: File) {
         DownloadFilesIn(checkNotNull(book.parentFile)).putInPlace(part, book.name)
     } catch (e: IOException) {
         // the book is open in another program, say
-        throw DownloadNotSavedException(book.name, e)
+        throw DownloadNotSavedException(e)
     }
 }
 

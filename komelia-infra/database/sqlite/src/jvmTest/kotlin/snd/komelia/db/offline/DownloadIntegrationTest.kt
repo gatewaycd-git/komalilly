@@ -3,7 +3,10 @@ package snd.komelia.db.offline
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import snd.komelia.ErrorKind
+import snd.komelia.errorKind
 import snd.komelia.offline.book.actions.BookDeleteAction
+import snd.komelia.offline.sync.DownloadFolderException
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.series.KomgaSeriesId
@@ -65,6 +68,23 @@ class DownloadIntegrationTest {
         assertEquals("Volume 1", offlineApi.getOne(KomgaBookId("b1")).metadata.title)
         assertEquals(3, offlineApi.getBookPages(KomgaBookId("b1")).size)
         assertEquals("b1 002.jpg", String(offlineApi.getPage(KomgaBookId("b1"), 2)))
+    }
+
+    /** The download folder is on a drive that isn't there, or may not be written to: not the server's fault. */
+    @Test
+    fun aDownloadFolderThatCantBeUsedIsSaidSo() = runBlocking {
+        env.downloads.deleteRecursively()
+        env.downloads.writeText("no folder")
+
+        val error = assertIs<DownloadEvent.BookDownloadError>(download(volume1)).error
+        assertIs<DownloadFolderException>(error)
+        assertEquals(ErrorKind.OWN_WORDS, errorKind(error), "it was told as a server that can't be reached")
+        assertFalse(stored(volume1)?.fileDownloaded == true)
+
+        env.downloads.delete()
+        env.downloads.mkdirs()
+        assertIs<DownloadEvent.BookDownloadCompleted>(download(volume1), "with the folder back, it works")
+        Unit
     }
 
     @Test

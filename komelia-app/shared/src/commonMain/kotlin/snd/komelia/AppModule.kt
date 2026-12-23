@@ -111,6 +111,7 @@ import snd.komelia.offline.user.model.accountOf
 import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.DependencyContainer
+import snd.komelia.ui.error.tellFailuresIn
 import snd.komelia.updates.OnnxModelDownloader
 import snd.komelia.updates.OnnxRuntimeInstaller
 import snd.komelia.updates.UpdateClient
@@ -315,6 +316,7 @@ abstract class AppModule {
         offlineModule?.taskFailures?.toTheUser()
             ?.onEach { appNotifications.addErrorNotification(it) }
             ?.launchIn(initScope)
+        offlineModule?.bookDownloadEvents?.tellFailuresIn(appNotifications, initScope)
 
         // fork: local libraries (folders on this device) are read from the device whatever the data source
         val sharedState = MutableStateFlow<KomgaAuthenticationState?>(null) // made further down, from the api

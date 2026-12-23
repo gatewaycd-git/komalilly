@@ -47,6 +47,23 @@ steps:
     within: 30
     check: with the card out, says that the files couldn't be deleted
   - picture: not-deleted
+  # asked for again with the card still out: in the app and in Android's notification, why it failed in plain words
+  - tap: Download
+    then: Download series
+  - tap: Download series
+    then: Confirm
+  - confirm download
+  - notice: ~The download folder can't be used right now
+    within: 90
+    check: with the card out, says why the books couldn't be downloaded
+  - picture: not-downloaded
+  - output: dumpsys notification --noredact | grep -q "The download folder can't be used right now" && echo yes
+    expected: "yes"
+    within: 20
+    check: Android's notification says it too
+  - output: dumpsys notification --noredact | grep -cE "Can't create|externalstorage.documents|IllegalState"
+    expected: 0
+    check: and nothing in technical words
   - memory card: in
 afterwards:
   - downloads folder: app storage

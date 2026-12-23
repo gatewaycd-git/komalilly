@@ -26,14 +26,21 @@ import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.sync.model.DownloadEvent
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.ui.book.BooksFilterState.BooksSort
+import snd.komelia.ui.error.isToldByServerCheck
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.search.allOfBooks
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 private val logger = KotlinLogging.logger("snd.komelia.ui.settings.offline.downloads.KeepNextDownloader")
 const val DEFAULT_KEEP_NEXT = 2
+
+/** How long a book this device couldn't take is left alone. */
+private val WAIT_AFTER_FAILURE = 1.hours
 
 /**
  * "Keep next books downloaded": for each series the user switched it on for, keeps the next N unfinished
@@ -53,6 +60,7 @@ class KeepNextDownloader(
     /** Whether the app currently talks to the real server (not offline, not the server-down fallback). */
     private val isOnline: () -> Boolean,
     private val scope: CoroutineScope,
+    private val time: TimeSource = TimeSource.Monotonic,
 ) {
     /** Experimental switch (Settings > Experimental); while off nothing is downloaded and the UI is hidden. */
     val enabled: StateFlow<Boolean> = settings.getKeepNextEnabled()
@@ -71,6 +79,12 @@ class KeepNextDownloader(
 
     /** Books queued by this helper and not finished yet, so they aren't queued (and restarted) twice. */
     private val requested = mutableSetOf<KomgaBookId>()
+
+    /**
+     * fork (23 Dec): books this device couldn't take (the card is out, no room), and when. They are left alone for
+     * [WAIT_AFTER_FAILURE]: each bit of reading asked for them again, and each time a notice would say it failed.
+     */
+    private val failedAt = mutableMapOf<KomgaBookId, TimeMark>()
     private val mutex = Mutex()
     private val refreshRequests = MutableSharedFlow<Unit>(1, 0, BufferOverflow.DROP_OLDEST)
 
@@ -79,7 +93,12 @@ class KeepNextDownloader(
             // one that tries again by itself is still on its way
             val failed = event is DownloadEvent.BookDownloadError && !event.willRetry
             if (event is DownloadEvent.BookDownloadCompleted || failed) {
-                mutex.withLock { requested.remove(event.bookId) }
+                mutex.withLock {
+                    requested.remove(event.bookId)
+                    failedAt.remove(event.bookId)
+                    if (event is DownloadEvent.BookDownloadError && event.isTheDevices())
+                        failedAt[event.bookId] = time.markNow()
+                }
             }
         }.launchIn(scope)
         komgaEvents.onEach { event ->
@@ -123,7 +142,10 @@ class KeepNextDownloader(
                 .take(count)
                 .filter { !it.downloaded }
             for (book in targets) {
-                val queue = mutex.withLock { requested.add(book.id) }
+                val queue = mutex.withLock {
+                    val failedLately = failedAt[book.id]?.let { it.elapsedNow() < WAIT_AFTER_FAILURE } == true
+                    !failedLately && requested.add(book.id)
+                }
                 if (queue) {
                     logger.info { "keep next downloaded: queueing ${book.metadata.title}" }
                     taskEmitter.downloadBook(book.id)
@@ -136,3 +158,7 @@ class KeepNextDownloader(
         }
     }
 }
+
+/** Not cancelled, and not the server not answering: that is tried again as soon as it does. */
+private fun DownloadEvent.BookDownloadError.isTheDevices() =
+    error !is CancellationException && !isToldByServerCheck(error)
