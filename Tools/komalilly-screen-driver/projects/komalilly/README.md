@@ -38,7 +38,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `kept-place` | a book opens on the page it was left on, also after the app was ended |
 | `turned-device` | turning the device there and back, three times, keeps the page |
 | `swiped-pages` | swiping turns the page, also slowly, briefly or askew; with its setting on, a swipe up opens the controls |
-| `swiped-two-pages` | held sideways with two pages open: a swipe goes on by one page, a tap by two |
+| `swiped-two-pages` | held sideways with two pages open: the page after the cover is alone on the right; a swipe goes on by one page, a tap by two |
 | `moved-files` | books are moved, renamed and deleted while the app is in the background |
 | `missing-folder` | a library's whole folder goes away, and comes back |
 | `missing-downloads` | downloaded books are deleted with another app |

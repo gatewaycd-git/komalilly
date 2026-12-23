@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-name: Held sideways with two pages open, a swipe goes on by one page and a tap by two
+name: Held sideways with two pages open, the book opens like a printed one; a swipe goes on by one page, a tap by two
 steps:
   - run: parts/changed-files-library.yaml
   - turn device: upright    # sideways the choice of layout is under a phone's gesture bar
@@ -9,9 +9,16 @@ steps:
   - page layout: Double pages
   - turn device: sideways
   - turn to page: 1
-  - turn pages: 1
+  - page is: 1 / 8
+    check: the cover is alone
+  - picture: cover
+  - swipe the page: left
+  - page is: 2 / 8
+    check: the first page after it is alone too, across from the cover's inside, as in a printed book
+  - picture: opened
+  - swipe the page: left
   - page is: 2-3 / 8
-    check: two pages are open
+    check: then it moves over and the next one comes in
   - picture: two-pages
   - swipe the page: left
   - page is: 3-4 / 8
@@ -27,6 +34,13 @@ steps:
   - swipe the page: right
   - page is: 5-6 / 8
     check: and a swipe back by one
+  - turn to page: 1
+  - turn pages: 1
+  - page is: 2 / 8
+    check: a tap opens the book the same way
+  - turn pages: 1
+  - page is: 3-4 / 8
+    check: and goes on by both from there
   - leave reader
 afterwards:
   - turn device: upright
