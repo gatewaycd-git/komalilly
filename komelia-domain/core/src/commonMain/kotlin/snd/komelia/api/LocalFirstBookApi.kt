@@ -158,8 +158,9 @@ class LocalFirstBookApi(
     }
 
     override suspend fun markReadProgress(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
-        forServer(bookId, request)?.let { toServerUnlessGone(bookId) { remote.markReadProgress(bookId, it) } }
-        mirror(bookId) { it.marked(bookId, request) }
+        val toSend = forServer(bookId, request)
+        val isOnKomga = toSend != null && toServerUnlessGone(bookId) { remote.markReadProgress(bookId, toSend) }
+        mirror(bookId) { it.marked(bookId, request, isOnKomga) }
     }
 
     /** [request], with a page of a downloaded copy longer than Komga's file now told as [placeForServer] says. */
@@ -175,8 +176,8 @@ class LocalFirstBookApi(
     }
 
     override suspend fun updateReadiumProgression(bookId: KomgaBookId, progression: R2Progression) {
-        toServerUnlessGone(bookId) { remote.updateReadiumProgression(bookId, progression) }
-        mirror(bookId) { it.progression(bookId, progression) }
+        val isOnKomga = toServerUnlessGone(bookId) { remote.updateReadiumProgression(bookId, progression) }
+        mirror(bookId) { it.progression(bookId, progression, isOnKomga) }
     }
 
     override suspend fun deleteReadProgress(bookId: KomgaBookId) {
@@ -186,15 +187,17 @@ class LocalFirstBookApi(
 
     /**
      * fork: progress of a downloaded book Komga no longer has is kept on the device only (see [mirror]); Komga would
-     * refuse it with "not found", and that failed the reader's every page turn.
+     * refuse it with "not found", and that failed the reader's every page turn. Answers whether Komga took it.
      */
-    private suspend fun toServerUnlessGone(bookId: KomgaBookId, call: suspend () -> Unit) {
-        if (keptOnlyHere(bookId)) return
+    private suspend fun toServerUnlessGone(bookId: KomgaBookId, call: suspend () -> Unit): Boolean {
+        if (keptOnlyHere(bookId)) return false
         try {
             call()
+            return true
         } catch (e: ClientRequestException) {
             if (e.response.status != HttpStatusCode.NotFound || keptCopy(bookId) == null) throw e
             logger.info { "Book $bookId is gone from the server; its progress is kept on this device only" }
+            return false
         }
     }
 

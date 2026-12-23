@@ -325,11 +325,15 @@ class LocalFirstBookApiTest {
     // upstream #124: progress made online reaches the device's copy of a kept book
     private class RecordingMirror : ProgressMirror {
         val calls = mutableListOf<String>()
-        override suspend fun marked(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest) {
-            calls += "marked ${bookId.value} page=${request.page} completed=${request.completed}"
+        override suspend fun marked(
+            bookId: KomgaBookId,
+            request: KomgaBookReadProgressUpdateRequest,
+            isOnKomga: Boolean,
+        ) {
+            calls += "marked ${bookId.value} page=${request.page} completed=${request.completed} onKomga=$isOnKomga"
         }
-        override suspend fun progression(bookId: KomgaBookId, progression: R2Progression) {
-            calls += "progression ${bookId.value}"
+        override suspend fun progression(bookId: KomgaBookId, progression: R2Progression, isOnKomga: Boolean) {
+            calls += "progression ${bookId.value} onKomga=$isOnKomga"
         }
         override suspend fun deleted(bookId: KomgaBookId) {
             calls += "deleted ${bookId.value}"
@@ -346,7 +350,17 @@ class LocalFirstBookApiTest {
         mirroring.deleteReadProgress(bookId)
 
         assertEquals(listOf("markReadProgress", "deleteReadProgress"), remote.calls)
-        assertEquals(listOf("marked book page=7 completed=null", "deleted book"), mirror.calls)
+        assertEquals(listOf("marked book page=7 completed=null onKomga=true", "deleted book"), mirror.calls)
+    }
+
+    /** Kept on the device only, it isn't taken for Komga's. */
+    @Test
+    fun progressOfABookGoneFromKomgaIsTheDevicesOwn() = runBlocking {
+        downloaded(remoteUnavailable = true)
+        mirroring.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 7))
+
+        assertEquals(emptyList(), remote.calls)
+        assertEquals(listOf("marked book page=7 completed=null onKomga=false"), mirror.calls)
     }
 
     @Test

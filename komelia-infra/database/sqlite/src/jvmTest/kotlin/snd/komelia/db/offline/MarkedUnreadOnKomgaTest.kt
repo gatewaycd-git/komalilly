@@ -1,12 +1,17 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import snd.komelia.api.DeviceProgressMirror
+import snd.komelia.api.LocalFirstBookApi
+import snd.komelia.api.RemoteBookApi
 import snd.komelia.offline.local.LocalDevice
 import snd.komelia.offline.readprogress.OfflineReadProgress
 import snd.komelia.offline.sync.actions.SyncReadProgressAction
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.user.KomgaUserId
 import java.sql.DriverManager
 import kotlin.test.AfterTest
@@ -34,6 +39,15 @@ class MarkedUnreadOnKomgaTest {
     private val volume1 = komga.book("b1", saga, 1, pageCount = 5)
     private val b1 = KomgaBookId("b1")
     private val user = KomgaUserId(FakeKomga.USER_ID)
+
+    /** What the reader sends its pages to while online, put together as the app does (AppModule). */
+    private val reader = LocalFirstBookApi(
+        remote = RemoteBookApi(env.clients.bookClient(), repos.bookRepository),
+        local = env.offline.komgaApi.bookApi,
+        offlineBookRepository = repos.bookRepository,
+        preferLocal = MutableStateFlow(true),
+        progressMirror = DeviceProgressMirror(env.offline) { user },
+    )
 
     @AfterTest
     fun cleanup() = env.close()
@@ -96,6 +110,64 @@ class MarkedUnreadOnKomgaTest {
         synced()
         download()
         assertEquals(2, here()?.page)
+        staysUnread()
+    }
+
+    /**
+     * Read here while online, then the app is closed: Komga got every page as it was read. (The tests above passed
+     * while this one, the usual way to read, sent the page back: an emulator showed it.)
+     */
+    @Test
+    fun aDownloadedComicReadHereOnlineStaysUnread() = runBlocking<Unit> {
+        synced()
+        download()
+        reader.markReadProgress(b1, KomgaBookReadProgressUpdateRequest(page = 3))
+        assertEquals(3, volume1.pageRead)
+        assertEquals(3, here()?.page)
+        staysUnread()
+    }
+
+    @Test
+    fun aDownloadedComicFinishedHereOnlineStaysUnread() = runBlocking<Unit> {
+        synced()
+        download()
+        reader.markReadProgress(b1, KomgaBookReadProgressUpdateRequest(completed = true))
+        assertEquals(true, here()?.completed)
+        staysUnread()
+    }
+
+    /** Only in the Komga copy, not downloaded. */
+    @Test
+    fun aComicReadHereOnlineStaysUnread() = runBlocking<Unit> {
+        synced()
+        reader.markReadProgress(b1, KomgaBookReadProgressUpdateRequest(page = 3))
+        assertEquals(3, here()?.page)
+        staysUnread()
+    }
+
+    /** Komga had read further on meanwhile: that is Komga's, whatever was still to be sent from here. */
+    @Test
+    fun olderProgressFromHereIsNotSentOnceKomgaHasNewer() = runBlocking<Unit> {
+        synced()
+        download()
+        val before = Clock.System.now() - 5.minutes
+        repos.readProgressRepository.save(OfflineReadProgress(b1, user, 2, false, lastModifiedDate = before))
+        volume1.pageRead = 4
+        volume1.progressModified = Clock.System.now().toString()
+        send.execute(me())
+        assertEquals(4, volume1.pageRead)
+        staysUnread()
+    }
+
+    /** Progress from before the app kept whether Komga has it: the same page on both sides is Komga's too. */
+    @Test
+    fun progressFromBeforeTheUpdateIsTakenForKomgasOnceSeenThere() = runBlocking<Unit> {
+        synced()
+        download()
+        volume1.pageRead = 3
+        volume1.progressModified = (Clock.System.now() - 5.minutes).toString()
+        repos.readProgressRepository.save(OfflineReadProgress(b1, user, page = 3, completed = false))
+        dailyCheck()
         staysUnread()
     }
 

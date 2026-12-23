@@ -165,6 +165,7 @@ class BookKomgaImportAction(
             .associate { it.id to getEpubReadProgress(it, userId) }
         transactionTemplate.execute {
             for (book in books) {
+                noteSamePlace(book, userId)
                 if (bookRepository.find(book.id)?.fileDownloaded == true) {
                     if (updateDownloadedProgress) copyDownloadedProgress(book, userId, epubPositions[book.id])
                     if (clearMissingProgress) clearProgressGoneFromKomga(book, userId)
@@ -198,6 +199,18 @@ class BookKomgaImportAction(
         if (book.readProgress != null) return
         if (readProgressRepository.find(book.id, userId)?.isOnKomga == true)
             readProgressRepository.delete(book.id, userId)
+    }
+
+    /**
+     * fork (23 Dec): a comic at the same page here and on Komga: Komga has it, however it got here (progress from
+     * before the app kept that). An EPUB's page says too little: its position in the text may still have to be sent.
+     */
+    private suspend fun noteSamePlace(book: KomgaBook, userId: KomgaUserId) {
+        val remote = book.readProgress ?: return
+        if (book.media.mediaProfile == MediaProfile.EPUB) return
+        val local = readProgressRepository.find(book.id, userId) ?: return
+        if (!local.isOnKomga && local.page == remote.page && local.completed == remote.completed)
+            readProgressRepository.save(local.copy(isOnKomga = true))
     }
 
     /** [epubPosition]: an EPUB's progress with its position in the text, fetched beforehand. */

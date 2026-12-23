@@ -17,9 +17,10 @@ automated tests, they are named. These are the changes made leading up to versio
   "Try again", or the next start, opened an empty app. The repaired database is now made beside the damaged one, and
   they change places only when it is whole; stopped at that, the next start finishes it.
 - **A book marked unread on Komga while the app was closed stays unread** (`SyncReadProgressAction.kt`,
-  `BookKomgaImportAction.kt`, offline V19; test `MarkedUnreadOnKomgaTest`). The app sent back the progress it had from
-  there, an EPUB's even as read. It now keeps whether Komga has had a book's progress, and sends only what was read here
-  since.
+  `BookKomgaImportAction.kt`, `LocalFirstBookApi.kt`, `ProgressMirror.kt`, `DeviceProgressMirror.kt` (now in
+  `komelia-domain/core`), offline V19; test `MarkedUnreadOnKomgaTest`, on devices `marked-unread-while-away.yaml`). The
+  app sent back the progress it had from there or had already sent, an EPUB's even as read. It now keeps whether Komga
+  has had a book's progress, and sends only what was read here since.
 - **Forgotten passwords and sign-ins stay forgotten on a computer** (`AppKeyring.kt`, `LinuxSecretService.kt`,
   `ArchivePasswords.kt`, `ServerSessions.kt`; tests in `AppKeyringTest`). When the system's password store refused to
   delete one, it was back at the next start. Which one it is (never the password) is now noted in

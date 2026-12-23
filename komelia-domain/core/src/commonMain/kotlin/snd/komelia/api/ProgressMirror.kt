@@ -10,9 +10,11 @@ import snd.komga.client.book.R2Progression
  * progress went to Komga only, so going offline showed the device's older progress until Komga's own news of the
  * change arrived (it doesn't with the Komga copy switched off, or when the connection drops right after reading).
  * Called after Komga accepted the change, for books kept on the device; written as the signed-in user.
+ *
+ * `isOnKomga`: whether Komga did take it. It isn't told of a book it no longer has, or of a page its file doesn't have.
  */
 interface ProgressMirror {
-    suspend fun marked(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest)
-    suspend fun progression(bookId: KomgaBookId, progression: R2Progression)
+    suspend fun marked(bookId: KomgaBookId, request: KomgaBookReadProgressUpdateRequest, isOnKomga: Boolean)
+    suspend fun progression(bookId: KomgaBookId, progression: R2Progression, isOnKomga: Boolean)
     suspend fun deleted(bookId: KomgaBookId)
 }

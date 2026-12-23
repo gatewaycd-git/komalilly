@@ -20,6 +20,8 @@ class ProgressCompleteForBookAction(
     suspend fun run(
         bookId: KomgaBookId,
         userId: KomgaUserId,
+        /** fork (23 Dec): Komga took it already (see OfflineReadProgress.isOnKomga). */
+        isOnKomga: Boolean = false,
     ) {
         transactionTemplate.execute {
             val media = mediaRepository.get(bookId)
@@ -27,7 +29,8 @@ class ProgressCompleteForBookAction(
                 bookId,
                 userId,
                 media.pageCount,
-                true
+                true,
+                isOnKomga = isOnKomga,
             )
             readProgressRepository.save(progress)
         }

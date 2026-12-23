@@ -98,6 +98,9 @@ class SyncReadProgressAction(
                         infoLogEntry { "Read progress sync ${remoteBook.metadata.title}" }
                     )
                 }
+            } else {
+                // fork (23 Dec): Komga's is as new or newer: nothing from here is left to send
+                noteSent(localProgress)
             }
             return true
 

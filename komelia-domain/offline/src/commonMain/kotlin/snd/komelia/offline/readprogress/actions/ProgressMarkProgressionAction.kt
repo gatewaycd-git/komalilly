@@ -29,6 +29,8 @@ class ProgressMarkProgressionAction(
         bookId: KomgaBookId,
         userId: KomgaUserId,
         newProgression: R2Progression,
+        /** fork (23 Dec): Komga took it already (see OfflineReadProgress.isOnKomga). */
+        isOnKomga: Boolean = false,
     ) {
         transactionTemplate.execute {
             val media = mediaRepository.get(bookId)
@@ -41,7 +43,7 @@ class ProgressMarkProgressionAction(
                 MediaProfile.EPUB -> epubProgress(bookId, userId, media, newProgression)
             }
 
-            readProgressRepository.save(progress)
+            readProgressRepository.save(progress.copy(isOnKomga = isOnKomga))
         }
 
         komgaEvents.emit(KomgaEvent.ReadProgressChanged(bookId, userId))
