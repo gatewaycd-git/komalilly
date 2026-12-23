@@ -210,6 +210,7 @@ class PanelsReaderState(
         // fork (12 Dec): only the book before or after this one changed (its file was replaced): this one stays put
         if (bookState.currentBookPages == shownPages && currentPage.value != null) return
         shownPages = bookState.currentBookPages
+        transitionPage.value = null
         val newPages = bookState.currentBookPages
         if (newPages.isEmpty()) return
         // fork (upstream #186): a page the new book doesn't have (it's shorter) opens its last page, not a crash
@@ -373,7 +374,9 @@ class PanelsReaderState(
 
     fun wayInto(book: KomeliaBook) = readerState.wayInto(book)
 
+    /** fork (23 Dec): as in the paged reader, going to a page puts the card away, here and nowhere else. */
     fun onPageChange(page: Int) {
+        transitionPage.value = null
         if (currentPageIndex.value.page == page) return
         pageChangeFlow.tryEmit(Unit)
         launchPageLoad(page)
@@ -387,8 +390,6 @@ class PanelsReaderState(
     }
 
     private fun launchPageLoad(pageIndex: Int) {
-        // fork (23 Dec): as in the paged reader: here, and not once the page has loaded
-        transitionPage.value = null
         if (pageIndex != currentPageIndex.value.page) {
             val pageNumber = pageIndex + 1
             stateScope.launch { readerState.onProgressChange(pageNumber) }

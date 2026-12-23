@@ -157,6 +157,31 @@ class PageTurnLoadTest {
         }
 
     @Test
+    fun `turning the device keeps the card, going to a page puts it away`() = runBlocking {
+        val scale = ScreenScaleState()
+        val reader = PagedReaderState(
+            scope, settings, AppNotifications(), readerState, loader, MutableSharedFlow(), scale,
+        )
+        reader.pageSpreads.value = pages.map { listOf(it) }
+        readerState.booksState.value = BookState(
+            TestData.book("book"), pages, null, emptyList(), TestData.book("next"), emptyList(),
+        )
+        reader.onPageChange(7)
+        repeat(200) { if (reader.currentSpread.value.pages.isEmpty()) delay(5) }
+        reader.nextPage()
+        assertIs<TransitionPage.BookEnd>(reader.transitionPage.value)
+
+        // what the reader does when its window has another size: the pages shown are loaded again
+        reader.onScaleTypeCycle()
+        repeat(200) { if (arrived[8] == null) delay(25) }
+        delay(200)
+        assertIs<TransitionPage.BookEnd>(reader.transitionPage.value, "it is still there")
+
+        reader.onPageChange(7)
+        assertEquals(null, reader.transitionPage.value, "to the page it was on already")
+    }
+
+    @Test
     fun `a jump far ahead stops the pages no longer wanted`() = runBlocking {
         val reader = PagedReaderState(
             scope, settings, AppNotifications(), readerState, loader, MutableSharedFlow(), ScreenScaleState(),

@@ -25,8 +25,9 @@ automated tests, they are named. These are the changes made leading up to versio
   before. Coming to the cover of a book that was begun or read keeps its place until a page is turned in it; going on to
   the next book used to set it to page 1. On a phone held sideways the cover is beside the words: the button was below
   the screen.
-- **"Next up" stays also when it is turned to very fast** (`PagedReaderState.kt`, `PanelsReaderState.kt`; test in
-  `PageTurnLoadTest`). The card is put away by the turn itself now, not while the page turned to is loading.
+- **"Next up" stays when the device is turned, and when it is turned to very fast** (`PagedReaderState.kt`,
+  `PanelsReaderState.kt`; tests in `PageTurnLoadTest`). Only going to a page puts the card away now, not the loading of
+  one, which a new window size starts again.
 - **A failed download says why, in plain words, wherever you are** (`DownloadPlacing.kt`, `BookDownloadService.kt`,
   `DownloadWorker.kt`, `FailedDownloads.kt`; tests in `DownloadIntegrationTest`, `FailedDownloadsTest`,
   `KeepNextDownloaderTest`, on devices `card-downloads.yaml`). With the download folder gone (a card taken out) Android's

@@ -219,6 +219,7 @@ class PagedReaderState(
         // fork (12 Dec): only the book before or after this one changed (its file was replaced): this one stays put
         if (bookState.currentBookPages == shownPages && currentSpread.value.pages.isNotEmpty()) return
         shownPages = bookState.currentBookPages
+        transitionPage.value = null
         val pageSpreads = pairPages(bookState.currentBookPages, layout.value, layoutOffset.value)
         this.pageSpreads.value = pageSpreads
 
@@ -418,7 +419,13 @@ class PagedReaderState(
         loadPage(next.index)
     }
 
+    /**
+     * fork (23 Dec): going to a page puts the card before or after the book away, here and nowhere else. Not once the
+     * page has loaded: the next turn may have brought the next card by then ("Next up"), which went away again (CI run
+     * 314). Nor when the pages shown are loaded again: turning the device put the card away.
+     */
     fun onPageChange(page: Int) {
+        transitionPage.value = null
         if (currentSpreadIndex.value == page) return
         pageChangeFlow.tryEmit(Unit)
         loadPage(page)
@@ -431,6 +438,7 @@ class PagedReaderState(
     }
 
     fun moveToLastPage() {
+        transitionPage.value = null
         val lastPageIndex = pageSpreads.value.size - 1
         if (currentSpreadIndex.value == lastPageIndex) return
         pageChangeFlow.tryEmit(Unit)
@@ -438,9 +446,6 @@ class PagedReaderState(
     }
 
     private fun loadPage(spreadIndex: Int) {
-        // fork (23 Dec): here, and not once the page has loaded: the next turn may have brought the next card by then
-        // ("Next up"), which went away again (CI run 314)
-        transitionPage.value = null
         if (spreadIndex != currentSpreadIndex.value) {
             val pageNumber = pageSpreads.value[spreadIndex].last().pageNumber
             stateScope.launch { readerState.onProgressChange(pageNumber) }
