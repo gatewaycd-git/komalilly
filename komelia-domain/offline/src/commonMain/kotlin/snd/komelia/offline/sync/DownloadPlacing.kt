@@ -55,7 +55,9 @@ internal fun <F : Any> DownloadFolder<F>.putBackLeftAside(name: String): Boolean
  * the user would read that the server can't be reached.
  */
 class DownloadNotSavedException(name: String, cause: Throwable? = null) : Exception(
-    "“$name” was downloaded but couldn't be saved in the download folder. A copy you had before is still there.", cause,
+    "“$name” was downloaded but couldn't be saved in the download folder. " +
+        "If you had a copy before, it is still there.",
+    cause,
 )
 
 /**
