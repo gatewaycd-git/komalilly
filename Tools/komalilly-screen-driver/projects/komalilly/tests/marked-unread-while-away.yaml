@@ -1,0 +1,67 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A downloaded book is marked unread on the server while the app is closed
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - web: ${server}/series/list?size=1
+    method: POST
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {fullTextSearch: "${series}"}
+    pick: content.0.id
+    save as: id
+  - run: parts/signed-in.yaml
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - tap: Alpha 01
+    then: Download
+  - tap: Download
+    then: Confirm
+  - confirm download
+  - see: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - read again
+  - reading mode: Paged
+  - turn to page: 5
+  - page is: 5 / 8
+  - leave reader
+  - web: ${server}/series/${id}/books
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    pick: content.0.readProgress.page
+    expected: 5
+    within: 30
+    check: the server has the page
+  - end app
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - start app
+  - wait: 40    # signed in again, and what was read here is sent
+  - web: ${server}/series/${id}/books
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    pick: content.0.readProgress
+    expected: None
+    check: the app did not send the old page back
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - tap: Alpha 01
+    then: "/^(Start|Continue|Read|Read again|Start reading|Read #.*)$/"
+  - do not see: ~Page 5 of 8
+    check: the app shows it as unread too
+  - picture: unread
