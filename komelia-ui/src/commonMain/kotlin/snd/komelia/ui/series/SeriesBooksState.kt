@@ -305,9 +305,10 @@ class SeriesBooksState(
     /**
      * The A-Z strip: each letter ('#' for anything else) in list order, with the index of its first book in the
      * current list, or null when no book starts with it. Sorted by title: the books' first letters; sorted by number
-     * (books grouped by series): their series' first letters. Empty for other orders.
+     * (books grouped by series): their series' first letters. Empty for other orders; null until
+     * they are counted for the first time.
      */
-    val letters = MutableStateFlow<List<Pair<Char, Int?>>>(emptyList())
+    val letters = MutableStateFlow<List<Pair<Char, Int?>>?>(null)
 
     /** The number order's letter for each series (its sort title's first letter), for "Split by letter". */
     val seriesLetters = MutableStateFlow<Map<KomgaSeriesId, Char>>(emptyMap())
@@ -335,7 +336,12 @@ class SeriesBooksState(
                 letters.value = (if (ascending) entries else entries.reversed()).map { (letter, n) ->
                     (letter to offset.takeIf { n > 0 }).also { offset += n }
                 }
-            }.onFailure { if (it is CancellationException) throw it }
+            }.onFailure {
+                if (it is CancellationException) throw it
+                // no strip rather than one that stays grey; counted again with the next load
+                if (letters.value == null) letters.value = emptyList()
+                lettersFor = null
+            }
         }
     }
 

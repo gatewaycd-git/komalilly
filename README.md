@@ -2,8 +2,8 @@
 
 > [!WARNING]
 > **Komalilly is free. If anyone charges you for it, you are being scammed.**
-> The only places to get it are Google Play, F-Droid and this repository. It isn't in the two stores yet: until this
-> line is gone, a Komalilly you find there isn't ours.
+> The only place to get it now is this repository. It isn't in any app store yet: Google Play and F-Droid are part of
+> the plan, but until this line is gone, a Komalilly you find there isn't ours.
 
 Komalilly is a reader for comics, manga and books. It connects to a [Komga](https://komga.org) server to browse and
 read your library, downloads books to read offline, and can also read folders of files on the device itself, with no
@@ -41,7 +41,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 
 | Version | What it brings | State |
 | --- | --- | --- |
-| **1.0** | The first release, on Google Play, F-Droid and here: everything listed above. | 1.0.638, being released |
+| **1.0** | The first release: everything listed above. Here and on Google Play; F-Droid is planned. | 1.0.638, being released |
 | **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 
@@ -49,7 +49,7 @@ What is new in each released version will be in [CHANGELOG.md](CHANGELOG.md).
 
 ## About this fork
 
-Komalilly (app ID `app.komalilly`; from F-Droid `app.komalilly.meadow`, from Google Play `app.komalilly.garden`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
+Komalilly (app ID `app.komalilly`; the build for Google Play is `app.komalilly.garden`, the one planned for F-Droid `app.komalilly.meadow`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
 distributed under the same [Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the Komelia
 project. Files changed from Komelia carry a "Modified in this fork" notice at the top; files added by the fork are new
 work under the same license and are marked "Added in this fork". Exceptions: database migrations already shipped (the
@@ -121,7 +121,7 @@ signs what it delivers with its own key; a lost upload key can be reset by Googl
 **5. Checking what you built.** `sha256sum -c SHA256SUMS-linux` in the output folder. Komalilly's own APKs are signed
 with the certificate whose SHA-256 fingerprint is
 `F8:A7:20:87:E2:CA:5E:05:E4:D4:05:AB:FB:9C:7D:AE:F5:42:07:88:72:27:1C:90:65:BC:33:B5:F8:84:15:8A`
-(`apksigner verify --print-certs <apk>` shows it). F-Droid and Google Play sign with keys of their own.
+(`apksigner verify --print-certs <apk>` shows it). App stores sign with keys of their own.
 
 To run the desktop app while working on it: `./gradlew :desktopRun` (after steps 1 and 2).
 

@@ -1060,6 +1060,11 @@ automated tests, they are named. These are the changes made leading up to versio
   - **Split by letter**: a chip beside the sort chip on both tabs (remembered per tab, off by default; only while the
     strip shows). On, each letter (or, in Books' number order, each series' letter) gets a heading that stays pinned
     while scrolling, and each letter starts a new row; jumps land on the heading. Off, one continuous grid.
+  - **Nothing moves as it loads** (the user, 22 Dec): the strip comes together with the covers, grey until its letters
+    are counted; it used to come afterwards, and the covers made room for it then. They also stay put when books are
+    selected. The Split by letter chip keeps the room of its tick while off: with the tick it grew, and on a phone
+    moved to a row of its own. If the letters can't be counted there is no strip, and they are counted again with the next
+    load. Test: `ChipsRowTest`.
 - **Series Count badge counts books left to read**: books never opened plus books in progress (it used to count
   only never-opened books). Settings > Appearance > Badge options > "Count shows total books" (off) makes it count all
   of the series' books instead (app V39, with the A–Z switch).
