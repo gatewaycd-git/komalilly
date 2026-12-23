@@ -29,9 +29,11 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.settings.ImageReaderSettingsRepository
+import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.fake
 import snd.komelia.ui.reader.image.paged.PagedReaderState
+import snd.komelia.ui.reader.image.paged.pairPages
 import snd.komelia.ui.suspending
 import snd.komga.client.book.KomgaBookId
 import java.util.concurrent.ConcurrentHashMap
@@ -165,7 +167,13 @@ class PageTurnLoadTest {
         override val currentSize = MutableStateFlow<IntSize?>(null)
         override val painter = MutableStateFlow<Painter?>(null)
         override val error = MutableStateFlow<Throwable?>(null)
+
+        /** The room it is given on the screen, and how it is zoomed there. */
+        @Volatile
+        var asked: Pair<IntSize, Float>? = null
+
         override fun requestUpdate(maxDisplaySize: IntSize, zoomFactor: Float, visibleDisplaySize: IntRect) {
+            asked = maxDisplaySize to zoomFactor
             if (pageId.pageNumber !in drawing) drawing += pageId.pageNumber
         }
 
@@ -213,6 +221,32 @@ class PageTurnLoadTest {
         assertTrue(beside.spread.pages.single().imageResult != null)
         assertEquals(1f, beside.at.scale)
         assertEquals(3f, screen.transformation.value.scale)
+    }
+
+    /** Seen by the owner on a phone held upright, 23 Dec: page 2, alone and then beside page 3, was twice too big. */
+    @Test
+    fun `a page alone is laid out as it is with one beside it`() = runBlocking {
+        val images = ConcurrentHashMap<Int, FakePage>()
+        val factory = object : ReaderImageFactory {
+            override suspend fun getImage(imageSource: ImageSource, pageId: ReaderImage.PageId): ReaderImage =
+                FakePage(pageId, ConcurrentLinkedQueue()).also { images[pageId.pageNumber] = it }
+        }
+        val upright = IntSize(1000, 2000)
+        val reader = PagedReaderState(
+            scope, settings, AppNotifications(), readerState,
+            BookImageLoader(MutableStateFlow(bookApi), fake<KomeliaImageDecoder>(), factory, diskCache = null),
+            MutableSharedFlow(), ScreenScaleState().apply { setAreaSize(upright) },
+        )
+        reader.layout.value = PageDisplayLayout.DOUBLE_PAGES
+        reader.pageSpreads.value = pairPages(pages, PageDisplayLayout.DOUBLE_PAGES, offset = false)
+        reader.onPageChange(1)
+        repeat(200) { if (images[2]?.asked == null) delay(20) }
+        val half = IntSize(500, 2000) to 1f
+        assertEquals(half, images.getValue(2).asked, "alone")
+
+        val beside = reader.beside(forward = true)!!
+        assertEquals(listOf(2, 3), beside.spread.pages.map { it.metadata.pageNumber })
+        assertEquals(listOf(half, half), listOf(2, 3).map { images.getValue(it).asked })
     }
 
     private companion object {

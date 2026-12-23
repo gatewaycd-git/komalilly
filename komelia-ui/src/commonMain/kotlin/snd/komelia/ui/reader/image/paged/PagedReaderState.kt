@@ -359,14 +359,14 @@ class PagedReaderState(
             if (isOpening) min(width, here.width) / 2 else page ?: 0f
         // not loaded: it is shown with the zoom of the page before it, until it is (see [loadSpread])
         if (pages.any { it.imageResult == null }) {
-            val widths = pages.associateWith { widthOf(it, pages.size) * here.at.scale }
+            val widths = pages.associateWith { widthOf(it, metadata) * here.at.scale }
             val width = widths.values.sum() * if (isAlone) 2 else 1
             return InView(PageSpread(pages), null, here.at, width, stayingWidth(width, widths[staying]))
         }
         val loaded = completeLoadJob(pages)
         val at = loaded.scale.transformation.value
         val width = loaded.scale.widthInView()
-        val stays = stayingWidth(width, staying?.let { widthOf(it, pages.size) * at.scale })
+        val stays = stayingWidth(width, staying?.let { widthOf(it, metadata) * at.scale })
         return InView(loaded.spread, null, at, width, stays)
     }
 
@@ -376,10 +376,10 @@ class PagedReaderState(
         if (fetch != null && fetch.isCompleted && !fetch.isCancelled) fetch.await() else Page(page, null)
     }
 
-    /** How wide a page is drawn, one of [ofPages] side by side, before the zoom. */
-    private suspend fun widthOf(page: Page, ofPages: Int): Float {
+    /** How wide a page is drawn, one of [shown], before the zoom. */
+    private suspend fun widthOf(page: Page, shown: List<PageMetadata>): Float {
         val area = screenScaleState.areaSize.value
-        val most = IntSize(area.width / ofPages, area.height)
+        val most = getMaxPageSize(shown, area)
         val image = (page.imageResult as? ReaderImageResult.Success)?.image
         val size = image?.calculateSizeForArea(most, readerState.imageStretchToFit.value)
         return size?.width?.toFloat() ?: (area.height * LOADING_PAGE_RATIO).coerceAtMost(most.width.toFloat())
@@ -577,9 +577,12 @@ class PagedReaderState(
         }
     }
 
+    // fork (23 Dec): a page alone has half of the width too, as it has with one beside it: both can be on the screen at
+    // once while it is swiped over, and there is one picture for them
     private fun getMaxPageSize(pages: List<PageMetadata>, containerSize: IntSize): IntSize {
+        val hasOtherSide = pages.size == 1 && sideOf(0, pages, layout.value, readingDirection.value) != 0
         return IntSize(
-            width = containerSize.width / pages.size,
+            width = containerSize.width / if (hasOtherSide) 2 else pages.size,
             height = containerSize.height
         )
     }

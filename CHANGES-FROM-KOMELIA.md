@@ -23,6 +23,10 @@ automated tests, they are named. These are the changes made leading up to versio
   the inside of the cover would be; a swipe moves it over and page 3 comes in. It was paired with page 3, so every pair
   a tap showed was one page off from the printed one. In a book read right to left the sides are swapped. "Offset pages"
   still pairs them the other way, and "Double pages (no cover)" is as it was.
+- **A page is drawn anew when its room on the screen changes** (`TilingReaderImage.kt`, `PagedReaderState.kt`; tests
+  `ReaderImageSizeTest`, `PageTurnLoadTest`). A page alone was laid out in the whole width at half the zoom, and one of
+  two in half the width at full zoom. The picture is as large either way, so it was kept, and then drawn at twice its
+  size and cut off: seen on a phone held upright, where a page alone was swiped to the one beside it.
 - **A changed reading direction counts for swipes at once** (`ReaderContent.kt`; test `PageSwipeTest`). Swipes went on
   the old way until the book was opened again or the screen turned.
 - **"Reader controls by double tap or swipe up" leaves reading on alone** (`PageSwipe.kt`, `ReaderContent.kt`; tests in
