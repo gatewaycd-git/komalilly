@@ -125,10 +125,12 @@ def turn_to(d, page): go_to(d, int(page))
 def turn_until(d, label, way='on', times=12):
     """On, or back, until label is shown: in Continuous mode a tap goes by a screen, however many pages that is."""
     if way not in ('on', 'back'): d.stop(f'the pages are turned on or back, not {way}')
+    if d.still().find(label): return
     for _ in range(times):
-        if d.still().find(label): return
         go_on(d, 1 if way == 'on' else -1)
-    if not d.still().find(label): d.stop(f'{label} is not come to in {times} turns')
+        # it glides there for a second or more, and a page has no words to tell by whether it still moves
+        if d.until(label, 3, ''): return
+    d.stop(f'{label} is not come to in {times} turns')
 
 
 @step('swipe the page')
