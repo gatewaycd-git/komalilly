@@ -12,6 +12,8 @@ import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.ui.common.itemlist.letterHeadings
 import snd.komelia.ui.common.itemlist.AlphabetStrip
 import snd.komelia.ui.common.itemlist.AlphabetStripWidth
+import snd.komelia.ui.common.itemlist.uncountedLetters
+import snd.komelia.ui.book.BooksFilterState
 import snd.komelia.ui.LocalEndlessScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -277,14 +279,19 @@ class LibraryScreen(
             else -> {
                 val loading = state is Loading || state is Uninitialized
                 val endless = LocalEndlessScroll.current
-                val alphabet = seriesTabState.letters.collectAsState().value
-                    // hidden when nothing matches
-                    .takeIf { LocalAlphabetStrip.current && it.any { (_, start) -> start != null } }
-                    ?.let {
-                        val offset = if (endless) 0
-                        else (seriesTabState.currentSeriesPage - 1) * seriesTabState.pageLoadSize.collectAsState().value
-                        AlphabetJump(it, seriesTabState::loadUpTo, listOffset = offset)
-                    }
+                val sort = seriesTabState.filterState.state.collectAsState().value.sortOrder
+                val letters = seriesTabState.letters.collectAsState().value
+                    ?: uncountedLetters(descending = sort == LibrarySeriesTabState.SeriesSort.TITLE_DESC)
+                val pageSize = seriesTabState.pageLoadSize.collectAsState().value
+                // there with the covers, not once its letters are counted, which moved them; hidden when nothing
+                // matches
+                val hasStrip = LocalAlphabetStrip.current && seriesTabState.series.isNotEmpty() &&
+                    sort in LibrarySeriesTabState.SeriesSort.STRIP
+                val alphabet = if (!hasStrip) null else AlphabetJump(
+                    letters,
+                    seriesTabState::loadUpTo,
+                    listOffset = if (endless) 0 else (seriesTabState.currentSeriesPage - 1) * pageSize,
+                )
                 SeriesListContent(
                     series = seriesTabState.series,
                     seriesActions = seriesTabState.seriesMenuActions(),
@@ -301,7 +308,7 @@ class LibraryScreen(
 
                     currentPage = seriesTabState.currentSeriesPage,
                     totalPages = seriesTabState.totalSeriesPages,
-                    pageSize = seriesTabState.pageLoadSize.collectAsState().value,
+                    pageSize = pageSize,
                     onPageSizeChange = seriesTabState::onPageSizeChange,
                     onPageChange = seriesTabState::onPageChange,
 
@@ -379,22 +386,22 @@ class LibraryScreen(
             }
         }
         val endlessScroll = LocalEndlessScroll.current
-        // the A-Z strip, as on the Series tab: on, sorted by title, and not while selecting books
-        val alphabet = booksState.letters.collectAsState().value
-            .takeIf {
-                LocalAlphabetStrip.current && it.any { (_, start) -> start != null } && booksData?.selectionMode != true
-            }
-            ?.let {
-                val offset = if (endlessScroll || booksData == null) 0
-                else (booksData.currentPage - 1) * booksData.pageSize
-                AlphabetJump(it, booksState::loadUpTo, listOffset = offset)
-            }
-        // "Split by letter": by title, or by series name in the number order
         val sort = booksState.filterState.state.collectAsState().value.sortOrder
+        // the A-Z strip, as on the Series tab: on, sorted by title or number, and not while selecting books. Its
+        // room is there from the start and stays while selecting: the covers moved when it came and went
+        val stripRoom = LocalAlphabetStrip.current && sort in BooksFilterState.BooksSort.STRIP
+        val letters = booksState.letters.collectAsState().value ?: uncountedLetters(
+            descending = sort == BooksFilterState.BooksSort.TITLE_DESC || sort == BooksFilterState.BooksSort.NUMBER_DESC
+        )
+        val alphabet = booksData?.takeIf { stripRoom && it.books.isNotEmpty() && !it.selectionMode }?.let {
+            val offset = if (endlessScroll) 0 else (it.currentPage - 1) * it.pageSize
+            AlphabetJump(letters, booksState::loadUpTo, listOffset = offset)
+        }
+        // "Split by letter": by title, or by series name in the number order
         val seriesLetters = booksState.seriesLetters.collectAsState().value
         val bookLetter: ((KomeliaBook) -> Char)? = when {
             alphabet == null || !split -> null
-            sort.groupsBySeries -> { book -> seriesLetters[book.seriesId] ?: '#' }
+            sort.groupsBySeries -> { book -> seriesLetters[book.seriesId] ?: letterOf(book.seriesTitle) }
             else -> { book -> letterOf(book.metadata.title) }
         }
         val headings = remember(booksData?.books, bookLetter) {
@@ -410,7 +417,7 @@ class LibraryScreen(
             // the same page margin as the Series tab, so both tabs line up
             modifier = Modifier.padding(
                 start = LocalPageLayout.current.margin,
-                end = LocalPageLayout.current.margin + if (alphabet != null) AlphabetStripWidth / 2 else 0.dp,
+                end = LocalPageLayout.current.margin + if (stripRoom) AlphabetStripWidth / 2 else 0.dp,
             ),
         ) {
             seriesBooksContent(
@@ -435,7 +442,7 @@ class LibraryScreen(
                         // the Series grid puts its row spacing (15dp) under the chips; the books grid doesn't
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp + 15.dp),
                         noResults = total == 0,
-                        split = if (alphabet != null) split else null,
+                        split = if (stripRoom && total > 0) split else null,
                         onSplitChange = onSplitChange,
                     )
                 },
@@ -443,7 +450,7 @@ class LibraryScreen(
             )
         }
         // the chips row comes before the first book
-        if (alphabet != null) AlphabetStrip(
+        if (alphabet != null && letters.isNotEmpty()) AlphabetStrip(
             alphabet, scrollState, itemsBefore = 1, headings = headings,
             loadedCount = booksData?.books?.size ?: 0,
         )

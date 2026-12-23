@@ -209,9 +209,10 @@ class LibrarySeriesTabState(
 
     /**
      * The A-Z strip: each letter ('#' for anything else) in list order, with the index of its first series in the
-     * current list, or null when no series starts with it. Empty unless the list is sorted by title.
+     * current list, or null when no series starts with it. Empty unless the list is sorted by title;
+     * null until they are counted for the first time.
      */
-    val letters = MutableStateFlow<List<Pair<Char, Int?>>>(emptyList())
+    val letters = MutableStateFlow<List<Pair<Char, Int?>>?>(null)
     private var lettersJob: Job? = null
     private var lettersFor: Any? = null
 
@@ -236,7 +237,12 @@ class LibrarySeriesTabState(
                 letters.value = (if (sort == SeriesSort.TITLE_ASC) entries else entries.reversed()).map { (letter, n) ->
                     (letter to offset.takeIf { n > 0 }).also { offset += n }
                 }
-            }.onFailure { if (it is CancellationException) throw it }
+            }.onFailure {
+                if (it is CancellationException) throw it
+                // no strip rather than one that stays grey; counted again with the next load
+                if (letters.value == null) letters.value = emptyList()
+                lettersFor = null
+            }
         }
     }
 

@@ -70,6 +70,15 @@ class AlphabetJump(
     val listOffset: Int = 0,
 )
 
+/**
+ * The strip's letters while they are still being counted: all there, none to jump to yet. So the strip comes with the
+ * list and only its letters light up later.
+ */
+fun uncountedLetters(descending: Boolean): List<Pair<Char, Int?>> {
+    val letters = listOf('#') + ('A'..'Z')
+    return (if (descending) letters.reversed() else letters).map { it to null }
+}
+
 /** Width the strip takes at the list's right edge; the list leaves room for most of it. */
 val AlphabetStripWidth = 26.dp
 
@@ -172,7 +181,9 @@ fun BoxScope.AlphabetStrip(
     ) {
         when (style) {
             AlphabetStripStyle.PILL -> PillStrip(letters, touching, ::go, ::release)
-            AlphabetStripStyle.THUMB -> ThumbStrip(letters, touching ?: onScreen, touching != null, ::go, ::release)
+            // the tab shows where the list is, which isn't known before the letters are counted
+            AlphabetStripStyle.THUMB -> if (letters.any { (_, start) -> start != null })
+                ThumbStrip(letters, touching ?: onScreen, touching != null, ::go, ::release)
         }
     }
 

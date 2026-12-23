@@ -2,7 +2,6 @@
 package snd.komelia.ui.library
 
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.clip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_split_by_letter
 import androidx.compose.foundation.background
@@ -324,7 +323,10 @@ fun AppliedFilterChip(filter: AppliedFilter) {
     }
 }
 
-/** "Split by letter": an outlined chip, filled with a tick while on. */
+/**
+ * "Split by letter": an outlined chip, filled while on. No tick: it made the chip wider, which on a phone moved it to a
+ * row of its own.
+ */
 @Composable
 private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -340,10 +342,6 @@ private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
             .cursorForHand()
             .padding(horizontal = 11.dp, vertical = 6.dp),
     ) {
-        if (split) {
-            Icon(Icons.Default.Check, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-        }
         Text(
             stringResource(Res.string.browse_split_by_letter),
             style = MaterialTheme.typography.labelLarge,
