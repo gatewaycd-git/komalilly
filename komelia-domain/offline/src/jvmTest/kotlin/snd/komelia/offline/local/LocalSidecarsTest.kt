@@ -99,4 +99,31 @@ class LocalSidecarsTest {
         assertEquals(listOf("title", "publisher"), ours.locked)
         assertEquals("Image", series.withSidecar(ours).publisher)
     }
+
+    private val edited = SeriesSidecarMetadata(summary = "Three cousins.", locked = listOf("summary"))
+
+    @Test
+    fun mylarsFileIsMergedAlsoWithAMarkAtItsStart() {
+        val plain = """{"version":"1.0.2","metadata":{"name":"Bone","comicid":12345}}"""
+        val merged = checkNotNull(LocalSidecars.mergeMylar("\uFEFF$plain", edited))
+        assertEquals(merged, LocalSidecars.mergeMylar(plain, edited))
+        assertTrue("12345" in merged && "1.0.2" in merged && "Three cousins." in merged, merged)
+        assertEquals("Bone", LocalSidecars.parseMylar("\uFEFF$plain")?.title)
+        assertTrue("comicSeries" in checkNotNull(LocalSidecars.mergeMylar(null, edited)))
+        // an empty file holds nothing that could be lost
+        assertTrue("comicSeries" in checkNotNull(LocalSidecars.mergeMylar(" \n", edited)))
+    }
+
+    /** It was replaced by a new one, and all else in it lost (23 Dec). */
+    @Test
+    fun aMylarFileThatCantBeReadIsLeftAlone() {
+        val unreadable = listOf(
+            """{"metadata":{"name":"Bone","comicid":12345},}""",
+            """{"metadata":{"name":"Bone"""",
+            """[{"metadata":{"name":"Bone"}}]""",
+            """{"metadata":"Bone"}""",
+            "not JSON at all",
+        )
+        for (text in unreadable) assertNull(LocalSidecars.mergeMylar(text, edited), text)
+    }
 }

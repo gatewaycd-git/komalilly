@@ -17,6 +17,7 @@ import snd.komelia.db.migrations.MigrationResourcesProvider
 import snd.komelia.db.migrations.OfflineMigrations
 import snd.komelia.isDamagedData
 import java.io.File
+import java.io.IOException
 import javax.sql.DataSource
 
 
@@ -156,6 +157,13 @@ class KomeliaDatabase(
      */
     private fun <T> opening(data: StoredData, open: (File) -> T): T {
         val file = File(databaseDir, data.fileName)
+        // fork (23 Dec): before anything opens it: SQLite makes an empty one where none is
+        try {
+            DatabaseRepair(File(databaseDir)).finishRepair(data)
+        } catch (e: IOException) {
+            logger.warn(e) { "a repair of ${data.fileName} that stopped couldn't be finished" }
+            throw DamagedDatabaseException(data, file, noticedWhileRunning = false, cause = e)
+        }
         if (DamageNotes.isNoted(file)) throw DamagedDatabaseException(data, file, noticedWhileRunning = true)
         val before = pools.size
         try {

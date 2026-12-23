@@ -2,6 +2,7 @@
 package snd.komelia.db.offline
 
 import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -42,6 +43,20 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
         }
     }
 
+    override suspend fun saveScan(
+        libraryId: KomgaLibraryId,
+        folder: String,
+        status: LocalLibraryStatus,
+        scannedAt: Instant?,
+    ) {
+        transaction {
+            table.update({ table.libraryId.eq(libraryId.value).and(table.folder.eq(folder)) }) {
+                it[table.status] = status.name
+                if (scannedAt != null) it[table.lastScanDate] = scannedAt.toEpochMilliseconds()
+            }
+        }
+    }
+
     override suspend fun find(libraryId: KomgaLibraryId): LocalLibrary? = transaction {
         table.selectAll().where { table.libraryId.eq(libraryId.value) }.firstOrNull()?.toModel()
     }
@@ -77,6 +92,21 @@ class ExposedLocalLibraryRepository(database: Database) : ExposedRepository(data
             groups.update({ groups.id.eq(id) }) {
                 it[groups.name] = name
                 it[groups.colour] = colour
+            }
+        }
+    }
+
+    override suspend fun saveGroupScan(
+        id: String,
+        folder: String,
+        status: LocalLibraryStatus?,
+        scannedAt: Instant?,
+    ) {
+        if (status == null && scannedAt == null) return
+        transaction {
+            groups.update({ groups.id.eq(id).and(groups.folder.eq(folder)) }) {
+                if (status != null) it[groups.status] = status.name
+                if (scannedAt != null) it[groups.lastScanDate] = scannedAt.toEpochMilliseconds()
             }
         }
     }

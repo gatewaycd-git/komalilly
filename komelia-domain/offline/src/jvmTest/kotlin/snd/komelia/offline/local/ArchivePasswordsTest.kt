@@ -9,7 +9,7 @@ import kotlin.test.assertFailsWith
 
 class ArchivePasswordsTest {
     private var kept: String? = null
-    private fun passwords() = ArchivePasswords(read = { kept }, write = { kept = it })
+    private fun passwords() = ArchivePasswords(read = { kept }, write = { kept = it }, forget = { kept = null })
 
     @Test
     fun theyAreThereAfterTheNextStartTheLastOneFirst() = runBlocking {
@@ -46,9 +46,10 @@ class ArchivePasswordsTest {
         assertEquals(emptyList(), now.known)
         assertEquals(emptyList(), passwords().apply { load() }.known)
 
-        val broken = ArchivePasswords(read = { "[\"lily\"]" }, write = { throw IOException() })
+        val broken = ArchivePasswords(read = { "[\"lily\"]" }, forget = { throw IOException() })
+        broken.load()
         assertFailsWith<IOException> { broken.forgetAll() }
-        Unit
+        assertEquals(listOf("lily"), broken.known, "still there, as was said")
     }
 
     @Test

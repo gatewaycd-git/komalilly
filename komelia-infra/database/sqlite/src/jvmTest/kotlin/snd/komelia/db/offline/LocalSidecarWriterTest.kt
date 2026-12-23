@@ -195,4 +195,26 @@ class LocalSidecarWriterTest {
             }
         }
     }
+
+    /** Not readable as it is (a comma too many; text in an old encoding): it was replaced, all else in it lost. */
+    @Test
+    fun aMylarFileThatCantBeReadStaysAsItIs() {
+        cbz(book)
+        val file = root.resolve("Bone/series.json")
+        val commaTooMany = """{"metadata":{"name":"Bone","comicid":"12345",}}""".toByteArray()
+        val oldEncoding = """{"metadata":{"name":"Bone","publisher":"Éditions"}}""".toByteArray(Charsets.ISO_8859_1)
+        val install = Install()
+        install.scan()
+        for (bytes in listOf(commaTooMany, oldEncoding)) {
+            file.writeBytes(bytes)
+            runBlocking {
+                val series = install.repos.seriesMetadataRepository.find(install.theSeriesId())!!
+                install.repos.seriesMetadataRepository.save(series.copy(summary = "Three cousins.", summaryLock = true))
+                install.writer.writeSeries(install.theSeriesId())
+            }
+            assertTrue(bytes.contentEquals(file.readBytes()), file.readText())
+            // the edit itself is kept, in Komalilly's own file
+            assertTrue("Three cousins." in root.resolve("Bone/.komalilly/series.json").readText())
+        }
+    }
 }

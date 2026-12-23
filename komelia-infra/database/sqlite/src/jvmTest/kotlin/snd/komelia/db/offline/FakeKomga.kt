@@ -65,6 +65,9 @@ class FakeKomga(
         @Volatile var lastModified: String = DATE,
         /** When the reading progress last changed. */
         @Volatile var progressModified: String = DATE,
+        /** When it was begun. */
+        @Volatile var progressCreated: String = DATE,
+        @Volatile var isEpub: Boolean = false,
     )
 
     val libraries = ConcurrentHashMap<String, Library>()
@@ -475,12 +478,16 @@ class FakeKomga(
         """.trimIndent()
     }
 
-    private fun progressJson(page: Int, completed: Boolean, modified: String) = """
-        {"page":$page,"completed":$completed,"readDate":"$modified","created":"$DATE","lastModified":"$modified",
+    private fun progressJson(page: Int, completed: Boolean, modified: String, created: String = DATE) = """
+        {"page":$page,"completed":$completed,"readDate":"$modified","created":"$created","lastModified":"$modified",
         "deviceId":"","deviceName":""}
     """.trimIndent()
 
     private fun bookJson(book: Book): String {
+        val progress = book.pageRead?.let { page ->
+            progressJson(page, page >= book.pages.size, book.progressModified, book.progressCreated)
+        }
+        val profile = if (book.isEpub) "EPUB" else "DIVINA"
         val series = series.getValue(book.seriesId)
         val number = if (book.id in garbledBooks) "\"first\"" else book.number.toString()
         return """
@@ -490,12 +497,12 @@ class FakeKomga(
             "created":"$DATE","lastModified":"${book.lastModified}","fileLastModified":"$DATE",
             "sizeBytes":${book.file.size},"size":"1 KiB",
             "media":{"status":"READY","mediaType":"application/zip","pagesCount":${book.pages.size},"comment":"",
-            "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"DIVINA"},
+            "epubDivinaCompatible":false,"epubIsKepub":false,"mediaProfile":"$profile"},
             "metadata":{"title":"${book.title}","titleLock":false,"summary":"","summaryLock":false,
             "number":"${book.number}","numberLock":false,"numberSort":${book.number}.0,"numberSortLock":false,
             "releaseDate":null,"releaseDateLock":false,"authors":[],"authorsLock":false,"tags":[],"tagsLock":false,
             "isbn":"","isbnLock":false,"links":[],"linksLock":false,"created":"$DATE","lastModified":"$DATE"},
-            "readProgress":${book.pageRead?.let { progressJson(it, it >= book.pages.size, book.progressModified) } ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
+            "readProgress":${progress ?: "null"},"deleted":${book.deleted},"fileHash":"","oneshot":false}
         """.trimIndent()
     }
 

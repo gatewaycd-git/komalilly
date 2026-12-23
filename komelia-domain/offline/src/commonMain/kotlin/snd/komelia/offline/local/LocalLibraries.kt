@@ -77,6 +77,8 @@ class LocalLibraries(
     }
 
     private val markers = FolderMarkers(access)
+    private val folderCheck =
+        LibraryFolderCheck(access, localLibraries, libraries, markers, downloadsDirectory, ::groupName)
 
     private val mutableIds = MutableStateFlow<Set<KomgaLibraryId>>(emptySet())
 
@@ -276,12 +278,7 @@ class LocalLibraries(
         if (local == null || key == null) return AddResult.NotAFolder
         // a library inside a folder of libraries moves with that folder
         local.groupId?.let { return AddResult.NotAFolder }
-        val path = access.comparablePath(key)
-        val clash = (localLibraries.findAll().filter { it.libraryId != libraryId }.map { it.folder } +
-            localLibraries.findAllGroups().map { it.folder })
-            .map { access.comparablePath(it) }
-            .firstOrNull { LocalFolderGuard.isInside(path, it) || LocalFolderGuard.isInside(it, path) }
-        return clash?.let { AddResult.Overlaps(it) } ?: moveTo(local, key)
+        return folderCheck.refusal(key, forLibrary = libraryId) ?: moveTo(local, key)
     }
 
     private suspend fun moveTo(local: LocalLibrary, key: String): AddResult {
@@ -309,7 +306,7 @@ class LocalLibraries(
 
     suspend fun add(folder: PlatformFile, name: String): AddResult {
         val key = access.keyOf(folder) ?: return AddResult.NotAFolder
-        return refusal(key) ?: addFolder(key, name)
+        return folderCheck.refusal(key) ?: addFolder(key, name)
     }
 
     /**
@@ -317,7 +314,7 @@ class LocalLibraries(
      * download folder (as a download folder no longer, so it isn't refused for that; nothing lists its books twice).
      */
     suspend fun addKept(key: String, name: String): AddResult =
-        overlapping(access.comparablePath(key))?.let { AddResult.Overlaps(it) } ?: addFolder(key, name)
+        folderCheck.overlapping(key)?.let { AddResult.Overlaps(it) } ?: addFolder(key, name)
 
     /**
      * fork (the user, 6 Dec): a removed server's kept download folder ("<name> (kept)", [key]) as one folder of
@@ -325,7 +322,7 @@ class LocalLibraries(
      * folder in it is a library (named from its folder file). Inside the download folder, so not refused for that.
      */
     suspend fun addKeptGroup(key: String, name: String, colour: Long?): AddResult {
-        overlapping(access.comparablePath(key))?.let { return AddResult.Overlaps(it) }
+        folderCheck.overlapping(key)?.let { return AddResult.Overlaps(it) }
         val group = LocalLibraryGroup(id = Uuid.random().toHexDashString(), folder = key, addedDate = clock.now())
         localLibraries.saveGroup(group)
         // the name and colour are kept apart from the rest (saveGroup leaves them as they are)
@@ -371,7 +368,7 @@ class LocalLibraries(
     /** Adds [folder] as a folder of libraries: one per folder inside it, plus one for its loose book files. */
     suspend fun addGroup(folder: PlatformFile): AddResult {
         val key = access.keyOf(folder) ?: return AddResult.NotAFolder
-        refusal(key)?.let { return it }
+        folderCheck.refusal(key)?.let { return it }
         val group = LocalLibraryGroup(id = Uuid.random().toHexDashString(), folder = key, addedDate = clock.now())
         localLibraries.saveGroup(group)
         rescanGroup(group.id)
@@ -389,7 +386,7 @@ class LocalLibraries(
      */
     suspend fun addDownloads(folder: PlatformFile, servers: List<FolderMarkers.ServerFolder>): AddResult {
         val key = access.keyOf(folder) ?: return AddResult.NotAFolder
-        refusal(key)?.let { return it }
+        folderCheck.refusal(key)?.let { return it }
         val ids = servers.map { server ->
             val group = LocalLibraryGroup(
                 id = Uuid.random().toHexDashString(),
@@ -428,7 +425,7 @@ class LocalLibraries(
             }
             members.forEach { scanLocked(it, kind) }
             if (!kind.isQuiet) localLibraries.findGroup(groupId)
-                ?.let { localLibraries.saveGroup(it.copy(lastScanDate = clock.now())) }
+                ?.let { localLibraries.saveGroupScan(groupId, it.folder, status = null, scannedAt = clock.now()) }
         } finally {
             mutableGroupScans.update { it - groupId }
         }
@@ -474,7 +471,7 @@ class LocalLibraries(
     private suspend fun noteReachable(group: LocalLibraryGroup): Boolean {
         val reachable = access.isReachable(group.folder)
         val status = if (reachable) LocalLibraryStatus.READY else LocalLibraryStatus.UNREACHABLE
-        if (group.status != status) localLibraries.saveGroup(group.copy(status = status))
+        if (group.status != status) localLibraries.saveGroupScan(group.id, group.folder, status)
         return reachable
     }
 
@@ -538,8 +535,7 @@ class LocalLibraries(
     }
 
     /** The last part of a folder's path: its name, also for an old key that can't be read any more. */
-    private fun folderName(key: String) =
-        access.comparablePath(key).trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+    private fun folderName(key: String) = access.folderName(key)
 
     private suspend fun addMember(
         group: LocalLibraryGroup,
@@ -580,26 +576,11 @@ class LocalLibraries(
         val group = localLibraries.findGroup(groupId)
         val key = access.keyOf(folder)
         if (group == null || key == null) return AddResult.NotAFolder
-        val path = access.comparablePath(key)
-        val clash = (localLibraries.findAll().filter { it.groupId != groupId }.map { it.folder } +
-            localLibraries.findAllGroups().filter { it.id != groupId }.map { it.folder })
-            .map { access.comparablePath(it) }
-            .firstOrNull { LocalFolderGuard.isInside(path, it) || LocalFolderGuard.isInside(it, path) }
-        if (clash != null) return AddResult.Overlaps(clash)
+        folderCheck.refusal(key, forGroup = groupId)?.let { return it }
         if (group.folder != key) withContext(localIoDispatcher) { access.release(group.folder) }
         localLibraries.saveGroup(group.copy(folder = key, status = LocalLibraryStatus.READY))
         rescanGroup(groupId)
         return AddResult.GroupAdded(groupId)
-    }
-
-    /** Why a folder can't be a new library, or null when it can. */
-    private suspend fun refusal(key: String): AddResult? {
-        val path = access.comparablePath(key)
-        val downloads = access.comparablePath(access.locationKey(downloadsDirectory.first()))
-        return overlapping(path)?.let { AddResult.Overlaps(it) }
-            ?: AddResult.Downloads.takeIf {
-                LocalFolderGuard.isInside(path, downloads) || LocalFolderGuard.isInside(downloads, path)
-            }
     }
 
     private suspend fun addFolder(key: String, name: String): AddResult {
@@ -611,19 +592,6 @@ class LocalLibraries(
         describeLibrary(library.id)
         rescan(library.id)
         return AddResult.Added(library.id)
-    }
-
-    private suspend fun overlapping(path: String): String? {
-        fun clashes(other: String): Boolean {
-            val otherPath = access.comparablePath(other)
-            return LocalFolderGuard.isInside(path, otherPath) || LocalFolderGuard.isInside(otherPath, path)
-        }
-        localLibraries.findAllGroups().firstOrNull { clashes(it.folder) }?.let { group ->
-            return access.displayName(group.folder) ?: group.folder
-        }
-        return localLibraries.findAll().firstNotNullOfOrNull { other ->
-            if (clashes(other.folder)) libraries.find(other.libraryId)?.name ?: other.folder else null
-        }
     }
 
     suspend fun rename(libraryId: KomgaLibraryId, name: String) {
@@ -820,27 +788,24 @@ class LocalLibraries(
         val quiet = kind.isQuiet
         if (!access.isReachable(local.folder)) {
             if (quiet && local.status == LocalLibraryStatus.UNREACHABLE) return
-            localLibraries.save(local.copy(status = LocalLibraryStatus.UNREACHABLE))
+            localLibraries.saveScan(libraryId, local.folder, LocalLibraryStatus.UNREACHABLE)
             events.emit(KomgaEvent.LibraryChanged(libraryId))
             return
         }
-        if (!quiet) localLibraries.save(local.copy(status = LocalLibraryStatus.SCANNING))
+        if (!quiet) localLibraries.saveScan(libraryId, local.folder, LocalLibraryStatus.SCANNING)
         val found = scanFolder(local, kind)
         val changed = found?.changedSeries.orEmpty().isNotEmpty()
         if (!quiet || changed) logger.info { "Scanned local library ${local.folder}: $found" }
-        val after = afterScan(local, found)
-        if (!quiet || changed || after.status != local.status) {
-            localLibraries.save(after)
+        val status = when {
+            // failed: perhaps its folder went away
+            found == null && !access.isReachable(local.folder) -> LocalLibraryStatus.UNREACHABLE
+            else -> LocalLibraryStatus.READY
+        }
+        if (!quiet || changed || status != local.status) {
+            localLibraries.saveScan(libraryId, local.folder, status, scannedAt = clock.now().takeIf { found != null })
             events.emit(KomgaEvent.LibraryChanged(libraryId))
         }
         if (found != null) announce(libraryId, found)
-    }
-
-    /** [local] as it is after a scan that [found] something, or failed (null): perhaps its folder went away. */
-    private suspend fun afterScan(local: LocalLibrary, found: LocalLibraryScanner.Result?): LocalLibrary = when {
-        found != null -> local.copy(status = LocalLibraryStatus.READY, lastScanDate = clock.now())
-        access.isReachable(local.folder) -> local.copy(status = LocalLibraryStatus.READY)
-        else -> local.copy(status = LocalLibraryStatus.UNREACHABLE)
     }
 
     /** The scan itself, with its progress shown unless it is a quiet one that finds nothing; null when it failed. */

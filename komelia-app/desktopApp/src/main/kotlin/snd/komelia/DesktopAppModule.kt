@@ -187,7 +187,9 @@ class DesktopAppModule(
             colorCurvesPresetsRepository = ExposedColorCurvesPresetRepository(databases.app),
             colorLevelsPresetRepository = ExposedColorLevelsPresetRepository(databases.app),
             bookColorCorrectionRepository = ExposedBookColorCorrectionRepository(databases.app),
-            secretsRepository = KeyringSecretsRepository(AppKeyring()),
+            secretsRepository = KeyringSecretsRepository(
+                AppKeyring(forgotten = AppDirectories.databaseDirectory.resolve("forgotten-passwords.json").toFile())
+            ),
             komfSettingsRepository = ExposedKomfSettingsRepository(databases.app).let { repository ->
                 KomfSettingsRepositoryWrapper(
                     SettingsStateWrapper(

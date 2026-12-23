@@ -104,8 +104,16 @@ expect class LocalFolderAccess() {
     /**
      * fork (6 Dec): deletes the folder [key] and everything in it. Only used on a kept library's folder after it was
      * moved (the old copy), or on a copy that failed half way. Blocking: call it off the main thread.
+     *
+     * fork (23 Dec): a link in it (Windows: a junction too) is taken away itself; what it leads to is never touched.
      */
     fun deleteFolder(key: String)
+
+    /**
+     * fork (23 Dec): where the folder [key] really is, links followed; its own place when that can't be told. For
+     * noticing a link that leads back to a folder it is in. Blocking: call it off the main thread.
+     */
+    fun realPath(key: String): String
 
     /** Blocking: call it off the main thread. Page reads use it from the readers' IO threads. */
     fun readBytes(key: String): ByteArray

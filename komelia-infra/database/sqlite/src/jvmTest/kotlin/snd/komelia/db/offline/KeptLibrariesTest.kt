@@ -186,4 +186,42 @@ class KeptLibrariesTest : TwoServersTest() {
             "never into a kept folder itself",
         )
     }
+
+    /** The folder a link in a kept library led to was emptied when the library moved (23 Dec): the user's own files. */
+    @Test
+    fun whatALinkInAKeptFolderLeadsToStays() = runBlocking<Unit> {
+        keptLibrary()
+        val mine = createTempDirectory("komalilly-mine").toFile()
+        mine.resolve("My only copy.cbz").writeText("precious")
+        val folder = env.downloads.resolve("$host (kept)")
+        linkFolder(folder.resolve("My comics"), mine)
+
+        val result = kept.moveAll(PlatformFile(env.downloads), PlatformFile(elsewhere))
+
+        assertEquals(KeptLibraries.Result(moved = 1, failed = 0), result)
+        assertEquals("precious", mine.resolve("My only copy.cbz").readText())
+        assertFalse(folder.exists(), "the old folder is gone")
+        assertEquals("precious", elsewhere.resolve("$host (kept)/My comics/My only copy.cbz").readText())
+        mine.deleteRecursively()
+    }
+
+    /** Copying what such a link leads to would go on until the disk is full. */
+    @Test
+    fun aLinkLeadingBackToItsOwnFolderKeepsTheLibraryWhereItIs() = runBlocking<Unit> {
+        val local = keptLibrary()
+        val folder = env.downloads.resolve("$host (kept)")
+        for (to in listOf(folder, elsewhere)) {
+            val before = assertNotNull(repos.localLibraryRepository.find(local.libraryId)).folder
+            val link = folder.resolve("Round again")
+            linkFolder(link, to)
+
+            val result = kept.moveAll(PlatformFile(env.downloads), PlatformFile(elsewhere))
+
+            assertEquals(KeptLibraries.Result(moved = 0, failed = 1), result, "a link to $to")
+            assertEquals(before, assertNotNull(repos.localLibraryRepository.find(local.libraryId)).folder)
+            assertEquals(emptyList(), elsewhere.list().orEmpty().toList(), "the half-made copy is removed")
+            assertTrue(link.delete())
+        }
+        assertTrue(filesUnder(folder).any { it.endsWith(".cbz") })
+    }
 }

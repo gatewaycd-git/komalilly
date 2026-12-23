@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import org.jetbrains.exposed.v1.core.IntegerColumnType
@@ -52,7 +53,8 @@ class ExposedOfflineReadProgressRepository(
                 it[progressTable.deviceName] = readProgress.deviceName
                 it[progressTable.locator] = readProgress.locator
                 it[progressTable.createdDate] = readProgress.createdDate.epochSeconds
-                it[progressTable.lastModifiedDate] = readProgress.createdDate.epochSeconds
+                it[progressTable.lastModifiedDate] = readProgress.lastModifiedDate.epochSeconds
+                it[progressTable.isOnKomga] = readProgress.isOnKomga
             }
             aggregateSeriesProgress(listOf(readProgress.bookId), readProgress.userId)
         }
@@ -70,7 +72,8 @@ class ExposedOfflineReadProgressRepository(
                 this[progressTable.deviceName] = progress.deviceName
                 this[progressTable.locator] = progress.locator
                 this[progressTable.createdDate] = progress.createdDate.epochSeconds
-                this[progressTable.lastModifiedDate] = progress.createdDate.epochSeconds
+                this[progressTable.lastModifiedDate] = progress.lastModifiedDate.epochSeconds
+                this[progressTable.isOnKomga] = progress.isOnKomga
             }
 
             readProgress.groupBy { it.userId }
@@ -229,9 +232,10 @@ class ExposedOfflineReadProgressRepository(
             .where { bookTable.id.inList(bookIds.map { it.value }) }
             .map { it[bookTable.seriesId] }
 
+        // fork (23 Dec): only this user's: the other users' totals went too, and only this one's are made again below
         seriesProgressTable.deleteWhere {
             seriesProgressTable.seriesId.inList(seriesIds)
-                .apply { userId?.let { and { seriesProgressTable.userId.eq(userId.value) } } }
+                .andIfNotNull(userId?.let { seriesProgressTable.userId.eq(it.value) })
         }
 
         seriesProgressTable.insert(
@@ -277,7 +281,8 @@ class ExposedOfflineReadProgressRepository(
             deviceName = this[progressTable.deviceName],
             locator = this[progressTable.locator],
             createdDate = Instant.fromEpochSeconds(this[progressTable.createdDate]),
-            lastModifiedDate = Instant.fromEpochSeconds(this[progressTable.lastModifiedDate])
+            lastModifiedDate = Instant.fromEpochSeconds(this[progressTable.lastModifiedDate]),
+            isOnKomga = this[progressTable.isOnKomga],
         )
     }
 }

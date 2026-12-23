@@ -28,6 +28,7 @@ actual class LocalFolderAccess actual constructor() {
     actual fun copyFile(sourceKey: String, folderKey: String, name: String): String =
         error("Local libraries aren't available in the web app")
     actual fun deleteFolder(key: String) = Unit
+    actual fun realPath(key: String): String = key
     actual fun renameFolder(key: String, name: String): String =
         error("Local libraries aren't available in the web app")
     actual fun sha256(key: String): String? = null

@@ -268,10 +268,12 @@ abstract class AppModule {
 
         val androidContext = createCoilContext()
         val secrets = appRepositories.secretsRepository
-        if (secrets.getSecret(UNASKED_PASSWORDS) != null) secrets.deleteSecret(UNASKED_PASSWORDS)
+        // one that can't be deleted now is looked for again at the next start
+        if (secrets.getSecret(UNASKED_PASSWORDS) != null) runCatching { secrets.deleteSecret(UNASKED_PASSWORDS) }
         val archivePasswords = ArchivePasswords(
             read = { appRepositories.secretsRepository.getSecret(ARCHIVE_PASSWORDS) },
             write = { passwords -> appRepositories.secretsRepository.setSecret(ARCHIVE_PASSWORDS, passwords) },
+            forget = { appRepositories.secretsRepository.deleteSecret(ARCHIVE_PASSWORDS) },
         )
         val shownServer = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
         val offlineModule: OfflineDependencies? = offlineRepositories?.let {
@@ -592,9 +594,12 @@ abstract class AppModule {
                 baseUrl.first { it == url }
             },
             forgetSignIn = { url ->
-                sessions.forget(url)
                 // fork: nothing of a server signed out of is kept to open with
-                rememberedStart.forget(url)
+                try {
+                    sessions.forget(url)
+                } finally {
+                    rememberedStart.forget(url)
+                }
             },
             // the server's own pages (users, problem books...) ask it, never the device (whose lists mix every server)
             apiOfServer = { url -> others?.onlineApiOf(url, shownToo = !isOffline.value) },

@@ -15,6 +15,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.attribute.BasicFileAttributes
 
 /**
  * Picked folders are tree URIs (content://…/tree/<id>); everything inside is addressed as a document of that tree
@@ -276,12 +280,16 @@ actual class LocalFolderAccess actual constructor() {
     actual fun deleteFolder(key: String) {
         if (!isContent(key)) {
             val folder = File(key)
-            check(!folder.exists() || folder.deleteRecursively()) { "Can't delete $folder" }
+            if (folder.exists()) deleteButNotThroughLinks(folder)
             return
         }
         // the storage provider deletes a folder with everything in it
         check(DocumentsContract.deleteDocument(resolver, documentUri(Uri.parse(key)))) { "Can't delete $key" }
     }
+
+    // shared storage has no links
+    actual fun realPath(key: String): String =
+        if (isContent(key)) comparablePath(key) else canonical(File(key)) ?: comparablePath(key)
 
     actual fun fileOf(key: String): PlatformFile =
         if (isContent(key)) PlatformFile(Uri.parse(key)) else PlatformFile(File(key))
@@ -347,4 +355,32 @@ private fun sha256Of(stream: java.io.InputStream): String {
         digest.update(buffer, 0, read)
     }
     return digest.digest().joinToString("") { b -> (b.toInt() and 0xFF).toString(16).padStart(2, '0') }
+}
+
+/**
+ * fork (23 Dec): deletes [file], and a folder with everything in it, without ever going through a link: a link is
+ * taken away itself, and what it leads to stays. (Kotlin's deleteRecursively goes through it, and deleted the files
+ * there.) Throws at the first thing that can't be deleted, or that can't be told from a link.
+ */
+private fun deleteButNotThroughLinks(file: File) {
+    if (!isLink(file) && file.isDirectory) {
+        val children = file.listFiles() ?: throw IOException("Can't read $file")
+        children.forEach { deleteButNotThroughLinks(it) }
+    }
+    if (!file.delete()) throw IOException("Can't delete $file")
+}
+
+private fun isLink(file: File): Boolean {
+    val path = file.toPath()
+    val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+    if (attributes.isSymbolicLink) return true
+    // Windows has another kind of link, a junction, which Java only calls "other". So are folders that are no link
+    // (OneDrive's): a junction is the one that is really somewhere else than where it lies
+    if (!attributes.isOther) return false
+    val folder = path.toAbsolutePath().parent ?: return false
+    return try {
+        path.toRealPath() != folder.toRealPath().resolve(path.fileName)
+    } catch (_: NoSuchFileException) {
+        true // it leads nowhere
+    }
 }

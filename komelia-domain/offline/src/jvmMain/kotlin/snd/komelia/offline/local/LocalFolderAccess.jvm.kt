@@ -9,7 +9,10 @@ import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileSystemException
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.BasicFileAttributes
 
 actual class LocalFolderAccess actual constructor() {
 
@@ -110,8 +113,15 @@ actual class LocalFolderAccess actual constructor() {
 
     actual fun deleteFolder(key: String) {
         val folder = File(key)
-        check(!folder.exists() || folder.deleteRecursively()) { "Can't delete $folder" }
+        if (folder.exists()) deleteButNotThroughLinks(folder)
     }
+
+    actual fun realPath(key: String): String =
+        try {
+            File(key).toPath().toRealPath().toString()
+        } catch (_: IOException) {
+            comparablePath(key)
+        }
 
     actual fun renameFolder(key: String, name: String): String {
         val folder = File(key).absoluteFile.normalize()
@@ -133,6 +143,34 @@ actual class LocalFolderAccess actual constructor() {
         val file = File(key)
         if (!file.isFile) return null
         return file.inputStream().use { sha256Of(it) }
+    }
+}
+
+/**
+ * fork (23 Dec): deletes [file], and a folder with everything in it, without ever going through a link: a link is
+ * taken away itself, and what it leads to stays. (Kotlin's deleteRecursively goes through it, and deleted the files
+ * there.) Throws at the first thing that can't be deleted, or that can't be told from a link.
+ */
+private fun deleteButNotThroughLinks(file: File) {
+    if (!isLink(file) && file.isDirectory) {
+        val children = file.listFiles() ?: throw IOException("Can't read $file")
+        children.forEach { deleteButNotThroughLinks(it) }
+    }
+    if (!file.delete()) throw IOException("Can't delete $file")
+}
+
+private fun isLink(file: File): Boolean {
+    val path = file.toPath()
+    val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+    if (attributes.isSymbolicLink) return true
+    // Windows has another kind of link, a junction, which Java only calls "other". So are folders that are no link
+    // (OneDrive's): a junction is the one that is really somewhere else than where it lies
+    if (!attributes.isOther) return false
+    val folder = path.toAbsolutePath().parent ?: return false
+    return try {
+        path.toRealPath() != folder.toRealPath().resolve(path.fileName)
+    } catch (_: NoSuchFileException) {
+        true // it leads nowhere
     }
 }
 

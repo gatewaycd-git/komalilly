@@ -5,6 +5,37 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **A link in a kept library no longer costs the files it leads to** (`LocalFolderAccess`, `KeptLibraries.kt`; tests in
+  `LocalFolderAccessTest`, `KeptLibrariesTest`). When a removed server's kept downloads moved with the download location,
+  the old folder was deleted through any link in it, with the user's files on the other side. Now the link itself is
+  deleted, and nothing beyond it. A link leading back to a folder it is in keeps the library where it is.
+- **Mylar's `series.json` is only changed when it can be read** (`LocalSidecars.kt`, `LocalSidecarWriter.kt`; tests in
+  `LocalSidecarsTest`, `LocalSidecarWriterTest`). Editing a series replaced one that couldn't be, and what else was in
+  it was lost. It stays as it is now (the edit is in Komalilly's own file). One that starts with a byte order mark is
+  read.
+- **A repair of the app's data that stops halfway loses nothing** (`DatabaseRepair.kt`; tests in `DatabaseRepairTest`).
+  "Try again", or the next start, opened an empty app. The repaired database is now made beside the damaged one, and
+  they change places only when it is whole; stopped at that, the next start finishes it.
+- **A book marked unread on Komga while the app was closed stays unread** (`SyncReadProgressAction.kt`,
+  `BookKomgaImportAction.kt`, offline V19; test `MarkedUnreadOnKomgaTest`). The app sent back the progress it had from
+  there, an EPUB's even as read. It now keeps whether Komga has had a book's progress, and sends only what was read here
+  since.
+- **Forgotten passwords and sign-ins stay forgotten on a computer** (`AppKeyring.kt`, `LinuxSecretService.kt`,
+  `ArchivePasswords.kt`, `ServerSessions.kt`; tests in `AppKeyringTest`). When the system's password store refused to
+  delete one, it was back at the next start. Which one it is (never the password) is now noted in
+  `forgotten-passwords.json` beside the databases: it isn't used again, and is deleted when the store allows it.
+  On Linux the library locked all of the user's passwords before deleting one, so that the computer asked for their
+  password again, and deleted nothing with that question closed; the app now deletes its own entry and nothing else
+  happens. Tried on a real GNOME Keyring (`LinuxKeyringLiveTest`).
+- **A card pulled out during a scan marks no book unreadable** (`LocalLibraryScanner.kt`; tests in
+  `LocalLibraryScannerTest`). The books not read yet were, until a scan was asked for. The scan ends instead.
+- **A folder chosen while the library is being scanned stays chosen** (`LocalLibraries.kt`, `saveScan` in
+  `LocalLibraryRepository.kt`; tests in `LocalLibrariesTest`). The end of the scan put the old one back.
+- **"Choose folder" refuses the download folder** (`LibraryFolderCheck.kt`; test in `LocalLibrariesTest`), as adding a
+  library does, and names the library a folder overlaps with instead of its path.
+- **Reading progress keeps its own dates and numbers** (`ExposedOfflineReadProgressRepository.kt`; tests in
+  `MarkedUnreadOnKomgaTest`). It was saved as last changed when it was begun, and saving one account's took the other
+  accounts' numbers of read books in that series away. Both are from Komelia.
 - **Without any library the app stays open, and Home and Browse lead to setting one up** (`NoLibraries.kt`,
   `HomeScreen.kt`, `LibraryScreen.kt`, `SettingsNavigationViewModel.kt`; tests `NoLibrariesTest`, `SignOutTest`; screen
   driver tests `no-libraries`, `no-local-library`). Signing out of the last server ended on the first start's page.

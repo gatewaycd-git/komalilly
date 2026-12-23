@@ -9,6 +9,7 @@ import snd.komelia.db.migrations.OfflineMigrations
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.sql.Connection
 import java.sql.SQLException
 import java.text.SimpleDateFormat
@@ -64,22 +65,50 @@ data class RepairReport(val data: StoredData, val keptAt: File, val tables: List
 }
 
 /**
- * fork (19 Dec, integration-test review): repairs one of the app's databases. The damaged file is set aside (never
- * deleted) in the folder `damaged` beside it, with its write-ahead log; a new one is made, and every row that can still
- * be read is copied into it. Its database must not be open.
+ * fork (19 Dec, integration-test review): repairs one of the app's databases. A new one is made, and every row that can
+ * still be read is copied into it; the damaged file is set aside (never deleted) in the folder `damaged` beside it,
+ * with its write-ahead log. Its database must not be open.
+ *
+ * fork (23 Dec): the new one is made in that folder too, and changes places with the damaged one only when it is
+ * whole. A repair that stopped (a full disk, say) had set the damaged file aside already: the next start, or the next
+ * try, then found nothing in its place and made an empty one. Stopped while they change places, it is gone on with
+ * ([finishRepair]).
  *
  * Rows are read in the order SQLite keeps them; where that order meets a damaged part, reading starts again further on,
  * so that what lies after the damage is saved too. Rows whose parent was lost (a book whose series couldn't be read)
  * are left out, as the app expects every one to have it.
  */
-class DatabaseRepair(private val folder: File) {
+class DatabaseRepair internal constructor(
+    private val folder: File,
+    /** Moves a file; a test can make it fail here. */
+    private val moveFile: (File, File) -> Unit,
+) {
+    constructor(folder: File) : this(folder, ::move)
+
+    private val aside = File(folder, "damaged")
 
     fun repair(data: StoredData): RepairReport {
         val file = File(folder, data.fileName)
-        val kept = setAside(file)
-        makeNew(file, data)
-        val tables = copyRows(from = kept, to = file)
-        DamageNotes.clear(file)
+        val earlier = readyFor(file)
+        // an earlier try stopped after the damaged file was set aside: it is read from there
+        val stopped = if (file.exists()) null else earlier.firstOrNull()
+        if (stopped != null) setAside(file, keptFor(stopped))
+        val kept = stopped?.let { keptFor(it) } ?: newKeptFile(file)
+        val making = File(kept.path + MAKING)
+        val ready = File(kept.path + READY)
+        val tables = try {
+            Files.createDirectories(aside.toPath())
+            removeWithLog(making)
+            makeNew(making, data)
+            copyRows(from = if (stopped != null) kept else file, to = making)
+        } catch (e: Throwable) {
+            removeWithLog(making)
+            throw e
+        }
+        // whole from here on: until it is in its place, the next start puts it there
+        Files.move(making.toPath(), ready.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        earlier.filter { it != ready }.forEach { it.delete() }
+        changePlaces(file, ready)
         logger.warn {
             "${data.fileName} repaired; the damaged file is kept as $kept; ${tables.filter { it.saved != Saved.WHOLE }}"
         }
@@ -92,32 +121,58 @@ class DatabaseRepair(private val folder: File) {
      */
     fun notNow(data: StoredData) = DamageNotes.clear(File(folder, data.fileName))
 
-    private fun setAside(file: File): File {
-        val aside = File(folder, "damaged").apply { mkdirs() }
+    /**
+     * A repair that stopped between setting the damaged file aside and putting the new one in its place is finished.
+     * With the damaged file still there, it was used as it is since: a new one from before is out of date, and goes.
+     */
+    fun finishRepair(data: StoredData) {
+        val file = File(folder, data.fileName)
+        val ready = readyFor(file)
+        if (file.exists()) ready.forEach { it.delete() }
+        else ready.firstOrNull()?.let {
+            changePlaces(file, it)
+            logger.warn { "the repair of ${data.fileName} is finished; the damaged file is kept as ${keptFor(it)}" }
+        }
+    }
+
+    /** New databases that didn't get to their place, the latest first. */
+    private fun readyFor(file: File): List<File> = aside.listFiles().orEmpty()
+        .filter { it.name.startsWith(file.nameWithoutExtension + "-") && it.name.endsWith(READY) }
+        .sortedByDescending { it.name }
+
+    /** Where the damaged file that [ready] was made from is kept, or goes. */
+    private fun keptFor(ready: File) = File(ready.path.removeSuffix(READY))
+
+    private fun changePlaces(file: File, ready: File) {
+        setAside(file, keptFor(ready))
+        moveFile(ready, file)
+        DamageNotes.clear(file)
+    }
+
+    /** A new database that wasn't finished, with whatever SQLite had beside it. */
+    private fun removeWithLog(making: File) =
+        listOf("", "-journal", "-wal", "-shm").forEach { File(making.path + it).delete() }
+
+    private fun newKeptFile(file: File): File {
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
         var kept = File(aside, "${file.nameWithoutExtension}-$stamp.sqlite")
         var n = 1
         while (kept.exists()) kept = File(aside, "${file.nameWithoutExtension}-$stamp-${n++}.sqlite")
-        if (file.exists()) move(file, kept)
-        // the log and its index go with it, named so that SQLite pairs them again
-        for (suffix in listOf("-wal", "-shm")) {
-            val part = File(file.path + suffix)
-            if (part.exists()) move(part, File(kept.path + suffix))
-        }
         return kept
     }
 
-    private fun move(from: File, to: File) {
-        try {
-            Files.move(from.toPath(), to.toPath())
-        } catch (e: IOException) {
-            throw IOException("${from.name} couldn't be set aside as ${to.path}", e)
+    /** All of [file] goes to [kept]: its log and the log's index too, named so that SQLite pairs them again. */
+    private fun setAside(file: File, kept: File) {
+        for (suffix in listOf("", "-wal", "-shm")) {
+            val part = File(file.path + suffix)
+            if (part.exists()) moveFile(part, File(kept.path + suffix))
         }
     }
 
     private fun makeNew(file: File, data: StoredData) {
         val config = SQLiteConfig().apply {
-            setJournalMode(SQLiteConfig.JournalMode.WAL)
+            // all of it in the one file, which is moved when it's whole
+            setJournalMode(SQLiteConfig.JournalMode.DELETE)
             enforceForeignKeys(true)
         }
         val source = SQLiteDataSource(config).apply { url = "jdbc:sqlite:${file.path}" }
@@ -285,10 +340,22 @@ class DatabaseRepair(private val folder: File) {
     private fun quoted(name: String) = "\"" + name.replace("\"", "\"\"") + "\""
 
     private companion object {
+        /** Ends the name of a new database while it is made, and when it is whole but not in its place yet. */
+        const val MAKING = ".making"
+        const val READY = ".ready"
+
         /** How far past a damaged part rows are looked for. */
         const val MAX_JUMP = 1L shl 40
 
         /** Leaving a row out can leave its own children without a parent: so many rounds at most. */
         const val MAX_ORPHAN_ROUNDS = 10
+    }
+}
+
+private fun move(from: File, to: File) {
+    try {
+        Files.move(from.toPath(), to.toPath())
+    } catch (e: IOException) {
+        throw IOException("${from.name} couldn't be moved to ${to.path}", e)
     }
 }

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.tables
 
 import org.jetbrains.exposed.v1.core.Table
@@ -16,6 +17,9 @@ object OfflineReadProgressTable : Table("READ_PROGRESS") {
     val locator = json<R2Locator>("locator", JsonDbDefault).nullable()
     val createdDate = long("created_date")
     val lastModifiedDate = long("last_modified_date")
+
+    /** fork (23 Dec): see OfflineReadProgress.isOnKomga. */
+    val isOnKomga = bool("is_on_komga").default(false)
 
     override val primaryKey = PrimaryKey(bookId, userId)
 

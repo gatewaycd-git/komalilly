@@ -684,4 +684,43 @@ class LocalLibraryScannerTest {
         assertEquals("Bone", series.metadata.title)
         assertEquals(1, series.booksCount)
     }
+
+    /** The books not read yet were marked unreadable, and stayed so until a scan was asked for (23 Dec). */
+    @Test
+    fun aCardPulledOutWhileBooksAreReadMarksNoneUnreadable() {
+        for (name in listOf("Akira", "Bone", "Saga")) {
+            val file = root.resolve("$name/$name 01.cbz")
+            cbz(file, listOf("1.png"))
+            // long there: one that may still be arriving is tried again by itself
+            file.setLastModified(System.currentTimeMillis() - 40L * 24 * 3600 * 1000)
+        }
+        addLibrary()
+        val pulledOut = temp.resolve("pulled out")
+
+        val failed = runCatching {
+            runBlocking {
+                scanner.scan(library) { done, _, _ -> if (done == 1) assertTrue(root.renameTo(pulledOut)) }
+            }
+        }
+
+        assertTrue(failed.isFailure, "the scan ends")
+        assertTrue(pulledOut.renameTo(root))
+        val again = scan()
+        assertEquals(0, again.booksFailed)
+        for (name in listOf("Akira", "Bone", "Saga")) {
+            val media = runBlocking { repos.mediaRepository.find(books(name).single().id) }
+            assertEquals(KomgaMediaStatus.READY, media?.status, name)
+        }
+    }
+
+    @Test
+    fun aBrokenBookOnAFolderThatIsThereIsStillMarked() {
+        root.resolve("Bone").mkdirs()
+        root.resolve("Bone/Bone 01.cbz").writeText("not a comic")
+        cbz(root.resolve("Bone/Bone 02.cbz"), listOf("1.png"))
+        addLibrary()
+        val found = scan()
+        assertEquals(1, found.booksFailed)
+        assertEquals(1, found.booksAdded)
+    }
 }

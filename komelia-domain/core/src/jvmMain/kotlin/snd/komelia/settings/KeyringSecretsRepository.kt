@@ -55,11 +55,7 @@ class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsReposit
     }
 
     override suspend fun deleteSecret(name: String) {
-        try {
-            keyring.deletePassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name)
-        } catch (ignored: PasswordAccessException) {
-            // nothing stored
-        }
+        keyring.deletePassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name)
     }
 }
 

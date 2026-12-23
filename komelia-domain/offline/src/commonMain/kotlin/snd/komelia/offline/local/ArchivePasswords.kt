@@ -13,11 +13,12 @@ private val logger = KotlinLogging.logger { }
 /**
  * The passwords that opened a protected book (CBR, CBZ or PDF) so far, the last one first: each is tried on the next
  * such book. One that is to be remembered is kept where the sign-ins are ([read] and [write]), which can be nowhere; it
- * and the others last until the app is closed.
+ * and the others last until the app is closed. [forget] takes away what is kept.
  */
 class ArchivePasswords(
     private val read: suspend () -> String? = { null },
     private val write: suspend (String) -> Unit = {},
+    private val forget: suspend () -> Unit = {},
 ) {
     private val lock = Mutex()
     private var isLoaded = false
@@ -54,7 +55,8 @@ class ArchivePasswords(
 
     /** Throws when that can't be written down: they would be back at the next start, and whoever asked must know. */
     suspend fun forgetAll() = lock.withLock {
-        write(Json.encodeToString(emptyList<String>()))
+        // fork (23 Dec): taken away, not an empty list written: a password store that refused to write kept them
+        forget()
         known = emptyList()
         kept = emptyList()
         isLoaded = true

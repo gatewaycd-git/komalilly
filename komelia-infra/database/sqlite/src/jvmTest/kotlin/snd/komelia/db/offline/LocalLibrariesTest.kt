@@ -445,4 +445,62 @@ class LocalLibrariesTest {
         assertEquals(LocalLibraryStatus.READY, runBlocking { repos.localLibraryRepository.findGroup(id) }?.status)
         assertEquals(before, runBlocking { repos.localLibraryRepository.findAll() }.map { it.libraryId }.toSet())
     }
+
+    /** The folder chosen went back to the old one when the scan ended (23 Dec). */
+    @Test
+    fun aFolderChosenWhileTheOldOneIsScannedStays() = runBlocking<Unit> {
+        repeat(60) { cbz(comics.resolve("Series $it/Book 01.cbz")) }
+        val new = temp.resolve("New").also { cbz(it.resolve("Bone/Bone 01.cbz")) }
+        val id = assertIs<AddResult.Added>(local.add(PlatformFile(comics), "Comics")).libraryId
+        env.eventually("the scan is on its way") { local.scans.value.isNotEmpty() }
+
+        assertIs<AddResult.Added>(local.relocate(id, PlatformFile(new)))
+
+        val folder = new.absoluteFile.normalize().path
+        env.eventually("the new folder is scanned") {
+            local.scans.value.isEmpty() && repos.localLibraryRepository.find(id)?.lastScanDate != null &&
+                repos.seriesRepository.findAllByLibraryId(id).any { it.url.startsWith(folder) }
+        }
+        assertEquals(folder, repos.localLibraryRepository.find(id)?.folder)
+    }
+
+    /** What a scan says of a folder that isn't the library's any more, or of a library that is gone, isn't kept. */
+    @Test
+    fun aScanOfAnotherFolderChangesNothing() = runBlocking<Unit> {
+        cbz(comics.resolve("Bone/Bone 01.cbz"))
+        val id = assertIs<AddResult.Added>(add(comics)).libraryId
+        scannedSeries(id)
+        val before = repos.localLibraryRepository.find(id)!!
+
+        repos.localLibraryRepository.saveScan(id, "somewhere else", LocalLibraryStatus.UNREACHABLE)
+        assertEquals(before, repos.localLibraryRepository.find(id))
+        repos.localLibraryRepository.saveScan(id, before.folder, LocalLibraryStatus.UNREACHABLE)
+        assertEquals(before.copy(status = LocalLibraryStatus.UNREACHABLE), repos.localLibraryRepository.find(id))
+        repos.localLibraryRepository.saveScan(KomgaLibraryId("gone"), before.folder, LocalLibraryStatus.READY)
+        assertEquals(null, repos.localLibraryRepository.find(KomgaLibraryId("gone")))
+    }
+
+    /** "Choose folder" for a library that is there already refuses what adding one refuses (23 Dec). */
+    @Test
+    fun choosingTheDownloadFolderOrAnotherLibrarysForALibraryIsRefused() {
+        cbz(comics.resolve("Bone/Bone 01.cbz"))
+        val other = temp.resolve("Other").also { cbz(it.resolve("Saga/Saga 01.cbz")) }
+        val id = assertIs<AddResult.Added>(add(comics)).libraryId
+        assertIs<AddResult.Added>(add(other, "The other one"))
+        shelfOfLibraries()
+        val group = addShelf()
+        val inDownloads = env.downloads.resolve("server").apply { mkdirs() }
+
+        for (folder in listOf(env.downloads, inDownloads, env.downloads.parentFile)) runBlocking {
+            assertIs<AddResult.Downloads>(local.relocate(id, PlatformFile(folder)), folder.path)
+            assertIs<AddResult.Downloads>(local.relocateGroup(group, PlatformFile(folder)), folder.path)
+        }
+        runBlocking {
+            assertEquals(AddResult.Overlaps("The other one"), local.relocate(id, PlatformFile(other)))
+            assertEquals(AddResult.Overlaps("The other one"), local.relocateGroup(group, PlatformFile(other)))
+            assertEquals(AddResult.Overlaps(shelf.name), local.relocate(id, PlatformFile(shelf)))
+        }
+        val folder = runBlocking { repos.localLibraryRepository.find(id) }?.folder
+        assertEquals(comics.absoluteFile.normalize().path, folder)
+    }
 }

@@ -8,7 +8,9 @@ import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.errorKind
 import snd.komelia.offline.sync.model.OfflineLogEntry
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
+import java.nio.file.Files
 import java.sql.Connection
 import java.sql.DriverManager
 import kotlin.io.path.createTempDirectory
@@ -251,5 +253,122 @@ class DatabaseRepairTest {
     private companion object {
         const val ENTRIES = 3000
         const val PAGE = 4096
+    }
+
+    private fun cardWidth(folder: File): Int? {
+        val database = KomeliaDatabase(folder.path)
+        return try {
+            runBlocking { ExposedSettingsRepository(database.app).get()?.cardWidth }
+        } finally {
+            database.close()
+        }
+    }
+
+    /**
+     * A repair stopped at each move of a file, one after the other (the damaged file, its log and the log's index, and
+     * the new one): the next start opened an empty app, and so did "Try again" (23 Dec).
+     */
+    @Test
+    fun aRepairThatStopsPartWayLosesNothing() {
+        for (tryAgain in listOf(false, true)) for (stopAt in 1..4) {
+            val folder = folderWithData(entries = 1)
+            val file = File(folder, "komelia.sqlite")
+            File(file.path + "-wal").writeBytes(ByteArray(0))
+            File(file.path + "-shm").writeBytes(ByteArray(0))
+            var moves = 0
+            val stopping = DatabaseRepair(folder) { from, to ->
+                if (++moves == stopAt) throw IOException("the disk went away")
+                Files.move(from.toPath(), to.toPath())
+            }
+            val what = "stopped at move $stopAt, ${if (tryAgain) "tried again" else "started again"}"
+
+            assertFailsWith<IOException>(what) { stopping.repair(StoredData.APP) }
+            if (tryAgain) {
+                val report = DatabaseRepair(folder).repair(StoredData.APP)
+                assertTrue(report.keptAt.exists(), what)
+                assertEquals(Saved.WHOLE, report.groups[DataGroup.SETTINGS], what)
+            }
+
+            assertEquals(321, cardWidth(folder), what)
+            assertEquals(321, cardWidth(folder), "$what, and at the start after that")
+            val left = File(folder, "damaged").list().orEmpty().filter { it.endsWith(".ready") || ".making" in it }
+            assertEquals(emptyList(), left, what)
+        }
+    }
+
+    @Test
+    fun aRepairThatCantMakeTheNewDatabaseLeavesTheOldOneInItsPlace() {
+        val folder = folderWithData(entries = 1)
+        val inTheWay = File(folder, "damaged").apply { writeText("a file, where the folder should be") }
+
+        assertFailsWith<IOException> { DatabaseRepair(folder).repair(StoredData.APP) }
+
+        assertEquals(321, cardWidth(folder))
+        inTheWay.delete()
+        DatabaseRepair(folder).repair(StoredData.APP)
+        assertEquals(321, cardWidth(folder))
+    }
+
+    /** "Not now" after a repair that stopped: the app goes on with the old file, and the new one must not come back. */
+    @Test
+    fun aNewDatabaseFromAnEarlierTryNeverReplacesOneThatWasUsedSince() {
+        val folder = folderWithData(entries = 1)
+        val stopping = DatabaseRepair(folder) { _, _ -> throw IOException("the file is in use") }
+        assertFailsWith<IOException> { stopping.repair(StoredData.APP) }
+        val database = KomeliaDatabase(folder.path)
+        runBlocking {
+            val settings = ExposedSettingsRepository(database.app)
+            settings.save(settings.get()!!.copy(cardWidth = 400))
+        }
+        database.close()
+
+        assertEquals(400, cardWidth(folder))
+        // the app's data reset by hand: that is an empty app, not one from the earlier try
+        listOf("", "-wal", "-shm").forEach { File(folder, "komelia.sqlite$it").delete() }
+        assertEquals(null, cardWidth(folder))
+    }
+
+    /** The new one can't be put in its place at the start either: that is said, and no empty one is made. */
+    @Test
+    fun aRepairThatCantBeFinishedAtTheStartIsOfferedAgain() {
+        val folder = folderWithData(entries = 1)
+        var moves = 0
+        val stopping = DatabaseRepair(folder) { from, to ->
+            if (++moves == 2) throw IOException("the disk went away")
+            Files.move(from.toPath(), to.toPath())
+        }
+        assertFailsWith<IOException> { stopping.repair(StoredData.APP) }
+        // something of the damaged one came back, and its place in the folder of damaged files is taken
+        val kept = File(folder, "damaged").listFiles()!!.single { it.name.endsWith(".sqlite") }
+        File(folder, "komelia.sqlite-wal").writeBytes(ByteArray(0))
+        val taken = File(kept.path + "-wal").apply { mkdirs() }
+        File(taken, "x").writeText("x")
+
+        assertEquals(StoredData.APP, assertFailsWith<DamagedDatabaseException> { open(folder) }.data)
+
+        assertFalse(File(folder, "komelia.sqlite").exists())
+        taken.deleteRecursively()
+        assertEquals(321, cardWidth(folder))
+    }
+
+    /** Finished at the start, it is repaired: the note that it was damaged must not offer the repair once more. */
+    @Test
+    fun aRepairFinishedAtTheStartIsNotOfferedAgain() {
+        val folder = folderWithData()
+        val offline = File(folder, "offline.sqlite")
+        logRowPages(offline).let { scribble(offline, (it[it.size / 2] - 1L) * PAGE, PAGE) }
+        val running = open(folder)
+        assertFailsWith<Exception> {
+            runBlocking { ExposedLogJournalRepository(running.offline).findAll(limit = ENTRIES, offset = 0) }
+        }
+        running.close()
+        assertTrue(assertFailsWith<DamagedDatabaseException> { open(folder) }.noticedWhileRunning)
+        val stopping = DatabaseRepair(folder) { from, to ->
+            if (from.name.endsWith(".ready")) throw IOException("the disk went away")
+            Files.move(from.toPath(), to.toPath())
+        }
+        assertFailsWith<IOException> { stopping.repair(StoredData.OFFLINE) }
+
+        runBlocking { ExposedLogJournalRepository(open(folder).offline).findAll(limit = ENTRIES, offset = 0) }
     }
 }

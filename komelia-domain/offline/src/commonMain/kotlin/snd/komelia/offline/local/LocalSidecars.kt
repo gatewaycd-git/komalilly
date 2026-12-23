@@ -59,13 +59,9 @@ object LocalSidecars {
         explicitNulls = false
     }
 
-    fun parseBook(text: String): BookSidecar? =
-        if (hasFormat(text, BookSidecar.FORMAT)) runCatching { json.decodeFromString<BookSidecar>(text) }.getOrNull()
-        else null
+    fun parseBook(text: String): BookSidecar? = parse(text, BookSidecar.FORMAT)
 
-    fun parseSeries(text: String): SeriesSidecar? =
-        if (!hasFormat(text, SeriesSidecar.FORMAT)) null
-        else runCatching { json.decodeFromString<SeriesSidecar>(text) }.getOrNull()
+    fun parseSeries(text: String): SeriesSidecar? = parse(text, SeriesSidecar.FORMAT)
 
     fun parseDownloads(text: String): DownloadsSidecar? = parse(text, DownloadsSidecar.FORMAT)
 
@@ -76,16 +72,24 @@ object LocalSidecars {
     fun parseFolder(text: String): FolderSidecar? = parse(text, FolderSidecar.FORMAT)
 
     private inline fun <reified T> parse(text: String, format: String): T? =
-        if (!hasFormat(text, format)) null else runCatching { json.decodeFromString<T>(text) }.getOrNull()
+        if (!hasFormat(text, format)) null
+        else runCatching { json.decodeFromString<T>(text.withoutMark()) }.getOrNull()
+
+    /** fork (23 Dec): without the invisible mark some programs (Windows Notepad once) start a text file with. */
+    private fun String.withoutMark() = removePrefix("\uFEFF")
+
+    /** The JSON object [text] is; null when it isn't one, or can't be read. */
+    private fun objectOf(text: String): JsonObject? =
+        runCatching { json.parseToJsonElement(text.withoutMark()) as? JsonObject }.getOrNull()
 
     /** Our files say what they are; anything without that "format" (a Mylar series.json, say) isn't ours. */
     private fun hasFormat(text: String, format: String): Boolean = runCatching {
-        json.parseToJsonElement(text).jsonObject["format"]?.jsonPrimitive?.contentOrNull == format
+        objectOf(text)?.get("format")?.jsonPrimitive?.contentOrNull == format
     }.getOrDefault(false)
 
     /** A Mylar series.json ({"metadata": {"name", "description_text", "publisher", "status", ...}}). */
     fun parseMylar(text: String): SeriesSidecarMetadata? = runCatching {
-        val metadata = json.parseToJsonElement(text).jsonObject["metadata"]?.jsonObject ?: return null
+        val metadata = objectOf(text)?.get("metadata")?.jsonObject ?: return null
         fun field(name: String) = metadata[name]?.jsonPrimitive?.contentOrNull?.trim()?.ifBlank { null }
         SeriesSidecarMetadata(
             title = field("name"),
@@ -105,6 +109,9 @@ object LocalSidecars {
     /**
      * The series' edits that Mylar's format can hold, merged into an existing Mylar series.json (its other fields
      * kept), so Komga sees them too. Null when no such field was edited: then the file isn't touched.
+     *
+     * fork (23 Dec): null too when the existing file can't be read as Mylar's (a comma too many, say): it was replaced
+     * by a new one, and everything else in it was lost. The edits are in Komalilly's own file all the same.
      */
     fun mergeMylar(existing: String?, series: SeriesSidecarMetadata): String? {
         val edits = buildMap {
@@ -117,10 +124,12 @@ object LocalSidecars {
             series.totalBookCount?.let { put("total_issues", JsonPrimitive(it)) }
         }
         if (edits.isEmpty()) return null
-        val root = existing?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
-            ?: JsonObject(emptyMap())
-        val metadata = root["metadata"]?.let { runCatching { it.jsonObject }.getOrNull() }
-            ?: JsonObject(mapOf("type" to JsonPrimitive("comicSeries")))
+        val root = if (existing.isNullOrBlank()) JsonObject(emptyMap()) else objectOf(existing) ?: return null
+        val metadata = when (val present = root["metadata"]) {
+            null -> JsonObject(mapOf("type" to JsonPrimitive("comicSeries")))
+            is JsonObject -> present
+            else -> return null
+        }
         val merged = JsonObject(root + ("metadata" to JsonObject(metadata + edits)))
         return json.encodeToString(JsonObject.serializer(), merged)
     }

@@ -57,7 +57,9 @@ class SyncReadProgressAction(
                 ?.takeIf { it <= newSyncDate }
                 ?.let { readProgressRepository.findAllModifiedAfter(it, offlineUser.id, server.id) }
                 ?: readProgressRepository.findAllByServer(offlineUser.id, server.id)
-            server to changed
+            // fork (23 Dec): not what came from Komga, or was sent: when Komga has none any more, the book was marked
+            // unread there, and sending it again made it read again. (The daily check takes it out here.)
+            server to changed.filterNot { it.isOnKomga }
         } ?: return true
 
         // fork (19 Dec): the device's times as the server's clock has them, to compare with Komga's own
@@ -82,16 +84,20 @@ class SyncReadProgressAction(
             val modified = localProgress.lastModifiedDate + offset
             if (remoteProgress == null || modified > remoteProgress.lastModified) {
                 val mediaProfile = remoteBook.media.mediaProfile
-                when {
+                val isSent = when {
                     mediaProfile == DIVINA || mediaProfile == PDF || remoteBook.media.epubDivinaCompatible ->
                         updateDivinaProgress(remoteBook.id, localProgress, remoteBook.media.pagesCount)
 
                     mediaProfile == EPUB -> updateEpubProgress(remoteBook.id, localProgress, modified)
+                    else -> false
                 }
 
-                logJournalRepository.save(
-                    infoLogEntry { "Read progress sync ${remoteBook.metadata.title}" }
-                )
+                if (isSent) {
+                    noteSent(localProgress)
+                    logJournalRepository.save(
+                        infoLogEntry { "Read progress sync ${remoteBook.metadata.title}" }
+                    )
+                }
             }
             return true
 
@@ -106,16 +112,35 @@ class SyncReadProgressAction(
         }
     }
 
-    private suspend fun updateDivinaProgress(bookId: KomgaBookId, progress: OfflineReadProgress, serverPages: Int) {
-        // fork: the copy read here can be an older, longer file; Komga refused its page, and the sync never got done
-        val request = placeForServer(progress.page, progress.completed, serverPages) ?: return
-        bookClient.markReadProgress(bookId, request)
+    /** fork (23 Dec): Komga has [progress] now, unless the book was read on here meanwhile. */
+    private suspend fun noteSent(progress: OfflineReadProgress) = transactionTemplate.execute {
+        val now = readProgressRepository.find(progress.bookId, progress.userId)
+        if (now == progress) readProgressRepository.save(progress.copy(isOnKomga = true))
     }
 
-    private suspend fun updateEpubProgress(bookId: KomgaBookId, progress: OfflineReadProgress, modified: Instant) {
-        if (progress.completed || progress.locator == null) {
+    /** Whether there was anything to send. */
+    private suspend fun updateDivinaProgress(
+        bookId: KomgaBookId,
+        progress: OfflineReadProgress,
+        serverPages: Int,
+    ): Boolean {
+        // fork: the copy read here can be an older, longer file; Komga refused its page, and the sync never got done
+        val request = placeForServer(progress.page, progress.completed, serverPages) ?: return false
+        bookClient.markReadProgress(bookId, request)
+        return true
+    }
+
+    /** Whether there was anything to send. */
+    private suspend fun updateEpubProgress(
+        bookId: KomgaBookId,
+        progress: OfflineReadProgress,
+        modified: Instant,
+    ): Boolean {
+        if (progress.completed) {
             bookClient.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(completed = true))
         } else {
+            // fork (23 Dec): begun, but where isn't known: nothing Komga could be told (it was told the book was read)
+            if (progress.locator == null) return false
             bookClient.updateReadiumProgression(
                 bookId,
                 R2Progression(
@@ -125,5 +150,6 @@ class SyncReadProgressAction(
                 )
             )
         }
+        return true
     }
 }

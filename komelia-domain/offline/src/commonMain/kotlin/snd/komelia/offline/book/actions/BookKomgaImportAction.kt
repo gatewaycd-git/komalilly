@@ -167,6 +167,7 @@ class BookKomgaImportAction(
             for (book in books) {
                 if (bookRepository.find(book.id)?.fileDownloaded == true) {
                     if (updateDownloadedProgress) copyDownloadedProgress(book, userId, epubPositions[book.id])
+                    if (clearMissingProgress) clearProgressGoneFromKomga(book, userId)
                     continue
                 }
                 val copied = book.toOfflineBook(OfflineBook.metadataOnlyPath(), book.fileLastModified)
@@ -185,7 +186,18 @@ class BookKomgaImportAction(
         val remote = book.readProgress ?: return false
         if (bookRepository.find(book.id)?.fileDownloaded != true) return false
         val local = readProgressRepository.find(book.id, userId)
-        return local == null || local.lastModifiedDate < remote.lastModified
+        // the database keeps times to the second
+        return local == null || local.lastModifiedDate.epochSeconds < remote.lastModified.epochSeconds
+    }
+
+    /**
+     * fork (23 Dec): a downloaded book marked unread on Komga while the app was closed is unread here too. Progress
+     * made here and not sent yet stays.
+     */
+    private suspend fun clearProgressGoneFromKomga(book: KomgaBook, userId: KomgaUserId) {
+        if (book.readProgress != null) return
+        if (readProgressRepository.find(book.id, userId)?.isOnKomga == true)
+            readProgressRepository.delete(book.id, userId)
     }
 
     /** [epubPosition]: an EPUB's progress with its position in the text, fetched beforehand. */
@@ -196,7 +208,7 @@ class BookKomgaImportAction(
     ) {
         val remote = book.readProgress ?: return
         val local = readProgressRepository.find(book.id, userId)
-        if (local != null && local.lastModifiedDate >= remote.lastModified) return
+        if (local != null && local.lastModifiedDate.epochSeconds >= remote.lastModified.epochSeconds) return
         val progress = when (book.media.mediaProfile) {
             MediaProfile.EPUB -> epubPosition
             else -> getReadProgress(book, userId)
@@ -316,7 +328,8 @@ class BookKomgaImportAction(
             deviceName = readProgress.deviceName,
             locator = locator,
             createdDate = readProgress.created,
-            lastModifiedDate = readProgress.lastModified
+            lastModifiedDate = readProgress.lastModified,
+            isOnKomga = true,
         )
     }
 
@@ -339,7 +352,8 @@ class BookKomgaImportAction(
             deviceName = this.deviceName,
             locator = null,
             createdDate = this.created,
-            lastModifiedDate = this.lastModified
+            lastModifiedDate = this.lastModified,
+            isOnKomga = true,
         )
 
     private fun KomgaBookPage.toOfflineBookPage(id: KomgaBookId): OfflineBookPage {

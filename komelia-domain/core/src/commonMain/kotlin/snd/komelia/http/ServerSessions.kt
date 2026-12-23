@@ -38,16 +38,20 @@ class ServerSessions(private val secrets: SecretsRepository) {
     /**
      * Logged out of [url]: its cookies and API key are dropped, here and where they're kept. Anything the server still
      * answers to a request already on its way is ignored, so it can't bring the sign-in back.
+     *
+     * fork (23 Dec): throws, after all of it was tried, when what is kept couldn't be dropped.
      */
     suspend fun forget(url: String) {
         val session = session(url)
         sessions.update { it - url }
         session.end()
-        // nothing kept under one of these is no error (the desktop keyring throws then)
-        runCatching { secrets.deleteCookie(url) }
-        runCatching { secrets.deleteApiKey(url) }
         val written = Url(url).toString()
-        if (written != url) runCatching { secrets.deleteCookie(written) }
+        val tried = listOf(
+            runCatching { secrets.deleteCookie(url) },
+            runCatching { secrets.deleteApiKey(url) },
+            runCatching { if (written != url) secrets.deleteCookie(written) },
+        )
+        tried.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
     }
 
     /** Cookies for a client that only talks to [url]. */
@@ -123,7 +127,8 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
 
     suspend fun setApiKey(key: String) {
         apiKey = key
-        if (isKept) secrets.setApiKey(url, key) else secrets.deleteApiKey(url)
+        // one kept before that can't be dropped is no reason not to sign in
+        if (isKept) secrets.setApiKey(url, key) else runCatching { secrets.deleteApiKey(url) }
     }
 
     /**

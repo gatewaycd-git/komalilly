@@ -120,12 +120,28 @@ class LocalSidecarWriter(
             val text = LocalSidecars.toJson(SeriesSidecar(metadata = edits))
             writeIfDifferent(folder, LocalSidecars.SERIES_FILE, text.encodeToByteArray())
 
-            val mylar = access.list(found.url).firstOrNull { !it.isDirectory && it.name == LocalSidecars.MYLAR_FILE }
-            val existing = mylar?.let { runCatching { access.readBytes(it.key).decodeToString() }.getOrNull() }
-            LocalSidecars.mergeMylar(existing, edits)?.let { merged ->
-                writeIfDifferent(found.url, LocalSidecars.MYLAR_FILE, merged.encodeToByteArray())
+            writeMylar(found.url, edits)
+        }
+    }
+
+    /**
+     * fork (23 Dec): the edits into Mylar's file. One that is there but can't be read whole (not now, or not as the
+     * text it should be) is left as it is: writing it anew would lose what else is in it.
+     */
+    private suspend fun writeMylar(seriesFolder: String, edits: SeriesSidecarMetadata) {
+        val file = access.list(seriesFolder).firstOrNull { !it.isDirectory && it.name == LocalSidecars.MYLAR_FILE }
+        val existing = file?.let {
+            try {
+                access.readBytes(it.key).decodeToString(throwOnInvalidSequence = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.warn(e) { "Can't read ${it.key}: it stays as it is" }
+                return
             }
         }
+        val merged = LocalSidecars.mergeMylar(existing, edits) ?: return
+        writeIfDifferent(seriesFolder, LocalSidecars.MYLAR_FILE, merged.encodeToByteArray())
     }
 }
 

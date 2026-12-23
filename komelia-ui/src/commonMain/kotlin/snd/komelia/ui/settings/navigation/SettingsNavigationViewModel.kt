@@ -180,7 +180,8 @@ class SettingsNavigationViewModel(
             // marked signed out first: that ends the background work with its sign-in, then the sign-in goes
             val url = currentServerUrl.first()
             runCatching { savedServers?.signedOut(url) }
-            forgetSignIn(url)
+            // fork (23 Dec): a sign-in that couldn't be deleted is said; the signing out goes on all the same
+            appNotifications.runCatchingToNotifications { forgetSignIn(url) }
             komgaSharedState.reset()
             // fork (several servers, step 6): the app goes on with another server signed in to
             val next = savedServers?.all?.value?.firstOrNull { it.signedIn }

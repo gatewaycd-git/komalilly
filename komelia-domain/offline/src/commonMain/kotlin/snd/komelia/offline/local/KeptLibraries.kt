@@ -158,7 +158,7 @@ class KeptLibraries(
                 // anything in it already isn't ours, and is left alone
                 check(access.list(target).isEmpty()) { "$name is already there with files in it" }
                 copied[access.comparablePath(kept.folder.key)] = LocalEntry(target, name, true, 0, 0)
-                copyTree(kept.folder.key, target, copied)
+                copyTree(kept.folder.key, target, copied, listOf(access.realPath(target)))
                 target
             }
         } catch (e: CancellationException) {
@@ -222,14 +222,27 @@ class KeptLibraries(
         return true
     }
 
-    /** Copies everything in [fromKey] into [toKey], checking each file's size; [copied]: old path -> new entry. */
-    private suspend fun copyTree(fromKey: String, toKey: String, copied: MutableMap<String, LocalEntry>) {
+    /**
+     * Copies everything in [fromKey] into [toKey], checking each file's size; [copied]: old path -> new entry.
+     *
+     * fork (23 Dec): what a link in it leads to is copied like the rest (the library lists the books there), but not
+     * a link leading back to a folder it is in, or to one that holds the copy: that would go on until the storage is
+     * full. [openFolders]: where the copy and the folders being copied really are.
+     */
+    private suspend fun copyTree(
+        fromKey: String,
+        toKey: String,
+        copied: MutableMap<String, LocalEntry>,
+        openFolders: List<String>,
+    ) {
+        val place = access.realPath(fromKey)
+        check(openFolders.none { LocalFolderGuard.isInside(it, place) }) { "A link in $fromKey leads back to itself" }
         val children = access.list(fromKey)
         for (child in children.filter { !it.isDirectory }) access.copyFile(child.key, toKey, child.name)
         for (child in children.filter { it.isDirectory }) {
             val folder = access.childFolder(toKey, child.name, create = true)
             checkNotNull(folder) { "Can't make ${child.name}" }
-            copyTree(child.key, folder, copied)
+            copyTree(child.key, folder, copied, openFolders + place)
         }
         // the copies as the storage lists them: their keys and times are what the rows get
         val made = access.list(toKey).associateBy { it.name }

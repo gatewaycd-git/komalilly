@@ -80,4 +80,47 @@ class LocalFolderAccessTest {
         library.deleteRecursively()
         assertFalse(access.isReachable(k))
     }
+
+    /** What a link in a deleted folder led to was deleted with it (23 Dec): the user's own files, elsewhere. */
+    @Test
+    fun deletingAFolderNeverGoesThroughALink() {
+        val mine = temp.resolve("Mine").apply { resolve("Deep").mkdirs() }
+        mine.resolve("My only copy.cbz").writeText("precious")
+        mine.resolve("Deep/Another.cbz").writeText("precious too")
+        val old = library.resolve("Bone").apply { mkdirs() }
+        old.resolve("Bone 01.cbz").writeText("x")
+        linkFolder(old.resolve("My comics"), mine)
+        linkFolder(old.resolve("Nowhere"), temp.resolve("Gone").apply { mkdirs() })
+        temp.resolve("Gone").delete()
+
+        access.deleteFolder(old.path)
+
+        assertFalse(old.exists())
+        assertEquals("precious", mine.resolve("My only copy.cbz").readText())
+        assertEquals("precious too", mine.resolve("Deep/Another.cbz").readText())
+    }
+
+    @Test
+    fun aLinkGivenToDeleteGoesItself() {
+        val mine = temp.resolve("Mine").apply { mkdirs() }
+        mine.resolve("My only copy.cbz").writeText("precious")
+        val link = library.resolve("My comics")
+        linkFolder(link, mine)
+        assertEquals(access.realPath(mine.path), access.realPath(link.path))
+
+        access.deleteFolder(link.path)
+
+        assertFalse(link.exists())
+        assertTrue(mine.resolve("My only copy.cbz").exists())
+    }
+
+    @Test
+    fun deletingAFolderTakesEverythingInItAlsoWhatIsReadOnly() {
+        library.resolve("A/B/C").mkdirs()
+        library.resolve("A/B/x.cbz").writeText("x")
+        library.resolve("A/read only.cbz").apply { writeText("x") }.setReadOnly()
+        access.deleteFolder(library.path)
+        assertFalse(library.exists())
+        access.deleteFolder(library.path) // not there: nothing to do
+    }
 }

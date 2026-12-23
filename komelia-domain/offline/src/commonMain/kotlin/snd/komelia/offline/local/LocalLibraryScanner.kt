@@ -128,7 +128,7 @@ class LocalLibraryScanner(
             seriesFolders.map { listSeries(it, isRoot = false) }
         val gone = goneSeries(library, knownSeries, listed)
         // a card pulled out while it was being listed looks like one with fewer files on it
-        check(access.isReachable(library.folder)) { "The folder went away during the scan: ${library.folder}" }
+        checkStillThere(library.folder)
         val plan = planMoves(knownSeries, listed, gone)
 
         var result = Result(series = total)
@@ -149,6 +149,9 @@ class LocalLibraryScanner(
         }
         return result
     }
+
+    private suspend fun checkStillThere(folder: String) =
+        check(access.isReachable(folder)) { "The folder went away during the scan: $folder" }
 
     /** Whether [password] opens this protected book. Throws when its file can't be read at all. */
     fun opensWith(book: OfflineBook, password: String): Boolean =
@@ -192,7 +195,8 @@ class LocalLibraryScanner(
         )
         saveSeries(series, before, isRoot = false)
         val readAgain = if (again) ReadAgain.EVERYTHING else ReadAgain.FAILED
-        scanBook(library, series, Candidate(dated, kind, idWhenNew = id), number = 1, known, now, readAgain)
+        val candidate = Candidate(dated, kind, idWhenNew = id)
+        scanBook(library, series, candidate, number = 1, known, now, readAgain, isOnItsOwn = true)
         aggregateSeries(seriesId)
     }
 
@@ -426,6 +430,8 @@ class LocalLibraryScanner(
         existing: OfflineBook?,
         now: Instant,
         readAgain: ReadAgain,
+        /** It is in no library's folder ([readSingle]). */
+        isOnItsOwn: Boolean = false,
     ): Result {
         val file = candidate.entry
         val modified = file.lastModified.toInstantOr(now)
@@ -439,16 +445,7 @@ class LocalLibraryScanner(
         }
 
         val bookId = existing?.id ?: candidate.idWhenNew
-        val analysis = runCatching { noteOpenForNow(analyze(bookId, candidate), candidate) }.getOrElse { e ->
-            if (e is CancellationException) throw e
-            logger.warn(e) { "Can't read local book ${file.name}" }
-            val reason = when {
-                e is UnreadableArchiveException -> e.trouble
-                isRefused(e) -> LocalBookTrouble.NO_LEAVE
-                else -> "${e::class.simpleName}: ${e.message}"
-            }
-            Analysis(failedMedia(bookId, candidate.kind, reason), null, null)
-        }
+        val analysis = analyzeOrSayWhy(bookId, candidate, storage = library.folder.takeUnless { isOnItsOwn })
 
         val book = OfflineBook(
             id = bookId,
@@ -482,6 +479,24 @@ class LocalLibraryScanner(
         return resultOf(analysis.media, isNew = existing == null)
             // a new book is told of with its series
             .copy(changedBooks = setOfNotNull(existing?.id))
+    }
+
+    /** What is in the book, or why it can't be read. [storage]: the library's folder, which can go away meanwhile. */
+    private suspend fun analyzeOrSayWhy(bookId: KomgaBookId, candidate: Candidate, storage: String?): Analysis = try {
+        noteOpenForNow(analyze(bookId, candidate), candidate)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        logger.warn(e) { "Can't read local book ${candidate.entry.name}" }
+        // fork (23 Dec): a card pulled out, or a network drive lost, says nothing about the book: the scan ends, and
+        // the next one reads it. It was marked unreadable, and stayed so until a scan was asked for
+        if (storage != null) checkStillThere(storage)
+        val reason = when {
+            e is UnreadableArchiveException -> e.trouble
+            isRefused(e) -> LocalBookTrouble.NO_LEAVE
+            else -> "${e::class.simpleName}: ${e.message}"
+        }
+        Analysis(failedMedia(bookId, candidate.kind, reason), null, null)
     }
 
     /** A book that only opens with a password that isn't kept is noted, so that the next start can lock it again. */
