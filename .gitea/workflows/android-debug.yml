@@ -163,6 +163,11 @@ jobs:
       - name: Find details is not in the F-Droid build
         run: bash .gitea/ci/check-builds.sh build/apks/komalilly-debug.apk build/apks/komalilly-fdroid-debug.apk
 
+      # The version people get is shrunk and obfuscated (R8), which can fail where the debug build doesn't. Google Play's,
+      # as it has the most taken out and renamed. Not signed: the key never comes here. Built only, nothing is kept.
+      - name: The release version builds
+        run: ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleRelease -Psnd.android.variant=play
+
       - uses: actions/upload-artifact@v4
         with:
           name: komalilly-debug-apk

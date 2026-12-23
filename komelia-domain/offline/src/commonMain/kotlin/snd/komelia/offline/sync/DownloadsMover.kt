@@ -50,8 +50,13 @@ class DownloadsMover(
     /** fork (11 Dec): where a key really is (on Android one folder can have two keys) */
     private val placeOf: (String) -> String = LocalFolderAccess()::comparablePath,
 ) {
-    /** [keptMoved]/[keptFailed]: kept libraries' folders moved, or left in the old location. */
-    data class Result(val moved: Int, val failed: Int, val keptMoved: Int = 0, val keptFailed: Int = 0)
+    /**
+     * [keptMoved]/[keptFailed]: kept libraries' folders moved, or left in the old location. [oldLeft]: books that were
+     * moved, but whose old copy couldn't be deleted (fork, 23 Dec: only the log said so).
+     */
+    data class Result(
+        val moved: Int, val failed: Int, val keptMoved: Int = 0, val keptFailed: Int = 0, val oldLeft: Int = 0,
+    )
 
     /** How far a move has got: [done] of [total]; [failed] books stayed in the old location. Null before any move. */
     data class Progress(
@@ -61,6 +66,7 @@ class DownloadsMover(
         val failed: Int = 0,
         val keptMoved: Int = 0,
         val keptFailed: Int = 0,
+        val oldLeft: Int = 0,
     )
 
     private val mutableProgress = MutableStateFlow<Progress?>(null)
@@ -85,6 +91,7 @@ class DownloadsMover(
             }
             mutableProgress.value = Progress(
                 result.moved, result.moved + result.failed, true, result.failed, result.keptMoved, result.keptFailed,
+                result.oldLeft,
             )
         }
     }
@@ -100,9 +107,14 @@ class DownloadsMover(
 
         var moved = 0
         var failed = 0
+        var oldLeft = 0
         onProgress(0, work.size)
         for (item in work) {
-            if (moveOne(item, to, oldFiles)) moved++ else failed++
+            when (moveOne(item, to, oldFiles)) {
+                Moved.YES -> moved++
+                Moved.OLD_COPY_LEFT -> { moved++; oldLeft++ }
+                Moved.NO -> failed++
+            }
             onProgress(moved + failed, work.size)
         }
         val kept = keptLibraries?.let { kept ->
@@ -112,8 +124,10 @@ class DownloadsMover(
                 KeptLibraries.Result(0, 1)
             }
         }
-        return Result(moved, failed, kept?.moved ?: 0, kept?.failed ?: 0)
+        return Result(moved, failed, kept?.moved ?: 0, kept?.failed ?: 0, oldLeft)
     }
+
+    private enum class Moved { YES, OLD_COPY_LEFT, NO }
 
     /** A downloaded book to move, and the folders it goes into in the new place. */
     private class MoveItem(
@@ -152,8 +166,8 @@ class DownloadsMover(
     private fun isSamePlace(old: PlatformFile, new: PlatformFile): Boolean =
         runCatching { placeOf(old.locationKey()) == placeOf(new.locationKey()) }.getOrDefault(true)
 
-    /** Copies one book into [to], points the book at the copy and removes the old file; false when it failed. */
-    private suspend fun moveOne(item: MoveItem, to: PlatformFile, oldFiles: BookDeleteFilesAction): Boolean {
+    /** Copies one book into [to], points the book at the copy and removes the old file. */
+    private suspend fun moveOne(item: MoveItem, to: PlatformFile, oldFiles: BookDeleteFilesAction): Moved {
         val book = item.book
         val target = runCatching {
             // the same safe name a download gets (upstream #113)
@@ -161,7 +175,7 @@ class DownloadsMover(
             prepareOutput(to, item.serverFolder, item.libraryFolder, item.seriesFolder, fileName)
         }.getOrElse {
             logger.warn(it) { "Can't prepare ${book.url} in the new location" }
-            return false
+            return Moved.NO
         }
         val newFile: PlatformFile
         try {
@@ -175,16 +189,20 @@ class DownloadsMover(
             logger.warn(e) { "Can't move ${book.url}" }
             runCatching { target.sink.close() }
             runCatching { target.discard() }
-            return false
+            return Moved.NO
         }
         // the "new" place is the old one under its other address: the book was written over itself, and removing the
         // old copy would remove the only one
+        var isOldLeft = false
         if (isSamePlace(book.fileDownloadPath, newFile)) logger.info { "${book.url} was already in the new location" }
-        else runCatching { oldFiles.execute(book.fileDownloadPath) }
-            .onFailure { logger.warn(it) { "Moved ${book.url}, but the old copy couldn't be removed" } }
+        else runCatching { oldFiles.execute(book.fileDownloadPath) }.onFailure {
+            currentCoroutineContext().ensureActive()
+            logger.warn(it) { "Moved ${book.url}, but the old copy couldn't be removed" }
+            isOldLeft = true
+        }
         runCatching { onMoved(book.id) }
             .onFailure { logger.warn(it) { "Moved ${book.url}, but its metadata file couldn't be written" } }
-        return true
+        return if (isOldLeft) Moved.OLD_COPY_LEFT else Moved.YES
     }
 }
 

@@ -88,6 +88,12 @@ expect class LocalFolderAccess() {
     fun renameFolder(key: String, name: String): String
 
     /**
+     * fork (23 Dec): the downloaded book [key] isn't there: when the app was ended while a new copy took its place, the
+     * old one is still beside it under another name, and gets its own back. Whether it did.
+     */
+    suspend fun putBackDownload(key: String): Boolean
+
+    /**
      * fork (6 Dec): whether [key] is in the app's own storage, which the system deletes with the app (uninstalled, or
      * its storage cleared) and other apps can't reach: on Android, the app's data and its Android/data folder. The
      * default download folder is there; so are a removed server's downloads kept as local libraries.

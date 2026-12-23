@@ -477,6 +477,9 @@ class PagedReaderState(
                 .values.forEach { drawAhead(it) }
         }
 
+        // fork (23 Dec): once the page is shown as loading, a turn leads on to the card after it ("Next up"), which
+        // went away again when the page was there
+        var isShownLoading = false
         if (currentSpreadJob.isActive) {
             delay(10)
             if (currentSpreadJob.isActive) {
@@ -487,13 +490,14 @@ class PagedReaderState(
                 currentSpread.value = PageSpread(pagesSoFar)
                 currentSpreadIndex.value = loadSpreadIndex
                 transitionPage.value = null
+                isShownLoading = true
             }
         }
 
         val completedPagesJob = currentSpreadJob.await()
         currentSpread.value = completedPagesJob.spread
         currentSpreadIndex.value = loadSpreadIndex
-        transitionPage.value = null
+        if (!isShownLoading) transitionPage.value = null
 
         val newScale = completedPagesJob.scale
         screenScaleState.apply(newScale)

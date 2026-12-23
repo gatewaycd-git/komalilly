@@ -45,6 +45,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `moved-downloads` | the download location changes: the books arrive there unchanged, and other files in both folders stay |
 | `removed-downloads` | downloaded books are removed from the device, and only they; they still open from the server |
 | `updated-download` | a downloaded book gets a newer file on the server: it says so, reads on in the old copy without confusing the server, then updates |
+| `replaced-in-folder` | the same in a folder picked in Android: the new copy takes the old one's place there with nothing left beside it, and a copy left aside by an app that was ended gets its name back |
 | `older-copy` | the question on opening such a book, and both its answers |
 | `cancelled-download` | a download is cancelled while it comes, and started again |
 | `broken-download` | the connection breaks during a download, and comes back |

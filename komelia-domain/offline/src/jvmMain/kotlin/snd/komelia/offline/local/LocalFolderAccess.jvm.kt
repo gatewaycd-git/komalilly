@@ -3,7 +3,11 @@ package snd.komelia.offline.local
 
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import snd.komelia.offline.sync.DownloadFilesIn
+import snd.komelia.offline.sync.downloadPlacingMutex
+import snd.komelia.offline.sync.putBackLeftAside
 import java.io.File
 import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
@@ -130,6 +134,13 @@ actual class LocalFolderAccess actual constructor() {
         check(!target.exists()) { "Already there: $target" }
         check(folder.renameTo(target)) { "Can't rename $folder to $name" }
         return target.path
+    }
+
+    actual suspend fun putBackDownload(key: String): Boolean = downloadPlacingMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val file = File(key).absoluteFile.normalize()
+            DownloadFilesIn(file.parentFile).putBackLeftAside(file.name)
+        }
     }
 
     actual fun readBytes(key: String): ByteArray = File(key).readBytes()

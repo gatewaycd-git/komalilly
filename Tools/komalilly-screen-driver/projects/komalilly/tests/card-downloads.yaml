@@ -37,5 +37,16 @@ steps:
   - open series: ${KOMGA_SERIES}
   - see: Downloaded
     check: and the books are still downloaded
+  - memory card: out
+  - bud says: ~Can't find the download folder
+    within: 110
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${KOMGA_SERIES}
+  - remove downloads
+  - notice: ~the download folder can't be reached
+    within: 30
+    check: with the card out, says that the files couldn't be deleted
+  - picture: not-deleted
+  - memory card: in
 afterwards:
   - downloads folder: app storage

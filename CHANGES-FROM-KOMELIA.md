@@ -5,6 +5,28 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Replacing a downloaded book on Android never leaves the device without one** (new `DownloadPlacing.kt`;
+  `BookDownloadService`, `LocalFolderAccess`, `MissingDownloads.kt`; tests `DownloadPlacingTest`, `MissingDownloadsTest`,
+  on devices `replaced-in-folder.yaml`). In a folder picked with Android's folder picker the old copy was deleted before
+  the new one got its name, and when that failed the new one was deleted as well. Now the old copy is only moved aside
+  ("Book.cbz.komalilly-old") and deleted once the new one is in its place; when that fails it gets its name back, also
+  at the next look when the app was ended in between. The same where a folder can't replace a file in one step, and a
+  download that is in its place is no longer deleted by a fault after that.
+- **A downloaded book's file that can't be deleted is told of** (`BookDeleteFilesAction`, `TaskFailure.kt`,
+  `DownloadsMover.kt`; tests `BookDeleteFilesActionTest`, `TaskFailureTest`). It stayed in the download folder and
+  nothing said so. Now a notice names it, one for all the files deleted together, also when the folder can't be reached
+  (the card is out); on a computer a file in use is tried again a few times first. After moving the downloads, Settings
+  says how many old copies are still in the old location. A finished download that can't be saved has its own words too:
+  it said that the server couldn't be reached (test `DownloadErrorsTest`).
+- **The card after a book's last page stays when the page has loaded** (`PagedReaderState.kt`, `PanelsReaderState.kt`;
+  test in `PageTurnLoadTest`). Turned to while the last page was still loading, "Next up" went away again.
+- **One name for the plain http switch**: "Allow insecure connections", in Settings > Accounts & libraries as on the
+  sign-in form (it said "Allow plain http for this server" there).
+- **The privacy policy says more** (`PRIVACY_POLICY.MD`): a Komga API key and when it is kept, and the files written next
+  to books (`.komalilly`, and `series.json` as Mylar writes it).
+- **74 texts nothing uses any more are gone** (`strings.xml`), 37 of them from Komelia, also in Chinese.
+- **The build server builds the release version too** (`.gitea/workflows/android-debug.yml`): shrunk and obfuscated as
+  Google Play's is, which can fail where the debug build doesn't.
 - **A link in a kept library no longer costs the files it leads to** (`LocalFolderAccess`, `KeptLibraries.kt`; tests in
   `LocalFolderAccessTest`, `KeptLibrariesTest`). When a removed server's kept downloads moved with the download location,
   the old folder was deleted through any link in it, with the user's files on the other side. Now the link itself is

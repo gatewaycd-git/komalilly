@@ -39,6 +39,9 @@ class MissingDownloads(
         /** The files directly in [folder]; fails when it can't be read. */
         suspend fun filesIn(folder: String): Set<String>
         suspend fun isFile(key: String): Boolean
+
+        /** fork (23 Dec): gives the copy an ended app left aside its name back (see [putInPlace]); whether it did. */
+        suspend fun putBack(key: String): Boolean
     }
 
     private val mutex = Mutex()
@@ -71,7 +74,7 @@ class MissingDownloads(
             inIt.filter { book ->
                 val key = files.keyOf(book)
                 // not listed: asked for by itself too, in case the folder couldn't be read or names it another way
-                key !in there && !files.isFile(key)
+                key !in there && !files.isFile(key) && !files.putBack(key)
             }
         }
     }
@@ -97,4 +100,5 @@ class DownloadFiles(private val access: LocalFolderAccess) : MissingDownloads.Fi
         access.list(folder).filterNot { it.isDirectory }.map { it.key }.toSet()
 
     override suspend fun isFile(key: String) = access.isFile(key)
+    override suspend fun putBack(key: String) = access.putBackDownload(key)
 }

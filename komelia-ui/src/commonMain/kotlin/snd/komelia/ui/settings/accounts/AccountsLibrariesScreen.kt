@@ -127,8 +127,8 @@ import snd.komelia.offline.server.ServerConnection.Trouble
 import snd.komelia.ui.settings.hub.OtherAccountScreen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_connected
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_try_again
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_plain_http
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_plain_http_off_body
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http_off_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_not_answering
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sign_in_ran_out
@@ -612,7 +612,7 @@ private fun KomgaCardLibraries(vm: AccountsLibrariesViewModel, state: KomgaCardS
 private fun PlainHttpRow(onOff: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            stringResource(Res.string.accounts_plain_http),
+            stringResource(Res.string.settings_allow_plain_http),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

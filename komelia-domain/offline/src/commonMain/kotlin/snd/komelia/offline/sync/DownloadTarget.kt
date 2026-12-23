@@ -21,7 +21,7 @@ internal interface DownloadTarget {
     /** Replaces the final file with the finished temporary file and returns the final file. */
     suspend fun commit(): PlatformFile
 
-    /** Deletes the temporary file. An existing downloaded copy is left untouched. */
+    /** Deletes the temporary file. An existing downloaded copy is left untouched, and so is a committed file. */
     suspend fun discard()
 }
 

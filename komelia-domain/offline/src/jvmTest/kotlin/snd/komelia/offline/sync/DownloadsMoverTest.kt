@@ -103,6 +103,17 @@ class DownloadsMoverTest {
         assertTrue(oldFile.exists(), "it is the only copy")
     }
 
+    /** Windows keeps a file that a program has open; elsewhere it can be deleted all the same. */
+    @Test
+    fun anOldCopyThatStaysIsCounted() {
+        if ("windows" !in System.getProperty("os.name").lowercase()) return
+        val oldFile = downloadedBook("b1", "Volume 01.cbz").fileDownloadPath.file
+        val result = oldFile.inputStream().use { move() }
+        assertEquals(DownloadsMover.Result(moved = 1, failed = 0, oldLeft = 1), result)
+        assertEquals("content of b1", pathOf("b1").readText())
+        assertTrue(oldFile.exists())
+    }
+
     @Test
     fun sameNamedSeriesStayApart() {
         val twin = series("Saga", "ser2", library.id).also { series.items[it.id] = it }

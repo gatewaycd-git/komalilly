@@ -1,0 +1,86 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A downloaded copy in a picked folder is replaced by a newer one, and never lost on the way
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+  folder: KomalillyChanged/Replaced
+  where: /sdcard/${folder}
+  copy: find "${where}" -name "Alpha 01.cbz"
+steps:
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - run: parts/signed-in.yaml
+  - shell: rm -rf "${where}"; mkdir -p "${where}"
+  - downloads folder: ${folder}
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - tap: Alpha 01
+    then: Download
+  - tap: Download
+    then: Confirm
+  - confirm download
+  - see: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - output: ${copy} | wc -l
+    expected: 1
+    within: 30
+    check: the first copy is in the folder
+  # as an app leaves it that is ended while a new copy takes the old one's place
+  - end app
+  - shell: ${copy} | while read f; do mv "$f" "$f.komalilly-old"; done
+  - output: ${copy} | wc -l
+    expected: 0
+  - start app
+  - output: ${copy} | wc -l
+    expected: 1
+    within: 130
+    check: a copy left aside gets its name back by itself
+  - bud does not say: /downloaded books? can't be found/
+    check: and doesn't count as lost
+  - server book: comics/new/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - tap: Alpha 01
+    then: Read
+  - wait for: /^Download$/
+    within: 60
+    check: the newer file can be downloaded
+  - tap: /^Download$/
+    then: Confirm
+  - confirm download
+  - see: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  - do not see: Local download outdated
+    check: the copy is the newest now
+  - output: find "${where}" -name "Alpha 01*" ! -name "*.json" | wc -l
+    expected: 1
+    within: 30
+    check: one copy is there, and nothing of the old one or the download beside it
+  - read again
+  - page is: / 3
+    check: it has the new file's pages
+  - mostly: "#aa1e1e"
+    check: and shows them
+  - leave reader
+afterwards:
+  - downloads folder: app storage    # first: a download still in it moves there and back, and would go with the folder
+  - shell: >-
+      for i in $(seq 1 60); do
+      [ "$(find "${where}" -type f 2>/dev/null | wc -l)" = 0 ] && break;
+      sleep 1; done; rm -rf "${where}"

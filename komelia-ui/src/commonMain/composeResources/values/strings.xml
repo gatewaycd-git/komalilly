@@ -119,14 +119,9 @@
     <string name="library_add_on">Add library on %1$s</string>
     <string name="search_from_copy">%1$s didn't answer. Results from there come from the copy on this device.</string>
     <string name="servers_and">%1$s and %2$s</string>
-    <string name="servers_bar_one_down">%1$s isn't answering. Its books that aren't on this device are greyed out.</string>
-    <string name="servers_bar_several_down">%1$s aren't answering. Their books that aren't on this device are greyed out.</string>
-    <string name="servers_bar_sign_in_again">%1$s needs you to sign in again.</string>
     <string name="servers_bar_try_again">Try again</string>
     <string name="servers_bar_sign_in">Sign in</string>
-    <string name="servers_bar_dismiss">Hide this</string>
     <string name="status_bud">What's happening</string>
-    <string name="status_refreshing_only">Getting what's new</string>
     <string name="status_retrying">%1$s didn't answer · asking again</string>
     <string name="status_sign_in">%1$s wants you to sign in again</string>
     <string name="status_unreachable">Can't reach %1$s</string>
@@ -336,11 +331,7 @@
     <string name="series_reading_direction_right_to_left">Right to left</string>
     <string name="series_reading_direction_vertical">Vertical</string>
     <string name="series_reading_direction_webtoon">Webtoon</string>
-    <string name="series_publisher">Publisher</string>
     <string name="series_genres">Genres</string>
-    <string name="series_links">Links</string>
-    <string name="series_author_writers">Writers</string>
-    <string name="series_author_penciller">Pencillers</string>
     <string name="series_release_year">Release Year %1$s</string>
     <string name="series_unavailable">Unavailable</string>
     <string name="series_alternative_titles">Alternative titles</string>
@@ -355,7 +346,6 @@
         <item quantity="other">%1$s books</item>
     </plurals>
 
-    <string name="series_book_filters">Book filters</string>
     <string name="series_book_filter_sort">Sort order</string>
     <string name="series_book_filter_sort_numbers_asc">Number ascending</string>
     <string name="series_book_filter_sort_numbers_desc">Number descending</string>
@@ -399,28 +389,13 @@
     <string name="links_edit_url">URL</string>
     <string name="poster_edit_desc">Choose an image - drag and drop</string>
 
-    <string name="book_publisher">Publisher</string>
-    <string name="book_genres">Genres</string>
     <string name="book_tags">Tags</string>
     <string name="book_tags_other">Other tags</string>
-    <string name="book_links">Links</string>
-    <string name="book_size">Size</string>
-    <string name="book_format">Format</string>
-    <string name="book_ISBN">ISBN</string>
-    <string name="book_file">File</string>
     <string name="book_unavailable">Unavailable</string>
     <string name="book_unavailable_offline">Not available offline</string>
     <string name="book_remote_unavailable">Unavailable on the server</string>
     <string name="book_local_download_outdated">Local download outdated</string>
-    <string name="book_number_and_page_count">Book %1$s · %2$s pages</string>
     <string name="book_pages">%1$s pages</string>
-    <string name="book_release_date">Release date:</string>
-    <string name="book_read_progress">Read progress:</string>
-    <plurals name="book_percentage_read_pages_left">
-        <item quantity="one">%1$s%, %2$s page left</item>
-        <item quantity="other">%1$s%, %2$s pages left</item>
-    </plurals>
-    <string name="book_last_read">Last read:</string>
 
     <string name="book_read_button">Read</string>
     <string name="book_read_button_more">More ways to read</string>
@@ -500,7 +475,6 @@
 
     <string name="series_filter_reset_filters">Reset filters</string>
     <string name="series_filter_hide_filters">Hide filters</string>
-    <string name="series_filter_any_value">Any</string>
     <string name="series_filter_sort">Sort by</string>
     <string name="book_filter_sort_read_date_desc">Recently read</string>
     <string name="series_filter_sort_title_asc">Title ascending</string>
@@ -707,7 +681,6 @@
     <string name="settings_media_analysis_nothing_to_show">No problem books</string>
     <string name="settings_announcements_title">Announcements</string>
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_app_theme">App theme</string>
     <string name="settings_app_theme_dark">Dark</string>
     <string name="settings_app_theme_light">Light</string>
     <string name="settings_app_theme_darker">Darker</string>
@@ -716,12 +689,9 @@
     <string name="settings_section_reading">Reading</string>
     <string name="settings_section_offline">Downloads &amp; offline</string>
     <string name="settings_section_account">Account</string>
-    <string name="settings_section_server">Server</string>
     <string name="settings_section_advanced">Advanced</string>
     <string name="settings_group_app">App</string>
     <string name="settings_group_content">Content</string>
-    <string name="settings_group_server">Server</string>
-    <string name="settings_badge_admin">Admin</string>
     <string name="settings_sum_two">%1$s · %2$s</string>
     <string name="settings_sum_endless">Endless scroll</string>
     <string name="settings_sum_page_numbers">Page numbers</string>
@@ -733,9 +703,7 @@
     <string name="settings_sum_any_network">Any network</string>
     <string name="settings_sum_prefer_downloads">prefer downloads</string>
     <string name="settings_sum_stream">stream when online</string>
-    <string name="settings_sum_offline_unavailable">Not available here</string>
     <string name="settings_sum_account_offline">Offline</string>
-    <string name="settings_sum_server">Users, media, sign-ins</string>
     <string name="settings_sum_advanced">Experimental, logs, about</string>
     <string name="settings_reading_images">Comics &amp; images</string>
     <string name="settings_reading_epub">EPUB books</string>
@@ -826,9 +794,7 @@
     <string name="appearance_mode_light">Light</string>
     <string name="appearance_mode_dark">Dark</string>
     <string name="appearance_mode_black">Black</string>
-    <string name="appearance_mode_black_desc">True black, saves battery on OLED screens</string>
     <string name="appearance_mode_system">System</string>
-    <string name="appearance_mode_system_desc">Follows the device setting</string>
     <string name="appearance_palette">Palette</string>
     <string name="appearance_palette_strength">Palette strength</string>
     <string name="appearance_palette_strength_subtle">Subtle</string>
@@ -839,9 +805,6 @@
     <string name="appearance_second_accent_own">%1$s's own</string>
     <string name="appearance_your_own_colour">Your own colour</string>
     <string name="appearance_reader_follows">Reader follows the theme</string>
-    <string name="appearance_reader_follows_on">Pages sit on the theme background</string>
-    <string name="appearance_reader_follows_off">Pages keep a black background</string>
-    <string name="appearance_cards">Display</string>
     <string name="appearance_card_layout">Card layout</string>
     <plurals name="appearance_card_per_row">
         <item quantity="one">%1$d per row</item>
@@ -868,7 +831,6 @@
     <string name="appearance_background_tinted">Tinted</string>
     <string name="appearance_custom_hint_preset">Using %1$s. Picking a colour here switches to your Custom palette.</string>
     <string name="appearance_custom_hint_custom">Your Custom palette is in use.</string>
-    <string name="appearance_reading_label">Reading</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_heading_typeface">Heading typeface</string>
     <string name="appearance_heading_typeface_system">System</string>
@@ -878,7 +840,6 @@
     <string name="appearance_badge_position_split">Split</string>
     <string name="appearance_badge_position_left">Left</string>
     <string name="appearance_badge_position_right">Right</string>
-    <string name="appearance_badges">Badges</string>
     <string name="appearance_badges_solid">Solid</string>
     <string name="appearance_badges_see_through">See-through</string>
     <string name="appearance_badges_off">Off</string>
@@ -912,7 +873,6 @@
     <string name="appearance_text_size_small">Small</string>
     <string name="appearance_text_size_medium">Medium</string>
     <string name="appearance_text_size_large">Large</string>
-    <string name="appearance_text_size_desc">Automatic makes text a little bigger on tablets, the wider the screen.</string>
     <string name="appearance_text_on_accent">Text on accent</string>
     <string name="appearance_text_on_accent_auto">Automatic</string>
     <string name="appearance_text_on_accent_white">White</string>
@@ -922,12 +882,7 @@
     <string name="appearance_show_file_details_desc">Size, format and file path on book pages</string>
     <string name="appearance_show_deleted">Show unavailable books</string>
     <string name="appearance_show_deleted_desc">Books and series whose files are gone from the server. Komga keeps them, marked Unavailable, until its trash is emptied.</string>
-    <string name="settings_app_image_card_size">Image card size in grid view (minimum display size)</string>
     <string name="settings_auth_activity_title">Sign-in activity</string>
-    <string name="settings_auth_activity_source">Source: %1$s</string>
-    <string name="settings_auth_activity_ip">IP: </string>
-    <string name="settings_auth_activity_successful">Successful</string>
-    <string name="settings_auth_activity_useragent">user Agent: </string>
     <string name="settings_server">Server settings</string>
     <string name="settings_server_thumbnail_size">Thumbnail size</string>
     <string name="settings_server_thumbnail_size_default">Default (300px)</string>
@@ -950,7 +905,6 @@
     <string name="settings_server_discard">Discard</string>
     <string name="settings_server_save">Save changes</string>
     <string name="settings_epub_title">EPUB reader settings</string>
-    <string name="settings_epub_reader_type">Reader type</string>
     <string name="settings_epub_reader_type_komga">Komga EPUB reader</string>
     <string name="settings_epub_reader_type_komga_desc">The EPUB reader from Komga's web interface, adapted for this app.</string>
     <string name="settings_epub_reader_type_ttsu">ッツ Ebook Reader</string>
@@ -965,10 +919,8 @@
     <string name="settings_image_onnxruntime_update">Update ONNX Runtime</string>
     <string name="settings_image_onnxruntime_update_desc">Update or download another version of ONNX Runtime</string>
     <string name="settings_image_onnxruntime_load_failed">Failed to load ONNX Runtime:\n%1$s</string>
-    <string name="settings_image_onnxruntime_ep">ONNX Runtime execution provider</string>
     <string name="settings_image_onnxruntime_gpu">GPU</string>
     <string name="settings_image_onnxruntime_upscale_settings">Upscaler settings</string>
-    <string name="settings_image_onnxruntime_upscale_mode">ONNX Runtime upscale mode</string>
     <string name="settings_image_onnxruntime_upscale_mode_none">Disabled</string>
     <string name="settings_image_onnxruntime_upscale_mode_user_model">User specified model</string>
     <string name="settings_image_onnxruntime_upscale_mode_mangajanai">MangaJaNai preset</string>
@@ -1009,6 +961,10 @@
         <item quantity="one">%1$d kept library couldn't be moved: it stays in the old location and can still be read there</item>
         <item quantity="other">%1$d kept libraries couldn't be moved: they stay in the old location and can still be read there</item>
     </plurals>
+    <plurals name="settings_offline_moved_old_left">
+        <item quantity="one">%1$d old copy couldn't be deleted and is still in the old location</item>
+        <item quantity="other">%1$d old copies couldn't be deleted and are still in the old location</item>
+    </plurals>
     <string name="settings_offline_storage_app_own">This app's own storage: deleted with the app</string>
     <string name="settings_offline_mode_storage_location_change">Change location</string>
     <string name="settings_offline_mode_storage_location_reset">Use app storage</string>
@@ -1024,11 +980,8 @@
     <string name="heartbeat_unreachable_message">The server hasn't responded for a while. Switch to offline mode to keep reading downloaded books?</string>
     <string name="heartbeat_unreachable_message_no_offline">The server hasn't responded for a while. No books from this server are downloaded, so offline mode isn't available.</string>
     <string name="heartbeat_go_offline">Go offline</string>
-    <string name="heartbeat_waiting">Waiting for the server…</string>
     <string name="heartbeat_reading_notice_auto">Server unreachable. You can keep reading; the app now shows your downloaded books.</string>
     <string name="heartbeat_reading_notice_ask">Server unreachable. You can keep reading; you'll be asked about going offline when you close the book.</string>
-    <string name="heartbeat_waiting_go_offline">Waiting for the server · Go offline…</string>
-    <string name="heartbeat_go_offline_options">Go offline…</string>
     <string name="waiting_page_title">Waiting for the server…</string>
     <string name="waiting_page_message">This page loads by itself as soon as the server answers. Settings and your downloaded books still work.</string>
     <string name="heartbeat_keep_waiting">Keep waiting</string>
@@ -1276,8 +1229,6 @@
     <string name="komf_notification_context_book_tags">Tags $books[i].metadata.tags</string>
     <string name="komf_notification_context_book_author">Author</string>
     <string name="komf_notification_context_book_link">Link</string>
-    <string name="komf_notification_context_alt_titles_label">Label $series.metadata.alternativeTitles[i].label</string>
-    <string name="komf_notification_context_alt_titles_title">Title $series.metadata.alternativeTitles[i].title</string>
     <string name="komf_notification_context_authors_name">Name $series.metadata.authors[i].name</string>
     <string name="komf_notification_context_authors_role">Role $series.metadata.authors[i].role</string>
     <string name="komf_notification_context_weblink_label">Label $series.metadata.links[i].label</string>
@@ -1418,9 +1369,7 @@
     <string name="login_plain_http_hint">Insecure connections are off. Use https://, or turn on Allow insecure connections below.</string>
     <string name="login_plain_http_off">This address isn't secure (http://), and insecure connections are turned off. Use an https:// address, or turn on Allow insecure connections.</string>
     <string name="settings_allow_plain_http">Allow insecure connections</string>
-    <string name="settings_allow_plain_http_desc">Unencrypted http:// addresses. Your password and books can be read by others on the same network.</string>
     <string name="settings_allow_plain_http_off_title">Turn off insecure connections?</string>
-    <string name="settings_allow_plain_http_off_body">Your server is at %1$s, which isn't secure (http://). Turning this off signs you out; sign in again with an https:// address.</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
     <string name="login_password_show">Show password</string>
@@ -1471,7 +1420,6 @@
     <string name="login_api_key_missing">Paste or type the API key first.</string>
     <string name="login_api_key_refused">Komga didn’t accept this API key. It may have been typed wrong or deleted; you can make a new one in Komga under your account menu, API Keys.</string>
     <string name="login_cancel_error">Signing in was cancelled</string>
-    <string name="login_error">Couldn't sign in: %1$s</string>
 
     <string name="search_search_all">Search all...</string>
     <string name="search_search_input_placeholder">Search</string>
@@ -1482,13 +1430,7 @@
     <string name="search_no_results_body">Try searching for something else</string>
 
     <string name="topbar_offline">Offline</string>
-    <string name="topbar_go_online">Go online?</string>
     <string name="offline_go_online">Go online</string>
-    <string name="heartbeat_reconnecting">Server not responding · retrying…</string>
-    <string name="heartbeat_reconnecting_with_downloads">Server not responding · retrying. If it stays down, you'll switch to your downloads.</string>
-    <string name="heartbeat_reconnecting_short">Reconnecting…</string>
-    <string name="heartbeat_showing_downloads">Server unreachable · showing downloads</string>
-    <string name="heartbeat_showing_downloads_several">No server is answering · showing downloads</string>
     <string name="settings_offline_mode_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_offline_mode_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data</string>
     <string name="downloads_title">Downloads</string>
@@ -1618,23 +1560,13 @@
         <item quantity="other">%1$s pending tasks</item>
     </plurals>
 
-    <string name="error_unknown">Unknown error</string>
     <string name="error_page_title">Something went wrong</string>
     <string name="error_page_title_unreachable">Can't reach the server</string>
     <string name="error_page_retry">Try again</string>
     <string name="error_page_back">Go back</string>
-    <string name="error_unrecoverable">Encountered unrecoverable error: %1$s</string>
-    <string name="error_copy">Copy stacktrace to clipboard</string>
-    <string name="error_copied">Copied to clipboard</string>
-    <string name="error_restart">Restart</string>
-    <string name="error_exit">Exit</string>
 
     <!-- fork: local libraries -->
     <string name="local_libraries_title">Local libraries</string>
-    <string name="local_libraries_intro">Folders on this device, shown in the library menu next to your Komga libraries. Each folder inside a library is a series.</string>
-    <string name="local_libraries_summary_none">Folders on this device</string>
-    <string name="local_libraries_summary">%1$d libraries · %2$d books</string>
-    <string name="local_libraries_summary_one">1 library · %1$d books</string>
     <string name="local_libraries_counts">%1$d series · %2$s</string>
     <plurals name="local_libraries_book_count">
         <item quantity="one">1 book</item>
@@ -1650,7 +1582,6 @@
     <string name="local_libraries_rename">Rename</string>
     <string name="local_libraries_remove">Remove</string>
     <string name="local_libraries_add">Add local library</string>
-    <string name="local_libraries_footer">Removing a library only removes it from Komalilly. Files on your device are never deleted.</string>
     <string name="local_libraries_remove_title">Remove %1$s?</string>
     <string name="local_libraries_remove_body">Its series, books and reading progress leave Komalilly. Nothing in the folder is deleted, and your edits and progress stay in its .komalilly folders, so adding the folder again brings them back.</string>
     <string name="local_libraries_rename_title">Rename library</string>
@@ -1740,7 +1671,6 @@
     <string name="experimental_add_local_library_in_menu">Add local library in the library menu</string>
     <string name="experimental_add_local_library_in_menu_desc">Adds "+ Add local library" to the end of the library menu on Home and Browse.</string>
     <string name="library_heading_local">Local</string>
-    <string name="library_heading_komga">Komga</string>
     <string name="login_no_server_desc">Read comics and books from a folder on this device.</string>
     <string name="settings_offline_komga_copy">Keep a copy of the Komga library list</string>
     <string name="settings_offline_komga_copy_progress">Copying the Komga library list: %1$s</string>
@@ -1829,7 +1759,6 @@
     <string name="find_details_no_sources_title">Choose where to look</string>
     <string name="find_details_no_sources_body">Find details is on, but no source is switched on yet. In Settings, switch on each site you want it to ask: AniList, MangaUpdates, or ComicVine (with your free key). Only what you search for is sent, and only to the sites you switch on.</string>
     <string name="find_details_off_settings">Set up in Settings</string>
-    <string name="find_details_off_search">Search now</string>
     <string name="find_details_search_label">Series name, or a link from AniList, MangaUpdates or ComicVine</string>
     <string name="find_details_search_button">Search</string>
     <string name="find_details_searching">Searching…</string>
@@ -1958,7 +1887,6 @@
     <string name="find_details_run_undone">Put back %1$d series.</string>
     <string name="find_details_run_undone_skipped">Put back %1$d series; %2$d couldn’t be put back now (the server or an admin is needed).</string>
     <string name="find_details_run_start_over">Start over</string>
-    <string name="find_details_run_close">Close</string>
     <string name="find_details_tab_series">Series</string>
     <string name="find_details_tab_books">Books · %1$d</string>
     <string name="find_details_books_tab_plain">Books</string>
@@ -2130,8 +2058,7 @@
     <string name="local_files_info_body">This is a local library: Komalilly reads its books where they are and never deletes them, so there’s no delete button. To take a book or series out, delete or move it with your file manager; after the next rescan it shows as no longer there. To hide the whole library, switch it off in Accounts &amp; libraries; removing it there takes it out of Komalilly and leaves every file where it is.</string>
     <string name="accounts_sign_in_ran_out">Its sign-in has run out</string>
     <string name="accounts_try_again">Try again</string>
-    <string name="accounts_plain_http">Allow plain http for this server</string>
-    <string name="accounts_plain_http_off_body">%1$s is only reached over plain http. Turning this off signs you out of it; your downloaded books stay.</string>
+    <string name="accounts_plain_http_off_body">%1$s's address isn't secure (http://). Turning this off signs you out of it; your downloaded books stay.</string>
     <string name="login_already_added">This is %1$s, which you're signed in to at %2$s. To use this address instead, sign out of it there first.</string>
     <string name="login_switch_account_title">Switch account?</string>
     <string name="login_switch_account_body">You're signed in to %1$s as %2$s. Switch to %3$s instead? Downloads and reading progress of the other account stay on this device.</string>
@@ -2212,7 +2139,6 @@
     <string name="looks_from">From</string>
     <string name="login_still_signed_in">Still signed in on this device</string>
     <string name="login_use_other_servers">Use your other servers</string>
-    <string name="looks_from_label">From:</string>
     <string name="accounts_add_server">Another Komga server</string>
     <string name="accounts_add_server_desc">Sign in to one more server. The ones you're signed in to stay, and all are shown together.</string>
     <string name="accounts_log_out_shown_body">Sign out of %1$s? Your downloaded books stay on this device, and other servers stay signed in.</string>

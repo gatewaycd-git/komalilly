@@ -174,11 +174,7 @@
     <string name="series_reading_direction_right_to_left">从右向左</string>
     <string name="series_reading_direction_vertical">垂直模式</string>
     <string name="series_reading_direction_webtoon">Webtoon 模式</string>
-    <string name="series_publisher">出版商</string>
     <string name="series_genres">类型</string>
-    <string name="series_links">链接</string>
-    <string name="series_author_writers">作者</string>
-    <string name="series_author_penciller">线稿师</string>
     <string name="series_release_year">发布年份 %1$s</string>
     <string name="series_unavailable">不可用</string>
     <string name="series_alternative_titles">备用标题</string>
@@ -190,7 +186,6 @@
     <plurals name="series_books_count">
         <item quantity="other">%1$s 书籍</item>
     </plurals>
-    <string name="series_book_filters">书籍筛选</string>
     <string name="series_book_filter_sort">排序顺序</string>
     <string name="series_book_filter_sort_numbers_asc">上升</string>
     <string name="series_book_filter_sort_numbers_desc">下降</string>
@@ -229,27 +224,13 @@
     <string name="links_edit_label">标签</string>
     <string name="links_edit_url">网址</string>
     <string name="poster_edit_desc">选择图片 - 拖放图片</string>
-    <string name="book_publisher">出版商</string>
-    <string name="book_genres">类型</string>
     <string name="book_tags">标签</string>
     <string name="book_tags_other">其他标签</string>
-    <string name="book_links">链接</string>
-    <string name="book_size">大小</string>
-    <string name="book_format">格式</string>
-    <string name="book_ISBN">ISBN</string>
-    <string name="book_file">文件</string>
     <string name="book_unavailable">不可用</string>
     <string name="book_unavailable_offline">离线不可用</string>
     <string name="book_remote_unavailable">远程不可用</string>
     <string name="book_local_download_outdated">本地下载已过期</string>
-    <string name="book_number_and_page_count">书籍 %1$s · %2$s 页</string>
     <string name="book_pages">%1$s 页</string>
-    <string name="book_release_date">发布日期：</string>
-    <string name="book_read_progress">阅读进度：</string>
-    <plurals name="book_percentage_read_pages_left">
-        <item quantity="other">剩余 %1$s%，%2$s 页</item>
-    </plurals>
-    <string name="book_last_read">最近阅读：</string>
     <string name="book_read_button">阅读</string>
     <string name="book_read_button_incognito">无痕阅读</string>
     <string name="book_edit">编辑</string>
@@ -309,7 +290,6 @@
     <string name="filter_and_exclude">和排除</string>
     <string name="series_filter_reset_filters">重置筛选</string>
     <string name="series_filter_hide_filters">隐藏筛选</string>
-    <string name="series_filter_any_value">任何</string>
     <string name="series_filter_sort">排序方式</string>
     <string name="series_filter_sort_title_asc">标题上升</string>
     <string name="series_filter_sort_title_desc">标题下降</string>
@@ -493,16 +473,10 @@
     <string name="settings_media_analysis_nothing_to_show">没有可显示的内容</string>
     <string name="settings_announcements_title">公告</string>
     <string name="settings_appearance_title">外观</string>
-    <string name="settings_app_theme">应用主题</string>
     <string name="settings_app_theme_dark">深色</string>
     <string name="settings_app_theme_light">浅色</string>
     <string name="settings_app_theme_darker">暗黑</string>
-    <string name="settings_app_image_card_size">网格视图中的图像卡片尺寸（最小显示尺寸）</string>
     <string name="settings_auth_activity_title">身份验证活动</string>
-    <string name="settings_auth_activity_source">来源：%1$s</string>
-    <string name="settings_auth_activity_ip">IP：</string>
-    <string name="settings_auth_activity_successful">成功</string>
-    <string name="settings_auth_activity_useragent">用户代理：</string>
     <string name="settings_server">服务器设置</string>
     <string name="settings_server_thumbnail_size">缩略图尺寸</string>
     <string name="settings_server_thumbnail_size_default">默认 (300px)</string>
@@ -525,7 +499,6 @@
     <string name="settings_server_discard">放弃更改</string>
     <string name="settings_server_save">保存更改</string>
     <string name="settings_epub_title">Epub 阅读器设置</string>
-    <string name="settings_epub_reader_type">阅读器类型</string>
     <string name="settings_epub_reader_type_komga">Komga Epub 阅读器</string>
     <string name="settings_epub_reader_type_komga_desc">适配 Komelia 使用的 Komga webui epub 阅读器</string>
     <string name="settings_epub_reader_type_ttsu">ッツ 电子书阅读器</string>
@@ -539,10 +512,8 @@
     <string name="settings_image_onnxruntime_update">更新 ONNX Runtime</string>
     <string name="settings_image_onnxruntime_update_desc">更新或下载其他版本的 ONNX Runtime</string>
     <string name="settings_image_onnxruntime_load_failed">无法加载 ONNX Runtime：\n%1$s</string>
-    <string name="settings_image_onnxruntime_ep">ONNX Runtime 执行提供程序</string>
     <string name="settings_image_onnxruntime_gpu">GPU</string>
     <string name="settings_image_onnxruntime_upscale_settings">放大器设置</string>
-    <string name="settings_image_onnxruntime_upscale_mode">ONNX Runtime 放大模式</string>
     <string name="settings_image_onnxruntime_upscale_mode_none">禁用</string>
     <string name="settings_image_onnxruntime_upscale_mode_user_model">用户指定的模型</string>
     <string name="settings_image_onnxruntime_upscale_mode_mangajanai">MangaJaNai 预设</string>
@@ -798,10 +769,8 @@
     <string name="komf_notification_context_series_genres">类型 $series.metadata.genres[i]</string>
     <string name="komf_notification_context_series_tags">标签 $series.metadata.tags[i]</string>
     <string name="komf_providers_mangadex_alt_title_languages">备用标题语言 (ISO 639)</string>
-    <string name="komf_notification_context_alt_titles_title">标题 $series.metadata.alternativeTitles[i].title</string>
     <string name="komf_notification_context_series_alternative_publishers">备用出版商 $series.metadata.alternativePublishers[i]</string>
     <string name="komf_notification_context_series_alternative_title">备用标题</string>
-    <string name="komf_notification_context_alt_titles_label">标签 $series.metadata.alternativeTitles[i].label</string>
     <string name="komf_notification_context_series_author">作者</string>
     <string name="komf_notification_context_series_link">链接</string>
     <string name="komf_notification_context_series_books">书籍</string>
@@ -959,7 +928,6 @@
     <string name="login_unexpected_response">网址 %1$s 收到意外响应</string>
     <string name="login_invalid_credentials">凭证无效</string>
     <string name="login_cancel_error">登录尝试已取消</string>
-    <string name="login_error">登录错误：%1$s</string>
     <string name="search_search_all">搜索全部...</string>
     <string name="search_search_input_placeholder">搜索</string>
     <string name="search_series_tab">系列</string>
@@ -968,7 +936,6 @@
     <string name="search_no_results_title">搜索未返回任何结果</string>
     <string name="search_no_results_body">尝试搜索其他内容</string>
     <string name="topbar_offline">离线</string>
-    <string name="topbar_go_online">联网？</string>
     <string name="topbar_downloads_recent">最近下载</string>
     <string name="topbar_downloads_clear">全部清除</string>
     <string name="navbar_libraries">库</string>
@@ -979,12 +946,6 @@
     <plurals name="sidebar_task_count">
         <item quantity="other">%1$s 个待处理任务</item>
     </plurals>
-    <string name="error_unknown">未知错误</string>
-    <string name="error_unrecoverable">遇到不可恢复的错误：%1$s</string>
-    <string name="error_copy">将 stacktrace 复制到剪贴板</string>
-    <string name="error_copied">已复制到剪贴板</string>
-    <string name="error_restart">重新启动</string>
-    <string name="error_exit">退出</string>
     <string name="komf_processing_order_books">排序书籍</string>
     <string name="komf_processing_order_books_desc">尝试根据所选库类型，使用命名模式来排序书籍</string>
 </resources>

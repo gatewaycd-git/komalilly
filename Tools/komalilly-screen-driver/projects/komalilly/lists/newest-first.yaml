@@ -55,5 +55,6 @@ tests:
   - turned-device: {values: {READING_MODE: Continuous}}
   - two-servers
   - updated-download
+  - replaced-in-folder
   - wifi-download
   - wrong-sign-in

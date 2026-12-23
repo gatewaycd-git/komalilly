@@ -19,6 +19,7 @@ import snd.komelia.api.OtherServers
 import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.server.ServerSignIn
 import snd.komelia.offline.sync.ServerClockWatch
+import snd.komelia.offline.tasks.toTheUser
 import snd.komelia.http.ServerSessions
 import snd.komelia.api.DeviceProgressMirror
 import snd.komelia.api.ProgressMirror
@@ -311,8 +312,8 @@ abstract class AppModule {
         ownerUrls.owners = offlineModule?.itemOwners
         // fork: a background task the user asked for that failed (a series download while the server was down, a
         // delete) shows like any other error; it used to go to the offline log only, so nothing visible happened
-        offlineModule?.taskFailures
-            ?.onEach { failure -> if (failure.concernsTheUser) appNotifications.addErrorNotification(failure.error) }
+        offlineModule?.taskFailures?.toTheUser()
+            ?.onEach { appNotifications.addErrorNotification(it) }
             ?.launchIn(initScope)
 
         // fork: local libraries (folders on this device) are read from the device whatever the data source

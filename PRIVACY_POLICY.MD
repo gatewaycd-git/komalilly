@@ -1,6 +1,6 @@
 # Komalilly privacy policy
 
-Last updated: 20 December 2026
+Last updated: 23 December 2026
 
 Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me llc ("we"). This policy
 covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play, F-Droid, or a download from
@@ -18,8 +18,8 @@ you agree to it.**
 ### Your Komga servers
 
 Komalilly reads from [Komga](https://komga.org) servers that you add yourself, usually your own or a friend's. To
-each server you add, the app sends your username and password to sign in, and from then on what reading needs: which
-books you open, your reading progress, the details you edit and the covers you upload. Nothing from one server is sent
+each server you add, the app sends your username and password, or your API key, to sign in, and from then on what
+reading needs: which books you open, your reading progress, the details you edit and the covers you upload. Nothing from one server is sent
 to another. Whoever runs a server can see what is sent to it; their own privacy practices apply there.
 
 **Plain http is off by default.** An address starting with `http://` is refused unless you switch on "Allow
@@ -38,8 +38,8 @@ you are looking up to the sources you switched on:
 
 Cover pictures of the matches are fetched from those services too. Like any website, they see your device's internet
 address when it asks them something. Their own privacy policies apply to what they receive. The details you choose to
-save go to your Komga server, or for a local library into a `.komalilly` folder next to your books; never into the
-book files.
+save go to your Komga server, or for a local library into small files next to your books (see "Files next to your
+books" below); never into the book files.
 
 ### Links you open
 
@@ -64,6 +64,20 @@ The pages of an EPUB book cannot reach the internet or run their own code: the r
   you to read, copy or clear; the app sends it nowhere
 - For local libraries: the books stay where they are; the app reads them and keeps its own index on the device
 
+### Files next to your books
+
+Book files are never changed. Two kinds of small text files are written beside them, so that what they say stays with the
+books and other programs can read it:
+
+- **A `.komalilly` folder**, next to downloaded books and in the folders of a local library: the details of the series and
+  books, your changes to them, and your place in each book. For downloads also the address of the server they came from
+  and the names of its libraries, so that the folder can be added again after the app was reinstalled.
+- **`series.json`**, in a series' folder of a local library, when you change the series' title, summary, publisher,
+  status or number of books. This is the file the comic manager Mylar uses and Komga reads. If there is one, only those
+  entries in it are changed; one that can't be read is left alone. If there is none, it is made.
+
+Whoever can open the folder can read these files. Komalilly sends them nowhere.
+
 ### Passwords and sign-ins
 
 **Nothing here is kept unless you agree to it.** The boxes for it are never ticked in advance.
@@ -71,6 +85,9 @@ The pages of an EPUB book cannot reach the internet or run their own code: the r
 - **The password of a Komga server is never saved.** It is sent to that server once, when you sign in. If you tick
   "Keep me signed in on this device", the app keeps the sign-in the server gives back (a cookie). If you don't, you are
   signed out when the app is closed.
+- **A Komga API key**, if you sign in with one instead of a password, is sent to that server with every request. The key
+  itself is kept on the device only if you tick "Keep me signed in on this device", and is removed when you sign out of
+  that server. If you don't tick it, it is forgotten when the app is closed.
 - **The password of a protected book** (CBR, CBZ or PDF) is used until the app is closed. If you tick "Remember this
   password", it is kept on the device and tried on your other protected books too. You can have all of them forgotten in
   Settings › Accounts & libraries.
@@ -79,10 +96,13 @@ The pages of an EPUB book cannot reach the internet or run their own code: the r
 On Android these are encrypted (AES-256) with a key in the Android Keystore, which belongs to Komalilly on that device
 and can't be copied from it. On a computer they are in the system's own password store: Windows Credential Manager,
 GNOME Keyring or KWallet. A computer without one keeps them only until the app is closed.
+If that store refuses to delete one you wanted forgotten, the app notes which one it was (never the password or key
+itself), stops using it, and deletes it when the store allows it.
 
 ### How long
 
-What stays on your device stays until you sign out, remove a server or library, delete downloads, or uninstall the app. On a computer
+What stays on your device stays until you sign out, remove a server or library, delete downloads, or uninstall the app.
+Files next to the books of a local library stay there with your books until you delete them. On a computer
 the app also keeps a log of its last run in its own folder, for you to look at if something goes wrong; the log is
 replaced at every start and never sent anywhere.
 

@@ -14,6 +14,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offlin
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_kept_failed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_kept_only
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moved_old_left
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_moving_downloads
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_move_downloads_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_move_downloads
@@ -272,6 +273,12 @@ fun OfflineDownloadsContent(
                         else MaterialTheme.colorScheme.error,
                 )
             }
+            if (moveProgress.finished && moveProgress.oldLeft > 0) Text(
+                pluralStringResource(
+                    Res.plurals.settings_offline_moved_old_left, moveProgress.oldLeft, moveProgress.oldLeft,
+                ),
+                color = MaterialTheme.colorScheme.error,
+            )
             // fork (6 Dec): the removed servers' downloads kept as local libraries moved along
             if (moveProgress.finished && moveProgress.keptMoved > 0) Text(
                 pluralStringResource(

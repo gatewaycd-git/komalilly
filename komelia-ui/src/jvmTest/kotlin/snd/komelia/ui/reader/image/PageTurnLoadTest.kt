@@ -31,8 +31,10 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.ui.BookSiblingsContext
+import snd.komelia.ui.vm.TestData
 import snd.komelia.ui.fake
 import snd.komelia.ui.reader.image.paged.PagedReaderState
+import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
 import snd.komelia.ui.reader.image.paged.pairPages
 import snd.komelia.ui.suspending
 import snd.komga.client.book.KomgaBookId
@@ -42,6 +44,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.TimeSource
 
@@ -125,6 +128,27 @@ class PageTurnLoadTest {
         // page 1 is out of range now (one behind is kept); the others go on
         assertEquals(listOf(1), stopped.toList(), "only the page no longer wanted is stopped")
     }
+
+    @Test
+    fun `turning on from a last page that is still loading, the card after it stays when the page is there`(): Unit =
+        runBlocking {
+            val reader = PagedReaderState(
+                scope, settings, AppNotifications(), readerState, loader, MutableSharedFlow(), ScreenScaleState(),
+            )
+            reader.pageSpreads.value = pages.map { listOf(it) }
+            readerState.booksState.value = BookState(
+                TestData.book("book"), pages, null, emptyList(), TestData.book("next"), emptyList(),
+            )
+            reader.onPageChange(7)
+            repeat(200) { if (reader.currentSpreadIndex.value != 7 || asked[8] == null) delay(5) }
+            assertEquals(null, arrived[8], "the page is still loading")
+            reader.nextPage()
+            assertIs<TransitionPage.BookEnd>(reader.transitionPage.value)
+
+            repeat(200) { if (arrived[8] == null) delay(25) }
+            delay(200)
+            assertIs<TransitionPage.BookEnd>(reader.transitionPage.value, "it went away when the page was there")
+        }
 
     @Test
     fun `a jump far ahead stops the pages no longer wanted`() = runBlocking {

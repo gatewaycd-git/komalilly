@@ -2,13 +2,20 @@
 package snd.komelia.offline.book.actions
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import snd.komelia.offline.action.OfflineAction
+import snd.komelia.offline.local.LocalFolderGuard
+import snd.komelia.offline.sync.DownloadNotDeletedException
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 
-actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<PlatformFile>) : OfflineAction {
+actual class BookDeleteFilesAction actual constructor(
+    private val downloadsDirectory: Flow<PlatformFile>,
+) : OfflineAction {
     private val mutex = Mutex()
 
     actual suspend fun execute(file: PlatformFile) {
@@ -18,9 +25,7 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
             val libraryDir = seriesDir?.parentFile
             val serverDir = libraryDir?.parentFile
 
-            if (bookFile.exists()) {
-                bookFile.delete()
-            }
+            deleteOrFail(bookFile)
             seriesDir?.let { pruneDownloadSidecars(it) }
             seriesDir?.deleteDirectoryIfEmpty()
             libraryDir?.let { pruneFolderMarker(it) }
@@ -32,12 +37,35 @@ actual class BookDeleteFilesAction actual constructor(downloadsDirectory: Flow<P
         }
     }
 
+    /**
+     * Whether the file is gone. Windows refuses while a program has it open, a virus scanner for a moment only: it is
+     * asked again a few times.
+     */
+    private suspend fun isGoneAfterDelete(file: File): Boolean {
+        repeat(DELETE_TRIES) {
+            if (file.delete() || !file.exists()) return true
+            delay(BETWEEN_TRIES)
+        }
+        return false
+    }
+
+    /** Fails when [file] is still there, or can't be told of because the download folder can't be reached. */
+    private suspend fun deleteOrFail(file: File) {
+        if (!isGoneAfterDelete(file)) throw DownloadNotDeletedException(listOf(file.name))
+        val downloads = downloadsDirectory.firstOrNull()?.file ?: return
+        val isInDownloads = LocalFolderGuard.isInside(file.absolutePath, downloads.absolutePath)
+        if (isInDownloads && !downloads.isDirectory) throw DownloadNotDeletedException(listOf(file.name), true)
+    }
+
     private fun File.deleteDirectoryIfEmpty() {
         if (this.exists() && this.listFiles()?.isEmpty() == true) {
             this.delete()
         }
     }
 }
+
+private const val DELETE_TRIES = 4
+private val BETWEEN_TRIES = 250.milliseconds
 
 /**
  * fork: the metadata files next to downloads (.komalilly, see DownloadSidecarWriter) go with their books: a deleted

@@ -115,7 +115,11 @@ class BookDownloadService(
                 emit(DownloadEvent.BookDownloadCompleted(book))
             } catch (e: Exception) {
                 // a replaced copy is already the new, complete file; keep it rather than leave the book without one
-                downloaded?.let { if (!it.replacedExisting) deleteFile(it.file) }
+                downloaded?.takeIf { !it.replacedExisting }?.let { new ->
+                    // failing at that too mustn't keep the download's own error from being told
+                    runCatching { deleteFile(new.file) }
+                        .onFailure { logger.warn(it) { "Can't delete ${new.file}, which couldn't be saved" } }
+                }
                 currentCoroutineContext().ensureActive()
                 logger.catching(e)
                 // it may have written the series, or some of its books, before it failed

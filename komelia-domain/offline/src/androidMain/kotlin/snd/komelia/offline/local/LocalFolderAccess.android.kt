@@ -7,12 +7,18 @@ import android.net.Uri
 import android.util.Log
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import androidx.documentfile.provider.DocumentFile
 import io.github.vinceglb.filekit.AndroidFile
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.context
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import snd.komelia.offline.sync.DownloadFilesIn
+import snd.komelia.offline.sync.SafDownloadFolder
+import snd.komelia.offline.sync.downloadPlacingMutex
+import snd.komelia.offline.sync.putBackLeftAside
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -230,6 +236,20 @@ actual class LocalFolderAccess actual constructor() {
         val renamed = DocumentsContract.renameDocument(resolver, documentUri(Uri.parse(key)), name)
             ?: error("Can't rename $key to $name")
         return DocumentsContract.buildDocumentUriUsingTree(treeOf(Uri.parse(key)), documentIdOf(renamed)).toString()
+    }
+
+    actual suspend fun putBackDownload(key: String): Boolean = downloadPlacingMutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (!isContent(key)) {
+                val file = File(key).absoluteFile.normalize()
+                return@withContext DownloadFilesIn(file.parentFile).putBackLeftAside(file.name)
+            }
+            // where the storage's ids aren't paths, a file that isn't there can't be told by its id
+            val folder = parentOf(key) ?: return@withContext false
+            val name = documentIdOf(Uri.parse(key)).substringAfterLast('/')
+            val series = DocumentFile.fromTreeUri(FileKit.context, Uri.parse(folder)) ?: return@withContext false
+            SafDownloadFolder(series).putBackLeftAside(name)
+        }
     }
 
     actual fun goesWithTheApp(key: String): Boolean {

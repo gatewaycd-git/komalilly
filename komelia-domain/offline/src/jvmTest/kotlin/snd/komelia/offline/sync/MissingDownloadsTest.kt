@@ -13,6 +13,7 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -57,6 +58,19 @@ class MissingDownloadsTest {
         file("b1").parentFile.deleteRecursively()
         file("l1").delete()
         assertEquals(listOf("a1", "b1"), missing())
+    }
+
+    @Test
+    fun `an old copy left aside by an app that was ended while replacing it is the book again`() = runTest {
+        val book = file("a1")
+        val content = book.readText()
+        val aside = File(book.path + REPLACED_DOWNLOAD_SUFFIX)
+        assertTrue(book.renameTo(aside))
+        file("a2").delete()
+
+        assertEquals(listOf("a2"), missing())
+        assertEquals(content, book.readText())
+        assertFalse(aside.exists())
     }
 
     @Test

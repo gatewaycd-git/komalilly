@@ -396,7 +396,9 @@ class PanelsReaderState(
         val downloadJob = launchDownload(pageMeta)
         preloadImagesBetween(pageIndex)
 
-        if (downloadJob.isActive) {
+        // fork (23 Dec): as in the paged reader: the card turned to meanwhile stays when the page is there
+        val isShownLoading = downloadJob.isActive
+        if (isShownLoading) {
             currentPage.value = PanelsPage(
                 metadata = pageMeta,
                 imageResult = null,
@@ -422,7 +424,7 @@ class PanelsReaderState(
         val scale = getScaleFor(sortedPanelsPage, containerSize)
         updateImageState(sortedPanelsPage, scale)
         currentPageIndex.update { PageIndex(pageIndex, 0, false) }
-        transitionPage.value = null
+        if (!isShownLoading) transitionPage.value = null
         logger.info { "current page value $sortedPanelsPage" }
         currentPage.value = sortedPanelsPage
         screenScaleState.enableOverscrollArea(true)
