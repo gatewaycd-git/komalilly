@@ -221,6 +221,9 @@ class LoginViewModelTest {
     private suspend fun LoginViewModel.settled(): LoadState<Unit> =
         state.first { it !is LoadState.Loading && it !is LoadState.Uninitialized }
 
+    /** What the form says went wrong, as soon as it says it: the text is read on another thread too. */
+    private suspend fun LoginViewModel.message(): String? = userLoginError.first { it != null }
+
     // --- At start
 
     @Test
@@ -405,7 +408,7 @@ class LoginViewModelTest {
 
         login.loginWithCredentials()
 
-        assertEquals(getString(Res.string.login_plain_http_off), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_plain_http_off), login.message())
         assertTrue(passwordsTried.isEmpty())
     }
 
@@ -493,9 +496,9 @@ class LoginViewModelTest {
 
         assertEquals(
             getString(Res.string.login_already_added, "Cornflower", "https://komga.home"),
-            login.userLoginError.value,
+            login.message(),
         )
-        assertIs<LoadState.Error>(login.state.value)
+        assertIs<LoadState.Error>(login.settled())
         assertNull(servers.findByUrl("https://komga.example.net"), "no second server for the same one")
     }
 
@@ -679,7 +682,7 @@ class LoginViewModelTest {
         login.apiKey.value = "   "
         login.loginWithApiKey()
 
-        assertEquals(getString(Res.string.login_api_key_missing), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_api_key_missing), login.message())
         assertNull(sessions.session("https://komga.home").apiKey)
         assertNull(keptKeys["https://komga.home"])
     }
@@ -734,7 +737,7 @@ class LoginViewModelTest {
     fun `switching between key and password takes away the last attempt's message`() = runTest {
         val login = keyForm("https://komga.home")
         login.loginWithApiKey()
-        assertEquals(getString(Res.string.login_api_key_missing), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_api_key_missing), login.message())
 
         login.setUseApiKey(false)
 
