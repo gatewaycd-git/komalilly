@@ -111,8 +111,8 @@ docker run --rm -v .:/build komelia-build-android x86_64
 ```
 
 The APK is in `komelia-app/androidApp/build/outputs/apk/debug`. `aarch64` is for phones and tablets, `x86_64` for
-emulators. For phones and tablets alone, leave out both `x86_64` parts and add `"-Psnd.android.abi=arm64-v8a"` to the
-last command.
+emulators. For phones and tablets alone, leave out the `docker run` line and the copy task with `x86_64`, and add
+`"-Psnd.android.abi=arm64-v8a"` to the last command.
 
 For a release, see [Signing an Android release](#signing-an-android-release).
 
@@ -127,7 +127,8 @@ docker run --rm -v .:/build komelia-build-windows-x86_64
 ```
 
 The libraries are now in `komelia-app/desktopApp/desktopUnpackedResources`. The rest happens in Windows, which needs
-its own Git, JDK 21 and Node.js. Clone the repository there too, copy that folder to the same place in it, and run:
+its own Git, JDK 21 and Node.js. Clone the repository there too, again with its submodules, copy that folder to the
+same place in it, and run in PowerShell:
 
 ```
 ./gradlew buildEpubReaders
@@ -139,23 +140,29 @@ installing it, run `./gradlew :desktopRun`.
 
 ### Linux
 
-> [!NOTE]
-> The `docker run` line fails at the moment: a Debian update no longer fits the compiler in that image, so the native
-> libraries don't compile.
-
 ```
 docker build -t komelia-build-linux-x86_64 . -f ./cmake/linux-x86_64.Dockerfile
 docker run --rm -v .:/build komelia-build-linux-x86_64
 ./gradlew linux-x86_64_copyJniLibs
 git submodule update --force
 git restore komelia-epub-reader
-bash packaging/build-linux.sh
+packaging/build-linux.sh
 ```
 
 The packages (.deb, .rpm, AppImage, .tar.gz and Flatpak) and their checksums are in `build/packages`. They hold the
-commit you have checked out, so commit your own changes first; the two `git` lines undo what the builds themselves
-change in the source. The Flatpak is built in a container with extra rights;
-`NO_FLATPAK=1 bash packaging/build-linux.sh` leaves it out.
+commit you have checked out. Commit your own changes before the two `git` lines: those undo what the builds themselves
+change in the source, and would undo your work there too. The Flatpak is built in a container with extra rights;
+`NO_FLATPAK=1 packaging/build-linux.sh` leaves it out.
+
+To start the app without making packages, run this after the `linux-x86_64_copyJniLibs` line:
+
+```
+./gradlew buildEpubReaders
+./gradlew :desktopRun
+```
+
+That needs the C++ library of GCC 14 or newer. Ubuntu 24.04 and Debian 13 have it, Debian 12 doesn't; the packages
+bring their own.
 
 ### Signing an Android release
 
