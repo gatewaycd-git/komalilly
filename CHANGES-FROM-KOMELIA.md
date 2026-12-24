@@ -62,6 +62,9 @@ automated tests, they are named. These are the changes made leading up to versio
   `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 or
   JBIG2 scan was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
   page says what it is and that the file isn't damaged. The book stays readable, without a cover if it's the first page.
+- **A read list or collection shows its new name after it is changed** (24 Dec; `ManagedKomgaEvents.kt`, test
+  `LiveEventsAndCoversTest`). Komga 1.23 tells of the change a moment before it can be read, so the page now and then
+  asked too early and kept the old name. It now asks half a second later. Komga 1.30 doesn't do that any more.
 - **A tap on a letter of the A–Z strip goes to that letter** (24 Dec; `AlphabetJump.kt`, test `AlphabetStripTest`).
   On a phone held sideways it went to the letter above, or did nothing. After the screen was turned the strip was still
   measured by its old height.

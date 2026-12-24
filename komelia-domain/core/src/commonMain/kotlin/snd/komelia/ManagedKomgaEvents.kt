@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,8 +33,12 @@ import snd.komga.client.sse.KomgaEvent.ThumbnailSeriesAdded
 import snd.komga.client.sse.KomgaEvent.ThumbnailSeriesDeleted
 import snd.komga.client.sse.KomgaSSESession
 import kotlin.concurrent.Volatile
+import kotlin.time.Duration.Companion.milliseconds
 
 private val logger = KotlinLogging.logger("snd.komelia.ManagedKomgaEvents")
+
+/** How long after Komga's word on a read list or collection the screens hear of it. */
+private val READABLE_AFTER = 500.milliseconds
 
 class ManagedKomgaEvents(
     komgaApi: Flow<KomgaApi>,
@@ -73,39 +78,53 @@ class ManagedKomgaEvents(
     private fun startBroadcast(events: Flow<KomgaEvent>) {
         events.onEach { event ->
             logger.info { event }
-
-            when (event) {
-                is TaskQueueStatus -> {}
-                // fork: the series too, as a series without a cover of its own shows its first book's; its old one
-                // stayed in memory and came back when the series cover was drawn again
-                is ThumbnailBookAdded -> {
-                    removeBookThumbnailCache(event.bookId)
-                    removeSeriesThumbnailCache(event.seriesId)
-                }
-
-                is ThumbnailBookDeleted -> {
-                    removeBookThumbnailCache(event.bookId)
-                    removeSeriesThumbnailCache(event.seriesId)
-                }
-
-                is ThumbnailSeriesAdded -> removeSeriesThumbnailCache(event.seriesId)
-                is ThumbnailSeriesDeleted -> removeSeriesThumbnailCache(event.seriesId)
-
-                is ThumbnailCollectionEvent -> removeCollectionThumbnailCache(event.collectionId)
-                is ThumbnailReadListEvent -> removeReadListThumbnailCache(event.readListId)
-
-                is LibraryEvent -> {
-                    if (event is KomgaEvent.LibraryDeleted) komgaSharedState.libraryRemoved(event.libraryId)
-                    // fork: a list that can't be read keeps the one there is (it used to end the app)
-                    manageScope.launch { komgaSharedState.refreshLibraries() }
-                }
-
-                else -> {}
+            if (event.mayBeTooEarly()) broadcastScope.launch {
+                delay(READABLE_AFTER)
+                tellScreens(event)
             }
-
-            _events.emit(event)
+            else tellScreens(event)
         }.launchIn(broadcastScope)
     }
+
+    private suspend fun tellScreens(event: KomgaEvent) {
+        when (event) {
+            is TaskQueueStatus -> {}
+            // fork: the series too, as a series without a cover of its own shows its first book's; its old one
+            // stayed in memory and came back when the series cover was drawn again
+            is ThumbnailBookAdded -> {
+                removeBookThumbnailCache(event.bookId)
+                removeSeriesThumbnailCache(event.seriesId)
+            }
+
+            is ThumbnailBookDeleted -> {
+                removeBookThumbnailCache(event.bookId)
+                removeSeriesThumbnailCache(event.seriesId)
+            }
+
+            is ThumbnailSeriesAdded -> removeSeriesThumbnailCache(event.seriesId)
+            is ThumbnailSeriesDeleted -> removeSeriesThumbnailCache(event.seriesId)
+
+            is ThumbnailCollectionEvent -> removeCollectionThumbnailCache(event.collectionId)
+            is ThumbnailReadListEvent -> removeReadListThumbnailCache(event.readListId)
+
+            is LibraryEvent -> {
+                if (event is KomgaEvent.LibraryDeleted) komgaSharedState.libraryRemoved(event.libraryId)
+                // fork: a list that can't be read keeps the one there is (it used to end the app)
+                manageScope.launch { komgaSharedState.refreshLibraries() }
+            }
+
+            else -> {}
+        }
+
+        _events.emit(event)
+    }
+
+    /**
+     * fork (24 Dec): Komga 1.23 says that a read list or collection changed before the change can be read, 40 ms before
+     * on a fast computer (1.30 doesn't any more). Asked at once it answered with the old name, which then stayed.
+     */
+    private fun KomgaEvent.mayBeTooEarly() = this is KomgaEvent.ReadListEvent || this is KomgaEvent.CollectionEvent ||
+        this is ThumbnailReadListEvent || this is ThumbnailCollectionEvent
 
     fun emitEvent(event: KomgaEvent) {
         // fork: a cover the app changed itself (Find details on a local series) drops the cached one too

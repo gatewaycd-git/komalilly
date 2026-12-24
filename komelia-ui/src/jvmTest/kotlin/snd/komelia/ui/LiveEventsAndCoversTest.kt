@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -47,6 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 /** What the server tells while the app is open, and which picture each kind of cover asks for. */
@@ -109,6 +111,29 @@ class LiveEventsAndCoversTest {
         assertEquals(setOf("r"), komga.says(KomgaEvent.ThumbnailReadListAdded(list, true)))
         assertEquals(setOf("c"), komga.says(KomgaEvent.ThumbnailSeriesCollectionAdded(collection, true)))
         assertEquals(emptySet(), komga.says(KomgaEvent.SeriesChanged(series, KomgaLibraryId("l"))))
+    }
+
+    /** Komga 1.23 says a read list or collection changed before that can be read (24 Dec: a new name wasn't shown). */
+    @Test
+    fun `what happens to read lists and collections is told a little later, all else at once`() = runBlocking {
+        auth.setStateValues(user, emptyList())
+        until("signed in") { sessions.size == 1 }
+        val komga = sessions.single()
+        until("listened to") { komga.incoming.subscriptionCount.value == 1 }
+        val told = ConcurrentLinkedQueue<Pair<KomgaEvent, Long>>()
+        val start = System.nanoTime()
+        val screen = launch(start = CoroutineStart.UNDISPATCHED) {
+            events.events.collect { told += it to (System.nanoTime() - start) / 1_000_000 }
+        }
+        val list = KomgaEvent.ReadListChanged(KomgaReadListId("r"), emptyList())
+        val collection = KomgaEvent.CollectionChanged(KomgaCollectionId("c"), emptyList())
+        val book = KomgaEvent.BookChanged(KomgaBookId("b"), KomgaSeriesId("s"), KomgaLibraryId("l"))
+        listOf(list, collection, book).forEach { komga.incoming.emit(it) }
+        until("all told") { told.size == 3 }
+        screen.cancel()
+        assertEquals(book, told.first().first)
+        assertEquals(setOf(list, collection), told.drop(1).map { it.first }.toSet())
+        assertTrue(told.drop(1).all { (_, after) -> after >= 400 }, "$told")
     }
 
     @Test
