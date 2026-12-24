@@ -4,12 +4,16 @@ package snd.komelia.offline.mediacontainer
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.runBlocking
 import org.apache.pdfbox.Loader
+import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.common.PDRectangle
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
+import org.apache.pdfbox.pdmodel.graphics.color.PDDeviceRGB
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject
+import snd.komelia.image.UnsupportedScanException
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.local.UnreadableArchiveException
@@ -113,6 +117,42 @@ class PdfBoxExtractorTest {
     @Test
     fun rejectsOutOfBoundsPage() {
         assertFailsWith<IllegalArgumentException> { PdfBoxExtractor().renderPage(PlatformFile(pdf), 2) }
+    }
+
+    private fun scan(kind: COSName, alsoText: Boolean) = PDDocument().use { document ->
+        val page = PDPage(PDRectangle.LETTER)
+        document.addPage(page)
+        PDPageContentStream(document, page).use { content ->
+            val bytes = ByteArrayInputStream(ByteArray(64))
+            val picture = PDImageXObject(document, bytes, kind, 8, 8, 8, PDDeviceRGB.INSTANCE)
+            content.drawImage(picture, 0f, 0f, 612f, 792f)
+            if (alsoText) content.addRect(50f, 50f, 100f, 100f)
+            if (alsoText) content.fill()
+        }
+        document.save(pdf)
+    }
+
+    /** Java can't read these two kinds: the page came out white, and nothing was said. */
+    @Test
+    fun aScanThatCanNotBeReadHereSaysSo() {
+        for (kind in listOf(COSName.JPX_DECODE, COSName.JBIG2_DECODE)) {
+            scan(kind, alsoText = false)
+            assertFailsWith<UnsupportedScanException>(kind.name) { render(0) }
+        }
+    }
+
+    @Test
+    fun aPageWithMoreThanSuchAScanIsShownWithoutIt() {
+        scan(COSName.JPX_DECODE, alsoText = true)
+        val image = render(0)
+        val square = Color(image.getRGB(image.width * 100 / 612, image.height * 692 / 792))
+        assertTrue(square.red < 30 && square.green < 30 && square.blue < 30, "expected black, got $square")
+    }
+
+    @Test
+    fun aPageThatIsReallyWhiteIsShown() {
+        val image = render(1)
+        assertEquals(Color.WHITE, Color(image.getRGB(image.width / 2, image.height / 2)))
     }
 
     private fun render(pageIndex: Int) =

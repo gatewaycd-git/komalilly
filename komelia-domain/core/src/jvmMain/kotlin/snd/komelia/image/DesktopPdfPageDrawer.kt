@@ -6,14 +6,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.apache.pdfbox.Loader
-import org.apache.pdfbox.contentstream.operator.Operator
-import org.apache.pdfbox.cos.COSBase
-import org.apache.pdfbox.filter.MissingImageReaderException
 import org.apache.pdfbox.pdmodel.PDDocument
-import org.apache.pdfbox.rendering.ImageType
-import org.apache.pdfbox.rendering.PDFRenderer
-import org.apache.pdfbox.rendering.PageDrawer
-import org.apache.pdfbox.rendering.PageDrawerParameters
+import snd.komelia.offline.mediacontainer.PdfPageRenderer
 import snd.komelia.offline.mediacontainer.encodeJpeg
 import java.awt.GraphicsEnvironment
 import java.io.IOException
@@ -43,18 +37,10 @@ class DesktopPdfPageDrawer(
         val width = if (upright) page.cropBox.width else page.cropBox.height
         val height = if (upright) page.cropBox.height else page.cropBox.width
         val size = pdfPageSize(width.roundToInt(), height.roundToInt(), screenShortSide())
-        // RGB: on a white background
-        Renderer(document).renderImage(0, size.width / width.coerceAtLeast(1f), ImageType.RGB)
-    }
-
-    /** PDFBox leaves out a picture of a kind Java can't read (JPEG 2000, JBIG2: scans, mostly) and only logs it. */
-    private class Renderer(document: PDDocument) : PDFRenderer(document) {
-        override fun createPageDrawer(parameters: PageDrawerParameters): PageDrawer = object : PageDrawer(parameters) {
-            override fun operatorException(operator: Operator, operands: List<COSBase>, exception: IOException) {
-                if (exception is MissingImageReaderException) throw exception
-                super.operatorException(operator, operands, exception)
-            }
-        }
+        val drawn = PdfPageRenderer(document).draw(0, size.width / width.coerceAtLeast(1f))
+        // PDFBox leaves out a picture of a kind Java can't read; Komga may have what it takes to read it
+        drawn.leftOut?.let { throw it }
+        drawn.picture
     }
 }
 

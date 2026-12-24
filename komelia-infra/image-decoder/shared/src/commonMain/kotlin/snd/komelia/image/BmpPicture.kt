@@ -2,7 +2,11 @@
 package snd.komelia.image
 
 /** A picture of a kind that can't be shown here: trying again won't help. */
-class UnsupportedPictureException(message: String) : RuntimeException(message)
+open class UnsupportedPictureException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+
+/** A PDF page that is a scan of a kind that can't be read here (JPEG 2000, JBIG2), and nothing else. */
+class UnsupportedScanException(cause: Throwable) :
+    UnsupportedPictureException("The page's scan: ${cause.message}", cause)
 
 /**
  * BMP pictures. The picture library (libvips) can't read them, but it can read PPM, which is a few words and then the

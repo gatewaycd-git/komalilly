@@ -49,10 +49,12 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_err
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_unknown
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_unsupported
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_unsupported_scan
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_retry
 import io.ktor.client.plugins.ResponseException
 import kotlinx.io.IOException
 import snd.komelia.image.UnsupportedPictureException
+import snd.komelia.image.UnsupportedScanException
 import snd.komelia.offline.mediacontainer.BookNotDownloadedException
 import snd.komelia.ui.common.components.Button
 import snd.komelia.ui.common.components.ChooseFolderAgainFlow
@@ -101,7 +103,12 @@ enum class PageErrorKind(val message: StringResource) {
 
     /** fork: a kind of picture the app can't show, however often it is tried. */
     UNSUPPORTED(Res.string.reader_page_error_unsupported),
-    UNKNOWN(Res.string.reader_page_error_unknown),
+
+    /** fork (24 Dec): the same for a scan in a PDF (on a computer). */
+    UNSUPPORTED_SCAN(Res.string.reader_page_error_unsupported_scan),
+    UNKNOWN(Res.string.reader_page_error_unknown);
+
+    val canBeTriedAgain get() = this != UNSUPPORTED && this != UNSUPPORTED_SCAN
 }
 
 /**
@@ -117,6 +124,7 @@ fun pageErrorKind(
     val noLeaveKind = if (isLocalLibrary) noLeaveKind(error, noLeave) else null
     if (noLeaveKind != null) return noLeaveKind
     val causes = generateSequence(error) { it.cause }.take(10)
+    if (causes.any { it is UnsupportedScanException }) return PageErrorKind.UNSUPPORTED_SCAN
     if (causes.any { it is UnsupportedPictureException }) return PageErrorKind.UNSUPPORTED
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
@@ -198,7 +206,7 @@ fun PageErrorCard(error: Throwable) {
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
             ) {
                 Text(stringResource(Res.string.status_folder_choose_again))
-            } else if (retry != null && kind != PageErrorKind.UNSUPPORTED) Button(
+            } else if (retry != null && kind.canBeTriedAgain) Button(
                 onClick = retry,
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black, contentColor = Color.White),
             ) {

@@ -1,9 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.local
 
+import io.github.vinceglb.filekit.PlatformFile
 import snd.komelia.db.TransactionTemplate
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
+import snd.komelia.image.UnsupportedPictureException
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.book.model.OfflineBook
 import snd.komelia.offline.book.model.OfflineBookMetadata
@@ -658,7 +660,7 @@ class LocalLibraryScanner(
         if (pdf == null || count <= 0) {
             return Analysis(failedMedia(bookId, LocalBookKind.PDF, "Can't read this PDF"), null, null)
         }
-        val cover = covers?.let { coverOf(it, pdf.renderPage(platformFile, 0)) }
+        val cover = covers?.let { maker -> firstPageOf(pdf, platformFile)?.let { coverOf(maker, it) } }
         val media = OfflineMedia(
             bookId = bookId,
             status = KomgaMediaStatus.READY,
@@ -670,6 +672,14 @@ class LocalLibraryScanner(
             pages = (1..count).map { OfflineBookPage(bookId, "$it", "image/jpeg", null, null, null) },
         )
         return Analysis(media, null, cover)
+    }
+
+    /** Null for a scan that can't be shown here: the book has no cover then, and the pages that can be shown are. */
+    private fun firstPageOf(pdf: PdfExtractor, file: PlatformFile): ByteArray? = try {
+        pdf.renderPage(file, 0)
+    } catch (e: UnsupportedPictureException) {
+        logger.warn(e) { "No cover: the first page can't be shown here" }
+        null
     }
 
     /** EPUBs get the reading map Komga would build on the server (contents, positions), made from their own files. */

@@ -5,8 +5,7 @@ import io.github.vinceglb.filekit.PlatformFile
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
-import org.apache.pdfbox.rendering.ImageType
-import org.apache.pdfbox.rendering.PDFRenderer
+import snd.komelia.image.UnsupportedScanException
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.local.UnreadableArchiveException
@@ -27,7 +26,7 @@ class PdfBoxExtractor(private val passwords: ArchivePasswords = ArchivePasswords
     private val lock = Any()
     private var openPath: String? = null
     private var openDocument: PDDocument? = null
-    private var openRenderer: PDFRenderer? = null
+    private var openRenderer: PdfPageRenderer? = null
 
     override fun renderPage(file: PlatformFile, pageIndex: Int): ByteArray = synchronized(lock) {
         val (document, renderer) = documentFor(file.file)
@@ -44,14 +43,15 @@ class PdfBoxExtractor(private val passwords: ArchivePasswords = ArchivePasswords
         val (width, _) = pdfRenderSize(pageWidth, pageHeight)
         val scale = width / pageWidth
 
-        // ImageType.RGB renders on a white background
-        val image = renderer.renderImage(pageIndex, scale, ImageType.RGB)
-        encodeJpeg(image)
+        val drawn = renderer.draw(pageIndex, scale)
+        // a scan that can't be read here came out as a white page, and nothing was said
+        drawn.leftOut?.let { if (drawn.isBlank()) throw UnsupportedScanException(it) }
+        encodeJpeg(drawn.picture)
     }
 
     override fun pageCount(file: PlatformFile): Int = synchronized(lock) { documentFor(file.file).first.numberOfPages }
 
-    private fun documentFor(file: File): Pair<PDDocument, PDFRenderer> {
+    private fun documentFor(file: File): Pair<PDDocument, PdfPageRenderer> {
         val path = "${file.absolutePath} ${file.length()} ${file.lastModified()}"
         val document = openDocument
         val renderer = openRenderer
@@ -59,7 +59,7 @@ class PdfBoxExtractor(private val passwords: ArchivePasswords = ArchivePasswords
 
         closeCurrent()
         val newDocument = load(file)
-        val newRenderer = PDFRenderer(newDocument)
+        val newRenderer = PdfPageRenderer(newDocument)
         openPath = path
         openDocument = newDocument
         openRenderer = newRenderer

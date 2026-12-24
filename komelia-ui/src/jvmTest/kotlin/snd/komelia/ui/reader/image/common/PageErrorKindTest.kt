@@ -3,6 +3,7 @@ package snd.komelia.ui.reader.image.common
 
 import kotlinx.io.IOException
 import snd.komelia.image.UnsupportedPictureException
+import snd.komelia.image.UnsupportedScanException
 import snd.komelia.offline.mediacontainer.BookNotDownloadedException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,6 +40,15 @@ class PageErrorKindTest {
         assertEquals(PageErrorKind.UNSUPPORTED, pageErrorKind(error, isLocalCopy = false))
         assertEquals(PageErrorKind.UNSUPPORTED, pageErrorKind(error, isLocalCopy = true, isLocalLibrary = true))
         assertEquals(PageErrorKind.UNSUPPORTED, pageErrorKind(IllegalStateException(error), isLocalCopy = true))
+    }
+
+    @Test
+    fun aScanInAPdfIsNotCalledABmp() {
+        val error = UnsupportedScanException(IOException("Cannot read JPEG2000 image"))
+        val kinds = listOf(pageErrorKind(error, isLocalCopy = true), pageErrorKind(error, isLocalCopy = true, true))
+        assertEquals(listOf(PageErrorKind.UNSUPPORTED_SCAN, PageErrorKind.UNSUPPORTED_SCAN), kinds)
+        assertEquals(false, PageErrorKind.UNSUPPORTED_SCAN.canBeTriedAgain)
+        assertEquals(true, PageErrorKind.LOCAL_FILE.canBeTriedAgain)
     }
 
     @Test

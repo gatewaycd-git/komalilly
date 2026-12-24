@@ -1534,6 +1534,7 @@
     <string name="reader_book_file_replaced_reopen">This book's file was replaced. Open the book again to read the new one.</string>
     <string name="reader_book_file_gone">This book's file is gone. Pages that were already loaded can still be read.</string>
     <string name="reader_page_error_unsupported">This page is a kind of BMP picture that Komalilly can't show. Saved as PNG or JPG it would work. The other pages aren't affected.</string>
+    <string name="reader_page_error_unsupported_scan">This page is a scan saved in a way that Komalilly can't read on a computer (JPEG 2000 or JBIG2). The book's file isn't damaged: another PDF program can show it.</string>
     <string name="reader_page_error_unknown">Something went wrong showing this page.</string>
     <string name="reader_page_retry">Try again</string>
     <string name="unavailable_book_message_offline">This book isn't downloaded. Go online to open it.</string>

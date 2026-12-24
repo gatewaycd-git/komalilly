@@ -58,6 +58,10 @@ automated tests, they are named. These are the changes made leading up to versio
   Their pages are asked for as they are and drawn on the PC, as Android has done since 10 December; Komga had to draw
   each one first. With both on one PC, twelve pages took 2.4 s instead of 3.9 s. A page with a picture Java can't read
   (JPEG 2000, JBIG2) is left to Komga: PDFBox would leave it white and only log it.
+- **Desktop: a scanned PDF page that can't be shown says so** (24 Dec; `PdfPageRenderer`, `UnsupportedScanException`, tests
+  `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 or
+  JBIG2 scan was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
+  page says what it is and that the file isn't damaged. The book stays readable, without a cover if it's the first page.
 - **Offline filters** (24 Dec; `OfflineSearchTest`, `SeveralServersListsTest`): "is not PDF" and the like also list a file
   that couldn't be read, as Komga does; it was missing. With no library picked (a Home row's editor), the genres, tags,
   authors and so on to choose from are those of the libraries that are listed; they were those of everything on the
