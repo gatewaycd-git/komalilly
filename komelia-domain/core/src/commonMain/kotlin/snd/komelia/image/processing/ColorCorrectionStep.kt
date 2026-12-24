@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.image.processing
 
 import kotlinx.coroutines.CoroutineScope
@@ -116,7 +117,8 @@ class ColorCorrectionStep(
             else -> colorMapped
         }
 
-        colorMapped?.close()
+        // fork (24 Dec): a grey page has no colours to map: it is the picture handed on, and was closed here
+        if (rgbaMapped !== colorMapped) colorMapped?.close()
         return rgbaMapped
     }
 

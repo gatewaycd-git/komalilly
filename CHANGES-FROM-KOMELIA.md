@@ -27,6 +27,8 @@ automated tests, they are named. These are the changes made leading up to versio
     `SkiaBitmap.kt`; proven with real pictures, as the CI has no picture library). It was handed on as four bytes a pixel
     and had three. A picture that can't be read, or shown, is freed, on Android as it is drawn (`AndroidReaderImage.kt`,
     `ColorCorrectionViewModel.kt`), and Android 8 and 9 say so when there is no memory for one.
+  - **A grey page with both an overall and a red, green or blue curve** is shown (`ColorCorrectionStep.kt`;
+    `GreyPageCurvesTest`); the picture was closed before it was drawn.
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).
