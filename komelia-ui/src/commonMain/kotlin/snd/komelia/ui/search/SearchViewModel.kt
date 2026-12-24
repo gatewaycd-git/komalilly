@@ -2,6 +2,9 @@
 package snd.komelia.ui.search
 
 import snd.komelia.settings.CommonSettingsRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
@@ -63,6 +66,7 @@ class SearchViewModel(
 
     var query by mutableStateOf("")
 
+    private var queryJob: Job? = null
     private var userSelectedTab by mutableStateOf(SearchResultsTab.SERIES)
     var currentTab by mutableStateOf(SearchResultsTab.SERIES)
         private set
@@ -74,7 +78,8 @@ class SearchViewModel(
         initialQuery?.let { query = it }
         loadSearchResults()
 
-        screenModelScope.launch {
+        queryJob?.cancel() // fork (24 Dec): opened again with another search: one of these is enough
+        queryJob = screenModelScope.launch {
             snapshotFlow { query }
                 .drop(if (initialQuery != null) 1 else 0)
                 .debounce {
@@ -85,39 +90,46 @@ class SearchViewModel(
                 // fork: typing on replaces a search still running
                 .collectLatest { loadSearchResults() }
         }
-        mutableState.value = LoadState.Success(Unit)
     }
 
     fun reload() {
         screenModelScope.launch {
             mutableState.value = LoadState.Loading
             loadSearchResults()
-            mutableState.value = LoadState.Success(Unit)
         }
     }
 
     private suspend fun loadSearchResults() {
         currentTab = userSelectedTab
         // fork: both at once
-        coroutineScope {
-            launch { loadSeriesPage(1) }
-            launch { loadBooksPage(1) }
+        val failure = coroutineScope {
+            listOf(async { loadSeriesPage(1) }, async { loadBooksPage(1) }).awaitAll().firstNotNullOfOrNull { it }
         }
+        showLoaded(failure)
         if (seriesResults.isEmpty() && bookResults.isNotEmpty() && currentTab == SearchResultsTab.SERIES) {
             currentTab = SearchResultsTab.BOOKS
         }
     }
 
+    /**
+     * fork (24 Dec): the results, or what kept them from loading. That was replaced with "loaded" at once, so a server
+     * in trouble looked like "No results"; and after a search as you typed that failed, the error stayed for good.
+     */
+    private fun showLoaded(failure: Throwable?) {
+        mutableState.value = if (failure == null) LoadState.Success(Unit) else LoadState.Error(failure)
+    }
+
     fun onSeriesPageChange(pageNumber: Int) {
         screenModelScope.launch {
             mutableState.value = LoadState.Loading
-            loadSeriesPage(pageNumber)
-            mutableState.value = LoadState.Success(Unit)
+            showLoaded(loadSeriesPage(pageNumber))
         }
     }
 
-    private suspend fun loadSeriesPage(pageNumber: Int) {
-        appNotifications.runCatchingToNotifications {
+    /** What kept the page from loading; null when it has. */
+    private suspend fun loadSeriesPage(pageNumber: Int): Throwable? {
+        val asked = query
+        return appNotifications.runCatchingToNotifications {
             val page = seriesApi.getSeriesList(
                 KomgaSeriesSearch(fullTextSearch = query),
                 KomgaPageRequest(
@@ -128,22 +140,24 @@ class SearchViewModel(
                 )
             )
 
+            if (asked != query) return@runCatchingToNotifications // searched for something else meanwhile
             seriesCurrentPage = page.number + 1
             seriesTotalPages = page.totalPages
             seriesResults = page.content
-        }.onFailure { mutableState.value = LoadState.Error(it) }
+        }.exceptionOrNull()
     }
 
     fun onBookPageChange(pageNumber: Int) {
         screenModelScope.launch {
             mutableState.value = LoadState.Loading
-            loadBooksPage(pageNumber)
-            mutableState.value = LoadState.Success(Unit)
+            showLoaded(loadBooksPage(pageNumber))
         }
     }
 
-    private suspend fun loadBooksPage(pageNumber: Int) {
-        appNotifications.runCatchingToNotifications {
+    /** What kept the page from loading; null when it has. */
+    private suspend fun loadBooksPage(pageNumber: Int): Throwable? {
+        val asked = query
+        return appNotifications.runCatchingToNotifications {
             val page = bookApi.getBookList(
                 KomgaBookSearch(fullTextSearch = query),
                 KomgaPageRequest(
@@ -154,10 +168,11 @@ class SearchViewModel(
                 )
             )
 
+            if (asked != query) return@runCatchingToNotifications // as above
             bookCurrentPage = page.number + 1
             bookTotalPages = page.totalPages
             bookResults = page.content
-        }.onFailure { mutableState.value = LoadState.Error(it) }
+        }.exceptionOrNull()
     }
 
     fun onSearchTypeChange(type: SearchResultsTab) {

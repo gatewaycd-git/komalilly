@@ -67,14 +67,6 @@ class ServerSettingsViewModel(
 
     val isChanged = MutableStateFlow(false)
 
-    init {
-        screenModelScope.launch {
-            appNotifications.runCatchingToNotifications {
-                loadSettings()
-            }
-        }
-    }
-
     /** fork: "Try again" after the settings couldn't be loaded. */
     fun reload() {
         mutableState.value = Uninitialized
@@ -131,6 +123,8 @@ class ServerSettingsViewModel(
         serverPort.value = settings.serverPort.databaseSource
         configServerPort.value = settings.serverPort.configurationSource
         serverContextPath.value = settings.serverContextPath.databaseSource
+        // fork (24 Dec): it stayed on after a save or Discard: each later save renewed the key, signing everyone out
+        renewRememberMeKey.value = false
         isChanged.value = false
     }
 

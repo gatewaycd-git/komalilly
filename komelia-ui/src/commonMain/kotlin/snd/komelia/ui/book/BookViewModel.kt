@@ -82,13 +82,15 @@ class BookViewModel(
         if (book.value == null) loadBook()
         else mutableState.value = Success(Unit)
         loadLibrary()
-        readListsState.initialize()
         startKomgaEventListener()
 
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }
             reload()
         }.launchIn(screenModelScope)
+
+        // fork (24 Dec): last, and on its own: it waits for the book, which may only come with a later try
+        screenModelScope.launch { readListsState.initialize() }
     }
 
     fun reload() {
@@ -114,7 +116,8 @@ class BookViewModel(
     }
 
     private fun loadLibrary() {
-        val book = requireNotNull(book.value)
+        // fork (24 Dec): no book yet when it couldn't be loaded; that ended the set-up here, and trying again with it
+        val book = book.value ?: return
         library = libraries.value.firstOrNull { library -> library.id == book.libraryId }
     }
 

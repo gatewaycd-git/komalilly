@@ -15,7 +15,12 @@ automated tests, they are named. These are the changes made leading up to versio
     of them when they weren't alike. The books' Tags tab warned of authors.
   - **Editing a user keeps the rights the dialog doesn't show** (`UserEditDialogViewModel.kt`): Kobo and KOReader
     syncing were taken away.
+  - **The server's "remember me" key is renewed once** (`ServerSettingsViewModel.kt`; `LateAnswersTest`), not again with
+    every later save, which signed everyone out each time.
   - **The cover picked is the cover sent** (`PosterTab.kt`): of several uploaded ones the last was always used.
+  - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
+    the next one that works shows its results.
+  - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).
 - **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
   `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
   and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).
