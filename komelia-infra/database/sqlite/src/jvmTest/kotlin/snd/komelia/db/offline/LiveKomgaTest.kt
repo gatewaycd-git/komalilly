@@ -87,7 +87,8 @@ class LiveKomgaTest {
         val books = json("/api/v1/books?size=100&sort=name,asc")["content"]!!.jsonArray.map { it.jsonObject }
         val book = books.first { b ->
             val media = b["media"]!!.jsonObject
-            media["status"]!!.jsonPrimitive.content == "READY" && media["pagesCount"]!!.jsonPrimitive.int >= 3
+            media["status"]!!.jsonPrimitive.content == "READY" && media["pagesCount"]!!.jsonPrimitive.int >= 3 &&
+                b["sizeBytes"]!!.jsonPrimitive.int >= SMALLEST
         }
         val id = book["id"]!!.jsonPrimitive.content
         val pages = book["media"]!!.jsonObject["pagesCount"]!!.jsonPrimitive.int
@@ -297,6 +298,9 @@ class LiveKomgaTest {
     }
 
     private companion object {
+        /** Half of it is well past the answer's head: a connection cut inside that is asked again, without an error. */
+        const val SMALLEST = 50_000
+
         /** Shorter than the app's 30 s, so the test is quick; what's tested is that it ends at all. */
         const val SOCKET_TIMEOUT = 5_000L
         val DOWNLOAD_LIMIT = 60.seconds
