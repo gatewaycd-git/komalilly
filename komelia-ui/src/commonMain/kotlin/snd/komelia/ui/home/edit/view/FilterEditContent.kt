@@ -64,6 +64,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_del
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_edit
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_edit_done
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_label
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_turned_off
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_reset_to_default
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_reset_to_default_confirm
 import org.jetbrains.compose.resources.stringResource
@@ -293,13 +294,15 @@ private fun ReorderableCollectionItemScope.FilterContent(
                         modifier = Modifier.padding(horizontal = 14.dp)
                     )
                 } else {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier
-                            .padding(horizontal = 14.dp)
-                            .widthIn(min = 280.dp)
-                    )
+                    Column(Modifier.padding(horizontal = 14.dp).widthIn(min = 280.dp)) {
+                        Text(text = label, style = MaterialTheme.typography.titleLarge)
+                        // fork: listed too since 24 Dec, so that they are kept; not on Home, so it says why
+                        if (filterState.hidden) Text(
+                            text = stringResource(Res.string.home_filter_turned_off),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 

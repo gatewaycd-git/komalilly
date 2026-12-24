@@ -43,6 +43,7 @@ class BookFilterEditState(
     initialBooks: List<KomeliaBook>?,
 ) : FilterEditState {
     override val label = MutableStateFlow(initialFilter?.label ?: "Book Filter")
+    override val hidden = initialFilter?.hidden ?: false
 
     val filter: MutableStateFlow<BookFilterStateType> = MutableStateFlow(
         initialFilter?.let { initial ->
@@ -97,17 +98,19 @@ class BookFilterEditState(
                 order = order,
                 label = label.value,
                 filter = editState.toBookCondition(),
-                textSearch = null,
+                textSearch = editState.textSearch,
                 pageRequest = KomgaPageRequest(
                     size = editState.pageSize.value,
                     sort = editState.getKomgaSort()
-                )
+                ),
+                hidden = hidden,
             )
 
             is BookOnDeckFilterState -> BooksHomeScreenFilter.OnDeck(
                 order = order,
                 label = label.value,
-                pageSize = editState.pageSize.value
+                pageSize = editState.pageSize.value,
+                hidden = hidden,
             )
         }
     }
@@ -160,7 +163,8 @@ class BookOnDeckFilterState(
             pageSize
         ) { libraryId, page -> libraryId to page }
 
-        val dropped = if (initial != null) combined.drop(1) else combined
+        // fork (24 Dec): not given (turned off, or Home not loaded): asked for; the row looked empty until changed
+        val dropped = if (initialBooks != null) combined.drop(1) else combined
         dropped.onEach { (libraryId, page) ->
             books.value = getBooks(libraryId, page)
         }.launchIn(coroutineScope)
@@ -206,6 +210,8 @@ class BookCustomFilterState(
 
         )
     )
+    /** fork: not to be seen or changed here, and kept */
+    val textSearch = initial?.textSearch
     val pageSize = MutableStateFlow(initialPage?.size ?: 20)
     val sort = MutableStateFlow(initialPage?.sort?.let { toBookSort(it) } ?: BookSort.Unsorted)
     val sortDirection = MutableStateFlow(initialPage?.sort?.orders?.firstOrNull()?.direction ?: ASC)
@@ -223,7 +229,7 @@ class BookCustomFilterState(
             if (condition == null) null to KomgaPageRequest()
             else condition to KomgaPageRequest(size = pageSize, sort = toKomgaSort(sort, sortDirection))
         }
-            .drop(1)
+            .drop(if (initialBooks != null) 1 else 0) // fork: as above
             .map { (condition, request) ->
                 if (condition == null) emptyList()
                 else getBooks(condition, request)
@@ -250,7 +256,6 @@ class BookCustomFilterState(
     }
 
     private fun toBookSort(sort: KomgaSort): BookSort {
-        if (sort !is KomgaSort.KomgaBooksSort) return BookSort.Unsorted
         val komgaSort = sort.orders.firstOrNull() ?: return BookSort.Unsorted
         return when (komgaSort.property) {
             "metadata.title" -> BookSort.Title
@@ -320,7 +325,7 @@ class BookCustomFilterState(
 
             BookMatchConditionState.BookConditionType.Title -> TitleConditionState(null)
             BookMatchConditionState.BookConditionType.Author -> AuthorConditionState(options.map { it.authors }, null)
-            BookMatchConditionState.BookConditionType.Deleted -> DeletedConditionState()
+            BookMatchConditionState.BookConditionType.Deleted -> DeletedConditionState(null)
             BookMatchConditionState.BookConditionType.ReleaseDate -> ReleaseDateConditionState(null)
             BookMatchConditionState.BookConditionType.MediaStatus -> MediaStatusConditionState(null)
             BookMatchConditionState.BookConditionType.MediaProfile -> MediaProfileConditionState(null)
@@ -340,7 +345,7 @@ class BookCustomFilterState(
 
             BookMatchConditionState.BookConditionType.NumberSort -> NumberSortConditionState(null)
             BookMatchConditionState.BookConditionType.Poster -> PosterConditionState(null)
-            BookMatchConditionState.BookConditionType.Oneshot -> OneShotConditionState()
+            BookMatchConditionState.BookConditionType.Oneshot -> OneShotConditionState(null)
         }
     }
 
@@ -509,7 +514,7 @@ class BookMatchConditionState(
             BookConditionType.ReadStatus -> ReadStatusConditionState(null)
             BookConditionType.Title -> TitleConditionState(null)
             BookConditionType.Author -> AuthorConditionState(options.map { it.authors }, null)
-            BookConditionType.Deleted -> DeletedConditionState()
+            BookConditionType.Deleted -> DeletedConditionState(null)
             BookConditionType.ReleaseDate -> ReleaseDateConditionState(null)
             BookConditionType.MediaStatus -> MediaStatusConditionState(null)
             BookConditionType.MediaProfile -> MediaProfileConditionState(null)
@@ -529,7 +534,7 @@ class BookMatchConditionState(
 
             BookConditionType.NumberSort -> NumberSortConditionState(null)
             BookConditionType.Poster -> PosterConditionState(null)
-            BookConditionType.Oneshot -> OneShotConditionState()
+            BookConditionType.Oneshot -> OneShotConditionState(null)
         }
     }
 

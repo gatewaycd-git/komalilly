@@ -29,6 +29,9 @@ import snd.komelia.ui.fake
 import snd.komelia.ui.home.BookFilterData
 import snd.komelia.ui.home.HomeViewModel
 import snd.komelia.ui.home.RememberedHomes
+import snd.komelia.ui.home.edit.BookFilterEditState
+import snd.komelia.ui.home.edit.FilterEditViewModel
+import snd.komelia.ui.home.edit.SeriesFilterEditState
 import snd.komelia.remembered.RememberedHero
 import snd.komelia.remembered.RememberedHome
 import snd.komelia.remembered.RememberedShelf
@@ -476,5 +479,77 @@ class HomeViewModelTest {
         home.initialize()
 
         assertEquals(listOf("Keep reading"), home.currentFilters.value.map { it.filter.label })
+    }
+
+    // -------------------------------------------------------------------------------------------- the row editor
+    private fun editor(home: HomeViewModel?) = fresh {
+        FilterEditViewModel(
+            initialFilters = home?.currentFilters?.value, appNotifications = notifications, bookApi = bookApi,
+            seriesApi = seriesApi, readListApi = fake(), collectionApi = fake(), referentialApi = fake(),
+            filterRepository = filters.repo, libraries = flowOf(emptyList()), cardWidthFlow = flowOf(150.dp),
+        )
+    }
+
+    private suspend fun savedRows() = filters.repo.getFilters().first()
+
+    @Test
+    fun `leaving the row editor keeps every row, also those turned off`() = runTest {
+        val home = home()
+        home.initialize()
+        val before = savedRows()
+
+        val editor = editor(home)
+        editor.initialize()
+        assertEquals(listOf(false, true, false), editor.filters.value.map { it.hidden })
+        editor.onEditEnd()
+        assertEquals(before, savedRows())
+    }
+
+    @Test
+    fun `the row editor opened before Home has loaded keeps the rows, and asks for what is in them`() = runTest {
+        home()
+        val before = savedRows()
+        val editor = editor(null)
+        editor.onEditEnd()
+        assertEquals(before, savedRows(), "left before the rows were read")
+
+        editor.initialize()
+        advanceUntilIdle()
+        val inThem = editor.filters.value.map { row ->
+            when (row) {
+                is BookFilterEditState -> row.books.value.map { it.id.value }
+                is SeriesFilterEditState -> row.series.value.map { it.id.value }
+            }
+        }
+        assertEquals(listOf(listOf("deck1"), listOf("new1"), listOf("upd1")), inThem)
+        editor.onEditEnd()
+        assertEquals(before, savedRows())
+    }
+
+    @Test
+    fun `what is changed in the row editor is saved, and only that`() = runTest {
+        val home = home()
+        home.initialize()
+        val before = savedRows()
+        val editor = editor(home)
+        editor.initialize()
+
+        editor.filters.value[1].label.value = "New here"
+        editor.onFilterReorder(2, 0)
+        editor.onFilterAdd(FilterEditViewModel.FilterType.Series)
+        editor.initialize() // the screen comes back: what was changed stays
+        editor.onEditEnd()
+
+        val after = savedRows()
+        assertEquals(listOf("Recently updated", "Keep reading", "New here", "Series Filter"), after.map { it.label })
+        assertEquals(listOf(1, 2, 3, 4), after.map { it.order })
+        assertEquals(listOf(false, false, true, false), after.map { it.hidden }, "with another name still turned off")
+        assertEquals(before[2].withOrder(1), after[0])
+
+        val again = editor(home)
+        again.initialize()
+        again.onFilterRemove(again.filters.value[0])
+        again.onEditEnd()
+        assertEquals(listOf("Keep reading", "New here", "Series Filter"), savedRows().map { it.label })
     }
 }

@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotifications
 import snd.komelia.homefilters.BooksHomeScreenFilter
+import snd.komelia.homefilters.HomeScreenFilter
 import snd.komelia.homefilters.HomeScreenFilterRepository
 import snd.komelia.homefilters.SeriesHomeScreenFilter
 import snd.komelia.komga.api.KomgaBookApi
@@ -29,6 +32,8 @@ import snd.komelia.ui.home.HomeFilterData
 import snd.komelia.ui.home.SeriesFilterData
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.library.KomgaLibrary
+
+private val logger = KotlinLogging.logger("snd.komelia.ui.home.edit.FilterEditViewModel")
 
 class FilterEditViewModel(
     private val initialFilters: List<HomeFilterData>?,
@@ -55,69 +60,57 @@ class FilterEditViewModel(
     )
 
     val cardWidth = cardWidthFlow.stateIn(screenModelScope, Eagerly, DEFAULT_CARD_WIDTH.dp)
-    val filters = MutableStateFlow(
+    val filters = MutableStateFlow<List<FilterEditState>>(emptyList())
 
-        initialFilters?.map {
-            when (it) {
-                is BookFilterData -> BookFilterEditState(
-                    seriesApi = seriesApi,
-                    bookApi = bookApi,
-                    readListApi = readListApi,
-                    appNotifications = appNotifications,
-                    coroutineScope = screenModelScope,
-                    options = filterSuggestionOptions,
-                    cardWidth = cardWidth,
-                    initialFilter = it.filter,
-                    initialBooks = it.books,
-                )
+    /**
+     * fork (24 Dec): every row, as stored, those turned off too; [initialFilters] only gives what Home has loaded of
+     * them. Editing began with the rows on screen, and leaving it saved those as all there are: the ones turned off
+     * were deleted, and every row when Home hadn't loaded.
+     */
+    private suspend fun loadRows() {
+        if (state.value !is Uninitialized) return
+        try {
+            filters.value = filterRepository.getFilters().first().map { editState(it) }
+            mutableState.value = LoadState.Success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.catching(e)
+            mutableState.value = LoadState.Error(e)
+        }
+    }
 
-                is SeriesFilterData -> SeriesFilterEditState(
-                    seriesApi = seriesApi,
-                    collectionApi = collectionApi,
-                    appNotifications = appNotifications,
-                    coroutineScope = screenModelScope,
-                    options = filterSuggestionOptions,
-                    cardWidth = cardWidth,
-                    initialFilter = it.filter,
-                    initialSeries = it.series,
-                )
-            }
-        } ?: emptyList()
-    )
+    private fun editState(row: HomeScreenFilter?, type: FilterType = FilterType.Book): FilterEditState {
+        val loaded = initialFilters?.firstOrNull { it.filter == row && !it.failed }
+        return when {
+            row is SeriesHomeScreenFilter || (row == null && type == FilterType.Series) -> SeriesFilterEditState(
+                seriesApi = seriesApi,
+                collectionApi = collectionApi,
+                appNotifications = appNotifications,
+                coroutineScope = screenModelScope,
+                options = filterSuggestionOptions,
+                cardWidth = cardWidth,
+                initialFilter = row as SeriesHomeScreenFilter?,
+                initialSeries = (loaded as? SeriesFilterData)?.series,
+            )
 
+            else -> BookFilterEditState(
+                seriesApi = seriesApi,
+                bookApi = bookApi,
+                readListApi = readListApi,
+                appNotifications = appNotifications,
+                coroutineScope = screenModelScope,
+                options = filterSuggestionOptions,
+                cardWidth = cardWidth,
+                initialFilter = row as BooksHomeScreenFilter?,
+                initialBooks = (loaded as? BookFilterData)?.books,
+            )
+        }
+    }
 
     suspend fun initialize() {
+        loadRows()
         appNotifications.runCatchingToNotifications {
-            if (initialFilters == null) {
-                // FIXME initial data will remain empty until filter is modified
-                filters.value = filterRepository.getFilters().first().map {
-                    when (it) {
-                        is BooksHomeScreenFilter -> BookFilterEditState(
-                            seriesApi = seriesApi,
-                            bookApi = bookApi,
-                            readListApi = readListApi,
-                            appNotifications = appNotifications,
-                            coroutineScope = screenModelScope,
-                            options = filterSuggestionOptions,
-                            cardWidth = cardWidth,
-                            initialFilter = it,
-                            initialBooks = null,
-                        )
-
-                        is SeriesHomeScreenFilter -> SeriesFilterEditState(
-                            seriesApi = seriesApi,
-                            collectionApi = collectionApi,
-                            appNotifications = appNotifications,
-                            coroutineScope = screenModelScope,
-                            options = filterSuggestionOptions,
-                            cardWidth = cardWidth,
-                            initialFilter = it,
-                            initialSeries = null,
-                        )
-                    }
-                }
-            }
-
             val tags = referentialApi.getBookTags()
             val genres = referentialApi.getGenres()
             val authors = referentialApi.getAuthors(pageRequest = KomgaPageRequest(unpaged = true)).content
@@ -146,31 +139,7 @@ class FilterEditViewModel(
     }
 
     fun onFilterAdd(type: FilterType) {
-        val newFilter = when (type) {
-            FilterType.Series -> SeriesFilterEditState(
-                seriesApi = seriesApi,
-                collectionApi = collectionApi,
-                appNotifications = appNotifications,
-                coroutineScope = screenModelScope,
-                options = filterSuggestionOptions,
-                cardWidth = cardWidth,
-                initialFilter = null,
-                initialSeries = null,
-            )
-
-            FilterType.Book -> BookFilterEditState(
-                seriesApi = seriesApi,
-                bookApi = bookApi,
-                readListApi = readListApi,
-                appNotifications = appNotifications,
-                coroutineScope = screenModelScope,
-                options = filterSuggestionOptions,
-                cardWidth = cardWidth,
-                initialFilter = null,
-                initialBooks = null,
-            )
-        }
-        filters.update { current -> current.plus(newFilter) }
+        filters.update { current -> current.plus(editState(null, type)) }
     }
 
     fun onFilterRemove(filter: FilterEditState) {
@@ -181,45 +150,14 @@ class FilterEditViewModel(
     fun onResetFiltersToDefault() {
         screenModelScope.launch {
             val defaultFilters = getDefaultFilters()
-            filters.value = defaultFilters.map {
-                when (it) {
-                    is BooksHomeScreenFilter -> BookFilterEditState(
-                        seriesApi = seriesApi,
-                        bookApi = bookApi,
-                        readListApi = readListApi,
-                        appNotifications = appNotifications,
-                        coroutineScope = screenModelScope,
-                        options = filterSuggestionOptions,
-                        cardWidth = cardWidth,
-                        initialFilter = it,
-                        initialBooks = null,
-                    )
-
-                    is SeriesHomeScreenFilter -> SeriesFilterEditState(
-                        seriesApi = seriesApi,
-                        collectionApi = collectionApi,
-                        appNotifications = appNotifications,
-                        coroutineScope = screenModelScope,
-                        options = filterSuggestionOptions,
-                        cardWidth = cardWidth,
-                        initialFilter = it,
-                        initialSeries = null,
-                    )
-                }
-            }
+            filters.value = defaultFilters.map { editState(it) }
             filterRepository.putFilters(defaultFilters)
         }
     }
 
     suspend fun onEditEnd() {
-        // fork: a filter turned off in Home's Customize sheet stays off after editing (matched by label)
-        val hiddenLabels = filterRepository.getFilters().first().filter { it.hidden }.map { it.label }.toSet()
-        filterRepository.putFilters(
-            filters.value.mapIndexed { index, state ->
-                val filter = state.toFilter(index + 1)
-                if (filter.label in hiddenLabels) filter.withHidden(true) else filter
-            }
-        )
+        if (state.value !is LoadState.Success) return // fork: the rows weren't read: nothing to save
+        filterRepository.putFilters(filters.value.mapIndexed { index, row -> row.toFilter(index + 1) })
     }
 
     enum class FilterType {

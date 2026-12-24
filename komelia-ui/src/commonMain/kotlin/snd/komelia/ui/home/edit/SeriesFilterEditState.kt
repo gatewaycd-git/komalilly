@@ -42,6 +42,7 @@ class SeriesFilterEditState(
     initialSeries: List<KomeliaSeries>?
 ) : FilterEditState {
     override val label = MutableStateFlow(initialFilter?.label ?: "Series Filter")
+    override val hidden = initialFilter?.hidden ?: false
 
     val filter: MutableStateFlow<SeriesFilterStateType> = MutableStateFlow(
         initialFilter?.let { initial ->
@@ -103,23 +104,26 @@ class SeriesFilterEditState(
                 order = order,
                 label = label.value,
                 filter = editState.toSeriesCondition(),
-                textSearch = null,
+                textSearch = editState.textSearch,
                 pageRequest = KomgaPageRequest(
                     size = editState.pageSize.value,
                     sort = editState.getKomgaSort()
-                )
+                ),
+                hidden = hidden,
             )
 
             is SeriesRecentlyAddedFilterState -> SeriesHomeScreenFilter.RecentlyAdded(
                 order = order,
                 label = label.value,
-                pageSize = editState.pageSize.value
+                pageSize = editState.pageSize.value,
+                hidden = hidden,
             )
 
             is SeriesRecentlyUpdatedFilterState -> SeriesHomeScreenFilter.RecentlyUpdated(
                 order = order,
                 label = label.value,
-                pageSize = editState.pageSize.value
+                pageSize = editState.pageSize.value,
+                hidden = hidden,
             )
         }
     }
@@ -172,7 +176,8 @@ class SeriesRecentlyAddedFilterState(
             pageSize
         ) { libraryId, page -> libraryId to page }
 
-        val dropped = if (initial != null) combined.drop(1) else combined
+        // fork (24 Dec): not given (turned off, or Home not loaded): asked for; the row looked empty until changed
+        val dropped = if (initialSeries != null) combined.drop(1) else combined
         dropped.onEach { (libraryId, page) ->
             series.value = getSeries(libraryId, page)
         }.launchIn(coroutineScope)
@@ -217,7 +222,8 @@ class SeriesRecentlyUpdatedFilterState(
             pageSize
         ) { libraryId, page -> libraryId to page }
 
-        val dropped = if (initial != null) combined.drop(1) else combined
+        // fork (24 Dec): not given (turned off, or Home not loaded): asked for; the row looked empty until changed
+        val dropped = if (initialSeries != null) combined.drop(1) else combined
         dropped.onEach { (libraryId, page) ->
             series.value = getSeries(libraryId, page)
         }.launchIn(coroutineScope)
@@ -265,6 +271,8 @@ class SeriesCustomFilterState(
 
         )
     )
+    /** fork: not to be seen or changed here, and kept */
+    val textSearch = initial?.textSearch
     val pageSize = MutableStateFlow(initialPage?.size ?: 20)
     val sort = MutableStateFlow(initialPage?.sort?.let { toSeriesSort(it) } ?: SeriesSort.Unsorted)
     val sortDirection = MutableStateFlow(initialPage?.sort?.orders?.firstOrNull()?.direction ?: ASC)
@@ -282,7 +290,7 @@ class SeriesCustomFilterState(
             if (condition == null) null to KomgaPageRequest()
             else condition to KomgaPageRequest(size = pageSize, sort = toKomgaSort(sort, sortDirection))
         }
-            .drop(1)
+            .drop(if (initialSeries != null) 1 else 0) // fork: as above
             .map { (condition, request) ->
                 if (condition == null) emptyList()
                 else getSeries(condition, request)
@@ -307,7 +315,7 @@ class SeriesCustomFilterState(
     }
 
     private fun toSeriesSort(sort: KomgaSort): SeriesSort {
-        if (sort !is KomgaSort.KomgaBooksSort) return SeriesSort.Unsorted
+        // fork (24 Dec): by its name; the kind it was checked for was the books', so series lost their order
         val komgaSort = sort.orders.firstOrNull() ?: return SeriesSort.Unsorted
         return when (komgaSort.property) {
             "metadata.titleSort" -> SeriesSort.Title
@@ -376,9 +384,9 @@ class SeriesCustomFilterState(
                 null
             )
 
-            SeriesConditionType.Deleted -> DeletedConditionState()
+            SeriesConditionType.Deleted -> DeletedConditionState(null)
             SeriesConditionType.ReleaseDate -> ReleaseDateConditionState(null)
-            SeriesConditionType.Oneshot -> OneShotConditionState()
+            SeriesConditionType.Oneshot -> OneShotConditionState(null)
             SeriesConditionType.Collection -> CollectionIdConditionState(
                 initial = null,
                 collectionApi = collectionApi,
@@ -386,7 +394,7 @@ class SeriesCustomFilterState(
                 coroutineScope = coroutineScope,
             )
 
-            SeriesConditionType.Complete -> CompleteConditionState()
+            SeriesConditionType.Complete -> CompleteConditionState(null)
             SeriesConditionType.Genre -> GenreConditionState(null, options.map { it.genres })
             SeriesConditionType.Language -> LanguageConditionState(null, options.map { it.languages })
             SeriesConditionType.Publisher -> PublisherConditionState(null, options.map { it.publishers })
@@ -549,9 +557,9 @@ class SeriesMatchConditionState(
             SeriesConditionType.ReadStatus -> ReadStatusConditionState(null)
             SeriesConditionType.Title -> TitleConditionState(null)
             SeriesConditionType.Author -> AuthorConditionState(options.map { it.authors }, null)
-            SeriesConditionType.Deleted -> DeletedConditionState()
+            SeriesConditionType.Deleted -> DeletedConditionState(null)
             SeriesConditionType.ReleaseDate -> ReleaseDateConditionState(null)
-            SeriesConditionType.Oneshot -> OneShotConditionState()
+            SeriesConditionType.Oneshot -> OneShotConditionState(null)
 
             SeriesConditionType.Collection -> CollectionIdConditionState(
                 initial = null,
@@ -560,7 +568,7 @@ class SeriesMatchConditionState(
                 coroutineScope = coroutineScope
             )
 
-            SeriesConditionType.Complete -> CompleteConditionState()
+            SeriesConditionType.Complete -> CompleteConditionState(null)
             SeriesConditionType.Genre -> GenreConditionState(null, options.map { it.genres })
             SeriesConditionType.Language -> LanguageConditionState(null, options.map { it.languages })
             SeriesConditionType.Publisher -> PublisherConditionState(null, options.map { it.publishers })

@@ -18,6 +18,11 @@ automated tests, they are named. These are the changes made leading up to versio
   - **The server's "remember me" key is renewed once** (`ServerSettingsViewModel.kt`; `LateAnswersTest`), not again with
     every later save, which signed everyone out each time.
   - **The cover picked is the cover sent** (`PosterTab.kt`): of several uploaded ones the last was always used.
+  - **Editing Home's rows keeps them as they are** (`OperatorState.kt`, `CustomConditionStates.kt`, the
+    `…FilterEditState.kt` files, `FilterEditViewModel.kt`; `HomeRowsKeptTest`, `HomeViewModelTest`). Opening the editor
+    and leaving it turned "is not" into "is", "contains" into "begins with" and "no" into "yes", dropped conditions on
+    the title and the order of series, deleted the rows turned off in Customize, and all rows when Home hadn't loaded.
+    Rows turned off are listed too now, and say so.
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).

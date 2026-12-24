@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.ErrorContent
+import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.home.HomeFilterData
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.home.edit.view.FilterEditContent
@@ -41,7 +42,8 @@ class FilterEditScreen(
                 onExit = { navigator.replaceAll(HomeScreen()) }
             )
 
-            else -> FilterEditContent(
+            LoadState.Uninitialized, LoadState.Loading -> LoadingMaxSizeIndicator()
+            is LoadState.Success -> FilterEditContent(
                 filters = vm.filters.collectAsState().value,
                 onFilterMove = vm::onFilterReorder,
                 onEditEnd = {
