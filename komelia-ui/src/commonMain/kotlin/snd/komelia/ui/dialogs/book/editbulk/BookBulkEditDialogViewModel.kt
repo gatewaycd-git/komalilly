@@ -9,9 +9,11 @@ import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReferentialApi
 import snd.komelia.komga.api.model.KomeliaBook
+import snd.komelia.ui.dialogs.FieldOfSeveral
 import snd.komelia.ui.dialogs.tabs.DialogTab
 import snd.komga.client.book.KomgaBookMetadataUpdateRequest
 import snd.komga.client.common.KomgaAuthor
+import snd.komga.client.common.PatchValue
 import snd.komga.client.common.patch
 import snd.komga.client.common.patchLists
 
@@ -26,13 +28,12 @@ class BookBulkEditDialogViewModel(
 ) {
     var allTags by mutableStateOf<List<String>>(emptyList())
         private set
-    var tags by mutableStateOf<List<String>>(emptyList())
-    var tagsLock by mutableStateOf(
-        distinctOrDefault(books, false) { it.metadata.tagsLock }
-    )
-    var authorsLock by mutableStateOf(
-        distinctOrDefault(books, false) { it.metadata.authorsLock }
-    )
+    private val tagsField = FieldOfSeveral(emptyList<String>())
+    var tags by tagsField
+    private val tagsLockField = FieldOfSeveral.of(books, false) { it.metadata.tagsLock }
+    var tagsLock by tagsLockField
+    private val authorsLockField = FieldOfSeveral.of(books, false) { it.metadata.authorsLock }
+    var authorsLock by authorsLockField
 
     private val defaultRoles =
         listOf("writer", "penciller", "inker", "colorist", "letterer", "cover", "editor", "translator")
@@ -60,10 +61,12 @@ class BookBulkEditDialogViewModel(
                 val bookMetadata = book.metadata
                 val newAuthors = authors.flatMap { (_, authorsForRole) -> authorsForRole }
                 val request = KomgaBookMetadataUpdateRequest(
-                    authors = patchLists(bookMetadata.authors, newAuthors),
-                    authorsLock = patch(bookMetadata.authorsLock, authorsLock),
-                    tags = patchLists(bookMetadata.tags, tags),
-                    tagsLock = patch(bookMetadata.tagsLock, tagsLock),
+                    // fork (24 Dec): none filled in, also with a role of its own added: each keeps those it has
+                    authors = if (newAuthors.isEmpty()) PatchValue.Unset
+                    else patchLists(bookMetadata.authors, newAuthors),
+                    authorsLock = authorsLockField.change { patch(bookMetadata.authorsLock, it) },
+                    tags = tagsField.change { patchLists(bookMetadata.tags, it) },
+                    tagsLock = tagsLockField.change { patch(bookMetadata.tagsLock, it) },
                 )
 
                 bookApi.updateMetadata(book.id, request)
@@ -71,10 +74,5 @@ class BookBulkEditDialogViewModel(
             }
             onDialogDismiss()
         }
-    }
-
-    private fun <T, R> distinctOrDefault(elements: List<T>, default: R, selector: (T) -> R): R {
-        return if (elements.all { selector(it) == selector(elements[0]) }) selector(elements[0])
-        else default
     }
 }

@@ -10,6 +10,12 @@ automated tests, they are named. These are the changes made leading up to versio
     `CollectionViewModel.kt`, `ReadListViewModel.kt`; `NewOrderTest`). Only what was loaded, and not hidden as
     unavailable, was sent as the whole list, so Komga dropped the rest. An answer that comes in during a drag no longer
     undoes it, and a read list that couldn't be loaded can be tried again.
+  - **Editing several books or series changes only what was edited** (`FieldOfSeveral.kt`, the two bulk edit dialogs;
+    `EditDialogsSendTest`). Tags, genres, publisher, status and more, and their locks, were emptied or unlocked in all
+    of them when they weren't alike. The books' Tags tab warned of authors.
+  - **Editing a user keeps the rights the dialog doesn't show** (`UserEditDialogViewModel.kt`): Kobo and KOReader
+    syncing were taken away.
+  - **The cover picked is the cover sent** (`PosterTab.kt`): of several uploaded ones the last was always used.
 - **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
   `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
   and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).

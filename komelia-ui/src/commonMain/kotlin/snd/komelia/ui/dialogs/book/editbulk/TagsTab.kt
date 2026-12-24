@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit_bulk_warning
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit_bulk_tags_warning
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_tags
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.edit_tab_tags
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +63,7 @@ private fun TagsTabContent(
         Row(Modifier.border(Dp.Hairline, warningColor).padding(20.dp)) {
             Icon(Icons.Default.PriorityHigh, null, tint = warningColor)
             Text(
-                text = stringResource(Res.string.book_edit_bulk_warning),
+                text = stringResource(Res.string.book_edit_bulk_tags_warning),
                 color = warningColor
             )
         }

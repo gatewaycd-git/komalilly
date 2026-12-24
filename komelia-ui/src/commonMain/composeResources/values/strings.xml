@@ -56,6 +56,7 @@
     <string name="home_not_started">Not started</string>
     <string name="home_percent_read">%1$d% read</string>
     <string name="home_filter_edit_done">Done</string>
+    <string name="home_filter_turned_off">Turned off in Customize</string>
     <string name="home_filter_delete">Delete</string>
     <string name="home_filter_delete_confirm">Delete %1$s?</string>
     <string name="home_filter_reset_to_default">Reset to default</string>
@@ -415,6 +416,7 @@
     <string name="book_edit_isbn">ISBN</string>
     <string name="book_edit_add_custom_role">Add custom role</string>
     <string name="book_edit_bulk_warning">You are editing authors for multiple books. This will override existing authors of each book.</string>
+    <string name="book_edit_bulk_tags_warning">You are editing tags for multiple books. This will override existing tags of each book.</string>
 
     <string name="book_delete_confirm_title">Delete downloaded book</string>
     <string name="book_delete_confirm_body">Book %1$s will be removed from this device</string>

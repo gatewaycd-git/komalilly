@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.editbulk
 
+import snd.komelia.ui.dialogs.FieldOfSeveral
 import snd.komelia.ui.dialogs.MetadataChecks
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,59 +25,49 @@ class SeriesBulkEditDialogViewModel(
     private val referentialApi: KomgaReferentialApi,
     private val notifications: AppNotifications,
 ) {
-    var status by mutableStateOf(
-        distinctOrDefault(series, null) { it.metadata.status }
-    )
+    private val statusField = FieldOfSeveral.of(series, null) { it.metadata.status }
+    var status by statusField
 
-    var statusLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.statusLock }
-    )
+    private val statusLockField = FieldOfSeveral.of(series, false) { it.metadata.statusLock }
+    var statusLock by statusLockField
 
-    var language by mutableStateOf(
-        distinctOrDefault(series, null) { it.metadata.language }
-    )
+    private val languageField = FieldOfSeveral.of(series, null) { it.metadata.language }
+    var language by languageField
 
-    var languageLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.languageLock }
-    )
+    private val languageLockField = FieldOfSeveral.of(series, false) { it.metadata.languageLock }
+    var languageLock by languageLockField
 
-    var readingDirection by mutableStateOf(
-        distinctOrDefault(series, null) { it.metadata.readingDirection }
-    )
+    private val readingDirectionField = FieldOfSeveral.of(series, null) { it.metadata.readingDirection }
+    var readingDirection by readingDirectionField
 
-    var readingDirectionLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.readingDirectionLock }
-    )
+    private val readingDirectionLockField = FieldOfSeveral.of(series, false) { it.metadata.readingDirectionLock }
+    var readingDirectionLock by readingDirectionLockField
 
-    var publisher by mutableStateOf(
-        distinctOrDefault(series, null) { it.metadata.publisher }
-    )
-    var publisherLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.publisherLock }
-    )
+    private val publisherField = FieldOfSeveral.of(series, null) { it.metadata.publisher }
+    var publisher by publisherField
+    private val publisherLockField = FieldOfSeveral.of(series, false) { it.metadata.publisherLock }
+    var publisherLock by publisherLockField
 
-    var ageRating by mutableStateOf(
-        distinctOrDefault(series, null) { it.metadata.ageRating }
-    )
+    private val ageRatingField = FieldOfSeveral.of(series, null) { it.metadata.ageRating }
+    var ageRating by ageRatingField
 
-    var ageRatingLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.ageRatingLock }
-    )
+    private val ageRatingLockField = FieldOfSeveral.of(series, false) { it.metadata.ageRatingLock }
+    var ageRatingLock by ageRatingLockField
 
-    var genres by mutableStateOf<List<String>>(emptyList())
-    var genresLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.genresLock }
-    )
+    private val genresField = FieldOfSeveral(emptyList<String>())
+    var genres by genresField
+    private val genresLockField = FieldOfSeveral.of(series, false) { it.metadata.genresLock }
+    var genresLock by genresLockField
 
-    var tags by mutableStateOf<List<String>>(emptyList())
-    var tagsLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.tagsLock }
-    )
+    private val tagsField = FieldOfSeveral(emptyList<String>())
+    var tags by tagsField
+    private val tagsLockField = FieldOfSeveral.of(series, false) { it.metadata.tagsLock }
+    var tagsLock by tagsLockField
 
-    var sharingLabels by mutableStateOf<List<String>>(emptyList())
-    var sharingLabelsLock by mutableStateOf(
-        distinctOrDefault(series, false) { it.metadata.sharingLabelsLock }
-    )
+    private val sharingLabelsField = FieldOfSeveral(emptyList<String>())
+    var sharingLabels by sharingLabelsField
+    private val sharingLabelsLockField = FieldOfSeveral.of(series, false) { it.metadata.sharingLabelsLock }
+    var sharingLabelsLock by sharingLabelsLockField
 
     var allTags: List<String> by mutableStateOf(emptyList())
         private set
@@ -104,35 +95,31 @@ class SeriesBulkEditDialogViewModel(
 
     suspend fun saveChanges() {
         notifications.runCatchingToNotifications {
-            series.forEach {
-                val seriesMetadata = it.metadata
+            series.forEach { one ->
+                val seriesMetadata = one.metadata
                 val request = KomgaSeriesMetadataUpdateRequest(
-                    status = patch(seriesMetadata.status, status),
-                    statusLock = patch(seriesMetadata.statusLock, statusLock),
-                    publisher = patch(seriesMetadata.publisher, publisher),
-                    publisherLock = patch(seriesMetadata.publisherLock, publisherLock),
-                    readingDirection = patch(seriesMetadata.readingDirection, readingDirection),
-                    readingDirectionLock = patch(seriesMetadata.readingDirectionLock, readingDirectionLock),
-                    ageRating = patch(seriesMetadata.ageRating, ageRating),
-                    ageRatingLock = patch(seriesMetadata.ageRatingLock, ageRatingLock),
-                    language = patch(seriesMetadata.language, language),
-                    languageLock = patch(seriesMetadata.languageLock, languageLock),
-                    genres = patchLists(seriesMetadata.genres, genres),
-                    genresLock = patch(seriesMetadata.genresLock, genresLock),
-                    tags = patchLists(seriesMetadata.tags, tags),
-                    tagsLock = patch(seriesMetadata.tagsLock, tagsLock),
-                    sharingLabels = patchLists(seriesMetadata.sharingLabels, sharingLabels),
-                    sharingLabelsLock = patch(seriesMetadata.sharingLabelsLock, sharingLabelsLock),
+                    status = statusField.change { patch(seriesMetadata.status, it) },
+                    statusLock = statusLockField.change { patch(seriesMetadata.statusLock, it) },
+                    publisher = publisherField.change { patch(seriesMetadata.publisher, it) },
+                    publisherLock = publisherLockField.change { patch(seriesMetadata.publisherLock, it) },
+                    readingDirection = readingDirectionField.change { patch(seriesMetadata.readingDirection, it) },
+                    readingDirectionLock = readingDirectionLockField
+                        .change { patch(seriesMetadata.readingDirectionLock, it) },
+                    ageRating = ageRatingField.change { patch(seriesMetadata.ageRating, it) },
+                    ageRatingLock = ageRatingLockField.change { patch(seriesMetadata.ageRatingLock, it) },
+                    language = languageField.change { patch(seriesMetadata.language, it) },
+                    languageLock = languageLockField.change { patch(seriesMetadata.languageLock, it) },
+                    genres = genresField.change { patchLists(seriesMetadata.genres, it) },
+                    genresLock = genresLockField.change { patch(seriesMetadata.genresLock, it) },
+                    tags = tagsField.change { patchLists(seriesMetadata.tags, it) },
+                    tagsLock = tagsLockField.change { patch(seriesMetadata.tagsLock, it) },
+                    sharingLabels = sharingLabelsField.change { patchLists(seriesMetadata.sharingLabels, it) },
+                    sharingLabelsLock = sharingLabelsLockField.change { patch(seriesMetadata.sharingLabelsLock, it) },
                 )
 
-                seriesApi.update(it.id, request)
+                seriesApi.update(one.id, request)
             }
             onDialogDismiss()
         }
-    }
-
-    private fun <T, R> distinctOrDefault(elements: List<T>, default: R, selector: (T) -> R): R {
-        return if (elements.all { selector(it) == selector(elements[0]) }) selector(elements[0])
-        else default
     }
 }

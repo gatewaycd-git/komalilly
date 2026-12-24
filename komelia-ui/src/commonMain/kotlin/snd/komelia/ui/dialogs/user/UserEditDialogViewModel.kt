@@ -86,6 +86,8 @@ class UserEditDialogViewModel(
             if (administratorRole) add(ROLE_ADMIN)
             if (fileDownloadRole) add(ROLE_FILE_DOWNLOAD)
             if (pageStreamingRole) add(ROLE_PAGE_STREAMING)
+            // fork (24 Dec): those the dialog doesn't show (Kobo sync, KOReader sync): each change took them away
+            addAll(user.roles - ROLES_SHOWN)
         }
         val request = KomgaUserUpdateRequest(
             ageRestriction = patch(user.ageRestriction, ageRestriction),
@@ -108,6 +110,10 @@ class UserEditDialogViewModel(
         appNotifications.runCatchingToNotifications {
             userApi.updateUser(user.id, request)
         }
+    }
+
+    private companion object {
+        val ROLES_SHOWN = setOf(ROLE_USER, ROLE_ADMIN, ROLE_FILE_DOWNLOAD, ROLE_PAGE_STREAMING)
     }
 
     enum class AgeRestriction {

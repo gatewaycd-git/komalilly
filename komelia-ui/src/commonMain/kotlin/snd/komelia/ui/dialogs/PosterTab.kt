@@ -115,10 +115,8 @@ class PosterEditState(
     fun onUploadThumbnailSelect(thumb: ThumbnailToBeUploaded) {
         thumbnails = thumbnails.map { it.copy(selected = false) }
 
-        userUploadedThumbnails = userUploadedThumbnails.map {
-            if (it == thumb) it.copy(selected = true)
-            else it
-        }
+        // fork (24 Dec): only this one; the others stayed marked too, and the last one uploaded became the cover
+        userUploadedThumbnails = userUploadedThumbnails.map { it.copy(selected = it == thumb) }
     }
 
     sealed interface KomgaThumbnail {
