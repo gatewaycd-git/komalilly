@@ -395,7 +395,9 @@ class BookMatchConditionState(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val bookChangeFlow = conditions.flatMapLatest { conditions ->
-        combine(conditions.map { it.bookChangeFlow }) { conditions ->
+        // fork (24 Dec): none left: that was never told of, and the books of before stayed on screen
+        if (conditions.isEmpty()) flowOf(toBookCondition(emptyList()))
+        else combine(conditions.map { it.bookChangeFlow }) { conditions ->
             toBookCondition(conditions.filterNotNull().toList())
         }
     }

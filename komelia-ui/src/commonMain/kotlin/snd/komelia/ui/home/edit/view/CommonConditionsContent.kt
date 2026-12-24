@@ -425,7 +425,7 @@ fun RowScope.StringOpContent(
 ) {
     DropdownChoiceMenu(
         selectedOption = LabeledEntry(operator, operator.name),
-        options = StringOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        options = StringOpState.Op.offered.map { LabeledEntry(it, it.name) },
         onOptionChange = { onOperatorChange(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }

@@ -5,14 +5,21 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
 import androidx.compose.ui.unit.dp
 import snd.komelia.AppNotifications
 import snd.komelia.homefilters.BooksHomeScreenFilter
 import snd.komelia.homefilters.SeriesHomeScreenFilter
 import snd.komelia.ui.fake
 import snd.komelia.ui.home.edit.BookFilterEditState
+import snd.komelia.ui.home.edit.BookMatchConditionState
 import snd.komelia.ui.home.edit.FilterSuggestionOptions
+import snd.komelia.ui.home.edit.MatchType
 import snd.komelia.ui.home.edit.SeriesFilterEditState
+import snd.komelia.ui.home.edit.SeriesMatchConditionState
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.book.KomgaReadStatus
 import snd.komga.client.book.MediaProfile
@@ -32,7 +39,9 @@ import snd.komga.client.series.KomgaSeriesStatus
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -105,6 +114,28 @@ class HomeRowsKeptTest {
         isOrNot(KomgaReadListId("r")).forEach { add(KomgaSearchCondition.ReadListId(it)) }
         listOf(Is(1f), IsNot(1f), KomgaSearchOperator.GreaterThan(1f), KomgaSearchOperator.LessThan(1f))
             .forEach { add(KomgaSearchCondition.NumberSort(it)) }
+    }
+
+    /** "Equals" can't be, by the client library: with it, the row failed, and the changes to all rows were lost. */
+    @Test
+    fun everyWayToLookAtATitleThatIsOfferedCanBeKept() {
+        for (op in StringOpState.Op.offered) {
+            val state = StringOpState().also { it.setOp(op); it.setValue("a") }
+            val condition = KomgaSearchCondition.Title(state.toSearchOperator()!!)
+            val text = Json.encodeToString(KomgaSearchCondition.BookCondition.serializer(), condition)
+            assertEquals(op.name.lowercase(), text.substringAfter("\"operator\":\"").substringBefore('"').lowercase())
+        }
+    }
+
+    /** Its last condition taken away: the books and series of before stayed, as nothing was told of the change. */
+    @Test
+    fun aGroupWithoutConditionsIsToldOfToo() = runBlocking<Unit> {
+        val books = BookMatchConditionState(
+            MatchType.All, options, fake(), fake(), fake(), AppNotifications(), scope,
+        )
+        val series = SeriesMatchConditionState(MatchType.All, options, fake(), fake(), AppNotifications(), scope)
+        assertNotNull(withTimeoutOrNull(2.seconds) { books.bookChangeFlow.first() }, "books")
+        assertNotNull(withTimeoutOrNull(2.seconds) { series.seriesChangeFlow.first() }, "series")
     }
 
     @Test

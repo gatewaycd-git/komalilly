@@ -155,9 +155,12 @@ class FilterEditViewModel(
         }
     }
 
-    suspend fun onEditEnd() {
-        if (state.value !is LoadState.Success) return // fork: the rows weren't read: nothing to save
-        filterRepository.putFilters(filters.value.mapIndexed { index, row -> row.toFilter(index + 1) })
+    /** Whether the rows are saved, and the editor may close; if not, the user is told, and the changes stay here. */
+    suspend fun onEditEnd(): Boolean {
+        if (state.value !is LoadState.Success) return true // fork: the rows weren't read: nothing to save
+        return appNotifications.runCatchingToNotifications {
+            filterRepository.putFilters(filters.value.mapIndexed { index, row -> row.toFilter(index + 1) })
+        }.isSuccess
     }
 
     enum class FilterType {

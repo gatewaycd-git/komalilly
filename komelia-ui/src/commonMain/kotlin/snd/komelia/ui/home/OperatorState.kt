@@ -179,7 +179,15 @@ open class StringOpState(
         BeginsWith,
         DoesNotBeginWith,
         EndsWith,
-        DoesNotEndWith
+        DoesNotEndWith;
+
+        companion object {
+            /**
+             * fork (24 Dec): the ones to choose from. The client library can neither send nor store "equals" for a
+             * text: with it, the row showed an error, and leaving the editor lost every change to Home's rows.
+             */
+            val offered = entries - setOf(Equals, NotEquals)
+        }
     }
 }
 

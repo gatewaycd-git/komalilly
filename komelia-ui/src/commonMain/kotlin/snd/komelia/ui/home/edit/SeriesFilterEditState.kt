@@ -447,7 +447,9 @@ class SeriesMatchConditionState(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val seriesChangeFlow = conditions.flatMapLatest { conditions ->
-        combine(conditions.map { it.seriesChangeFlow }) { conditions ->
+        // fork (24 Dec): none left: that was never told of, and the series of before stayed on screen
+        if (conditions.isEmpty()) flowOf(toSeriesCondition(emptyList()))
+        else combine(conditions.map { it.seriesChangeFlow }) { conditions ->
             toSeriesCondition(conditions.filterNotNull().toList())
         }
     }

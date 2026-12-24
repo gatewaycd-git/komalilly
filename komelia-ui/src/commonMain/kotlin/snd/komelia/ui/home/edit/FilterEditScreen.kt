@@ -48,8 +48,7 @@ class FilterEditScreen(
                 onFilterMove = vm::onFilterReorder,
                 onEditEnd = {
                     coroutineScope.launch {
-                        vm.onEditEnd()
-                        navigator.replaceAll(HomeScreen())
+                        if (vm.onEditEnd()) navigator.replaceAll(HomeScreen())
                     }
                 },
                 onFilterAdd = vm::onFilterAdd,

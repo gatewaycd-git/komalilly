@@ -21,6 +21,7 @@ import snd.komga.client.book.R2Positions
 import snd.komga.client.book.R2Progression
 import snd.komga.client.book.WPPublication
 import snd.komga.client.common.KomgaPageRequest
+import snd.komga.client.common.KomgaSort.KomgaBooksSort
 import snd.komga.client.common.KomgaThumbnailId
 import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryId
@@ -47,7 +48,7 @@ class RemoteBookApi(
         fullTextSearch: String?,
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaBook> {
-        val booksPage = bookClient.getBookList(conditionBuilder, fullTextSearch, pageRequest)
+        val booksPage = bookClient.getBookList(conditionBuilder, fullTextSearch, pageRequest?.inKomgasWords())
         return getKomeliaBookPage(booksPage)
     }
 
@@ -55,7 +56,7 @@ class RemoteBookApi(
         search: KomgaBookSearch,
         pageRequest: KomgaPageRequest?
     ): Page<KomeliaBook> {
-        val booksPage = bookClient.getBookList(search, pageRequest)
+        val booksPage = bookClient.getBookList(search, pageRequest?.inKomgasWords())
         return getKomeliaBookPage(booksPage)
     }
 
@@ -256,4 +257,16 @@ fun Page<KomgaBook>.toKomeliaBookPage(books: List<KomeliaBook>): Page<KomeliaBoo
         size = this.size,
         empty = this.empty
     )
+}
+
+/**
+ * fork (24 Dec): the client library asks for books by their pages in words Komga doesn't know, and those it ignores: a
+ * row of Home in that order wasn't in order.
+ */
+private fun KomgaPageRequest.inKomgasWords(): KomgaPageRequest {
+    val orders = (sort as? KomgaBooksSort)?.orders ?: return this
+    if (orders.none { it.property == "metadata.pagesCount" }) return this
+    return copy(sort = KomgaBooksSort(orders.map {
+        if (it.property == "metadata.pagesCount") it.copy(property = "media.pagesCount") else it
+    }))
 }
