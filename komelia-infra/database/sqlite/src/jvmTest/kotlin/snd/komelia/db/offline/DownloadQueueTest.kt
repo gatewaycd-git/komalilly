@@ -13,10 +13,13 @@ import snd.komelia.offline.tasks.model.TaskData
 import snd.komelia.offline.tasks.model.TaskEntry
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.series.KomgaSeriesId
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The download queue: downloads asked for are kept as tasks in the database and worked through in the background
@@ -104,6 +107,76 @@ class DownloadQueueTest {
         val fileRequests = komga.requests.count { it == "GET /api/v1/books/b1/file" }
         assertTrue(fileRequests <= 2, "fetched $fileRequests times")
         assertEquals(listOf("$sagaFolder/Volume 01.cbz"), finishedFiles())
+    }
+
+    /** Starts downloading [volume1], which goes on until the end of [meanwhile]: its file is held up that long. */
+    private suspend fun whileDownloading(meanwhile: suspend () -> Unit) {
+        val goOn = CountDownLatch(1)
+        val begun = CountDownLatch(1)
+        komga.failWith = { path ->
+            if (path == "/api/v1/books/b1/file") {
+                begun.countDown()
+                goOn.await(30, TimeUnit.SECONDS)
+            }
+            null
+        }
+        try {
+            env.offline.taskEmitter.downloadBook(KomgaBookId("b1"))
+            env.eventually("the download has begun") { begun.count == 0L }
+            meanwhile()
+        } finally {
+            goOn.countDown()
+        }
+    }
+
+    /** Still in the queue: they are begun again when the app starts the next time. */
+    private suspend fun leftForTheNextStart() = env.repositories.tasksRepository.resetAllRunning()
+
+    @Test
+    fun aCancelledDownloadDoesNotBeginAgainAtTheNextStart() = runBlocking {
+        whileDownloading {
+            env.offline.taskEmitter.cancelBookDownload(KomgaBookId("b1"))
+            delay(1.seconds)
+            assertEquals(0, leftForTheNextStart())
+        }
+        delay(500)
+        assertEquals(emptyList(), finishedFiles())
+        assertEquals(emptyList(), errorsLogged().map { it.message }, "the user's own wish is no error")
+    }
+
+    @Test
+    fun aDownloadAskedForAgainWhileItRunsCanStillBeCancelled() = runBlocking {
+        whileDownloading {
+            env.offline.taskEmitter.downloadBook(KomgaBookId("b1"))
+            delay(1.seconds)
+            env.offline.taskEmitter.cancelBookDownload(KomgaBookId("b1"))
+            delay(1.seconds)
+            assertEquals(0, leftForTheNextStart())
+        }
+        delay(1.seconds)
+        assertEquals(emptyList(), finishedFiles())
+    }
+
+    @Test
+    fun aDownloadAskedForAgainAfterItWasCancelledIsDone() = runBlocking {
+        whileDownloading {
+            env.offline.taskEmitter.cancelBookDownload(KomgaBookId("b1"))
+            delay(200)
+            env.offline.taskEmitter.downloadBook(KomgaBookId("b1"))
+            delay(1.seconds)
+        }
+        env.eventually("the book is downloaded") { finishedFiles().size == 1 }
+        env.eventually("no .part file left") { env.downloadedFiles().none { it.endsWith(".part") } }
+    }
+
+    @Test
+    fun aDownloadAskedForAgainWhileItRunsCarriesOnAtTheNextStart() = runBlocking {
+        whileDownloading {
+            env.offline.taskEmitter.downloadBook(KomgaBookId("b1"))
+            delay(1.seconds)
+            assertEquals(1, leftForTheNextStart())
+        }
+        env.eventually("the book is downloaded") { finishedFiles().size == 1 }
     }
 
     @Test

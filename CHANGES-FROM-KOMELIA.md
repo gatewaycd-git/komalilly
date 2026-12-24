@@ -52,6 +52,8 @@ automated tests, they are named. These are the changes made leading up to versio
   - **Offline tasks** (downloads, deletes) go on after one that can't be read, such as a newer version's, and after the
     device was full (`QueuedTasksTest`, `TaskProcessorTest`). The first one of those stopped all others at every start.
     One that ran out of memory is told of and leaves the queue.
+  - **Desktop: a cancelled download stays cancelled** (`DownloadQueueTest`). It began again at the app's next start. One
+    asked for a second time while it ran couldn't be cancelled any more, and was forgotten when the app was closed.
   - **Home's rows**: "equals" and "not equals" are no longer offered for titles (`HomeRowsKeptTest`): the client library
     can neither send nor store them, so such a row showed an error, and every change made in the editor was lost. Rows
     that can't be saved are told of, and the editor stays open. A group whose last condition is taken away shows it at

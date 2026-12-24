@@ -6,15 +6,19 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.logError
 import snd.komelia.offline.sync.repository.LogJournalRepository
 import snd.komelia.offline.tasks.model.TaskAddedEvent
@@ -96,7 +100,10 @@ class TaskProcessor(
             taskHandler.handleTask(task)
             attempt { tasksRepository.delete(task.uniqueName) }
         } catch (e: CancellationException) {
-            onFailure(task, e)
+            // fork (24 Dec): cancelled by the user, which is no failure. It was still in the queue, as nothing more can
+            // be waited for in a cancelled job, and so began again at the app's next start
+            if (currentCoroutineContext().isActive) onFailure(task, e)
+            else withContext(NonCancellable) { attempt { tasksRepository.delete(task.uniqueName) } }
             throw e
         } catch (e: Exception) {
             onFailure(task, e)
