@@ -586,6 +586,16 @@ class Dev:
         if not down: a, b = b, a
         self.sh(f'input swipe {x} {int(a)} {x} {int(b)} 1100'); time.sleep(.4)    # slow: a flung list goes past what is looked for
 
+    def off_the_edge(self, s, t):
+        """Scrolls a little further where a tap at the edge of a list did nothing: what has only just come into view can
+        lie half under a bar that stays (23 Dec: Browse's orders under its title)."""
+        if s.find('^Drag handle$'): return    # pulling at a sheet would close it
+        around = [b.box for b in s.nodes if b.on('scrollable') and b.h > s.H * .25 and b.box[0] <= t.x <= b.box[2] and b.box[1] <= t.y <= b.box[3]]
+        if not around: return
+        box = min(around, key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); edge = (box[3] - box[1]) * .2
+        if t.y < box[1] + edge: self.swipe_in(box, False, .2)
+        elif t.y > box[3] - edge: self.swipe_in(box, True, .2)
+
     def reveal(self, rx, i=0, test=None):
         """The element with this label, scrolled into view in whichever list holds it; None when it is nowhere."""
         get = test or (lambda s: s.find(rx, i))
@@ -620,6 +630,7 @@ class Dev:
             if self.until(ok, secs, expect): return True
             print(f'    nothing came of the tap on {rx} at {t.x}, {t.y}: it was at {t.box}, on a screen of {s.W} x {s.H}; {self.got(t.x, t.y)}', flush=True)
             if self.still().key() != s.key(): break    # something else came: a second tap could do anything
+            self.off_the_edge(s, t)
         if must: self.stop(f'tapped {rx}, but {expect if isinstance(expect, str) else "what should come"} did not come')
         return False
 

@@ -78,6 +78,26 @@ class Results(Quiet):
         self.assertEqual(self.d.checks[0]['result'], 'PASS')
 
 
+class AtTheEdge(Quiet):
+    """Browse on Android 8 (23 Dec): a list from 180 to 1590, the button looked for at its upper edge, half covered."""
+    LIST = types.SimpleNamespace(box=(0, 180, 1080, 1590), h=1410, on=lambda what: what == 'scrollable')
+
+    def swiped(self, y, *shown):
+        s = types.SimpleNamespace(nodes=[self.LIST], H=1920, find=lambda rx: rx.strip('^$') in shown)
+        self.d.swipe_in = mock.Mock()
+        self.d.off_the_edge(s, button(463, y))
+        return [c.args[1] for c in self.d.swipe_in.call_args_list]
+
+    def test_it_is_brought_away_from_the_edge_it_is_at(self):
+        self.assertEqual(self.swiped(345), [False], 'at the top: what is above comes down')
+        self.assertEqual(self.swiped(1500), [True], 'at the bottom: what is below comes up')
+
+    def test_nothing_is_moved_where_that_is_no_help(self):
+        self.assertEqual(self.swiped(900), [], 'in the middle')
+        self.assertEqual(self.swiped(1700), [], 'not in the list')
+        self.assertEqual(self.swiped(345, 'Drag handle'), [], 'a sheet would close')
+
+
 class WindowsOverTheApp(Quiet):
     def test_the_apps_own_not_responding_is_a_crash(self):
         self.d.named_in_windows.return_value = [PKG]
