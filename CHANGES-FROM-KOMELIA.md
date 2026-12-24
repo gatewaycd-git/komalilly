@@ -62,6 +62,8 @@ automated tests, they are named. These are the changes made leading up to versio
   `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 or
   JBIG2 scan was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
   page says what it is and that the file isn't damaged. The book stays readable, without a cover if it's the first page.
+- **"Name it yourself" goes to the field** (24 Dec; `NameColourPicker`, test `NameColourPickerTest`), for a library or a
+  server. On a phone held sideways the field opened out of view above the button, which seemed to do nothing.
 - **Offline filters** (24 Dec; `OfflineSearchTest`, `SeveralServersListsTest`): "is not PDF" and the like also list a file
   that couldn't be read, as Komga does; it was missing. With no library picked (a Home row's editor), the genres, tags,
   authors and so on to choose from are those of the libraries that are listed; they were those of everything on the

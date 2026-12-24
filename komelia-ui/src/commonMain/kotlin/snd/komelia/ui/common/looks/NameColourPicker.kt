@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -58,6 +61,9 @@ import snd.komelia.ui.theme.cornerShape
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NameColourPicker(state: NameColourState, modifier: Modifier = Modifier) {
+    // "Name it yourself" was tapped: the field it opens can be out of view, on a phone held sideways
+    var toType by remember { mutableStateOf(false) }
+    val nameField = remember { FocusRequester() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
             shape = cornerShape(20.dp),
@@ -84,8 +90,9 @@ fun NameColourPicker(state: NameColourState, modifier: Modifier = Modifier) {
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                         shape = cornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().focusRequester(nameField),
                     )
+                    LaunchedEffect(Unit) { if (toType) nameField.requestFocus() }
                 } else {
                     Text(state.flower.name, style = MaterialTheme.typography.headlineMedium)
                 }
@@ -131,7 +138,11 @@ fun NameColourPicker(state: NameColourState, modifier: Modifier = Modifier) {
                 }
             }
             val ownName = @Composable { modifier: Modifier ->
-                OutlinedButton(onClick = { state.useOwnName = !state.useOwnName }, modifier = modifier) {
+                val change = {
+                    state.useOwnName = !state.useOwnName
+                    toType = state.useOwnName
+                }
+                OutlinedButton(onClick = change, modifier = modifier) {
                     if (!state.useOwnName) Icon(Icons.Default.Edit, null, modifier = Modifier.size(18.dp))
                     Text(
                         stringResource(
