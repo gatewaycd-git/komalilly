@@ -26,7 +26,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,6 +57,13 @@ expect val dialogAnimateContentSize: Modifier
  * for each letter typed to where all of the field shows, and then back to where only its line of text does.
  */
 expect val appDialogProperties: DialogProperties
+
+/**
+ * fork: whether a dialog's window is as large as the screen, with the dialog in the middle of it. On Android it has to
+ * be. A window only as high as the dialog gets another height when the dialog does, overlaps the keyboard by another
+ * amount, gets another height from that, and so slides until the two agree.
+ */
+internal expect val dialogFillsWindow: Boolean
 
 /** What a field typed in needs. While the keyboard leaves less, title and buttons make way for it. */
 private val LeastBodyHeight = 72.dp
@@ -103,8 +113,25 @@ fun BasicAppDialog(
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = appDialogProperties,
-    ) {
-        val focusManager = LocalFocusManager.current
+        content = { DialogInWindow(modifier, onDismissRequest, color, content = content) }
+    )
+}
+
+@Composable
+internal fun DialogInWindow(
+    modifier: Modifier,
+    onDismissRequest: () -> Unit,
+    color: Color,
+    fillsWindow: Boolean = dialogFillsWindow,
+    content: @Composable () -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val dismiss by rememberUpdatedState(onDismissRequest)
+    // Compose closes a dialog tapped beside, but beside a window as large as the screen there is nothing
+    val window =
+        if (fillsWindow) Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onTap = { dismiss() }) }
+        else Modifier
+    Box(window, contentAlignment = Alignment.Center) {
         // fork: a margin round the dialog; with the platform's width off it ran edge to edge on a phone, its
         // buttons touching the screen's side
         Box(Modifier.safeDrawingPadding().padding(16.dp)) {

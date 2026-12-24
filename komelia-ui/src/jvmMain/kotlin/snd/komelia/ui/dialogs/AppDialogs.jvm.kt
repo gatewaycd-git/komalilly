@@ -8,3 +8,5 @@ import androidx.compose.ui.window.DialogProperties
 actual val dialogAnimateContentSize: Modifier = Modifier.animateContentSize()
 
 actual val appDialogProperties = DialogProperties(usePlatformDefaultWidth = false)
+
+internal actual val dialogFillsWindow = false

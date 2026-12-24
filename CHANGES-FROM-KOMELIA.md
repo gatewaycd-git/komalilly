@@ -72,7 +72,8 @@ automated tests, they are named. These are the changes made leading up to versio
   `NameColourDialog.kt`, test `RoomForTypingTest`). On Android the keyboard pushed the whole dialog up, and with every
   letter it jumped and slid back. Dialogs now fit themselves above the keyboard. On a phone held sideways, where that
   leaves room for one field, the title, tabs and buttons make way until the keyboard is gone. A list in the dialog
-  that a letter makes shorter (Add to read list) leaves the dialog as high as it was until then.
+  that a letter makes shorter (Add to read list) leaves the dialog as high as it was until then. The dialog's window is
+  as large as the screen: one as high as the dialog slid along whenever the dialog's height changed.
 - **Choosing books in a read list, the last row can be read** (24 Dec; `BookLists.kt`, `BulkActions.kt`, test
   `RoomUnderTheBarTest`). On a phone held sideways, the bar with what can be done with them lay over the titles of the
   last row. The list now goes far enough up for them.

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -15,16 +16,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Dp
@@ -109,6 +117,37 @@ class RoomForTypingTest {
         height = 360.dp; keyboard = false
         shows(50.dp)
     }
+
+    @Test
+    fun `in a window as large as the screen the dialog keeps its place, and a tap beside it closes it`() =
+        runDesktopComposeUiTest(800, 800) {
+            var found by mutableStateOf(4)
+            var closed = 0
+            keyboard = true
+            setContent {
+                val dialog = Modifier.width(400.dp).testTag("dialog")
+                DialogInWindow(dialog, { closed++ }, Color.White, fillsWindow = true) {
+                    AppDialogLayout(
+                        body = { Column { repeat(found) { Text("Found $it", Modifier.height(40.dp)) } } },
+                        scrollbar = { Box(Modifier) }, header = { Title() },
+                        contentPadding = PaddingValues(0.dp), keyboardShows = keyboard,
+                    )
+                }
+            }
+            val before = onNodeWithTag("dialog").getBoundsInRoot()
+            assertEquals(before.top, 800.dp - before.bottom, "it is in the middle")
+            assertEquals(before.left, 800.dp - before.right, "it is in the middle")
+            found = 0
+            waitForIdle()
+            assertEquals(before, onNodeWithTag("dialog").getBoundsInRoot())
+            onNodeWithText("Title").performClick()
+            onNodeWithTag("dialog").performTouchInput { click(bottomCenter - Offset(0f, 5f)) }
+            waitForIdle()
+            assertEquals(0, closed, "a tap in the dialog")
+            onRoot().performTouchInput { click(Offset(20f, 20f)) }
+            waitForIdle()
+            assertEquals(1, closed, "a tap beside it")
+        }
 
     @Test
     fun `they stay where there is room, and in a low window without a keyboard`() = runDesktopComposeUiTest(800, 400) {
