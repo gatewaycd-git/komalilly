@@ -36,6 +36,8 @@ automated tests, they are named. These are the changes made leading up to versio
   - **A blank or bare page in an EPUB no longer keeps the whole book from opening** in the text reader
     (`TtsuReaderState.kt`; `OddEpubsTest`), and Komga is told the right place in a chapter of several files: it was sent
     17% for the middle.
+  - **Turning pages quickly leaves Komga on the last one** (`ReaderState.kt`; `SavedInOrderTest`): pages are sent one
+    after the other, the newest first, also when the book is closed meanwhile.
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).

@@ -8,6 +8,7 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode.Companion.NotFound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -21,11 +22,15 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.ErrorKind
@@ -448,12 +453,28 @@ class ReaderState(
         isPageUnsaved = false
         booksState.value?.currentBook?.let { book -> shownLast.update { it + (book.id to page) } }
 
-        if (markReadProgress) {
-            appNotifications.runCatchingToNotifications {
-                val currentBook = requireNotNull(booksState.value?.currentBook)
-                // fork: a book Komga no longer has is said once, not at every page turn
-                bookWatch.unlessGone(currentBook) {
-                    bookApi.markReadProgress(currentBook.id, KomgaBookReadProgressUpdateRequest(page))
+        val currentBook = booksState.value?.currentBook
+        if (markReadProgress && currentBook != null) sendPage(currentBook, page)
+    }
+
+    /** fork: the page turned to last in each book, until it is sent. */
+    private val pagesToSend = MutableStateFlow<Map<KomgaBookId, Int>>(emptyMap())
+    private val sending = Mutex()
+
+    /**
+     * fork (24 Dec): one page after the other, and only the newest of those turned to meanwhile. They were sent all at
+     * once, and a slow answer to an earlier one left the server on that page. Goes on when the reader is closed.
+     */
+    private suspend fun sendPage(book: KomeliaBook, page: Int) {
+        pagesToSend.update { it + (book.id to page) }
+        withContext(NonCancellable) {
+            sending.withLock {
+                val newest = pagesToSend.getAndUpdate { it - book.id }[book.id] ?: return@withLock
+                appNotifications.runCatchingToNotifications {
+                    // fork: a book Komga no longer has is said once, not at every page turn
+                    bookWatch.unlessGone(book) {
+                        bookApi.markReadProgress(book.id, KomgaBookReadProgressUpdateRequest(newest))
+                    }
                 }
             }
         }
