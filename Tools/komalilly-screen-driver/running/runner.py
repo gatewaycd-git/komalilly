@@ -65,6 +65,16 @@ def manifest_takes(m, point):
     return True
 
 
+def cut_off(workers, cut):
+    """Those of cut, {device: the test it was in when all were told to stop}, that really were stopped. One that came to
+    its end in that same moment is not done again, and watch-out.py had it as the next one for good (24 Dec)."""
+    def ended(w, test):
+        last = next((t for t in reversed(w.result['tests']) if t['name'] == test), None)
+        return last and not last['stopped'] and w.at != test
+    done = {w.name for w in workers if ended(w, cut.get(w.name))}
+    return {name: test for name, test in cut.items() if name not in done}
+
+
 class Run:
     """A run that is going on. All it knows is in here, and none of it in the code: that is how the code can be changed
     in the middle of it, between two turns (frame.py, "the run's own packages"). What a new version of this adds to a run
@@ -356,7 +366,7 @@ class Run:
         disk.write_json(self.out / 'core' / 'next.json', {'core': self.swap['core'], 'now': self.swap['now'], 'at': time.strftime('%H:%M:%S'), 'starting': later})
         # for watch-out.py and any other reader: what kind of switch, from what to what, and what it cost
         self.tell({'event': 'core', 'at': time.strftime('%H:%M:%S'), 'from': CORE, 'to': self.swap['core'], 'now': self.swap['now'],
-              'kind': 'now' if self.swap['now'] else 'between tests', 'cut': self.swap['cut'],
+              'kind': 'now' if self.swap['now'] else 'between tests', 'cut': cut_off(self.workers, self.swap['cut']),
               'waiting': sorted(self.starting)})
         print(f"every device has left: the run goes on with the new core {self.swap['core']}", flush=True)
         return core.HANDOVER

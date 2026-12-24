@@ -1,4 +1,4 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: The reader. After a change to it, or to how pages are loaded
 options: {autopilot: true}
-tests: [reader-back, next-book, next-book-scrolled, image-formats, heic-page, print-pages, cbr-books, cbz-books, pdf-books, epub-books, epub-readers, epub-pages, opened-first, forget-passwords, open-with, sent-files, place, reading, replaced-epub]
+tests: [reader-back, next-book, next-book-scrolled, image-formats, heic-page, print-pages, cbr-books, cbz-books, pdf-books, scanned-pdf, epub-books, epub-readers, epub-pages, opened-first, forget-passwords, open-with, sent-files, place, reading, replaced-epub]

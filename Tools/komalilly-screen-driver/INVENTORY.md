@@ -11,7 +11,7 @@ every function's syntax tree before and after; the one change is `brief` reading
 as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `actions/prepare.py` (`its_folder`); `parts/tests.py`
 (`Test`, `run_test`, `steps_of`, `whether_it_crashed`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
 `asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `running/worker.py`
-(`Worker`, `QUIET`); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`,
+(`Worker`, `QUIET`); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`, `cut_off`,
 `MANIFEST`); `running/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
 `running/handover.py` (`carry_on`, `from_snapshot`, `took_over`, `still_alive`, `changed_since`); `running/choosing.py`
 (`excluded`, `absent`, `chosen`, `last_run`, `plan`); `actions/` one file per command (`fixed`, `add`, `remove`,

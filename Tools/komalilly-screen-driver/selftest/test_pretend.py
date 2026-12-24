@@ -32,7 +32,7 @@ def until(root, test, secs=120):
         told = points(root)
         if test(told): return told
         time.sleep(.5)
-    raise AssertionError(f'not within {secs} s; the run told: {[p.get("event") or p.get("result") for p in points(root)]}')
+    raise AssertionError(f'not within {secs} s; the run told: {[" ".join(filter(None, (p.get("at"), p.get("device"), p.get("event") or p.get("result"), p.get("test")))) for p in points(root)]}')
 
 
 def done(said):

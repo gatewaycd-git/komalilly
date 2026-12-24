@@ -1,0 +1,26 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A PDF of black-and-white scans (JBIG2), as scanning programs save them
+values:
+  folder: /sdcard/KomalillyScans    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/PDF Scans"
+  - push: comics/pdfs/Scans
+    to: ${folder}/PDF Scans/
+  - start point
+  - remove local library: PDF Scans    # left by a run that was cut off
+  - add local library: KomalillyScans/PDF Scans
+  - open series: Scans
+  - read: Scans 01
+  - reading mode: Paged
+  - turn to page: 1
+  - page is: 1 / 2
+  - mostly: "#1e3c82"    # what is black in the scan has a colour here: a page left white doesn't pass
+    check: a scan is shown
+  - turn to page: 2
+  - mostly: "#781e82"
+    check: one with its letters kept apart from the page is shown too
+  - picture: scan
+  - leave reader
+afterwards:
+  - remove local library: PDF Scans
+  - shell: rm -rf ${folder}

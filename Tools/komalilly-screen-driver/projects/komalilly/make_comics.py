@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from make_pdf import pdf
+from make_pdf import pdf, scanned_pdf
 from make_rar import rar4, rar5
 from make_zip import zip_of
 
@@ -116,6 +116,12 @@ def pdfs(folder):
     (folder / 'Papers 02.pdf').write_bytes(whole[:300])
 
 
+def scans(folder):
+    """Two black-and-white scans, as scanning programs save them."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'Scans 01.pdf').write_bytes(scanned_pdf(((30, 60, 130), (120, 30, 130))))
+
+
 def epub(path, title, words, kind=''):
     """Three chapters, with the words in every paragraph: a book opens where it was left, which can be anywhere. kind:
     old (EPUB 2, whose contents are in a file of another kind), fixed (pages of one size, each a colour), leftwards (read
@@ -181,6 +187,7 @@ zips(HERE / 'zips' / 'Zips')
 book(HERE / 'sent' / 'Sent 01.cbz', 'Sent 01', 4, (60, 30, 120))
 (HERE / 'sent' / 'Photo.jpg').write_bytes(next(iter(pictures('A photo', 1, (90, 90, 90))))[1])
 pdfs(HERE / 'pdfs' / 'Papers')
+scans(HERE / 'pdfs' / 'Scans')
 epub(HERE / 'epub' / 'Gate' / 'Gate 01.epub', 'Gate 01', 'The first version')
 epub(HERE / 'new' / 'Gate 01.epub', 'Gate 01', 'The second version')
 for n, kind in enumerate(('', 'old', 'fixed', 'leftwards', 'protected'), 1): epub(HERE / 'epubs' / 'Novels' / f'Novels 0{n}.epub', f'Novels 0{n}', f'Novel {n}', kind)

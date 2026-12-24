@@ -2,6 +2,7 @@
 name: Every test, as everything has them, the newest first (16, 13 and 14 Dec), then the others A to Z
 options: {autopilot: true}
 tests:
+  - scanned-pdf
   - heic-page
   - print-pages
   - opened-first

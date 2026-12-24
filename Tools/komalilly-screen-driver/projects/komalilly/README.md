@@ -60,6 +60,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `next-book` | reading on past the last page opens the next book, and the one before counts as read |
 | `image-formats` | a comic with a JPEG, PNG, GIF, WebP, BMP and AVIF page: each is shown in its own colour |
 | `print-pages` | a comic with a CMYK page and pages of 16 bits for each colour, as print shops and scanners make them |
+| `scanned-pdf` | a PDF of black-and-white scans (JBIG2), as scanning programs save them: each page is shown |
 | `marked-read` | a book is marked as read, and as unread again |
 | `browse-books` | sixty books of a local library under Browse: the letters, orders, search, a filter, choosing several and all of them |
 | `lists-and-editing` | books of a server are put in a read list, which is renamed and deleted; a book's title is edited (needs a test server) |

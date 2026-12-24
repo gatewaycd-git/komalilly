@@ -152,9 +152,20 @@ class App(Dev):
         def choose_root():
             s = self.still(); n = roots(s); self.touch(n.x, n.y); time.sleep(1.5)
 
+        def answer():
+            """Allows it for the last folder of path only. Android's question names the folder: on a wide screen the first
+            row of the list is as high up as the shown folder's own name, and the folder above was given (24 Dec, a tablet)."""
+            s = self.still()
+            asked = next((m[1] for n in s.nodes if (m := re.search(r' to access files in (.+)\?$', n.label or ''))), path[-1])
+            if asked == path[-1]: self.tap('^(ALLOW|Allow)$'); return
+            self.tap("^(CANCEL|Cancel|DON.T ALLOW|Don.t allow)$"); time.sleep(1.5)
+            row = next((n for n in self.still().nodes if n.label == path[-1]), None)
+            if not row: self.stop(f'the picker gave {asked}, not {path[-1]}, and shows no {path[-1]}')
+            self.touch(row.x, row.y); time.sleep(1.5)
+
         self.go(lambda s: not picker(s) and s.pkg == self.pkg, self.anywhere + [
             ('that folder', lambda s: picker(s) and deepest(s) == len(path), lambda: (self.tap(use), time.sleep(1.5))),
-            ('access is asked', lambda s: s.find('^(ALLOW|Allow)$'), lambda: self.tap('^(ALLOW|Allow)$')),
+            ('access is asked', lambda s: s.find('^(ALLOW|Allow)$'), answer),
             ('the list of places', lambda s: picker(s) and (s.find('^Open from$') or not s.find('^(List view|Grid view)$')) and roots(s), choose_root),
             *(way for ways in self.quirks_every('picker_ways', picker, roots) for way in ways),    # quirks/picker-show-internal-storage.py
             ('a folder on the way', lambda s: picker(s) and (deepest(s) or at_top(s)), down),
