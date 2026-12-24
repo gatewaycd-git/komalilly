@@ -96,10 +96,10 @@ class OneshotViewModel(
         initState()
         book.filterNotNull().combine(libraries) { book, libraries ->
             val newLibrary = libraries.firstOrNull { it.id == book.libraryId }
-            if (newLibrary == null) {
-                mutableState.value =
-                    Error(IllegalStateException("Failed to find library for oneshot ${book.metadata.title}"))
-            }
+            val shown = state.value
+            if (newLibrary == null) mutableState.value = Error(LibraryNotFound(book))
+            // fork (24 Dec): the libraries came after the book: the error stayed
+            else if (shown is Error && shown.exception is LibraryNotFound) mutableState.value = Success(Unit)
             library.value = newLibrary
         }.launchIn(screenModelScope)
 
@@ -174,12 +174,11 @@ class OneshotViewModel(
     }
 
     private fun getLibraryOrThrow(book: KomeliaBook): KomgaLibrary {
-        val library = this.libraries.value.firstOrNull { it.id == book.libraryId }
-        if (library == null) {
-            throw IllegalStateException("Failed to find library for oneshot ${book.metadata.title}")
-        }
-        return library
+        return this.libraries.value.firstOrNull { it.id == book.libraryId } ?: throw LibraryNotFound(book)
     }
+
+    private class LibraryNotFound(book: KomeliaBook) :
+        IllegalStateException("Failed to find library for oneshot ${book.metadata.title}")
 
     fun stopKomgaEventHandler() {
         reloadEventsEnabled.value = false

@@ -247,6 +247,27 @@ class ListPagesTest {
     }
 
     @Test
+    fun `when the last page is no more, the one before it is shown`() = runTest {
+        start()
+        val list = readList().also { it.initialize() }
+        list.onPageSizeChange(10)
+        list.onPageChange(3)
+        val page = collection().also { it.initialize() }
+        page.onPageSizeChange(5)
+        page.onPageChange(3)
+        advanceUntilIdle()
+
+        books = books.take(20)
+        series = series.take(10)
+        events.emit(KomgaEvent.BookDeleted(KomgaBookId("b24"), KomgaSeriesId("s1"), l1))
+        events.emit(KomgaEvent.SeriesDeleted(KomgaSeriesId("s11"), l1))
+        advanceUntilIdle()
+
+        assertEquals(Triple(2, 2, 10), Triple(list.currentBookPage, list.totalBookPages, list.books.size))
+        assertEquals(Triple(2, 2, 5), Triple(page.currentSeriesPage, page.totalSeriesPages, page.series.size))
+    }
+
+    @Test
     fun `a read list's new order is saved once the book is let go`() = runTest {
         start()
         val list = readList().also { it.initialize() }

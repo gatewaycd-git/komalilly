@@ -33,6 +33,7 @@ import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.inNewOrder
+import snd.komelia.ui.common.lastPageInstead
 import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.common.KomgaPageRequest
@@ -224,6 +225,7 @@ class ReadListViewModel(
                 reloadJobsFlow.tryEmit(Unit)
                 return@runCatchingToNotifications
             }
+            readListPage.lastPageInstead((pageRequest.pageIndex ?: 0) + 1)?.let { return loadBooks(it) }
 
             currentBookPage = readListPage.number + 1
             totalBookPages = readListPage.totalPages

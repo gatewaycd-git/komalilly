@@ -56,6 +56,12 @@ automated tests, they are named. These are the changes made leading up to versio
     can neither send nor store them, so such a row showed an error, and every change made in the editor was lost. Rows
     that can't be saved are told of, and the editor stays open. A group whose last condition is taken away shows it at
     once. Rows of books by their pages are in that order (`BookOrdersSentTest`): Komga was asked in words it ignores.
+  - **The last page of a list, once empty** (its last book or series deleted), gives way to the one before it, in
+    collections, read lists, Browse and series (`ListPagesTest`).
+  - **A one-shot opened before the libraries are known** is shown once they are (`LateAnswersTest`); its error stayed.
+  - **The desktop's recent downloads** say which one failed, and why (`FailedDownloadNoticeTest`); it seemed to go on.
+  - **A font of your own without Latin letters in its name** stays chosen in the text reader (`UserFontNameTest`).
+  - **Scrolling through pages**: a page given up while loading can't end in an error when its size is looked up.
 - **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
   `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
   and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).

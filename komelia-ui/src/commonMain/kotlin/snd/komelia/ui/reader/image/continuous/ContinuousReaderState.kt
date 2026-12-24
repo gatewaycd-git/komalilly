@@ -698,7 +698,8 @@ class ContinuousReaderState(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun loadedImageSize(page: PageMetadata): IntSize? {
         val cached = imageCache.get(page.toPageId()) ?: return null
-        if (!cached.isCompleted) return null
+        // fork (24 Dec): given up or failed also counts as completed, and has no picture to give
+        if (!cached.isCompleted || cached.getCompletionExceptionOrNull() != null) return null
         return cached.getCompleted().image?.originalSize?.value
     }
 

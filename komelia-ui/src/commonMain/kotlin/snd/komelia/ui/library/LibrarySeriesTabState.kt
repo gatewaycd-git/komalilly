@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.common.lastPageInstead
 import snd.komga.client.search.SeriesConditionBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -333,6 +334,7 @@ class LibrarySeriesTabState(
             loadStateDelay.cancel()
             // fork (23 Dec): as above; the list for what is asked now comes after this one
             if (filter != filterState.state.value) return@runCatchingToNotifications
+            seriesPage.lastPageInstead(page)?.let { return loadSeriesPage(it) }
 
             currentSeriesPage = seriesPage.number + 1
             totalSeriesPages = seriesPage.totalPages

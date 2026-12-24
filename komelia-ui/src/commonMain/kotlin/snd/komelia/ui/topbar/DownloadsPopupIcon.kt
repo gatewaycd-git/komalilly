@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_failed
+import snd.komelia.ui.error.plainError
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -170,6 +172,11 @@ private fun BookNotification(notification: BookNotification) {
         when (notification) {
             is BookNotification.BookDownloadProgress -> BookNotificationProgress(notification)
             is BookNotification.BookDownloadCompleted -> BookNotificationCompleted(notification)
+            is BookNotification.BookDownloadFailed -> Text(
+                stringResource(Res.string.downloads_failed, plainError(notification.error)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
     }
 }

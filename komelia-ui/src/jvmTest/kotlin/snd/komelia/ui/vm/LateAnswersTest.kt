@@ -28,6 +28,7 @@ import snd.komelia.ui.book.BookViewModel
 import snd.komelia.ui.collection.CollectionViewModel
 import snd.komelia.ui.fake
 import snd.komelia.ui.library.LibrarySeriesTabState
+import snd.komelia.ui.oneshot.OneshotViewModel
 import snd.komelia.ui.readlist.ReadListViewModel
 import snd.komelia.ui.search.SearchViewModel
 import snd.komelia.ui.settings.server.ServerSettingsViewModel
@@ -38,6 +39,7 @@ import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.collection.KomgaCollectionUpdateRequest
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.PatchValue
+import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadList
 import snd.komga.client.readlist.KomgaReadListId
@@ -128,6 +130,24 @@ class LateAnswersTest {
         runCurrent()
         assertIs<LoadState.Success<Unit>>(model.state.value)
         assertEquals("l1", model.library?.id?.value)
+    }
+
+    @Test
+    fun `a one-shot opened before the libraries are known is shown once they are`() = runTest {
+        start()
+        val libraries = MutableStateFlow(emptyList<KomgaLibrary>())
+        val model = fresh {
+            OneshotViewModel(
+                TestData.series("s1"), TestData.book("b1"), KomgaSeriesId("s1"), fake(), fake(), events, notifications,
+                libraries, null, Store<CommonSettingsRepository>().repo, fake(), fake(),
+            )
+        }
+        model.initialize()
+        runCurrent()
+        libraries.value = listOf(TestData.library("l1"))
+        runCurrent()
+        assertIs<LoadState.Success<Unit>>(model.state.value)
+        assertEquals("l1", model.library.value?.id?.value)
     }
 
     @Test

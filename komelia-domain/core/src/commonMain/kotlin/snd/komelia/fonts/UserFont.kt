@@ -14,7 +14,6 @@ import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
-import kotlin.random.Random
 
 private val illegalFontNameCharsRegex = "[^A-Za-z0-9 ]".toRegex()
 
@@ -22,7 +21,13 @@ class UserFont(
     val name: String,
     val path: Path,
 ) {
-    val canonicalName get() = name.replace(illegalFontNameCharsRegex, "").ifBlank { "random_${Random.nextInt()}" }
+    /**
+     * What the text reader knows it by, and keeps as the font chosen. fork (24 Dec): the same each time for a name
+     * without Latin letters too: it was another random one at every start, and the chosen font was gone.
+     */
+    val canonicalName: String
+        get() = name.replace(illegalFontNameCharsRegex, "")
+            .ifBlank { "font_" + name.map { it.code.toString(16) }.joinToString("") }
 
     suspend fun getBytes(): ByteArray {
         return withContext(Dispatchers.Default) {

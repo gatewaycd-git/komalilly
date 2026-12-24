@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,7 +43,7 @@ class NotificationsState(
             when (event) {
                 is DownloadEvent.BookDownloadProgress -> handleBookProgress(event)
                 is DownloadEvent.BookDownloadCompleted -> handleBookCompleted(event)
-                is DownloadEvent.BookDownloadError -> {}
+                is DownloadEvent.BookDownloadError -> handleBookError(event)
                 is DownloadEvent.BookDownloadQueued -> {}
             }
         }?.launchIn(coroutineScope)
@@ -78,6 +79,23 @@ class NotificationsState(
             )
             mutable
         }
+    }
+
+    /** fork (24 Dec): one that failed stayed in the list as if it were still running. */
+    private fun handleBookError(event: DownloadEvent.BookDownloadError) {
+        if (event.willRetry) return
+        val bookId = event.bookId.value
+        val existing = notificationMap.value[bookId]
+        val book = event.book ?: (existing as? BookNotification)?.book ?: return
+        if (event.error is CancellationException) return notificationMap.update { it - bookId }
+        if (existing == null && !notificationsOpen.value) unreadNotifications.update { it + 1 }
+
+        val failed = BookNotification.BookDownloadFailed(
+            book = book,
+            timestamp = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+            error = event.error,
+        )
+        notificationMap.update { it + (bookId to failed) }
     }
 
     fun onNotificationsOpen() {
@@ -118,6 +136,12 @@ sealed interface BookNotification : Notification {
     data class BookDownloadCompleted(
         override val book: KomgaBook,
         override val timestamp: LocalDateTime,
+    ) : BookNotification
+
+    data class BookDownloadFailed(
+        override val book: KomgaBook,
+        override val timestamp: LocalDateTime,
+        val error: Throwable,
     ) : BookNotification
 
 }

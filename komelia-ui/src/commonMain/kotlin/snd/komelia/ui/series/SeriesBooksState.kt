@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import snd.komelia.ui.common.lastPageInstead
 import snd.komga.client.search.BookConditionBuilder
 import snd.komelia.ui.book.BooksFilterState.BooksSort
 import kotlinx.coroutines.flow.SharingStarted
@@ -192,6 +193,7 @@ class SeriesBooksState(
             // fork (23 Dec): searched or filtered meanwhile: these are from before, the others are on their way
             val outdated = filter != filterState.state.value
             if (currentState is LoadState.Success && outdated) return@runCatchingToNotifications
+            if (!append && !refreshLoaded) pageResponse.lastPageInstead(page)?.let { return loadBookData(it) }
 
             // fork (23 Dec): as it is now: what was chosen while the books were loading was forgotten
             val newState = when (val shown = state.value as? LoadState.Success<BooksData> ?: currentState) {

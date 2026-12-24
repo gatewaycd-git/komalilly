@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.common.lastPageInstead
 import snd.komga.client.library.KomgaLibraryId
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -92,6 +93,7 @@ class LibraryReadListsTabState(
             val libraryIds = libraryGroup.value.ifEmpty { libraries.value }
             val pageRequest = KomgaPageRequest(pageIndex = page - 1, size = pageSize)
             val readListsPage = readListApi.getAll(libraryIds = libraryIds, pageRequest = pageRequest)
+            readListsPage.lastPageInstead(page)?.let { return loadReadLists(it) }
 
             currentPage = readListsPage.number + 1
             totalPages = readListsPage.totalPages
