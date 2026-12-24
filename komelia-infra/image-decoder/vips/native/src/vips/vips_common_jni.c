@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "vips_common_jni.h"
 #include <stdint.h>
 
@@ -40,48 +41,63 @@ jobject get_jvm_enum_type(
     return (*env)->GetStaticObjectField(env, enum_class, enum_field);
 }
 
+// fork (24 Dec): goes by what the picture has become, not by what it was read as. CMYK and 16-bit pages got no alpha
+// channel after they were turned into sRGB: three bytes for a pixel that was handed on as four, and the desktop app,
+// drawing it, read past its end and was gone
 int transform_to_supported_format(
     JNIEnv *env,
     VipsImage *in,
     VipsImage **transformed
 ) {
-    // convert to sRGB if not grayscale or if grayscale with alpha
     VipsInterpretation interpretation = vips_image_get_interpretation(in);
     if (interpretation == VIPS_INTERPRETATION_HISTOGRAM)
         return 0;
 
-    int bands = vips_image_get_bands(in);
-    bool is_grayscale_with_alpha = interpretation == VIPS_INTERPRETATION_B_W && bands != 1;
-    bool is_not_srgb_or_grayscale =
-        interpretation != VIPS_INTERPRETATION_sRGB && interpretation != VIPS_INTERPRETATION_B_W;
+    VipsImage *current = in;
+    g_object_ref(current);
 
-    if (is_grayscale_with_alpha || is_not_srgb_or_grayscale) {
-        if (vips_colourspace(in, transformed, VIPS_INTERPRETATION_sRGB, nullptr) == 0) {
-        } else {
+    // convert to sRGB if not grayscale or if grayscale with alpha
+    bool is_grayscale = interpretation == VIPS_INTERPRETATION_B_W && vips_image_get_bands(in) == 1;
+    if (!is_grayscale && interpretation != VIPS_INTERPRETATION_sRGB) {
+        VipsImage *srgb = nullptr;
+        if (vips_colourspace(current, &srgb, VIPS_INTERPRETATION_sRGB, nullptr)) {
+            komelia_throw_jvm_vips_exception(env);
+            g_object_unref(current);
             return -1;
         }
+        g_object_unref(current);
+        current = srgb;
+    }
+
+    // one byte per channel
+    if (vips_image_get_format(current) != VIPS_FORMAT_UCHAR) {
+        VipsImage *bytes = nullptr;
+        if (vips_cast_uchar(current, &bytes, nullptr)) {
+            komelia_throw_jvm_vips_exception(env);
+            g_object_unref(current);
+            return -1;
+        }
+        g_object_unref(current);
+        current = bytes;
     }
 
     // add alpha channel to use 32 bits per pixel
-    if (interpretation == VIPS_INTERPRETATION_sRGB && bands == 3) {
+    if (!is_grayscale && vips_image_get_bands(current) == 3) {
         VipsImage *with_alpha = nullptr;
-        int vips_error;
-
-        if (*transformed != nullptr) {
-            vips_error = vips_addalpha(*transformed, &with_alpha, nullptr);
-            g_object_unref(*transformed);
-        } else {
-            vips_error = vips_addalpha(in, &with_alpha, nullptr);
-        }
-
-        if (vips_error) {
+        if (vips_addalpha(current, &with_alpha, nullptr)) {
             komelia_throw_jvm_vips_exception(env);
+            g_object_unref(current);
             return -1;
         }
-
-        *transformed = with_alpha;
+        g_object_unref(current);
+        current = with_alpha;
     }
 
+    if (current == in) {
+        g_object_unref(current);
+    } else {
+        *transformed = current;
+    }
     return 0;
 }
 
@@ -112,10 +128,11 @@ jobject komelia_to_jvm_handle(
         return nullptr;
     }
 
-    if (transformed == nullptr) {
+    // fork (24 Dec): the picture given stays the caller's until all has gone well: freed here first, it was freed again
+    // there when a later step failed
+    bool is_transformed = transformed != nullptr;
+    if (!is_transformed) {
         transformed = image;
-    } else {
-        g_object_unref(image);
     }
 
     jclass jvm_vips_class = (*env)->FindClass(env, "snd/komelia/image/VipsImage");
@@ -127,6 +144,10 @@ jobject komelia_to_jvm_handle(
     );
 
     jobject jvm_type_enum = get_jvm_enum_type(env, transformed);
+    if (jvm_type_enum == nullptr) {
+        if (is_transformed) g_object_unref(transformed);
+        return nullptr;
+    }
 
     int height = vips_image_get_height(transformed);
     int width = vips_image_get_width(transformed);
@@ -144,7 +165,7 @@ jobject komelia_to_jvm_handle(
         (*env)->SetIntArrayRegion(env, jvm_delay_array, 0, size, delay);
     }
 
-    return (*env)->NewObject(
+    jobject jvm_image = (*env)->NewObject(
         env,
         jvm_vips_class,
         constructor,
@@ -159,4 +180,8 @@ jobject komelia_to_jvm_handle(
         (int64_t)external_source_buffer,
         (int64_t)transformed
     );
+    if (is_transformed) {
+        g_object_unref(jvm_image == nullptr ? transformed : image);
+    }
+    return jvm_image;
 }

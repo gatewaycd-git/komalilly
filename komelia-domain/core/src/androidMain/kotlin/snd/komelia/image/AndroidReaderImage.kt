@@ -63,7 +63,7 @@ class AndroidReaderImage(
             scaleHeight = scaleHeight,
             linear = linearLightDownSampling.value,
             kernel = downSamplingKernel.value
-        ).toReaderImageData()
+        ).use { it.toReaderImageData() } // fork (24 Dec): freed when drawn, not whenever the garbage collector comes by
     }
 
     override suspend fun getImageRegion(
@@ -108,7 +108,7 @@ class AndroidReaderImage(
                     top = pageHeight * i,
                     bottom = pageHeight * (i + 1),
                 )
-            ).toBitmap()
+            ).use { it.toBitmap() }
 
             frames.add(bitmap)
             delays?.add(this.pageDelays?.getOrNull(i)?.toLong() ?: defaultFrameDelay)

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "../vips/vips_common_jni.h"
 #include <android/bitmap.h>
 #include <android/hardware_buffer_jni.h>
@@ -135,6 +136,8 @@ JNIEXPORT jobject JNICALL Java_snd_komelia_image_AndroidBitmap_createSoftwareBit
     jobject jvm_image
 ) {
     VipsImage *image = komelia_from_jvm_handle(env, jvm_image);
+    if (image == nullptr) // fork (24 Dec): closed already: said so, instead of ending the app on Android 8 and 9
+        return nullptr;
     VipsImage *processed_image = nullptr;
     int conversion_error = convert_to_rgba(env, image, &processed_image);
     if (conversion_error) {
@@ -175,6 +178,10 @@ JNIEXPORT jobject JNICALL Java_snd_komelia_image_AndroidBitmap_createSoftwareBit
         image_height,
         config_enum
     );
+    if (jvm_bitmap == nullptr || (*env)->ExceptionCheck(env)) { // fork (24 Dec): no memory for it: said so
+        g_object_unref(processed_image);
+        return nullptr;
+    }
 
     AndroidBitmapInfo info;
     AndroidBitmap_getInfo(env, jvm_bitmap, &info);

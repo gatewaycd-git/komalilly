@@ -42,6 +42,10 @@ object SkiaBitmap {
 
         // copy vips image bytes to jvm
         val bytes = this.getBytes()
+        // fork (24 Dec): fewer bytes than the picture needs were read past their end, which ends the app
+        check(bytes.size >= imageInfo.computeMinByteSize()) {
+            "a ${this.width}x${this.height} picture of ${bytes.size} bytes can't be drawn"
+        }
         // copy jvm bytes to skia bitmap
         bitmap.installPixels(bytes)
         bitmap.setImmutable()

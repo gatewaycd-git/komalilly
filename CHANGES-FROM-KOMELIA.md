@@ -23,6 +23,10 @@ automated tests, they are named. These are the changes made leading up to versio
     and leaving it turned "is not" into "is", "contains" into "begins with" and "no" into "yes", dropped conditions on
     the title and the order of series, deleted the rows turned off in Customize, and all rows when Home hadn't loaded.
     Rows turned off are listed too now, and say so.
+  - **A CMYK or 16-bit page smaller than the window no longer ends the desktop app** (`vips_common_jni.c`,
+    `SkiaBitmap.kt`; proven with real pictures, as the CI has no picture library). It was handed on as four bytes a pixel
+    and had three. A picture that can't be read, or shown, is freed, on Android as it is drawn (`AndroidReaderImage.kt`,
+    `ColorCorrectionViewModel.kt`), and Android 8 and 9 say so when there is no memory for one.
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).

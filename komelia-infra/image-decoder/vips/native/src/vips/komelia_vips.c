@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "vips_common_jni.h"
 
 JNIEXPORT void JNICALL Java_snd_komelia_image_VipsImage_vipsInit() {
@@ -44,12 +45,14 @@ JNIEXPORT jobject JNICALL Java_snd_komelia_image_VipsImage_decode(
     if (!decoded) {
         komelia_throw_jvm_vips_exception(env);
         vips_thread_shutdown();
+        free(internal_buffer); // fork (24 Dec): the page that couldn't be read stayed in memory for good
         return nullptr;
     }
 
     jobject jvm_image = komelia_to_jvm_handle(env, decoded, internal_buffer);
     if (jvm_image == nullptr) {
         g_object_unref(decoded);
+        free(internal_buffer);
     }
 
     vips_thread_shutdown();
