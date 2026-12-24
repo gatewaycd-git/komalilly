@@ -55,13 +55,13 @@ steps:
     then: 2 selected
   - do not see: Edit
     check: with the edit tools hidden, several can't be edited either
-  - tap: More
-    then: Add to read list
+  - tap if there: More    # a wide screen has room for all of them
   - tap: Add to read list
+    then: Search or create read list
   - fill: Search or create read list
     value: ${series}
   - tap: Create
-  - wait until gone: Add to read list
+  - wait until gone: Search or create read list
     check: the new read list is made
   - browse
   - tap: Read lists

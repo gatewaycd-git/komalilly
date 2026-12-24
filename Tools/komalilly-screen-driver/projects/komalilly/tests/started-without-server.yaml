@@ -1,0 +1,55 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The app is started while its server is gone, and while it is there but never answers
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+  raw: /Exception|ktor|ECONN|Socket|timeout has expired|127\.0\.0\.1/
+steps:
+  - run: parts/one-of-two.yaml
+  - end app
+  - line: cut
+    to: ${host}
+  - start app
+  - bud says: ~Can't reach
+    within: 90
+    check: started without the server, the app opens and says so
+  - do not see: ${raw}
+    check: in plain words
+  - picture: gone
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - see: Alpha 01
+    check: the downloaded book is listed
+  - tap: Alpha 01
+    then: Delete downloaded
+  - read again
+  - page is: / 8
+    check: and can be read
+  - leave reader
+  - end app
+  - line: silent
+    to: ${host}
+  - start app
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - see: Alpha 01
+    within: 60
+    check: with a server that never answers, the downloaded book is listed too
+  - tap: Alpha 01
+    then: Delete downloaded
+  - read again
+  - page is: / 8
+    check: and can be read
+  - leave reader
+  - do not see: ${raw}
+    check: nothing raw is on the screen
+  - picture: silent
+  - line: open
+    to: ${host}
+  - bud does not say: ~Can't reach
+    within: 90
+    check: the bud notices by itself that the server is back
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - see: Large 01
+    within: 30
+    check: and the server's other book is listed again

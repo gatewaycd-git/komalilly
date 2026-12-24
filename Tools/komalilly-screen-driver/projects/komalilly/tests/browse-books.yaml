@@ -42,8 +42,8 @@ steps:
     then: Title ascending
   - tap: Title ascending
     then: Amber 01
-  - tap: Search
-    then: Search books
+  - tap if there: Search    # a wide screen has the field there always
+  - tap: Search books
   - shell: input text cedar
   - wait for: 12 books
     check: a search finds the books of one series

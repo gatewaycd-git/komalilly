@@ -31,6 +31,9 @@ automated tests, they are named. These are the changes made leading up to versio
   `browse-books`).
 - **"Hide Komga edit and library tools" hides Edit for several books or series too** (`BookBulkActions.kt`,
   `SeriesBulkActions.kt`; tests `MenuActionsTest`, on devices `lists-and-editing`): it hid it for one only.
+- **The actions for the things chosen aren't under Android's buttons any more** (`BulkActions.kt`; tests
+  `ActionsForSeveralTest`, on devices `browse-books`): with three buttons at the bottom they lay half under them. They
+  are above the keyboard, too, when it is open.
 - **What the pages ask and send is tested** (`ListPagesTest`, `SettingsPagesTest`, `FilterChoicesTest`,
   `MenuActionsTest`, `EditDialogsTest`, `LiveEventsAndCoversTest`, `SeriesGoneFromKomgaTest`): search, read lists,
   collections, a book's and a one-shot's page, the settings pages, every filter, every entry of the menus, and that the

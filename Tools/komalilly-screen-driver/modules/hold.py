@@ -8,7 +8,11 @@ HELD_MS = 900    # Android takes 400 to 500 for a long press; a slow device need
 @step('hold')
 def hold(d, text, then=None, number=1, within=10):
     """Like tap, with the finger kept down. then: what has to come of it. number: which one, -1 the last."""
-    s, n = d.reveal(rx(text), number - 1 if number > 0 else number)
+    which = number - 1 if number > 0 else number
+    s, n = d.reveal(rx(text), which)
+    if n and n.target().y >= d.keyboard_top(s):    # a key would be held instead
+        d.hide_keyboard()
+        s, n = d.reveal(rx(text), which)
     if not n: d.stop(f'nothing here is called {text}', s)
     d.guard(s)
     x, y = n.target().x, n.target().y

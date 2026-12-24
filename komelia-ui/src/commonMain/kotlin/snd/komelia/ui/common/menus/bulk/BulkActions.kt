@@ -8,10 +8,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
@@ -41,6 +48,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -99,9 +108,20 @@ fun BulkActionsContainer(
     }
 }
 
+/**
+ * What can be done with the things chosen, along the bottom of the window, over the app's own bar.
+ *
+ * fork (23 Dec): above Android's buttons, or the keyboard. It was as far down as the part of the screen without
+ * Android's bars is high, but counted from the top of the screen: right only where the status bar is as high as this
+ * bar, and under Android's three buttons on most devices.
+ */
 @Composable
 fun BottomPopupBulkActionsPanel(content: @Composable RowScope.() -> Unit) {
-    Popup(popupPositionProvider = BottomScreenPopupPositionProvider) {
+    // looked at here: a popup is a window of its own, and Android doesn't tell that one of its bars
+    val covered = WindowInsets.navigationBars.union(WindowInsets.ime).getBottom(LocalDensity.current)
+    val sides = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
+    val position = BottomOfWindow(LocalWindowInfo.current.containerSize.height, covered)
+    Popup(popupPositionProvider = position) {
         Surface {
             Row(
                 horizontalArrangement = Arrangement.Center,
@@ -111,6 +131,7 @@ fun BottomPopupBulkActionsPanel(content: @Composable RowScope.() -> Unit) {
                     .height(52.dp)
                     .clip(cornerShape(5.dp))
                     .background(MaterialTheme.colorScheme.secondary.copy(alpha = .3f))
+                    .padding(sides)
             ) {
                 content()
             }
@@ -119,13 +140,14 @@ fun BottomPopupBulkActionsPanel(content: @Composable RowScope.() -> Unit) {
 
 }
 
-object BottomScreenPopupPositionProvider : PopupPositionProvider {
+/** Along the bottom of a window of this height, above what covers it there. */
+internal data class BottomOfWindow(val windowHeight: Int, val covered: Int) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize
-    ) = IntOffset(0, windowSize.height)
+    ) = IntOffset(0, windowHeight - covered - popupContentSize.height)
 }
 
 @Composable
