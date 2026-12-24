@@ -13,7 +13,7 @@ import urllib.request
 
 from PIL import Image
 
-from .droid import PICKERS, TOO_SLOW, Stuck
+from .droid import PICKERS, TOO_SLOW, Over, Stuck
 
 STEPS = {}
 STEPS_OF = None    # the module that is being loaded, see modules.py
@@ -250,7 +250,9 @@ def push(d, file, to):
 def shell(d, command):
     """Runs it on the device; a command that fails stops the test, as what comes after it would prove nothing."""
     done = d.sh(f'({command}) 2>&1; echo "=$?"').strip()
-    said, _, code = done.rpartition('=')
+    said, told, code = done.rpartition('=')
+    # the connection went: whether it was carried out isn't known, so not once more here, but the whole test again
+    if not told or not code.isdigit(): raise Over('the device was too slow to tell: the command gave no answer')
     if code != '0': d.stop(f'the command failed ({code}): {said.strip()[:200]}')
     return said.strip()
 

@@ -114,6 +114,7 @@ class Halted(Exception):
     """The run was stopped: another check failed somewhere (--fast)."""
 
 
+NOT_SENT = b'cannot connect to daemon'    # adb's own words when a command got no further than this computer: it can be sent again
 TOO_SLOW = 4    # seconds for one look: a notice can come and go in between, so not seeing it proves nothing
 SLOW_LOOKS = 4    # so many slow ones in a row, and the test goes no further
 SLUGGISH = 2    # the same for one look while a late step is looked into; mostly it takes a tenth of that
@@ -281,13 +282,18 @@ class Dev:
     def adb(self, *a, timeout=90, raw=False):
         if self.halt and self.halt.is_set(): raise Halted()
         self.alive()
-        # after one command without an answer the next ones aren't waited for that long
-        try: r = subprocess.run([ADB, '-s', self.serial, *a], capture_output=True, timeout=min(timeout, 10) if self.mute else timeout).stdout
-        except subprocess.TimeoutExpired:
-            self.mute = True
-            raise Over(f'the device was too slow to tell: no answer to "{" ".join(a)[:60]}" in {timeout} s')
+        for wait in (1, 2, 4, 8, 0):
+            # after one command without an answer the next ones aren't waited for that long
+            try: r = subprocess.run([ADB, '-s', self.serial, *a], capture_output=True, timeout=min(timeout, 10) if self.mute else timeout)
+            except subprocess.TimeoutExpired:
+                self.mute = True
+                raise Over(f'the device was too slow to tell: no answer to "{" ".join(a)[:60]}" in {timeout} s')
+            if not (r.returncode and NOT_SENT in r.stderr): break
+            # all devices share one adb on this computer; while it is too busy to answer, nothing reaches any of them
+            if not wait: raise Over('the device was too slow to tell: adb on this computer does not answer')
+            time.sleep(wait)
         self.mute = False
-        return r if raw else r.decode('utf8', 'replace')
+        return r.stdout if raw else r.stdout.decode('utf8', 'replace')
 
     mute = False    # the last command had no answer
 

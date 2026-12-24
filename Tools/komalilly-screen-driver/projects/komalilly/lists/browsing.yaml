@@ -1,4 +1,4 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: Libraries, series and books. After a change to Home, Browse, details or Settings
 options: {autopilot: true}
-tests: [every-page, marked-read, hidden-library, removed-library, moved-files, missing-folder, kept-settings]
+tests: [every-page, browse-books, lists-and-editing, marked-read, hidden-library, removed-library, moved-files, missing-folder, kept-settings]

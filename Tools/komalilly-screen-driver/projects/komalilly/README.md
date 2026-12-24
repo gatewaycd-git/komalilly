@@ -60,6 +60,8 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `next-book` | reading on past the last page opens the next book, and the one before counts as read |
 | `image-formats` | a comic with a JPEG, PNG, GIF, WebP, BMP and AVIF page: each is shown in its own colour |
 | `marked-read` | a book is marked as read, and as unread again |
+| `browse-books` | sixty books of a local library under Browse: the letters, orders, search, a filter, choosing several and all of them |
+| `lists-and-editing` | books of a server are put in a read list, which is renamed and deleted; a book's title is edited (needs a test server) |
 | `hidden-library` | a library is switched off in the app, and on again |
 | `removed-library` | a local library is removed from the app: every file stays, and it can be added again |
 | `broken-file` | a downloaded file that can't be read any more: the page says so in plain words, other books are not touched |
