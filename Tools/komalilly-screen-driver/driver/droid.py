@@ -225,6 +225,7 @@ class Dev:
         self.lines, self.card, self.at_end = {}, None, {}    # what a test took away from around the app, see around.py
         self.made = None    # see size()
         self.on_side = None    # whether the screen has to be wide, in a test with the device on its side
+        self.turned_to = None    # Android's number for how it was turned by the test, None when it wasn't
         self.reader = fast_reader(serial)
         self.ear = Ear(serial, pkg)
         self.ear.pids.update(self.sh(f'pidof {pkg}').split())    # it may be running already
@@ -410,13 +411,14 @@ class Dev:
         tall = self.look()
         # from how it is turned now: one that turns by itself and lies on its side still has 0 in its settings
         self.sh('settings put system accelerometer_rotation 0')
-        self.sh(f'settings put system user_rotation {(tall.turned + 1) % 2}')
+        self.turned_to = (tall.turned + 1) % 2
+        self.sh(f'settings put system user_rotation {self.turned_to}')
         try:
             if not self.until(lambda s: s.wide != tall.wide, 10, ''): raise Stuck('the screen did not turn')
             self.on_side = not tall.wide
             yield
         finally:
-            self.on_side = None
+            self.on_side = self.turned_to = None
             with self.unstoppable():
                 self.turn_back()
 

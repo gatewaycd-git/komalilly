@@ -25,6 +25,7 @@ class Worker:
     alike = ()    # the tests it got stuck in one after the other for the same reason; and that reason (count_alike)
     alike_why = ''
     paused_itself = False    # paused by the run for that, not by a person
+    process = None    # until its first start; and still none, whatever starts says, when a run taken over from another core found it through
 
     def __init__(self, serial, name, jobs, options, shared):
         self.serial, self.name, self.jobs, self.options, self.shared = serial, name, jobs, options, shared
@@ -228,7 +229,7 @@ class Worker:
         installs = self.counted()
         jobs = self.left_to_do()
         if not jobs: self.result['finished'] = self.through; return    # the news was for others: it stays as it left
-        if self.starts: self.process.join(30)
+        if self.process: self.process.join(30)
         self.over = False
         self.result['why'] = ''
         self.start(jobs, bool(installs))

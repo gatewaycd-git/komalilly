@@ -258,4 +258,16 @@ class HandOver(unittest.TestCase):
         w.start.assert_not_called()
         turn.release.assert_called_once()
 
+    def test_a_fix_for_a_device_that_was_through_before_the_new_core_starts_it(self):
+        # 24 Dec: handover.py makes it with starts = 1 and no process, and the new core ended on it
+        w = worker('a', 'b')
+        ended(w, 'a', False)
+        ended(w, 'b', True)
+        w.starts, w.over, w.through = 1, True, True
+        w.fixes.append({'tests': ['a'], 'install': False, 'only_failed': False})
+        w.double_back()
+        self.assertEqual(names(w.start.call_args.args[0]), ['a'])
+        self.assertFalse(w.over)
+
+
 if __name__ == '__main__': unittest.main()

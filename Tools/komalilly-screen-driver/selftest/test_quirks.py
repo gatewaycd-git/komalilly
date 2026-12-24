@@ -306,8 +306,17 @@ class Moved(unittest.TestCase):
     def test_turn_again_after_start(self):
         d = Said()
         d.sh = lambda c: (d.done.append(c), '1' if 'get' in c else '')[1]
+        d.turned_to = None
         self.assertTrue(self.package('turn-again-after-start').turned_wrong_after_start(d))
         self.assertEqual(d.done, ['settings get system user_rotation', 'settings put system user_rotation 0', 'settings put system user_rotation 1'])
+
+    def test_turn_again_goes_by_the_test_when_android_wrote_upright_over_the_turn(self):
+        d = Said()
+        d.sh = lambda c: (d.done.append(c), '0' if 'get' in c else '')[1]    # Android 16: no longer what the test asked
+        for turned_to in (1, 0):    # a tablet's sideways is 0
+            d.done, d.turned_to = [], turned_to
+            self.assertTrue(self.package('turn-again-after-start').turned_wrong_after_start(d))
+            self.assertEqual(d.done, [f'settings put system user_rotation {1 - turned_to}', f'settings put system user_rotation {turned_to}'])
 
     def test_first_page_look_again(self):
         d = Said()

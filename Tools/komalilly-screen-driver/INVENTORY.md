@@ -419,7 +419,7 @@ like one (a word in a list, a check of the serial, a wait): eight more packages.
 | Android 10's folder picker hides the device's own storage until asked | `quirks/picker-show-internal-storage.py` since 21 Dec (was `app.py` `hidden`, `show_internal`) |
 | Android 10's picker button says `ALLOW ACCESS TO "X"` | `quirks/picker-allow-access-button.py` since 21 Dec (was `app.py` `pick_folder`) |
 | Values in single quotes in a screen's nodes (seen on Android 10) | `droid.py` `attributes`: stays in the core, it is reading XML right |
-| Android 10 keeps the home screen upright after a start: the turn is set once more | `quirks/turn-again-after-start.py` since 21 Dec (was `droid.py` `start`) |
+| Android 10 keeps the home screen upright after a start: the turn is set once more. Android 16 even writes the home screen's upright into the setting (Motorola, 24 Dec): what is set is what the test turned it to | `quirks/turn-again-after-start.py` since 21 Dec (was `droid.py` `start`) |
 | Android 10: a tap on the middle of a file's card selects it instead of opening | `quirks/open-by-name-in-files.py` since 22 Dec (was `modules/open_with.py`) |
 | Android 12: `uiautomator dump` crashes while a screen changes (20 tries) | `quirks/screen-dump-tries.py` since 21 Dec (was `droid.py` `read_screen`) |
 | Android 12: a look while the app starts can hold what came before | `quirks/first-page-look-again.py` since 21 Dec (was `app.py` `fresh_start`) |
