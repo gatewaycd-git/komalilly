@@ -262,17 +262,54 @@ class PageTurningTest {
         reader.hint.show()
         waitForIdle()
         assertTrue(isShown("A") && isShown("D") && isShown("Space"))
+        assertTrue(isShown("Gamer Mode"), "it says why it is there again")
     }
 
     @Test
     fun `it is explained once - not with the second book, nor after a restart`() = runBlocking {
         val store = Store(CommonSettingsRepository::class.java)
         val first = PageTurning(store.repo)
-        assertTrue(first.isToBeExplained())
+        assertTrue(first.isToBeExplained(gamerMode = false))
         assertTrue(store.repo.getPageTurnHintShown().first(), "noted")
-        assertFalse(first.isToBeExplained())
-        assertFalse(PageTurning(store.repo).isToBeExplained())
+        assertFalse(first.isToBeExplained(gamerMode = false))
+        assertFalse(PageTurning(store.repo).isToBeExplained(gamerMode = false))
     }
+
+    @Test
+    fun `switching Gamer Mode on explains its keys, once too`() = runBlocking {
+        val store = Store(CommonSettingsRepository::class.java)
+        val first = PageTurning(store.repo)
+        assertTrue(first.isToBeExplained(gamerMode = false))
+        assertTrue(first.isToBeExplained(gamerMode = true))
+        assertTrue(store.repo.getGamerModeHintShown().first(), "noted")
+        assertFalse(first.isToBeExplained(gamerMode = true))
+        assertFalse(first.isToBeExplained(gamerMode = false), "nor the usual ones when it is switched off again")
+        assertFalse(PageTurning(store.repo).isToBeExplained(gamerMode = true), "nor after a restart")
+    }
+
+    @Test
+    fun `it comes with the next book after Gamer Mode is switched on, also in a book's own window`() =
+        runComposeUiTest {
+            val store = Store(CommonSettingsRepository::class.java)
+            val turning = PageTurning(store.repo)
+            var hint: ReaderHint? = null
+            setContent { hint = rememberReaderHint(turning) }
+            waitUntil { hint?.isShown == true }
+            hint?.close()
+            waitForIdle()
+            assertFalse(hint!!.isShown)
+
+            runBlocking { store.repo.putGamerMode(true) }
+            waitUntil { hint?.isShown == true }
+            hint?.close()
+
+            runBlocking {
+                store.repo.putGamerMode(false)
+                store.repo.putGamerMode(true)
+            }
+            waitForIdle()
+            assertFalse(hint!!.isShown)
+        }
 
     @Test
     fun `it is explained once in a run when it can't be noted`() = runBlocking {
@@ -283,7 +320,9 @@ class PageTurningTest {
             }
         }
         val turning = PageTurning(broken)
-        assertTrue(turning.isToBeExplained())
-        assertFalse(turning.isToBeExplained())
+        assertTrue(turning.isToBeExplained(gamerMode = false))
+        assertFalse(turning.isToBeExplained(gamerMode = false))
+        assertTrue(turning.isToBeExplained(gamerMode = true))
+        assertFalse(turning.isToBeExplained(gamerMode = true))
     }
 }

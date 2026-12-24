@@ -76,6 +76,12 @@ class SettingsRepositoryWrapper(
     override suspend fun putPageTurnHintShown(shown: Boolean) =
         wrapper.transform { it.copy(pageTurnHintShown = shown) }
 
+    override fun getGamerModeHintShown(): Flow<Boolean> =
+        wrapper.state.map { it.gamerModeHintShown }.distinctUntilChanged()
+
+    override suspend fun putGamerModeHintShown(shown: Boolean) =
+        wrapper.transform { it.copy(gamerModeHintShown = shown) }
+
     override suspend fun putKeepCoverCount(keep: Boolean) {
         wrapper.transform { it.copy(keepCoverCount = keep) }
     }
@@ -357,6 +363,7 @@ class SettingsRepositoryWrapper(
                 lastOpenedBookId = it.lastOpenedBookId,
                 // explained once is enough
                 pageTurnHintShown = it.pageTurnHintShown,
+                gamerModeHintShown = it.gamerModeHintShown,
                 updateLastCheckedTimestamp = it.updateLastCheckedTimestamp,
                 updateLastCheckedReleaseVersion = it.updateLastCheckedReleaseVersion,
                 updateDismissedVersion = it.updateDismissedVersion,

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.platform
 
 import androidx.compose.foundation.background
@@ -6,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.WindowPlacement
 import com.jetbrains.JBR
 import snd.komelia.DesktopPlatform
 import snd.komelia.DesktopPlatform.Linux
@@ -28,7 +28,7 @@ actual fun PlatformTitleBar(
     val window = LocalWindow.current
     val windowState = LocalAwtWindowState.current
 
-    if (!canIntegrateWithSystemBar() || windowState.placement == WindowPlacement.Fullscreen) {
+    if (!canIntegrateWithSystemBar() || windowState.isFullscreenNow) {
         SimpleTitleBarLayout(modifier, applyInsets, content)
     } else {
         when (DesktopPlatform.Current) {

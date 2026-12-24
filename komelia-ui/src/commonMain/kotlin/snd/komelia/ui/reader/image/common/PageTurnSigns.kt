@@ -221,10 +221,10 @@ private fun SideWords(words: String, key: String) {
 
 /** A key, drawn as one. */
 @Composable
-internal fun KeyCap(label: String) {
+internal fun KeyCap(label: String, color: Color = Color.White) {
     Text(
         label,
-        color = Color.White,
+        color = color,
         fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier

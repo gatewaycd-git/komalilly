@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,10 +41,13 @@ import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.ui.common.components.BudStatus
 import snd.komelia.ui.common.components.StatusBud
 import snd.komelia.ui.LocalKeyEvents
+import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.ReloadableScreen
+import snd.komelia.ui.color.view.Tooltip
 import snd.komelia.ui.platform.PlatformTitleBar
+import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.WindowSizeClass.FULL
 import snd.komelia.ui.search.SearchBar
 import snd.komelia.ui.search.SearchResults
@@ -51,6 +55,7 @@ import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_back
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_full_screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_leave_full_screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_refresh
 import org.jetbrains.compose.resources.stringResource
@@ -128,13 +133,13 @@ fun AppBar(
 
         val windowState = LocalWindowState.current
         val isFullscreen = windowState.isFullscreen.collectAsState(false)
-        if (isFullscreen.value) {
-            IconButton(
+        // fork (the user, 24 Dec): on a computer the way in is here too, not only the way out
+        if (isFullscreen.value || LocalPlatform.current == PlatformType.DESKTOP) {
+            FullScreenButton(
+                isFullScreen = isFullscreen.value,
+                onClick = { windowState.setFullscreen(!isFullscreen.value) },
                 modifier = Modifier.align(Alignment.End),
-                onClick = { coroutineScope.launch { windowState.setFullscreen(false) } },
-            ) {
-                Icon(Icons.Default.FullscreenExit, stringResource(Res.string.button_leave_full_screen))
-            }
+            )
         }
 
         // fork: the bud and its marks, at the bar's right end as on the pages under the top level (the user, 5 Dec)
@@ -151,6 +156,20 @@ fun AppBar(
     }
 }
 
+
+@Composable
+private fun FullScreenButton(isFullScreen: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val name = stringResource(
+        if (isFullScreen) Res.string.button_leave_full_screen else Res.string.button_full_screen
+    )
+    Box(modifier) {
+        Tooltip("$name (F11)") {
+            IconButton(onClick = onClick) {
+                Icon(if (isFullScreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen, name)
+            }
+        }
+    }
+}
 
 @Composable
 private fun RefreshIndicator(

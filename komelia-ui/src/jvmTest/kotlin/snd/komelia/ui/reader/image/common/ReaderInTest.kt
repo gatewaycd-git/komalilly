@@ -121,6 +121,16 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
     var exits = 0
     val hint = ReaderHint()
 
+    /** The window the reader is in: only whether it is full screen. */
+    class TestWindow : AppWindowState {
+        override val isFullscreen = MutableStateFlow(false)
+        override fun setFullscreen(enabled: Boolean) {
+            isFullscreen.value = enabled
+        }
+    }
+
+    val window = TestWindow()
+
     override fun close() = scope.cancel()
 
     val page get() = paged.currentSpreadIndex.value + 1
@@ -161,7 +171,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
                 LocalNotifications provides AppNotifications(),
                 LocalKeyEvents provides MutableSharedFlow(),
                 LocalKomgaEvents provides MutableSharedFlow(),
-                LocalWindowState provides fake<AppWindowState>(),
+                LocalWindowState provides window,
                 LocalWindowWidth provides WindowSizeClass.FULL,
                 LocalWindowHeight provides WindowSizeClass.FULL,
                 LocalReaderKeys provides ReaderKeys(gamerMode),

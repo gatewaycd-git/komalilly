@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
 import androidx.compose.runtime.getValue
@@ -13,107 +14,62 @@ import androidx.compose.ui.window.WindowPlacement.Fullscreen
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.sun.jna.Pointer
-import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef
-import com.sun.jna.platform.win32.WinUser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
+import snd.komelia.DesktopPlatform.Windows
 
-
-class AwtWindowState(private val composeWindow: Flow<ComposeWindow>) : AppWindowState, WindowState {
+class AwtWindowState(composeWindow: Flow<ComposeWindow>) : AppWindowState, WindowState {
     private val coroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     override var placement by mutableStateOf(Floating)
     override var isMinimized by mutableStateOf(false)
     override var position: WindowPosition by mutableStateOf(WindowPosition.PlatformDefault)
     override var size by mutableStateOf(DpSize(1280.dp, 720.dp))
-    override val isFullscreen get() = snapshotFlow { placement }.map { it == Fullscreen }
 
-    private val fullscreenStrategy = MutableStateFlow<FullscreenStrategy>(
-        DefaultFullscreenStrategy(
-            placement = snapshotFlow { placement }.stateIn(coroutineScope, SharingStarted.Eagerly, placement),
-            onPlacementChange = { placement = it })
-    )
+    /** fork (24 Dec): on Windows the window fills the screen without [placement] knowing (see [WindowsFullScreen]). */
+    private var fillsScreen by mutableStateOf(false)
+    val isFullscreenNow: Boolean get() = fillsScreen || placement == Fullscreen
+    override val isFullscreen get() = snapshotFlow { isFullscreenNow }
+
+    @Volatile
+    private var onWindows: WindowsFullScreen? = null
+
+    @Volatile
+    private var placementBefore = Floating
 
     init {
-        composeWindow.onEach {
-            if (DesktopPlatform.Current == DesktopPlatform.Windows) {
-                fullscreenStrategy.value = WindowsFullscreenStrategy(
-                    window = composeWindow.first(),
-                    onPlacementChange = { placement = it },
-                )
-            } else if (DesktopPlatform.Current == DesktopPlatform.Linux) {
-                fullscreenStrategy.value = LinuxFullscreenStrategy(onPlacementChange = { placement = it })
-            }
+        // each window anew: the main one can be closed and opened again while a book's window stays
+        composeWindow.onEach { window ->
+            if (DesktopPlatform.Current != Windows) return@onEach
+            fillsScreen = false
+            onWindows = WindowsFullScreen(WinDef.HWND(Pointer(window.windowHandle)))
         }.launchIn(coroutineScope)
     }
 
     override fun setFullscreen(enabled: Boolean) {
-        fullscreenStrategy.value.setFullscreen(enabled)
-    }
-}
+        if (enabled == isFullscreenNow) return
+        val windows = onWindows
+        when {
+            windows != null && enabled -> fillsScreen = windows.enter()
+            windows != null -> {
+                windows.leave()
+                fillsScreen = false
+            }
 
-private sealed interface FullscreenStrategy {
-    fun setFullscreen(enabled: Boolean)
-}
+            enabled -> {
+                placementBefore = placement
+                placement = Fullscreen
+            }
 
-private class DefaultFullscreenStrategy(
-    private val placement: StateFlow<WindowPlacement>,
-    private val onPlacementChange: (WindowPlacement) -> Unit,
-) : FullscreenStrategy {
-    @Volatile
-    private var placementBeforeFullscreen = Floating
-    override fun setFullscreen(enabled: Boolean) {
-        if (enabled) {
-            placementBeforeFullscreen = placement.value
-            onPlacementChange(Fullscreen)
-        } else {
-            onPlacementChange(placementBeforeFullscreen)
+            // a maximized window is one again afterwards
+            else -> placement = placementBefore
         }
     }
-}
 
-private class WindowsFullscreenStrategy(
-    window: ComposeWindow,
-    private val onPlacementChange: (WindowPlacement) -> Unit,
-) : FullscreenStrategy {
-
-    @Volatile
-    private var styleBeforeFullscreen = Pointer.NULL
-    private val undecoratedStyle = Pointer.createConstant(0x970B0000)
-    private val hwnd = WinDef.HWND(Pointer(window.windowHandle))
-
-    override fun setFullscreen(enabled: Boolean) {
-        if (enabled) {
-            styleBeforeFullscreen = User32.INSTANCE.GetWindowLongPtr(hwnd, WinUser.GWL_STYLE).toPointer()
-            User32.INSTANCE.SetWindowLongPtr(hwnd, WinUser.GWL_STYLE, undecoratedStyle)
-
-            onPlacementChange(Fullscreen)
-        } else {
-            User32.INSTANCE.SetWindowLongPtr(hwnd, WinUser.GWL_STYLE, styleBeforeFullscreen)
-            onPlacementChange(Floating)
-        }
-    }
-}
-
-private class LinuxFullscreenStrategy(
-    private val onPlacementChange: (WindowPlacement) -> Unit
-) : FullscreenStrategy {
-    override fun setFullscreen(enabled: Boolean) {
-        if (enabled) {
-            onPlacementChange(Fullscreen)
-        } else {
-            onPlacementChange(Floating)
-        }
-    }
+    fun toggleFullscreen() = setFullscreen(!isFullscreenNow)
 }

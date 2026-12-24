@@ -439,6 +439,12 @@
   }
 
   function onKeydown(ev: KeyboardEvent) {
+    // fork (24 Dec): the page has the keyboard for itself, so that the window's own keys for full screen are done here
+    if (fullscreenAvailable && (ev.key === 'F11' || (ev.key === 'Enter' && ev.altKey && !ev.ctrlKey))) {
+      ev.preventDefault();
+      if (!ev.repeat) onFullscreenClick();
+      return;
+    }
     if (
       $skipKeyDownListener$ ||
       ev.altKey ||

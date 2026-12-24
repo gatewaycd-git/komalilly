@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +44,14 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_full_screen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_leave_full_screen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.keys_or
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_click_left
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_click_middle
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_click_right
@@ -52,7 +60,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_dou
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_or_press
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_hint_start
 import org.jetbrains.compose.resources.stringResource
+import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.common.components.Button
+import snd.komelia.ui.common.components.OutlinedButton
 
 private val behindTheHint = Color(0xD6090E0B)
 
@@ -73,11 +83,13 @@ class ReaderHint {
 
     /**
      * A key closes it, and does nothing else, neither when it is let go. The key that opened the book may only come up
-     * now: that one doesn't count. Whether the key was meant for the hint.
+     * now: that one doesn't count. Full screen can be tried out while it is shown. Whether the key was meant for the
+     * hint.
      */
-    fun onKey(event: KeyEvent): Boolean {
+    fun onKey(event: KeyEvent, keys: ReaderKeys = ReaderKeys()): Boolean {
         val isDown = event.type == KeyEventType.KeyDown
         return when {
+            isShown && keys.isFullScreen(event) -> false
             isShown && isDown && event.key !in leftAlone -> {
                 close()
                 closedWith = event.key
@@ -107,7 +119,10 @@ class ReaderHint {
 @Composable
 internal fun rememberReaderHint(pageTurning: PageTurning?): ReaderHint {
     val hint = remember { ReaderHint() }
-    LaunchedEffect(pageTurning) { if (pageTurning?.isToBeExplained() == true) hint.show() }
+    LaunchedEffect(pageTurning) {
+        // Gamer Mode can be switched on in the main window while this book is open in one of its own
+        pageTurning?.gamerMode?.collect { if (pageTurning.isToBeExplained(it)) hint.show() }
+    }
     return hint
 }
 
@@ -132,6 +147,12 @@ internal fun ReaderHintOverlay(hint: ReaderHint, way: ReadingWay) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize().padding(vertical = if (isSmall) 12.dp else 26.dp),
         ) {
+            if (keys.gamerMode) Text(
+                stringResource(Res.string.experimental_gamer_mode),
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleLarge,
+            )
             // left is left, whatever way the app's language is read
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(Modifier.weight(1f)) {
@@ -153,7 +174,59 @@ internal fun ReaderHintOverlay(hint: ReaderHint, way: ReadingWay) {
                     )
                 }
             }
+            FullScreenHint(keys, isSmall)
             Button(onClick = hint::close) { Text(stringResource(Res.string.reader_hint_start)) }
+        }
+    }
+}
+
+/** fork (the user, 24 Dec): the button for full screen, and the keys that do the same. */
+@Composable
+private fun FullScreenHint(keys: ReaderKeys, isSmall: Boolean) {
+    val window = LocalWindowState.current
+    val isFullScreen = window.isFullscreen.collectAsState(false).value
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(bottom = if (isSmall) 8.dp else 22.dp),
+    ) {
+        OutlinedButton(onClick = { window.setFullscreen(!isFullScreen) }) {
+            Icon(
+                if (isFullScreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.padding(end = 8.dp).size(20.dp),
+            )
+            Text(
+                stringResource(
+                    if (isFullScreen) Res.string.button_leave_full_screen else Res.string.button_full_screen
+                ),
+                color = Color.White,
+            )
+        }
+        Text(
+            stringResource(Res.string.reader_hint_or_press),
+            color = Color.White,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        FullScreenKeyCaps(keys)
+    }
+}
+
+/** F11 or Alt + Enter, each key drawn as one. */
+@Composable
+internal fun FullScreenKeyCaps(keys: ReaderKeys, color: Color = Color.White) {
+    keys.fullScreen.forEachIndexed { index, together ->
+        if (index > 0) Text(
+            stringResource(Res.string.keys_or),
+            color = color,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            together.forEachIndexed { place, key ->
+                if (place > 0) Text("+", color = color, style = MaterialTheme.typography.bodyMedium)
+                KeyCap(key, color)
+            }
         }
     }
 }

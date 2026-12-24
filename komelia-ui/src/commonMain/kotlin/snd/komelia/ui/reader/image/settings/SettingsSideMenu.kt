@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Book
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
@@ -67,6 +68,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_pages_in
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_zoom
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_full_screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_help
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.stringResource
@@ -83,6 +85,7 @@ import snd.komelia.settings.model.ReaderType.CONTINUOUS
 import snd.komelia.settings.model.ReaderType.PAGED
 import snd.komelia.settings.model.ReaderType.PANELS
 import snd.komelia.ui.LocalPlatform
+import snd.komelia.ui.LocalWindowState
 import snd.komelia.ui.common.components.DropdownChoiceMenu
 import snd.komelia.ui.common.components.LabeledEntry
 import snd.komelia.ui.common.components.NumberFieldWithIncrements
@@ -98,6 +101,8 @@ import snd.komelia.ui.settings.imagereader.onnxruntime.TileSizeSelector
 import snd.komelia.ui.settings.imagereader.onnxruntime.UpscaleModeSelector
 import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeInstalled
 import snd.komelia.ui.reader.BookSourceIcon
+import snd.komelia.ui.reader.image.common.FullScreenKeyCaps
+import snd.komelia.ui.reader.image.common.LocalReaderKeys
 import snd.komelia.ui.strings.AppStrings
 import snd.komelia.ui.strings.stringLabels
 import kotlin.math.roundToInt
@@ -180,6 +185,7 @@ fun SettingsSideMenuOverlay(
             }
 
             HorizontalDivider(modifier = Modifier.padding(top = 10.dp))
+            if (LocalPlatform.current == PlatformType.DESKTOP) FullScreenSwitch()
             val zoomPercentage = remember(zoom) { (zoom * 100).roundToInt() }
             Text(stringResource(Res.string.reader_zoom, zoomPercentage))
 
@@ -354,6 +360,25 @@ fun SettingsSideMenuOverlay(
 
 }
 
+
+/** fork (the user, 24 Dec): full screen on a computer, with the keys that do the same. */
+@Composable
+private fun FullScreenSwitch() {
+    val window = LocalWindowState.current
+    SwitchWithLabel(
+        checked = window.isFullscreen.collectAsState(false).value,
+        onCheckedChange = window::setFullscreen,
+        label = { Text(stringResource(Res.string.button_full_screen)) },
+        supportingText = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) { FullScreenKeyCaps(LocalReaderKeys.current, LocalContentColor.current) }
+        },
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+    )
+    HorizontalDivider()
+}
 
 @Composable
 private fun ColumnScope.ContinuousReaderSettingsContent(state: ContinuousReaderState) {

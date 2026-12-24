@@ -35,6 +35,10 @@ interface CommonSettingsRepository {
     fun getPageTurnHintShown(): Flow<Boolean>
     suspend fun putPageTurnHintShown(shown: Boolean)
 
+    /** fork: the same for the keys of Gamer Mode, the first time a book is read with it. */
+    fun getGamerModeHintShown(): Flow<Boolean>
+    suspend fun putGamerModeHintShown(shown: Boolean)
+
     fun getCurrentUser(): Flow<String>
     suspend fun putCurrentUser(username: String)
 

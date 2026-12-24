@@ -8,18 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType.Companion.KeyUp
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.res.useResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.WindowPlacement.Fullscreen
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -44,6 +39,7 @@ internal fun ApplicationScope.BookWindowContent(path: String, dependencies: Depe
     val composeWindow = remember { MutableStateFlow<ComposeWindow?>(null) }
     val state = remember { AwtWindowState(composeWindow.filterNotNull()).apply { size = DpSize(1100.dp, 850.dp) } }
     val keys = remember { MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MAX_VALUE) }
+    val fullScreenKeys = remember { FullScreenKeys { state.toggleFullscreen() } }
     val file = remember(path) {
         object : FileToOpen {
             override suspend fun read() = DesktopIncomingFiles.read(path)
@@ -58,9 +54,8 @@ internal fun ApplicationScope.BookWindowContent(path: String, dependencies: Depe
         onCloseRequest = onClose,
         state = state,
         icon = BitmapPainter(useResource("ic_launcher.png", ::loadImageBitmap)),
-        onPreviewKeyEvent = {
-            keys.tryEmit(it)
-            false
+        onPreviewKeyEvent = { event ->
+            fullScreenKeys.on(event).also { isTheirs -> if (!isTheirs) keys.tryEmit(event) }
         },
     ) {
         LaunchedEffect(Unit) {
@@ -69,9 +64,6 @@ internal fun ApplicationScope.BookWindowContent(path: String, dependencies: Depe
             // a book handed over by a later start comes up in front
             window.toFront()
             window.requestFocus()
-            keys.collect {
-                if (it.key == Key.F11 && it.type == KeyUp) state.setFullscreen(state.placement != Fullscreen)
-            }
         }
         val sides = (window.insets.left + window.insets.right).dp
         val topAndBottom = (window.insets.top + window.insets.bottom).dp

@@ -5,6 +5,21 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Desktop: full screen works, and can be found** (24 Dec; new `WindowsFullScreen.kt`, `FullScreenKeys.kt`;
+  `AwtWindowState.kt`, `main.kt`, `BookWindowContent.kt`, `PlatformTitleBar.jvm.kt`, `AppBar.kt`, `ReaderContent.kt`,
+  `ReaderHint.kt`, `ReaderKeys.kt`, `SettingsSideMenu.kt`, and both EPUB readers' pages; tests `FullScreenKeysTest`,
+  `FullScreenTest`, `FullScreenWindowTest`). On Windows F11 made the window flicker without filling the screen: Java's
+  own full screen and the app's change to the window's frame got in each other's way. The frame is now taken off and the
+  window made as big as its screen, as browsers do it; then both are put back, a maximized window as a maximized one,
+  on Linux too.
+  F11 and Alt+Enter switch it on and off in every window, also while reading an EPUB, and count once when held down. F
+  does in the comic reader with Gamer Mode, and Escape leaves it when the controls are closed. There is a button in the
+  bar at the top, which only had the way out, a switch in the comic reader's controls, and a button in the explanation
+  the first comic opens with.
+- **Gamer Mode's keys are explained once too** (24 Dec; `PageTurning.kt`, `ReaderHint.kt`, settings migration V55,
+  `gamer_mode_hint_shown`; tests `PageTurningTest`, `DatabaseSetupTest`): the first time a comic is read with it, or at
+  once in a book's own window that is open when it is switched on. Until now whoever had seen the usual explanation never
+  saw it.
 - **Desktop: downloaded and local PDFs open in the release build** (24 Dec; `desktop.pro`, in 1.0.638 too). What a
   library looks up by its name only is taken for unused when the release is shrunk: PDFBox lacked its logging, so it
   didn't start, and its handlers of passwords. The new Gradle task `releaseJarsTest` runs the tests of PDFs and archives

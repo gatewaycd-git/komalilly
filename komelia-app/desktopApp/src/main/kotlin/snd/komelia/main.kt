@@ -35,7 +35,6 @@ import androidx.compose.ui.window.WindowDecoration.SystemDefault
 import androidx.compose.ui.window.WindowExceptionHandler
 import androidx.compose.ui.window.WindowExceptionHandlerFactory
 import androidx.compose.ui.window.WindowPlacement.Floating
-import androidx.compose.ui.window.WindowPlacement.Fullscreen
 import androidx.compose.ui.window.WindowPlacement.Maximized
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
@@ -254,6 +253,7 @@ private fun ApplicationScope.MainAppContent(
     onCloseRequest: () -> Unit,
 ) {
     var showLogWindow by remember { mutableStateOf(false) }
+    val fullScreenKeys = remember { FullScreenKeys { windowState.toggleFullscreen() } }
     val undecorated = remember { canIntegrateWithSystemBar() && DesktopPlatform.Current == Linux }
 
     Window(
@@ -266,9 +266,8 @@ private fun ApplicationScope.MainAppContent(
         // fixed in jdk22
 //        transparent = undecorated,
         transparent = false,
-        onPreviewKeyEvent = {
-            keyEvents.tryEmit(it)
-            false
+        onPreviewKeyEvent = { event ->
+            fullScreenKeys.on(event).also { isTheirs -> if (!isTheirs) keyEvents.tryEmit(event) }
         }
     ) {
         // fork (20 Dec): a later start of the app brings this window forward
@@ -283,13 +282,7 @@ private fun ApplicationScope.MainAppContent(
             window.minimumSize = Dimension(800, 540)
             appWindow.value = window
             keyEvents.collect {
-                if (it.key == Key.F11 && it.type == KeyUp) {
-                    if (windowState.placement == Fullscreen) {
-                        windowState.setFullscreen(false)
-                    } else {
-                        windowState.setFullscreen(true)
-                    }
-                } else if (it.key == Key.F12 && it.type == KeyUp) {
+                if (it.key == Key.F12 && it.type == KeyUp) {
                     showLogWindow = !showLogWindow
                 }
             }

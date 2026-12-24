@@ -14,14 +14,18 @@ class PageTurning(private val settings: CommonSettingsRepository) {
     val gamerMode: Flow<Boolean> = settings.getGamerMode()
 
     // also when it can't be saved, it doesn't come back with every book
-    private var explained = false
+    private val explained = mutableSetOf<Boolean>()
 
-    /** True once, ever: the first time a book is read. It is noted before it is shown, so it can't come back. */
-    suspend fun isToBeExplained(): Boolean {
-        if (explained || settings.getPageTurnHintShown().first()) return false
-        explained = true
+    /**
+     * True once, ever: the first time a book is read; and once more the first time with Gamer Mode, whose keys are
+     * others (the user, 24 Dec). It is noted before it is shown, so it can't come back.
+     */
+    suspend fun isToBeExplained(gamerMode: Boolean): Boolean {
+        val wasShown = if (gamerMode) settings.getGamerModeHintShown() else settings.getPageTurnHintShown()
+        if (gamerMode in explained || wasShown.first()) return false
+        explained += gamerMode
         try {
-            settings.putPageTurnHintShown(true)
+            if (gamerMode) settings.putGamerModeHintShown(true) else settings.putPageTurnHintShown(true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

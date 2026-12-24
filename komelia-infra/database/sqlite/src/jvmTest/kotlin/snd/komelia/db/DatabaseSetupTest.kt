@@ -147,11 +147,14 @@ class DatabaseSetupTest {
         val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
         val settings = SettingsRepositoryWrapper(SettingsStateWrapper(AppSettings(), repository::save))
         assertFalse(settings.getPageTurnHintShown().first())
+        assertFalse(settings.getGamerModeHintShown().first())
         settings.putPageTurnHintShown(true)
+        settings.putGamerModeHintShown(true)
 
         settings.resetToDefaults()
 
         assertTrue(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.pageTurnHintShown)
+        assertTrue(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.gamerModeHintShown)
     }
 
     @Test

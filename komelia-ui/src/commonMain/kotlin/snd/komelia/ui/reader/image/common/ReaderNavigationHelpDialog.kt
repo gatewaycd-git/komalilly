@@ -107,8 +107,7 @@ private fun PagedDialogContent(
             listOf("O") to "Toggle double page offset",
             listOf("U") to "Toggle image stretch to fit",
             listOf("Alt", "C") to "Disable color correction",
-            listOf("F11") to "Enter/exit full screen"
-        ),
+        ) + keys.fullScreenHelp(),
         elementsModifier
     )
 
@@ -165,8 +164,7 @@ private fun ContinuousDialogContent(
             listOf("R") to "Right to left",
             listOf("U") to "Toggle image stretch to fit",
             listOf("Alt", "C") to "Disable color correction",
-            listOf("F11") to "Enter/exit full screen"
-        ),
+        ) + keys.fullScreenHelp(),
         elementsModifier
     )
 
@@ -180,6 +178,10 @@ private fun ContinuousDialogContent(
         elementsModifier
     )
 }
+
+/** fork (24 Dec): F11 and Alt+Enter always, and before them the one that Gamer Mode adds. */
+private fun ReaderKeys.fullScreenHelp(): Map<List<String>, String> =
+    (fullScreen + ReaderKeys().fullScreen).distinct().associateWith { "Enter/exit full screen" }
 
 @Composable
 private fun KeyDescriptionColumn(

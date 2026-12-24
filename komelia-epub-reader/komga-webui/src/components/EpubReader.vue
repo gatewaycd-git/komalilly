@@ -739,10 +739,12 @@ const navigationMode = computed({
 
 
 onBeforeUnmount(() => {
+  document.removeEventListener('keydown', fullscreenKeyPressed, true)
   d2Reader.value.stop()
 })
 
 onMounted(async () => {
+  document.addEventListener('keydown', fullscreenKeyPressed, true)
   let bookId = await externalFunctions.getInitialBookId()
   let externalSettings = await externalFunctions.getReaderSettings()
   fullscreenIsAvailable.value = await externalFunctions.isFullscreenAvailable()
@@ -766,6 +768,25 @@ function nextBook() {
     d2Reader.value.stop()
     setupState(siblingNext.value.id)
   }
+}
+
+/**
+ * fork (24 Dec): F11 and Alt+Enter, as in the app's other windows. The page has the keyboard for itself, so that they
+ * are done here: before the reader's own keys, which don't work while text is selected or in a field.
+ */
+function fullscreenKeyPressed(e: KeyboardEvent) {
+  const isMeant = e.key === 'F11' || (e.key === 'Enter' && e.altKey && !e.ctrlKey)
+  if (!fullscreenIsAvailable.value || !isMeant) return
+  e.preventDefault()
+  e.stopPropagation()
+  if (!e.repeat) switchFullscreen()
+}
+
+/** Each chapter is a page within the page, with keys of its own. Adding the same listener again does nothing. */
+function listenInChapters() {
+  document.querySelectorAll('iframe').forEach((chapter) => {
+    chapter.contentDocument?.addEventListener('keydown', fullscreenKeyPressed, true)
+  })
 }
 
 async function switchFullscreen() {
@@ -920,6 +941,7 @@ async function setupState(currentBookId: string) {
       getContentBytesLength: externalFunctions.d2ReaderGetContentBytesLength,
       updateCurrentLocation: updateCurrentLocation,
       keydownFallthrough: keyPressed,
+      resourceReady: listenInChapters,
       clickThrough: clickThrough,
       positionInfo: updatePositionInfo,
       chapterInfo: updateChapterInfo,

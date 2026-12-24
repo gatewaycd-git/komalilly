@@ -62,6 +62,7 @@ class AppMigrations : MigrationResourcesProvider() {
         "V52__sidebar.sql",
         "V53__old_servers_told.sql",
         "V54__page_turning.sql",
+        "V55__gamer_mode_hint.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

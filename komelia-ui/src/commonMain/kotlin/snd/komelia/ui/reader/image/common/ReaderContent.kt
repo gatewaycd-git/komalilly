@@ -90,8 +90,9 @@ fun ReaderContent(
 ) {
     var showHelpDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
+    val windowState = LocalWindowState.current
+    val isFullScreen = windowState.isFullscreen.collectAsState(false)
     if (LocalPlatform.current == MOBILE) {
-        val windowState = LocalWindowState.current
         DisposableEffect(showSettingsMenu) {
             if (showSettingsMenu) {
                 windowState.setFullscreen(false)
@@ -136,7 +137,7 @@ fun ReaderContent(
                 screenScaleState.setAreaSize(it)
             }
             .backKey(onBack)
-            .onPreviewKeyEvent { hint.onKey(it) }
+            .onPreviewKeyEvent { hint.onKey(it, keys) }
             .focusable()
             .focusRequester(topLevelFocus)
             .onFocusChanged { hasFocus = it.hasFocus }
@@ -144,9 +145,14 @@ fun ReaderContent(
                 if (event.type != KeyUp) return@onKeyEvent false
 
                 var consumed = true
-                when (keys.keyOf(event)) {
+                if (keys.isFullScreen(event)) windowState.setFullscreen(!isFullScreen.value)
+                else when (keys.keyOf(event)) {
                     Key.M -> showSettingsMenu = !showSettingsMenu
-                    Key.Escape -> showSettingsMenu = false
+                    Key.Escape -> when {
+                        showSettingsMenu -> showSettingsMenu = false
+                        // fork (24 Dec): on a computer; a phone's reader is always full screen
+                        showsTurns && isFullScreen.value -> windowState.setFullscreen(false)
+                    }
                     Key.H -> showHelpDialog = true
                     Key.DirectionLeft -> if (event.isAltPressed) onExit() else consumed = false
                     Key.U -> commonReaderState.onStretchToFitCycle()

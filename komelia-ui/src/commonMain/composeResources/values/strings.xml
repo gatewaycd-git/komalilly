@@ -1472,7 +1472,7 @@
     <string name="experimental_enable">Enable experimental features</string>
     <string name="experimental_enable_desc">Shows their switches. Turning this off turns all of them off.</string>
     <string name="experimental_gamer_mode">Gamer Mode</string>
-    <string name="experimental_gamer_mode_desc">In the comic reader, A and D turn the pages and the spacebar opens the controls. The arrow keys and M still work, and P changes the page layout instead of D.</string>
+    <string name="experimental_gamer_mode_desc">In the comic reader, A and D turn the pages, the spacebar opens the controls and F switches full screen on and off. The arrow keys, M and F11 still work, and P changes the page layout instead of D.</string>
     <string name="reader_turn_previous_page">Previous page</string>
     <string name="reader_turn_next_page">Next page</string>
     <string name="reader_turn_previous_panel">Previous panel</string>
@@ -2051,7 +2051,10 @@
     <string name="button_back">Back</string>
     <string name="button_help">Help</string>
     <string name="button_refresh">Refresh</string>
+    <string name="button_full_screen">Full screen</string>
     <string name="button_leave_full_screen">Leave full screen</string>
+    <!-- fork: between two ways to do the same with the keyboard: "F11 or Alt + Enter" -->
+    <string name="keys_or">or</string>
     <string name="button_libraries">Libraries</string>
     <string name="button_komf_actions">Komf actions</string>
     <string name="button_previous_page">Previous page</string>
