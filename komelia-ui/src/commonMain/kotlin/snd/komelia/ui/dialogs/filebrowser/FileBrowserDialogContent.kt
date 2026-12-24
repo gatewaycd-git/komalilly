@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.filebrowser
 
+import androidx.compose.material3.MaterialTheme
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_retry
 import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
@@ -40,7 +42,6 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_filebrowser_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_filebrowser_choose
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_filebrowser_directory
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_filebrowser_parent
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_filebrowser_root
 import kotlinx.coroutines.launch
@@ -74,8 +75,6 @@ fun FileBrowserDialogContent(
                 .fillMaxWidth()
         ) {
             Column(Modifier.padding(20.dp)) {
-                if (directoryListing == null) return@Column
-
                 Text(
                     stringResource(Res.string.library_filebrowser_root),
                     fontSize = 20.sp,
@@ -89,8 +88,15 @@ fun FileBrowserDialogContent(
                     modifier = Modifier.padding(vertical = 10.dp)
                 )
 
+                viewmodel.problem?.let { problem ->
+                    Text(problem, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { coroutineScope.launch { viewmodel.tryAgain() } }) {
+                        Text(stringResource(Res.string.error_page_retry))
+                    }
+                }
+
                 val scrollState = rememberScrollState()
-                Box(
+                if (directoryListing != null) Box(
                     Modifier
                         .heightIn(min = 100.dp, max = 400.dp)
                 ) {
@@ -103,14 +109,18 @@ fun FileBrowserDialogContent(
                     VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
                 }
 
-                DialogControlButtons(viewmodel.selectedPath, onDismissRequest, onDirectoryChoice)
+                DialogControlButtons(
+                    currentPath = viewmodel.selectedPath.takeIf { directoryListing != null },
+                    onDismissRequest = onDismissRequest,
+                    onDirectoryChoice = onDirectoryChoice,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DirectoryListing(
+internal fun DirectoryListing(
     listing: DirectoryListing,
     onDirectoryClick: (String) -> Unit,
     scrollState: ScrollState
@@ -129,13 +139,13 @@ private fun DirectoryListing(
             )
         }
 
+        // fork (24 Dec): these are all folders. Their kind was compared with this app's word for one, "Directory",
+        // while Komga says "directory": none was ever listed
         listing.directories.forEach {
-            if (it.type == stringResource(Res.string.library_filebrowser_directory)) {
-                DirectoryListingItem(
-                    icon = Icons.Default.Folder,
-                    title = it.name,
-                    onClick = { onDirectoryClick(it.path) })
-            }
+            DirectoryListingItem(
+                icon = Icons.Default.Folder,
+                title = it.name,
+                onClick = { onDirectoryClick(it.path) })
         }
     }
 }
@@ -162,7 +172,8 @@ private fun DirectoryListingItem(
 
 @Composable
 private fun DialogControlButtons(
-    currentPath: String,
+    /** Null: no folder could be shown yet, so there is none to choose. */
+    currentPath: String?,
     onDismissRequest: () -> Unit,
     onDirectoryChoice: (String) -> Unit,
 ) {
@@ -174,10 +185,13 @@ private fun DialogControlButtons(
         }
         Spacer(Modifier.size(10.dp))
 
-        FilledTonalButton(onClick = {
-            onDirectoryChoice(currentPath)
-            onDismissRequest()
-        }) {
+        FilledTonalButton(
+            enabled = !currentPath.isNullOrBlank(),
+            onClick = {
+                onDirectoryChoice(currentPath.orEmpty())
+                onDismissRequest()
+            },
+        ) {
             Text(stringResource(Res.string.library_filebrowser_choose))
         }
     }

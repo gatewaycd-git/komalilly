@@ -256,7 +256,6 @@
     <string name="library_edit_browse">Browse</string>
     <string name="library_filebrowser_root">Library's root folder</string>
     <string name="library_filebrowser_parent">Parent</string>
-    <string name="library_filebrowser_directory">Directory</string>
     <string name="library_filebrowser_cancel">Cancel</string>
     <string name="library_filebrowser_choose">Choose</string>
 

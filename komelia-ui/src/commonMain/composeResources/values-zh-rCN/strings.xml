@@ -128,7 +128,6 @@
     <string name="library_edit_browse">浏览</string>
     <string name="library_filebrowser_root">库的根文件夹</string>
     <string name="library_filebrowser_parent">父目录</string>
-    <string name="library_filebrowser_directory">目录</string>
     <string name="library_filebrowser_cancel">取消</string>
     <string name="library_filebrowser_choose">选择</string>
     <string name="dialog_edit">编辑 %1$s</string>

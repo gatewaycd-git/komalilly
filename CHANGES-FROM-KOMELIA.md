@@ -45,6 +45,10 @@ automated tests, they are named. These are the changes made leading up to versio
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).
+- **What that review had only read, now proven** (24 Dec), each with its test:
+  - **Choosing a library's folder on the server** lists the folders (`ServerFolderDialogTest`). Their kind was compared
+    with this app's word "Directory", while Komga says "directory": the list was always empty. A server that is down or
+    in trouble is said in the dialog, with Try again; nothing was said, and it stayed empty.
 - **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
   `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
   and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).

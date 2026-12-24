@@ -713,7 +713,7 @@ class ViewModelFactory(
         )
 
     fun getFileBrowserDialogViewModel(serverUrl: String?) =
-        FileBrowserDialogViewModel(apiOf(serverUrl).fileSystemApi, dependencies.appNotifications)
+        FileBrowserDialogViewModel(apiOf(serverUrl).fileSystemApi)
 
 
     fun getSearchViewModel() = SearchViewModel(
