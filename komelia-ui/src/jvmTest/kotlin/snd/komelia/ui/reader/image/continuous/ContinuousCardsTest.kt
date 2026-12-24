@@ -2,18 +2,24 @@
 package snd.komelia.ui.reader.image.continuous
 
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -223,6 +229,72 @@ class ContinuousCardsTest {
             fits
         }
         assertEquals(emptyList(), cutOff)
+    }
+
+    private fun windowEnd() = list.lazyListState.layoutInfo.viewportEndOffset
+
+    /** The card's top and bottom in the window of the list. */
+    private fun cardInView() = list.lazyListState.layoutInfo.visibleItemsInfo.single { it.key !is PageMetadata }
+        .let { it.offset to it.offset + it.size }
+
+    private fun ComposeUiTest.tap(way: Int) {
+        onNodeWithTag("reader").performTouchInput { click(Offset(width * (if (way > 0) .95f else .05f), height / 2f)) }
+        // no second tap comes, so it isn't a double tap
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+    }
+
+    @Test
+    fun aTapBackFromTheFirstPageShowsTheWholeCard() = runComposeUiTest {
+        open(at = 1, height = 800)
+        tap(-1)
+        val (top, bottom) = cardInView()
+        assertTrue(top >= 0 && bottom <= windowEnd(), "the card is at $top to $bottom of ${windowEnd()}")
+        assertTrue(shows("Continue from page 3") && shows("Start from the cover"))
+    }
+
+    @Test
+    fun aTapStopsWithACutCardWholeAndThenGoesOn() = runComposeUiTest {
+        open(at = 1, height = 800)
+        // the lower part of the card is above the first page
+        scrollBy(-400f)
+        tap(-1)
+        assertEquals(0, cardInView().first)
+        // the upper part of it is below the page before
+        scrollBy(-400f)
+        tap(1)
+        assertEquals(windowEnd(), cardInView().second)
+        tap(1)
+        assertEquals("book", openedBook())
+        assertEquals("book" to 1, list.pageOnTop())
+    }
+
+    @Test
+    fun aPageIsGuessedByItsOwnSizeThenByTheNearestKnownOne() = runComposeUiTest {
+        open(at = 1)
+        val window = 900
+        fun guessed(book: String, page: Int) = list.guessPageDisplaySize(
+            list.pageIntervals.value.first { it.book.id.value == book }.pages[page - 1]
+        ).let { it.width to it.height }
+        fun know(book: String, page: Int, size: IntSize) = list.pageIntervals.update { books ->
+            books.map { shown ->
+                if (shown.book.id.value != book) shown
+                else shown.copy(pages = shown.pages.map { if (it.pageNumber == page) it.copy(size = size) else it })
+            }
+        }
+        // nothing is known yet
+        assertEquals(window to 300, guessed("before", 5))
+        // a page of the book beside it is
+        know("book", 1, IntSize(1000, 1500))
+        val full = guessed("book", 1)
+        assertEquals(1.5, full.second.toDouble() / full.first, .01)
+        assertEquals(full, guessed("before", 5))
+        // a double page is known in the book itself, the ones next to it are not
+        know("before", 5, IntSize(2000, 1500))
+        assertEquals(.75, guessed("before", 5).let { it.second.toDouble() / it.first }, .01)
+        know("before", 1, IntSize(1000, 1500))
+        assertEquals(full, guessed("before", 1), "its own size counts, not its neighbour's")
+        assertEquals(full, guessed("before", 2))
     }
 }
 

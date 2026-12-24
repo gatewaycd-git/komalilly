@@ -341,8 +341,9 @@ private fun EdgeOfSeries(
 private fun Modifier.inWholeWindow(state: ContinuousReaderState): Modifier {
     val window = state.screenScaleState.areaSize.collectAsState().value
     val (width, height) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
+    val margin = if (height < 700.dp) 8.dp else 40.dp
     return if (state.readingDirection.collectAsState().value == TOP_TO_BOTTOM)
-        requiredWidth(width).padding(vertical = 40.dp).heightIn(min = 220.dp, max = max(height, 220.dp))
+        requiredWidth(width).heightIn(min = 300.dp, max = max(height, 300.dp)).padding(vertical = margin)
     else requiredHeight(height).widthIn(min = 300.dp, max = max(width, 300.dp))
 }
 

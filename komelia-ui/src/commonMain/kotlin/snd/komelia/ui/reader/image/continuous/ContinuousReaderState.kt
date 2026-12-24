@@ -66,6 +66,7 @@ import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.common.KomgaReadingDirection
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val logger = KotlinLogging.logger("ContinuousReaderState")
@@ -425,21 +426,25 @@ class ContinuousReaderState(
         if (hasMissingPages) lazyListState.requestScrollToItem(item) else lazyListState.scrollToItem(item)
     }
 
+    /** On by a screen, or until the card between two books is on it as a whole, when a part of it is cut off now. */
     suspend fun scrollScreenForward() {
-        val containerSize = screenScaleState.areaSize.value
-        when (readingDirection.value) {
-            TOP_TO_BOTTOM -> animateScrollBy(containerSize.height.toFloat())
-            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> animateScrollBy(containerSize.width.toFloat())
-        }
+        val layout = lazyListState.layoutInfo
+        val restOfCard = cardsOnScreen().maxOfOrNull { it.offset + it.size - layout.viewportEndOffset } ?: 0
+        animateScrollBy(if (restOfCard > 0) minOf(restOfCard, screenLength()).toFloat() else screenLength().toFloat())
     }
 
+    /** As [scrollScreenForward], the other way. */
     suspend fun scrollScreenBackward() {
-        val containerSize = screenScaleState.areaSize.value
-        when (readingDirection.value) {
-            TOP_TO_BOTTOM -> animateScrollBy(-containerSize.height.toFloat())
-            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> animateScrollBy(-containerSize.width.toFloat())
-        }
+        val layout = lazyListState.layoutInfo
+        val restOfCard = cardsOnScreen().maxOfOrNull { layout.viewportStartOffset - it.offset } ?: 0
+        animateScrollBy(-(if (restOfCard > 0) minOf(restOfCard, screenLength()) else screenLength()).toFloat())
     }
+
+    private fun screenLength(): Int = screenScaleState.areaSize.value.let { area ->
+        if (readingDirection.value == TOP_TO_BOTTOM) area.height else area.width
+    }
+
+    private fun cardsOnScreen() = lazyListState.layoutInfo.visibleItemsInfo.filter { it.key !is PageMetadata }
 
     private suspend fun animateScrollBy(amount: Float) {
         onReaderMoves()
@@ -576,7 +581,10 @@ class ContinuousReaderState(
         val lastImage = visibleImages.last() ?: return
         val lastImageSize = getImageDisplaySize(lastImage)
         lastImage.requestUpdate(
-            visibleDisplaySize = lastImageVisibleArea(lastImageSize, visibleItems.last().offset),
+            // fork (23 Dec): from where the page itself is; the last thing on screen can be the card after it
+            visibleDisplaySize = lastImageVisibleArea(
+                lastImageSize, visibleItems.last { it.key is PageMetadata }.offset
+            ),
             zoomFactor = scale,
             maxDisplaySize = lastImageSize.maxSize
         )
@@ -601,13 +609,13 @@ class ContinuousReaderState(
                 left = 0,
                 top = 0,
                 right = size.displaySize.width,
-                bottom = containerSize.height - itemOffset
+                bottom = (containerSize.height - itemOffset).coerceAtMost(size.displaySize.height)
             )
 
             LEFT_TO_RIGHT, RIGHT_TO_LEFT -> IntRect(
                 left = 0,
                 top = 0,
-                right = containerSize.width - itemOffset,
+                right = (containerSize.width - itemOffset).coerceAtMost(size.displaySize.width),
                 bottom = containerSize.height
             )
         }
@@ -659,39 +667,23 @@ class ContinuousReaderState(
         return waitForImage(page)?.displaySize?.filterNotNull() ?: flowOf(guessPageDisplaySize(page))
     }
 
-    fun guessPageDisplaySize(page: PageMetadata, pageSize: IntSize? = null): IntSize {
+    fun guessPageDisplaySize(page: PageMetadata): IntSize {
         val containerSize = screenScaleState.areaSize.value
         val vertical = readingDirection.value == TOP_TO_BOTTOM
+        val pageSize = loadedImageSize(page) ?: page.size ?: nearestPageSize(page)
+            ?: return if (vertical) IntSize(containerSize.width, containerSize.height / 2)
+            else IntSize(containerSize.width / 2, containerSize.height)
+
         // pages fit the screen's width (top to bottom) or height (sideways), less the side padding
-        val fitTo =
-            if (vertical) containerSize.width - (sidePaddingPx.value * 2)
-            else containerSize.height - (sidePaddingPx.value * 2)
+        val screen = (if (vertical) containerSize.width else containerSize.height) - (sidePaddingPx.value * 2)
+        // not stretched: never bigger than the page itself
+        val fitTo = if (readerState.imageStretchToFit.value) screen
+        else screen.coerceAtMost(if (vertical) pageSize.width else pageSize.height)
         // as big as the page needs along the scroll direction
-        val fitArea = if (vertical) IntSize(fitTo, Int.MAX_VALUE) else IntSize(Int.MAX_VALUE, fitTo)
-
-        val loadedSize = loadedImageSize(page)
-        return when {
-            loadedSize != null -> contentSizeForArea(contentSize = loadedSize, maxPageSize = fitArea)
-
-            pageSize == null -> {
-                val neighbourSize = neighbourPageSize(page)
-                when {
-                    neighbourSize != null -> contentSizeForArea(contentSize = neighbourSize, maxPageSize = fitArea)
-                    vertical -> IntSize(containerSize.width, containerSize.height / 2)
-                    else -> IntSize(containerSize.width / 2, containerSize.height)
-                }
-            }
-
-            // not stretched: never bigger than the page itself
-            !readerState.imageStretchToFit.value -> {
-                val notStretched =
-                    if (vertical) IntSize(fitTo.coerceAtMost(pageSize.width), pageSize.height)
-                    else IntSize(pageSize.width, fitTo.coerceAtMost(pageSize.height))
-                contentSizeForArea(contentSize = pageSize, maxPageSize = notStretched)
-            }
-
-            else -> contentSizeForArea(contentSize = pageSize, maxPageSize = fitArea)
-        }
+        return contentSizeForArea(
+            contentSize = pageSize,
+            maxPageSize = if (vertical) IntSize(fitTo, Int.MAX_VALUE) else IntSize(Int.MAX_VALUE, fitTo),
+        )
     }
 
     /** The page's real size, when its image is already loaded. */
@@ -702,12 +694,16 @@ class ContinuousReaderState(
         return cached.getCompleted().image?.originalSize?.value
     }
 
-    /** The size Komga gives for the page before or after [page], for a guess while [page]'s own is unknown. */
-    private fun neighbourPageSize(page: PageMetadata): IntSize? {
-        val pages = getPagesFor(page.bookId) ?: return null
-        val previousPage = pages.getOrNull(page.pageNumber - 2)
-        val nextPage = pages.getOrNull(page.pageNumber)
-        return previousPage?.size ?: nextPage?.size
+    /**
+     * The size of the known page nearest to [page], for a guess while [page]'s own is unknown: of the same book, or
+     * of the books beside it. fork (23 Dec): only the two pages next to it were asked, so going back into another
+     * book its pages began half a screen high, and grew after they had been scrolled past: a tap back went too far.
+     */
+    private fun nearestPageSize(page: PageMetadata): IntSize? {
+        val books = pageIntervals.value
+        val sameBook = books.firstOrNull { it.book.id == page.bookId }?.pages.orEmpty()
+        return sameBook.filter { it.size != null }.minByOrNull { abs(it.pageNumber - page.pageNumber) }?.size
+            ?: books.firstNotNullOfOrNull { book -> book.pages.firstNotNullOfOrNull { it.size } }
     }
 
     private fun updatePageSize(page: PageMetadata, image: ReaderImage) {
