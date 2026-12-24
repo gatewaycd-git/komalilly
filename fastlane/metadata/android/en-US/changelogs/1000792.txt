@@ -1,0 +1,5 @@
+Fixes, most of them found in a full review of the app and in tests on seven devices.
+
+Swiping turns the page as the finger goes, and two pages side by side open like a printed book. Browse keeps its place, its search and what was chosen. Offline, search and filters give the same answers as Komga. Dialogs keep still while something is typed. A failed download says why.
+
+All of it is in CHANGELOG.md in the source.

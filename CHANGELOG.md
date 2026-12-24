@@ -2,6 +2,43 @@
 
 What is new in each version, the newest at the top.
 
+## 1.0.792 (24 December 2026)
+
+Fixes, most of them found in a full review of the app and in tests on seven devices.
+
+**On the computer**
+
+- Downloaded and local PDFs open: in the packages of 1.0.638 none of them did, though the same PDF could be read from
+  the server. The packages' own files are tested now, not only the code they are made from.
+- Black-and-white scans in PDFs (JBIG2, as scanning programs save them) are shown. A page that can't be shown says so,
+  instead of being white.
+- A page in CMYK or with 16 bits for each colour no longer ends the app.
+- A cancelled download stays cancelled.
+- The comic reader shows how pages turn, and has a Gamer Mode.
+
+**Reading**
+
+- Swiping turns the page as the finger goes, and two pages side by side open like a printed book.
+- The card between two books is there in continuous mode too, and turning the device keeps it.
+- A blank page no longer keeps an EPUB from opening, and Crop borders no longer hides one.
+- Turning pages quickly leaves Komga on the last one, and a book marked as unread on Komga stays unread.
+- Books can be read from the server when the device is full.
+
+**Browse, lists and editing**
+
+- Browse keeps its place, its search and what was chosen, and lists the books a scan finds while it is open.
+- Offline, search, filters and orders give the same answers as Komga.
+- Editing several books or series changes only what was edited. Read lists and collections keep the order of what isn't
+  on screen, and show a new name at once.
+- Dialogs with text fields keep still while something is typed.
+
+**Servers, downloads and libraries**
+
+- A failed download says why, wherever you are, and replacing a download never loses both copies.
+- When Komga finds new books while the app copies its lists, the copy goes on.
+- The `http://` and `https://` button before an address really changes the address.
+- Without any library the app stays open and leads to setting one up.
+
 ## 1.0.638 (20 December 2026)
 
 - The README says near the top that most of the code added to Komelia was written with an AI coding assistant.
