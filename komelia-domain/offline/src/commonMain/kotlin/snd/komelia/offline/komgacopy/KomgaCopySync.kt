@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.komgacopy
 
+import io.ktor.client.plugins.ResponseException
+import io.ktor.http.HttpStatusCode
 import snd.komelia.offline.isUnreadableAnswer
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.offline.library.actions.OtherServersLibraryException
@@ -236,19 +238,13 @@ class KomgaCopySync(
             modified = { it.lastModified },
             since = since,
         ) { all ->
-            val changed = all.filterNot { others.has(it) }
-            changed.forEach { seriesImport.execute(it, withThumbnail = false) }
+            val changed = all.filterNot { others.has(it) }.filter { importSeries(it, state.serverId) }
             touched += changed.map { it.id }
             changedLibraries += changed.map { it.libraryId }
         }
 
         suspend fun importBooks(all: List<KomgaBook>) {
-            var changed = all.filterNot { others.has(it) }
-            // a book of a series that changed after the series pass (Komga scanning right now)
-            for (seriesId in changed.map { it.seriesId }.toSet() - touched) {
-                if (seriesRepository.find(seriesId) != null) continue
-                if (!importReadableSeries(seriesId)) changed = changed.filterNot { it.seriesId == seriesId }
-            }
+            val changed = withTheirSeries(all.filterNot { others.has(it) }, touched, state.serverId)
             bookImport.importCopy(changed, user.id, updateDownloadedProgress = true)
             touched += changed.map { it.seriesId }
             changedLibraries += changed.map { it.libraryId }
@@ -276,13 +272,38 @@ class KomgaCopySync(
         announce(touched, changedLibraries)
     }
 
-    /** Copies the series unless Komga's answer about it can't be read; whether it did. */
-    private suspend fun importReadableSeries(id: KomgaSeriesId): Boolean = try {
-        seriesImport.execute(seriesClient.getOneSeries(id), withThumbnail = false)
-        true
+    /**
+     * The [books] whose series is here, or could still be copied: Komga may have found it after its series were asked
+     * for (it is scanning right now). The database refuses a book without its series. [known] are here already.
+     */
+    private suspend fun withTheirSeries(
+        books: List<KomgaBook>,
+        known: Set<KomgaSeriesId>,
+        server: OfflineMediaServerId,
+    ): List<KomgaBook> {
+        val missing = (books.map { it.seriesId }.toSet() - known).filter { seriesRepository.find(it) == null }
+        val leftOut = missing.filterNot { id ->
+            copied("series $id") { importSeries(seriesClient.getOneSeries(id), server) }
+        }.toSet()
+        return books.filterNot { it.seriesId in leftOut }
+    }
+
+    /** Copies [series], and first its library if Komga found that after telling of its libraries; whether it did. */
+    private suspend fun importSeries(series: KomgaSeries, server: OfflineMediaServerId): Boolean {
+        val id = series.libraryId
+        val hasLibrary = libraryRepository.find(id) != null ||
+                copied("library $id") { importLibrary(libraryClient.getLibrary(id), server) }
+        if (hasLibrary) seriesImport.execute(series, withThumbnail = false)
+        return hasLibrary
+    }
+
+    /** What [copy] says; false when Komga's answer can't be read, or [what] is gone from it again. */
+    private suspend fun copied(what: String, copy: suspend () -> Boolean): Boolean = try {
+        copy()
     } catch (e: Exception) {
-        if (!isUnreadableAnswer(e)) throw e
-        logger.warn(e) { "Komga copy: series $id can't be read, left out" }
+        val isGone = e is ResponseException && e.response.status == HttpStatusCode.NotFound
+        if (!isGone && !isUnreadableAnswer(e)) throw e
+        logger.warn(e) { "Komga copy: $what is gone again or can't be read, left out" }
         false
     }
 
@@ -396,8 +417,11 @@ class KomgaCopySync(
         val allSeries: suspend (KomgaPageRequest) -> Page<KomgaSeries> = { page ->
             seriesClient.getSeriesList(KomgaSeriesSearch(null, null), page)
         }
+        val here = mutableSetOf<KomgaSeriesId>()
         val seriesTotal = forEachPage(pages, allSeries) { content, total ->
-            content.filterNot { others.has(it) }.forEach { seriesImport.execute(it, withThumbnail = false) }
+            val own = content.filterNot { others.has(it) }.filter { importSeries(it, serverId) }
+            here += own.map { it.id }
+            seen.libraries += own.map { it.libraryId }
             seen.series += content.map { it.id }
             if (showProgress) mutableProgress.value = Progress(Step.SERIES, seen.series.size, total)
         }
@@ -407,9 +431,11 @@ class KomgaCopySync(
             bookClient.getBookList(KomgaBookSearch(null, null), page)
         }
         val booksTotal = forEachPage(pages, allBooks) { content, total ->
-            // the books of a series that couldn't be read have nowhere to go
-            val own = content.filterNot { others.has(it) }
-                .filter { pages.skipped == 0 || seriesRepository.find(it.seriesId) != null }
+            val own = withTheirSeries(content.filterNot { others.has(it) }, here, serverId)
+            here += own.map { it.seriesId }
+            seen.libraries += own.map { it.libraryId }
+            // one found meanwhile makes the total wrong: the check then takes nothing out, and runs again next time
+            seen.series += own.map { it.seriesId }
             bookImport.importCopy(own, user.id, clearMissingProgress = clearMissingProgress)
             touched += own.map { it.seriesId }
             seen.books += content.map { it.id }

@@ -171,6 +171,23 @@ class KomgaCopyCheckTest {
     }
 
     @Test
+    fun whatKomgaFindsDuringTheCheckIsKept() = runBlocking<Unit> {
+        copyMade()
+        var found = false
+        komga.beforeListPage = { path, _ ->
+            if (!found && "books" in path) {
+                found = true
+                komga.book("late1", komga.series("late", komga.library("late-lib", "New"), "Late"), 1)
+            }
+        }
+
+        sync.syncIfNeeded(user())
+
+        assertNotNull(repos.bookRepository.find(KomgaBookId("late1")))
+        assertNotNull(repos.libraryRepository.find(KomgaLibraryId("late-lib")))
+    }
+
+    @Test
     fun localLibrariesAreLeftAlone() = runBlocking<Unit> {
         copyMade()
         val libraries = repos.libraryRepository.findAll().map { it.id }.toSet()

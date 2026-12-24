@@ -85,6 +85,54 @@ class KomgaCopySyncTest {
         assertEquals(2, bookPages, "605 books in pages of 500")
     }
 
+    /** Runs [scan] once, just before Komga answers the first page of [list] (books or series). */
+    private fun whileListing(list: String, scan: () -> Unit) {
+        var done = false
+        komga.beforeListPage = { path, _ ->
+            if (!done && list in path) {
+                done = true
+                scan()
+            }
+        }
+    }
+
+    /** Its books came with the list of books, and the database refused them: the whole copy ended in an error. */
+    @Test
+    fun aSeriesKomgaFindsMeanwhileIsCopiedToo() = runBlocking<Unit> {
+        whileListing("books") {
+            komga.book("late1", komga.series("late", comics, "Late"), 1)
+            komga.book("late2", komga.series("later", komga.library("lib3", "New"), "Later"), 1)
+        }
+
+        sync.syncIfNeeded(user())
+
+        for (book in listOf("late1", "late2", "b5")) assertNotNull(repos.bookRepository.find(KomgaBookId(book)), book)
+        assertNotNull(repos.libraryRepository.find(KomgaLibraryId("lib3")))
+    }
+
+    @Test
+    fun aLibraryKomgaFindsMeanwhileIsCopiedToo() = runBlocking<Unit> {
+        whileListing("series") { komga.book("late1", komga.series("late", komga.library("lib3", "New"), "Late"), 1) }
+
+        sync.syncIfNeeded(user())
+
+        assertNotNull(repos.bookRepository.find(KomgaBookId("late1")))
+        assertNotNull(stored(akira2))
+    }
+
+    @Test
+    fun whatIsGoneAgainIsLeftOut() = runBlocking<Unit> {
+        whileListing("books") {
+            komga.book("late1", komga.series("late", comics, "Late"), 1)
+            komga.failWith = { path -> if (path == "/api/v1/series/late") 404 else null }
+        }
+
+        sync.syncIfNeeded(user())
+
+        assertNull(repos.bookRepository.find(KomgaBookId("late1")))
+        assertNotNull(stored(akira2), "the rest is copied")
+    }
+
     @Test
     fun theCopyIsMadeOnce() = runBlocking<Unit> {
         sync.syncIfNeeded(user())

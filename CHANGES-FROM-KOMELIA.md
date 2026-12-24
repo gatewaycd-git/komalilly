@@ -12,6 +12,10 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Desktop: black-and-white scans in PDFs are shown** (24 Dec; `jbig2-imageio` of the PDFBox project, Apache License
   2.0; `PdfPageRenderer`, tests `PdfBoxExtractorTest`, `DesktopPdfPageDrawerTest`). Scanning programs save such pages as
   JBIG2, which Java can't read by itself.
+- **What Komga finds while the app copies its lists no longer ends the copy** (24 Dec; `KomgaCopySync.kt`, tests
+  `KomgaCopySyncTest`, `KomgaCopyCheckTest`). A book whose series was found after the series had been asked for was
+  refused by the database, and the first copy or the daily check ended in an error. Its series, and library, are now
+  asked for; what is gone again by then is left out.
 - **A damaged scan in a PDF says so on a computer** (24 Dec; `DamagedScanException`, `PdfPages`, tests also
   `PdfPagesTest`, `PageErrorKindTest`, `LocalScannedPdfTest`), also one that claims to be larger than there is memory
   for: the page was white, with nothing said. Read from Komga, that page is asked of Komga first. In a local library the
