@@ -15,12 +15,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -78,6 +81,34 @@ class RoomForTypingTest {
 
     @Test
     fun `title and tabs do too`() = typing(left = 94.dp) { WithTabs() }
+
+    @Test
+    fun `a list that gets shorter while typing does not make the dialog shorter`() = runDesktopComposeUiTest(800, 800) {
+        var found by mutableStateOf(4)
+        setContent {
+            Box(Modifier.size(800.dp, height)) {
+                Box(Modifier.testTag("dialog")) {
+                    AppDialogLayout(
+                        body = { Column { repeat(found) { Text("Found $it", Modifier.height(40.dp)) } } },
+                        scrollbar = { Box(Modifier) }, header = { Title() },
+                        contentPadding = PaddingValues(0.dp), keyboardShows = keyboard,
+                    )
+                }
+            }
+        }
+        fun shows(expected: Dp) = onNodeWithTag("dialog").assertHeightIsEqualTo(expected)
+        shows(210.dp)
+        found = 1
+        shows(90.dp)    // without a keyboard it is as high as what it holds
+        found = 4; keyboard = true
+        shows(210.dp)
+        found = 0
+        shows(210.dp)
+        height = 200.dp    // the keyboard got higher: never more than there is room for
+        shows(180.dp)
+        height = 360.dp; keyboard = false
+        shows(50.dp)
+    }
 
     @Test
     fun `they stay where there is room, and in a low window without a keyboard`() = runDesktopComposeUiTest(800, 400) {

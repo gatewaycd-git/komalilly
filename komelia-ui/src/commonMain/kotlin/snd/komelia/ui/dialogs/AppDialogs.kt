@@ -58,6 +58,9 @@ expect val appDialogProperties: DialogProperties
 /** What a field typed in needs. While the keyboard leaves less, title and buttons make way for it. */
 private val LeastBodyHeight = 72.dp
 
+/** The most height a dialog's body had since the keyboard came up. */
+private class TallestBody(var height: Int = 0)
+
 /** Whether Android's keyboard is on the screen. */
 @Composable
 internal fun keyboardShows(): Boolean {
@@ -127,6 +130,7 @@ fun AppDialogLayout(
     contentPadding: PaddingValues,
     keyboardShows: Boolean = keyboardShows(),
 ) {
+    val tallestBody = remember(keyboardShows) { TallestBody() }
     SubcomposeLayout { constraints ->
         val topPadding = contentPadding.calculateTopPadding().roundToPx()
         val bottomPadding = contentPadding.calculateBottomPadding().roundToPx()
@@ -168,15 +172,21 @@ fun AppDialogLayout(
         val headerHeight = if (bodyAlone) 0 else headerPlaceable?.height ?: 0
         val buttonsHeight = if (bodyAlone) 0 else buttonsPlaceable?.height ?: 0
 
+        val bodyRoom = (dialogMaxHeight - verticalPadding - headerHeight - buttonsHeight).coerceAtLeast(0)
         val resizedBodyPlaceable = subcompose(DialogSlots.Body, body).map {
             it.measure(
                 Constraints(
                     minHeight = 0,
-                    maxHeight = (dialogMaxHeight - verticalPadding - headerHeight - buttonsHeight).coerceAtLeast(0),
+                    maxHeight = bodyRoom,
                     maxWidth = constraints.maxWidth - horizontalPadding.coerceAtLeast(0)
                 )
             )
         }.first()
+        // fork: a list that a letter makes shorter doesn't make the dialog shorter: the field typed in would move
+        val bodyHeight =
+            if (keyboardShows) maxOf(resizedBodyPlaceable.height, tallestBody.height).coerceAtMost(bodyRoom)
+            else resizedBodyPlaceable.height
+        tallestBody.height = bodyHeight
 
         val scrollbarPlaceable = subcompose(DialogSlots.Scrollbar, scrollbar)
             .map {
@@ -193,7 +203,7 @@ fun AppDialogLayout(
         var heightUsed = 0
         layout(
             width = constraints.maxWidth,
-            height = headerHeight + resizedBodyPlaceable.height + buttonsHeight + verticalPadding
+            height = headerHeight + bodyHeight + buttonsHeight + verticalPadding
         ) {
 
             if (!bodyAlone) headerPlaceable?.let {
@@ -202,7 +212,7 @@ fun AppDialogLayout(
             }
 
             resizedBodyPlaceable.placeRelative(x = leftPadding, y = heightUsed)
-            heightUsed += resizedBodyPlaceable.height
+            heightUsed += bodyHeight
 
             if (!bodyAlone) buttonsPlaceable?.placeRelative(
                 x = constraints.maxWidth - buttonsPlaceable.width - rightPadding,
