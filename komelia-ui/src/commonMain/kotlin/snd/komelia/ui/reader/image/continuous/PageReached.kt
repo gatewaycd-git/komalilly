@@ -16,12 +16,12 @@ internal class PageReached(private var first: PageMetadata, private var last: Pa
     fun scrolledTo(first: PageMetadata, last: PageMetadata): PageMetadata? {
         val reached = when {
             this.first.bookId != first.bookId -> first
-            this.last.bookId != last.bookId -> last
-            // back
+            // back; also when a page of the next book was on screen, which counted as going on to this one's last page
             this.first.pageNumber > first.pageNumber -> first
             // over more than one page at once: a jump
             first.pageNumber - this.first.pageNumber > 2 -> first
-            // on
+            // on, into the next book or in this one. The next book's page going from the screen isn't going on
+            this.last.bookId != last.bookId -> last.takeIf { last.bookId != first.bookId }
             this.last.pageNumber < last.pageNumber -> last
             else -> null
         }

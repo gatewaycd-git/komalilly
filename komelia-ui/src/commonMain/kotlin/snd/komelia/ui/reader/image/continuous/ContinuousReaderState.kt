@@ -66,6 +66,7 @@ import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.common.KomgaReadingDirection
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val logger = KotlinLogging.logger("ContinuousReaderState")
@@ -126,8 +127,16 @@ class ContinuousReaderState(
     val currentBookPages = readerState.booksState.filterNotNull().map { it.currentBookPages }
     val currentBookPageIndex = readerState.readProgressPage.map { it - 1 }
 
-    private val nextBook = readerState.booksState.filterNotNull().map { it.nextBook }
-    private val previousBook = readerState.booksState.filterNotNull().map { it.previousBook }
+    /** The book that is read, with its pages in the list. */
+    private val bookInView = combine(pageIntervals, currentIntervalIndex) { books, index -> books.getOrNull(index) }
+
+    /** Whether the first or the last book in the list is the series' first or last, or its neighbour is looked up. */
+    val isAtStart = combine(currentIntervalIndex, readerState.booksState) { index, books ->
+        index == 0 && books?.previousBook == null
+    }
+    val isAtEnd = combine(pageIntervals, currentIntervalIndex, readerState.booksState) { shown, index, books ->
+        index == shown.lastIndex && books?.nextBook == null
+    }
 
     private val imageCache = Cache.Builder<PageId, Deferred<ReaderImageResult>>()
         .maximumCacheSize(10)
@@ -219,14 +228,15 @@ class ContinuousReaderState(
 
         if (newState.previousBook == null) {
             currentIntervalIndex.value = 0
-            lazyListState.scrollToItem(currentBookPageIndex.first() + 1)
         } else {
             currentIntervalIndex.value = 1
-            val bookStartIndex = pageIntervals.value.first().pages.size
-            val readProgress = currentBookPageIndex.first()
-            lazyListState.scrollToItem(bookStartIndex + readProgress + 2)
         }
+        lazyListState.scrollToItem(itemOf(currentIntervalIndex.value, readerState.readProgressPage.value))
     }
+
+    /** Where in the list a page of the book at [interval] is: there is a card before each book, the first one too. */
+    private fun itemOf(interval: Int, pageNumber: Int) =
+        pageIntervals.value.take(interval).sumOf { it.pages.size + 1 } + pageNumber
 
     /**
      * fork (12 Dec): still the same book: the file of one of the books changed (see OpenBookWatch), so its pages are
@@ -255,8 +265,7 @@ class ContinuousReaderState(
         }
         pageIntervals.value = updated
         if (updated[readNow] == currentIntervals[readNow]) return
-        val before = updated.take(readNow).sumOf { it.pages.size + 1 }
-        lazyListState.requestScrollToItem(before + readerState.readProgressPage.value)
+        lazyListState.requestScrollToItem(itemOf(readNow, readerState.readProgressPage.value))
     }
 
     /** Scrolled back into the previous book: its own previous book is put in front, if not there yet. */
@@ -325,30 +334,54 @@ class ContinuousReaderState(
     }
 
     suspend fun onCurrentPageChange(page: PageMetadata) {
-        when (page.bookId) {
-            nextBook.first()?.id -> {
-                readerState.loadNextBook()
-                readerState.onProgressChange(page.pageNumber)
-            }
+        val isInOtherBook = page.bookId != readerState.booksState.value?.currentBook?.id
+        if (isInOtherBook && !goToBook(page.bookId, page.pageNumber)) return
+        checkAndLoadMissingIntervalPagesAt(page)
+        // the page come to with its book is saved by then, or not on purpose: a begun book's place is kept until
+        // another page of it is reached, as in the paged reader
+        if (readerState.readProgressPage.value != page.pageNumber) readerState.onProgressChange(page.pageNumber)
+    }
 
-            previousBook.first()?.id -> {
-                readerState.loadPreviousBook()
-                readerState.onProgressChange(page.pageNumber)
-            }
+    /**
+     * fork (23 Dec): makes [book] the one that is read, on [page], by way of the books between when it isn't the one
+     * before or after (very short ones can be scrolled past at once). False when the reader stays where it is: the
+     * user would rather have the next book's newer version, or it opens by itself.
+     */
+    private suspend fun goToBook(book: KomgaBookId, page: Int): Boolean {
+        while (true) {
+            val current = readerState.booksState.value?.currentBook?.id
+            if (current == book) return true
+            val books = pageIntervals.value.map { it.book.id }
+            val from = books.indexOf(current)
+            val to = books.indexOf(book)
+            if (from < 0 || to < 0) return false
+            if (to > from) readerState.loadNextBook(if (to == from + 1) page else 1)
+            else readerState.loadPreviousBook(if (to == from - 1) page else null)
 
-            else -> {
-                checkAndLoadMissingIntervalPagesAt(page)
-                readerState.onProgressChange(page.pageNumber)
-            }
+            val now = readerState.booksState.value?.currentBook?.id
+            if (now == current) return false
+            bookInView.first { it?.book?.id == now }
         }
     }
 
-    /** fork: a book beside the one read that has no pages to scroll on to: it can't be read, or is an EPUB. */
-    fun openWithoutPages(book: KomeliaBook) {
+    /**
+     * fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. That isn't saved as
+     * its place, as in the paged reader: only its next page is. The book can be the open one already, by a page of it
+     * above or below the card.
+     */
+    fun openBook(book: KomeliaBook, page: Int) {
         stateScope.launch {
-            if (book.id == nextBook.first()?.id) readerState.loadNextBook() else readerState.loadPreviousBook()
+            if (!goToBook(book.id, page)) return@launch
+            readerState.readProgressPage.value = page
+            scrollToBookPage(page)
         }
     }
+
+    fun wayInto(book: BookPagesInterval) =
+        readerState.wayInto(book.book, pages = book.pages.lastOrNull()?.pageNumber ?: 0)
+
+    /** Whether the book at [interval] is still to come, seen from the one that is read. */
+    fun isAhead(interval: Int) = interval > currentIntervalIndex.value
 
     private suspend fun checkAndLoadMissingIntervalPagesAt(page: PageMetadata) {
         val currentIntervalIndex = currentIntervalIndex.value
@@ -397,32 +430,29 @@ class ContinuousReaderState(
             }
         }
 
-        val intervals = pageIntervals.value
-        val bookStartIndex = intervals.subList(0, currentIntervalIndex)
-            .fold(0) { acc, value -> acc + value.pages.size } - 1
-
-        if (hasMissingPages) {
-            lazyListState.requestScrollToItem(bookStartIndex + pageNumber + currentIntervalIndex + 1)
-        } else {
-            lazyListState.scrollToItem(bookStartIndex + pageNumber + currentIntervalIndex + 1)
-        }
+        val item = itemOf(currentIntervalIndex, pageNumber)
+        if (hasMissingPages) lazyListState.requestScrollToItem(item) else lazyListState.scrollToItem(item)
     }
 
+    /** On by a screen, or until the card between two books is on it as a whole, when a part of it is cut off now. */
     suspend fun scrollScreenForward() {
-        val containerSize = screenScaleState.areaSize.value
-        when (readingDirection.value) {
-            TOP_TO_BOTTOM -> animateScrollBy(containerSize.height.toFloat())
-            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> animateScrollBy(containerSize.width.toFloat())
-        }
+        val layout = lazyListState.layoutInfo
+        val restOfCard = cardsOnScreen().maxOfOrNull { it.offset + it.size - layout.viewportEndOffset } ?: 0
+        animateScrollBy(if (restOfCard > 0) minOf(restOfCard, screenLength()).toFloat() else screenLength().toFloat())
     }
 
+    /** As [scrollScreenForward], the other way. */
     suspend fun scrollScreenBackward() {
-        val containerSize = screenScaleState.areaSize.value
-        when (readingDirection.value) {
-            TOP_TO_BOTTOM -> animateScrollBy(-containerSize.height.toFloat())
-            LEFT_TO_RIGHT, RIGHT_TO_LEFT -> animateScrollBy(-containerSize.width.toFloat())
-        }
+        val layout = lazyListState.layoutInfo
+        val restOfCard = cardsOnScreen().maxOfOrNull { layout.viewportStartOffset - it.offset } ?: 0
+        animateScrollBy(-(if (restOfCard > 0) minOf(restOfCard, screenLength()) else screenLength()).toFloat())
     }
+
+    private fun screenLength(): Int = screenScaleState.areaSize.value.let { area ->
+        if (readingDirection.value == TOP_TO_BOTTOM) area.height else area.width
+    }
+
+    private fun cardsOnScreen() = lazyListState.layoutInfo.visibleItemsInfo.filter { it.key !is PageMetadata }
 
     private suspend fun animateScrollBy(amount: Float) {
         onReaderMoves()
@@ -559,7 +589,10 @@ class ContinuousReaderState(
         val lastImage = visibleImages.last() ?: return
         val lastImageSize = getImageDisplaySize(lastImage)
         lastImage.requestUpdate(
-            visibleDisplaySize = lastImageVisibleArea(lastImageSize, visibleItems.last().offset),
+            // fork (23 Dec): from where the page itself is; the last thing on screen can be the card after it
+            visibleDisplaySize = lastImageVisibleArea(
+                lastImageSize, visibleItems.last { it.key is PageMetadata }.offset
+            ),
             zoomFactor = scale,
             maxDisplaySize = lastImageSize.maxSize
         )
@@ -584,13 +617,13 @@ class ContinuousReaderState(
                 left = 0,
                 top = 0,
                 right = size.displaySize.width,
-                bottom = containerSize.height - itemOffset
+                bottom = (containerSize.height - itemOffset).coerceAtMost(size.displaySize.height)
             )
 
             LEFT_TO_RIGHT, RIGHT_TO_LEFT -> IntRect(
                 left = 0,
                 top = 0,
-                right = containerSize.width - itemOffset,
+                right = (containerSize.width - itemOffset).coerceAtMost(size.displaySize.width),
                 bottom = containerSize.height
             )
         }
@@ -642,39 +675,23 @@ class ContinuousReaderState(
         return waitForImage(page)?.displaySize?.filterNotNull() ?: flowOf(guessPageDisplaySize(page))
     }
 
-    fun guessPageDisplaySize(page: PageMetadata, pageSize: IntSize? = null): IntSize {
+    fun guessPageDisplaySize(page: PageMetadata): IntSize {
         val containerSize = screenScaleState.areaSize.value
         val vertical = readingDirection.value == TOP_TO_BOTTOM
+        val pageSize = loadedImageSize(page) ?: page.size ?: nearestPageSize(page)
+            ?: return if (vertical) IntSize(containerSize.width, containerSize.height / 2)
+            else IntSize(containerSize.width / 2, containerSize.height)
+
         // pages fit the screen's width (top to bottom) or height (sideways), less the side padding
-        val fitTo =
-            if (vertical) containerSize.width - (sidePaddingPx.value * 2)
-            else containerSize.height - (sidePaddingPx.value * 2)
+        val screen = (if (vertical) containerSize.width else containerSize.height) - (sidePaddingPx.value * 2)
+        // not stretched: never bigger than the page itself
+        val fitTo = if (readerState.imageStretchToFit.value) screen
+        else screen.coerceAtMost(if (vertical) pageSize.width else pageSize.height)
         // as big as the page needs along the scroll direction
-        val fitArea = if (vertical) IntSize(fitTo, Int.MAX_VALUE) else IntSize(Int.MAX_VALUE, fitTo)
-
-        val loadedSize = loadedImageSize(page)
-        return when {
-            loadedSize != null -> contentSizeForArea(contentSize = loadedSize, maxPageSize = fitArea)
-
-            pageSize == null -> {
-                val neighbourSize = neighbourPageSize(page)
-                when {
-                    neighbourSize != null -> contentSizeForArea(contentSize = neighbourSize, maxPageSize = fitArea)
-                    vertical -> IntSize(containerSize.width, containerSize.height / 2)
-                    else -> IntSize(containerSize.width / 2, containerSize.height)
-                }
-            }
-
-            // not stretched: never bigger than the page itself
-            !readerState.imageStretchToFit.value -> {
-                val notStretched =
-                    if (vertical) IntSize(fitTo.coerceAtMost(pageSize.width), pageSize.height)
-                    else IntSize(pageSize.width, fitTo.coerceAtMost(pageSize.height))
-                contentSizeForArea(contentSize = pageSize, maxPageSize = notStretched)
-            }
-
-            else -> contentSizeForArea(contentSize = pageSize, maxPageSize = fitArea)
-        }
+        return contentSizeForArea(
+            contentSize = pageSize,
+            maxPageSize = if (vertical) IntSize(fitTo, Int.MAX_VALUE) else IntSize(Int.MAX_VALUE, fitTo),
+        )
     }
 
     /** The page's real size, when its image is already loaded. */
@@ -685,16 +702,19 @@ class ContinuousReaderState(
         return cached.getCompleted().image?.originalSize?.value
     }
 
-    /** The size Komga gives for the page before or after [page], for a guess while [page]'s own is unknown. */
-    private fun neighbourPageSize(page: PageMetadata): IntSize? {
-        val pages = getPagesFor(page.bookId) ?: return null
-        val previousPage = pages.getOrNull(page.pageNumber - 2)
-        val nextPage = pages.getOrNull(page.pageNumber)
-        return previousPage?.size ?: nextPage?.size
+    /**
+     * The size of the known page nearest to [page], for a guess while [page]'s own is unknown: of the same book, or
+     * of the books beside it. fork (23 Dec): only the two pages next to it were asked, so going back into another
+     * book its pages began half a screen high, and grew after they had been scrolled past: a tap back went too far.
+     */
+    private fun nearestPageSize(page: PageMetadata): IntSize? {
+        val books = pageIntervals.value
+        val sameBook = books.firstOrNull { it.book.id == page.bookId }?.pages.orEmpty()
+        return sameBook.filter { it.size != null }.minByOrNull { abs(it.pageNumber - page.pageNumber) }?.size
+            ?: books.firstNotNullOfOrNull { book -> book.pages.firstNotNullOfOrNull { it.size } }
     }
 
-    private fun updatePageSize(page: PageMetadata, image: ReaderImage) {
-        val imageSize = image.originalSize.value
+    private fun updatePageSize(page: PageMetadata, imageSize: IntSize) {
         val updated = page.copy(size = imageSize)
 
         pageIntervals.update { current ->
@@ -749,9 +769,11 @@ class ContinuousReaderState(
     fun onPageDisplay(page: PageMetadata, image: ReaderImage) {
         stateScope.launch {
             imagesInUse[page.toPageId()] = image
-            if (page.size == null) updatePageSize(page, image)
             updateVisibleImages()
             imageDisplayFlow.emit(image)
+            // fork: waited for. A picture that was only just opened has no size yet, and pages not seen so far take
+            // theirs from the ones that are known
+            if (page.size == null) updatePageSize(page, image.originalSize.filterNotNull().first())
         }
     }
 

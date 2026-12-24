@@ -372,10 +372,9 @@ class ReaderState(
         val opensAlone: Boolean,
     )
 
-    fun wayInto(book: KomeliaBook): WayIn {
-        val pages = booksState.value?.pagesOf(book.id).orEmpty()
+    fun wayInto(book: KomeliaBook, pages: Int = booksState.value?.pagesOf(book.id).orEmpty().size): WayIn {
         val page = shownLast.value[book.id] ?: book.pageReached.takeIf { book.readProgress?.completed == false }
-        return WayIn(leftOffAt = page?.takeIf { it > 1 && it < pages.size }, opensAlone = pages.isEmpty())
+        return WayIn(leftOffAt = page?.takeIf { it > 1 && it < pages }, opensAlone = pages == 0)
     }
 
     private fun isRead(book: KomeliaBook, pages: Int) =

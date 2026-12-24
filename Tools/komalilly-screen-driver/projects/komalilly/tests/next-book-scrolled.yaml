@@ -1,0 +1,57 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Reading on into the next book in Continuous mode, and back into the one before
+steps:
+  - run: parts/changed-files-library.yaml
+  # a book left halfway, and the one after it from its first page
+  - open series: Beta
+  - read: Beta 01
+  - reading mode: Paged
+  - turn to page: 3
+  - leave reader
+  - open series: Beta
+  - read: Beta 02
+  - turn to page: 1
+  - reading mode: Continuous
+  - turn until: Previous book
+    way: back
+  - see: ~Beta 01
+    check: before the first page is the book before, with its cover
+  - see: Continue from page 3
+  - see: Start from the cover
+    check: and both ways into it
+  - picture: scrolled-previous-book
+  - tap: Start from the cover
+  - page is: 1 / 16
+    within: 20
+    check: the button leads to that book's first page
+  - leave reader
+  # its place wasn't changed by that
+  - turn device: sideways
+  - open series: Beta
+  - read: Beta 02
+  - turn until: Previous book
+    way: back
+  - see: Continue from page 3
+    check: looking at its cover kept the place in it
+  - see: Start from the cover
+    check: both are on the screen with the device held sideways too
+  - picture: scrolled-previous-book-sideways
+  - turn device: upright
+  - leave reader
+  - open series: Beta
+  - read: Beta 02
+  - turn until: Next up
+    times: 30
+  # in a tall window its top can come first; the next tap brings the rest
+  - turn until: Start from the cover
+  - see: ~Beta 03
+    check: after the last page is the next book
+  - picture: scrolled-next-up
+  - tap: Start from the cover
+  - page is: 1 / 8
+    within: 20
+    check: that leads to its first page
+  - reading mode: Paged
+  - leave reader
+afterwards:
+  - turn device: by itself

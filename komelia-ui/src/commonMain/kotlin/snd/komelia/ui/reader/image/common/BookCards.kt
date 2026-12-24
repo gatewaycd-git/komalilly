@@ -51,9 +51,14 @@ import snd.komelia.ui.theme.coverShape
  * book's cover, or back to the last page of the book before.
  */
 @Composable
-fun BookCards(page: TransitionPage, wayInto: (KomeliaBook) -> WayIn, onOpen: (page: Int) -> Unit) {
+fun BookCards(
+    page: TransitionPage,
+    wayInto: (KomeliaBook) -> WayIn,
+    onOpen: (page: Int) -> Unit,
+    modifier: Modifier = Modifier.fillMaxSize(),
+) {
     val isAfter = page is TransitionPage.BookEnd
-    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
         // a phone held sideways: the cover beside the words, or the buttons are below the screen
         val isLow = maxHeight < LOW_SCREEN
         Column(

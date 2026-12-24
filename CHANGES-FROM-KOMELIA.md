@@ -55,6 +55,22 @@ automated tests, they are named. These are the changes made leading up to versio
   before. Coming to the cover of a book that was begun or read keeps its place until a page is turned in it; going on to
   the next book used to set it to page 1. On a phone held sideways the cover is beside the words: the button was below
   the screen.
+- **Continuous mode has the same card between two books** (`ContinuousReaderContent.kt`, `ContinuousReaderState.kt`; tests
+  in `ContinuousCardsTest`, on devices `next-book-scrolled.yaml`), with the cover and both ways in, in place of
+  "Previous:" and "Current:". It is "Next up" when come to from the book before, "Previous book" from the one after. It
+  replaces the line of text for a book that opens by itself, too. Home goes to the first page, not to the card. A tap that
+  would leave the card cut off stops with all of it on screen.
+- **Reading on in Continuous mode keeps the places in the books** (same files). Scrolling on into a book left halfway set
+  it to page 1, and back into the one before marked that as read. When the next book's newer version was asked for
+  instead, the pages scrolled to in it were saved for the book just finished. Several books shorter than the window, and
+  scrolled past at once, had their pages saved for the wrong book. The page a book opened on was one off after a book
+  without pages. A jump back while a page of the next book was on the screen saved a page further on than the one jumped
+  to (`PageReached.kt`, Komelia's).
+- **A tap back in Continuous mode goes back by a screen** (`ContinuousReaderState.kt`). Pages whose size isn't known yet
+  begin at a guess, and it was half a screen in another book than the one read: they grew after they were scrolled past,
+  and the tap went pages too far on a wide screen. The guess is now the page's own size where it is known, then the
+  nearest known page's. Sizes were looked at before the picture was open, so most stayed unknown for good; they are
+  waited for now. The last page above a card was drawn only as far as the card's place.
 - **"Next up" stays when the device is turned, and when it is turned to very fast** (`PagedReaderState.kt`,
   `PanelsReaderState.kt`; tests in `PageTurnLoadTest`). Only going to a page puts the card away now, not the loading of
   one, which a new window size starts again.
