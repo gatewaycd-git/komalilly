@@ -116,8 +116,8 @@ class SeriesBooksState(
         screenModelScope.launch { startKomgaEventListener() }
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }
-            val state = state.value
-            if (state is LoadState.Success) loadBookData(state.value.currentPage)
+            // fork (23 Dec): all that was loaded: only the last part was, and the list jumped there
+            if (state.value is LoadState.Success) reload()
             delay(1000)
         }.launchIn(screenModelScope)
 
@@ -185,10 +185,13 @@ class SeriesBooksState(
                 sort = bookSort(filter),
             )
             val pageResponse = fetchBooks(filter, condition, pageRequest)
+            // fork (23 Dec): searched or filtered meanwhile: this is the next part of the list from before
+            if (append && filter != filterState.state.value) return@runCatchingToNotifications
 
-            val newState = when (currentState) {
+            // fork (23 Dec): as it is now: what was chosen while the books were loading was forgotten
+            val newState = when (val shown = state.value as? LoadState.Success<BooksData> ?: currentState) {
                 is LoadState.Success<BooksData> ->
-                    updatedBooksData(currentState.value, pageResponse, pageLoadSize, append, refreshLoaded)
+                    updatedBooksData(shown.value, pageResponse, pageLoadSize, append, refreshLoaded)
 
                 else -> BooksData(
                     books = pageResponse.content,

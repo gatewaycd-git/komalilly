@@ -2,6 +2,7 @@
 package snd.komelia.ui.vm
 
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -46,6 +47,7 @@ class BrowseSeriesTest {
         List(9) { TestData.series("z$it", title = "Z$it") }
     private var counts: Map<String, Int>? = mapOf("a" to 60, "c" to 1, "z" to 9)
     private var fails = false
+    private var gate: CompletableDeferred<Unit>? = null
     private val asked = mutableListOf<Pair<String?, KomgaPageRequest>>()
     private val beginsWith = Regex("""BeginsWith\(\w+=(\w)\)""")
 
@@ -58,8 +60,12 @@ class BrowseSeriesTest {
             "getSeriesList" -> suspending(args) {
                 if (fails) throw IOException("no server")
                 asked += args[1] as String? to args[2] as KomgaPageRequest
+                val slow = gate
+                gate = null
+                slow?.await()
                 val letter = beginsWith.find(conditionOf(args[0]))?.groupValues?.get(1)
-                cut(series.filter { it.metadata.title.startsWith(letter.orEmpty()) }, args[2] as KomgaPageRequest)
+                val start = letter ?: args[1] as String?
+                cut(series.filter { it.metadata.title.startsWith(start.orEmpty()) }, args[2] as KomgaPageRequest)
             }
 
             "getFirstCharacterCounts" -> suspending(args) { counts }
@@ -195,5 +201,19 @@ class BrowseSeriesTest {
         advanceUntilIdle()
         assertIs<LoadState.Success<Unit>>(tab.state.value)
         assertEquals(20, tab.series.size)
+    }
+
+    @Test
+    fun `a slow next part doesn't mix into the list of a search`() = runTest {
+        val tab = browse(endless = true)
+        advanceUntilIdle()
+        val slow = CompletableDeferred<Unit>()
+        gate = slow
+        tab.loadMore()
+        tab.filterState.onSearchTermChange("Z")
+        advanceUntilIdle()
+        slow.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(List(9) { "z$it" }, tab.shown())
     }
 }

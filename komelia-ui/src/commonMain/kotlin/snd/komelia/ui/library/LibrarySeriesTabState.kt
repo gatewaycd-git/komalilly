@@ -151,7 +151,10 @@ class LibrarySeriesTabState(
         loadingMore = true
         screenModelScope.launch {
             notifications.runCatchingToNotifications {
-                val next = getAllSeries(currentSeriesPage + 1, filterState.state.value)
+                val filter = filterState.state.value
+                val next = getAllSeries(currentSeriesPage + 1, filter)
+                // fork (23 Dec): searched or filtered meanwhile: this is the next part of the list from before
+                if (filter != filterState.state.value) return@runCatchingToNotifications
                 val known = series.mapTo(HashSet()) { it.id }
                 series = series + next.content.filter { it.id !in known }
                 currentSeriesPage = next.number + 1
