@@ -1,3 +1,4 @@
+# Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 FROM gcc:14-bookworm
 
 RUN mkdir /cuda_download && cd /cuda_download \
@@ -59,6 +60,11 @@ RUN curl -Lo node.tar.gz https://nodejs.org/dist/v24.8.0/node-v24.8.0-linux-x64.
       && tar xzf node.tar.gz --strip-components=1 -C /usr/local/
 
 RUN mkdir /.npm && chown -R 1000:1000 /.npm
+
+# fork: GCC has its own corrected copy of the system's pthread.h, made when the base image was built. It no longer fits
+# the newer system headers the upgrade above brings, and most C++ code then fails to compile. Without the copy, GCC
+# uses the system's own file.
+RUN rm -f "$(gcc -print-file-name=include-fixed)/pthread.h"
 
 USER 1000:1000
 WORKDIR build

@@ -254,6 +254,12 @@ automated tests, they are named. These are the changes made leading up to versio
 - **The sign-in page's local-libraries strip stays readable in a narrow window** (`LoginContent.kt`, test
   `NoServerStripTest`): where there isn't room beside the text, its button goes under it, instead of squeezing the
   text into a column a few words wide (seen on Ubuntu at the default window size).
+- **The Linux native libraries build from scratch again, and a copy task no longer ends in an error**
+  (`cmake/linux-x86_64.Dockerfile`, `build.gradle.kts`, `.gitignore`, the scripts in `packaging/`). The compiler's image
+  had an old copy of a system header that no longer fits Debian 12's updates, so nothing compiled; the copy is removed.
+  `windows-x86_64_copyJniLibs` copied the files and then said BUILD FAILED, because Gradle couldn't store the task for
+  the next run. Git now ignores the copied native libraries, and the four scripts in `packaging/` can be started without
+  `bash` in front.
 - **Every package can be built from a clone** (`packaging/build-linux.sh`, `packaging/build-rar-windows.sh`,
   `packaging/docker/`, README "Building"). The Linux packages (.deb, .rpm, AppImage, .tar.gz, Flatpak) are built in
   Docker on Debian 12 with every download pinned to a checksum; the Windows CBR library has a script of its own; the
