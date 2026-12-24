@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -5,7 +6,6 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inSubQuery
 import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.batchUpsert
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -41,16 +41,22 @@ class ExposedOfflineTasksRepository(database: Database) : ExposedRepository(data
     }
 
     override suspend fun save(entry: TaskEntry) {
-        transaction {
+        transaction { upsert(entry) }
+    }
 
-            tasksTable.upsert(
-                onUpdateExclude = listOf(tasksTable.createdDate)
-            ) {
-                it[tasksTable.uniqueName] = entry.uniqueName
-                it[tasksTable.priority] = entry.priority
-                it[tasksTable.status] = entry.status.name
-                it[tasksTable.task] = entry.task
-            }
+    // fork (23 Dec): one by one: as one batch it always failed, as that can't leave the date to the database
+    override suspend fun save(tasks: Collection<TaskEntry>) {
+        transaction { tasks.forEach(::upsert) }
+    }
+
+    private fun upsert(entry: TaskEntry) {
+        tasksTable.upsert(
+            onUpdateExclude = listOf(tasksTable.createdDate)
+        ) {
+            it[tasksTable.uniqueName] = entry.uniqueName
+            it[tasksTable.priority] = entry.priority
+            it[tasksTable.status] = entry.status.name
+            it[tasksTable.task] = entry.task
         }
     }
 
@@ -71,20 +77,6 @@ class ExposedOfflineTasksRepository(database: Database) : ExposedRepository(data
 //            page(result = result, count = count, limit = limit, offset = offset, sorted = true)
 //        }
 //    }
-
-    override suspend fun save(tasks: Collection<TaskEntry>) {
-        transaction {
-            tasksTable.batchUpsert(
-                data = tasks,
-                onUpdateExclude = listOf(tasksTable.createdDate)
-            ) { entry ->
-                this[tasksTable.uniqueName] = entry.uniqueName
-                this[tasksTable.priority] = entry.priority
-                this[tasksTable.status] = entry.status.name
-                this[tasksTable.task] = entry.task
-            }
-        }
-    }
 
     override suspend fun delete(taskId: String) {
         transaction {

@@ -83,6 +83,7 @@ import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.readprogress.actions.ProgressCompleteForBookAction
 import snd.komelia.offline.readprogress.actions.ProgressCompleteForSeriesAction
 import snd.komelia.offline.readprogress.actions.ProgressDeleteForBookAction
+import snd.komelia.offline.readprogress.actions.ProgressDeleteForSeriesAction
 import snd.komelia.offline.readprogress.actions.ProgressMarkAction
 import snd.komelia.offline.readprogress.actions.ProgressMarkProgressionAction
 import snd.komelia.offline.series.actions.SeriesAddThumbnailAction
@@ -886,6 +887,13 @@ abstract class OfflineModule(
                 ),
                 ProgressDeleteForBookAction(
                     readProgressRepository = repositories.readProgressRepository,
+                    transactionTemplate = repositories.transactionTemplate,
+                    komgaEvents = komgaEvents
+                ),
+                // fork (23 Dec): was forgotten: a series couldn't be marked as unread offline or in a local library
+                ProgressDeleteForSeriesAction(
+                    readProgressRepository = repositories.readProgressRepository,
+                    bookRepository = repositories.bookRepository,
                     transactionTemplate = repositories.transactionTemplate,
                     komgaEvents = komgaEvents
                 ),

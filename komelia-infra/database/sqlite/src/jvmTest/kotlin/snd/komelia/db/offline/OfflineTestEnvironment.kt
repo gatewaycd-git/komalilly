@@ -28,6 +28,7 @@ import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
 import snd.komelia.offline.DesktopOfflineModule
 import snd.komelia.offline.OfflineDependencies
 import snd.komelia.offline.OfflineRepositories
+import snd.komelia.offline.local.LocalCoverMaker
 import snd.komelia.offline.opened.OpenedFiles
 import org.jetbrains.exposed.v1.jdbc.Database
 import snd.komga.client.KomgaClientFactory
@@ -59,6 +60,8 @@ class OfflineTestEnvironment(
     authorization: String? = null,
     /** The app's own timeouts (30 s without an answer, see the app modules); none unless given. */
     socketTimeoutMillis: Long? = null,
+    /** What makes local books' covers: the app's own needs its image decoder; none unless given. */
+    coverMaker: LocalCoverMaker? = null,
 ) : AutoCloseable {
     val folder: File = folder ?: createTempDirectory("komalilly-offline-test").toFile()
     private val temp: File = this.folder
@@ -143,6 +146,7 @@ class OfflineTestEnvironment(
     ).also {
         it.isVisible = visible
         it.watchesFolders = false
+        it.localCoverMaker = coverMaker
     }.initDependencies()
 
     /** Books opened from other apps, as the Android app has them: in a database of their own. */

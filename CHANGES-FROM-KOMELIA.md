@@ -14,6 +14,11 @@ automated tests, they are named. These are the changes made leading up to versio
   listed twice. "Élan" came after "Zot", wasn't among the E's of the A–Z strip and wasn't found by "elan": titles are
   compared without their accents now, as on Komga. A list also said the wrong way round whether it was the first or the
   last page.
+- **A series can be marked as unread offline and in a local library** (`OfflineModule.kt`,
+  `ProgressCompleteForSeriesAction.kt`, `ExposedOfflineTasksRepository.kt`; tests `LocalCallsTest`, `QueuedTasksTest`,
+  and `SameReadingLiveTest`, which does every step of reading on a real Komga and on the downloaded copy and compares).
+  It ended in an error, as the app never had that action at hand. Marking a series as read noted its text books as
+  finished at page 0. `EveryCallLiveTest` makes every call the app knows to a real Komga.
 - **Every setting is tested to be kept** (`SettingsSavedTest`, `SavedColoursAndFontsTest`): each one the app has is
   found by the test itself, changed, and read again after the app's database was opened anew; and changing one changes
   no other.

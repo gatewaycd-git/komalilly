@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.readprogress.actions
 
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,7 +35,8 @@ class ProgressCompleteForSeriesAction(
                     OfflineReadProgress(
                         it.bookId,
                         user.id,
-                        it.pages.size,
+                        // fork (23 Dec): not the pages listed: a text book has none, and was finished at page 0
+                        it.pageCount,
                         true
                     )
                 }

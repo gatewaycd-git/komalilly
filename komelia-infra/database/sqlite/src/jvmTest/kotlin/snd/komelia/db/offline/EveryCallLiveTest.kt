@@ -39,12 +39,7 @@ import snd.komga.client.user.KomgaAgeRestriction
 import snd.komga.client.user.KomgaSharedLibrariesUpdate
 import snd.komga.client.user.KomgaUserCreateRequest
 import snd.komga.client.user.KomgaUserUpdateRequest
-import java.awt.image.BufferedImage
-import java.io.ByteArrayOutputStream
-import java.io.File
 import java.util.UUID
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import javax.imageio.ImageIO
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -92,12 +87,6 @@ class EveryCallLiveTest {
         eventually("Komga has read the books") { booksOf(library).count { it.media.pagesCount > 0 } == books.size }
         return library
     }
-
-    private fun picture(colour: Int): ByteArray = ByteArrayOutputStream().also { out ->
-        val image = BufferedImage(40, 60, BufferedImage.TYPE_INT_RGB)
-        for (x in 0 until 40) for (y in 0 until 60) image.setRGB(x, y, colour)
-        ImageIO.write(image, "png", out)
-    }.toByteArray()
 
     @Test
     fun books() = live {
@@ -234,8 +223,8 @@ class EveryCallLiveTest {
         val library = comics("Bone/Bone 01.cbz")
         val book = booksOf(library).single().id
         val series = seriesOf(library).single().id
-        val red = picture(0xFF0000)
-        val blue = picture(0x0000FF)
+        val red = TestBooks.picture(0xFF0000)
+        val blue = TestBooks.picture(0x0000FF)
 
         val own = api.bookApi.getThumbnails(book).single { it.selected }
         val ofBook = api.bookApi.uploadThumbnail(book, red, "red.png", selected = true)
@@ -281,7 +270,7 @@ class EveryCallLiveTest {
 
     @Test
     fun aBookOfText() = live {
-        val library = library("Books") { epub(it.resolve("Alice").apply { mkdirs() }.resolve("Alice.epub")) }
+        val library = library("Books") { TestBooks.epub(it.resolve("Alice/Alice.epub")) }
         eventually("Komga has read the book") { booksOf(library).any { it.media.pagesCount > 0 } }
         val book = booksOf(library).single().id
 
@@ -297,54 +286,6 @@ class EveryCallLiveTest {
         api.bookApi.updateReadiumProgression(book, R2Progression(Clock.System.now(), R2Device("test", "A test"), place))
         assertEquals(place.href, api.bookApi.getReadiumProgression(book)?.locator?.href)
         assertNotNull(api.bookApi.getOne(book).readProgress, "begun, for the lists too")
-    }
-
-    private fun epub(file: File) = ZipOutputStream(file.outputStream()).use { zip ->
-        fun add(name: String, text: String) {
-            zip.putNextEntry(ZipEntry(name))
-            zip.write(text.trimIndent().trim().toByteArray())
-            zip.closeEntry()
-        }
-
-        fun chapter(name: String, title: String) = add(
-            name, """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <html xmlns="http://www.w3.org/1999/xhtml"><head><title>$title</title></head>
-                <body><h1>$title</h1><p>${"Curiouser and curiouser! ".repeat(200)}</p></body></html>
-            """
-        )
-        add("mimetype", "application/epub+zip")
-        add(
-            "META-INF/container.xml", """
-                <?xml version="1.0"?>
-                <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>
-                <rootfile full-path="OEBPS/book.opf" media-type="application/oebps-package+xml"/>
-                </rootfiles></container>
-            """
-        )
-        add(
-            "OEBPS/book.opf", """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">
-                <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">alice</dc:identifier>
-                <dc:title>Alice</dc:title><dc:language>en</dc:language></metadata>
-                <manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-                <item id="one" href="one.xhtml" media-type="application/xhtml+xml"/>
-                <item id="two" href="two.xhtml" media-type="application/xhtml+xml"/></manifest>
-                <spine><itemref idref="one"/><itemref idref="two"/></spine></package>
-            """
-        )
-        add(
-            "OEBPS/nav.xhtml", """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
-                <head><title>Contents</title></head><body><nav epub:type="toc"><ol>
-                <li><a href="one.xhtml">Down the Rabbit-Hole</a></li><li><a href="two.xhtml">The Pool of Tears</a></li>
-                </ol></nav></body></html>
-            """
-        )
-        chapter("OEBPS/one.xhtml", "Down the Rabbit-Hole")
-        chapter("OEBPS/two.xhtml", "The Pool of Tears")
     }
 
     @Test
