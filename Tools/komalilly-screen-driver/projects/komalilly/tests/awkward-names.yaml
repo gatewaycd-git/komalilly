@@ -65,6 +65,8 @@ steps:
   - leave reader
   # found without typing the accent, however it is written: the app teaches the device's database to compare so
   - open library: Awkward Names
+  - tap: Browse
+    then: ~2 series
   - tap if there: Search    # a phone's magnifier; a wider screen has the field open
   - tap: Search series
   - shell: input text cafe

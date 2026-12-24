@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komga.client.book.KomgaBook
+import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.Page
 import snd.komga.client.common.Pageable
 import snd.komga.client.common.Sort
@@ -107,6 +108,17 @@ object TestData {
             pageable = Pageable(sort, pageNumber = 0, pageSize = items.size, offset = 0, paged = true, unpaged = false),
             totalElements = total, totalPages = 1, last = true, number = 0, sort = sort, first = true,
             numberOfElements = items.size, size = items.size, empty = items.isEmpty(),
+        )
+    }
+
+    /** The part of [all] that [request] asks for, as Komga cuts a list. */
+    fun <T> cut(all: List<T>, request: KomgaPageRequest?): Page<T> {
+        val whole = page(all)
+        if (request?.unpaged == true) return whole
+        val size = request?.size ?: 20
+        val number = request?.pageIndex ?: 0
+        return whole.copy(
+            content = all.drop(number * size).take(size), number = number, totalPages = (all.size + size - 1) / size,
         )
     }
 }

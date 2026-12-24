@@ -31,13 +31,13 @@ import snd.komelia.ui.readlist.ReadListViewModel
 import snd.komelia.ui.search.SearchViewModel
 import snd.komelia.ui.search.SearchViewModel.SearchResultsTab
 import snd.komelia.ui.suspending
+import snd.komelia.ui.vm.TestData.cut
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookSearch
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.collection.KomgaCollectionUpdateRequest
 import snd.komga.client.common.KomgaPageRequest
-import snd.komga.client.common.Page
 import snd.komga.client.common.PatchValue
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadList
@@ -70,17 +70,6 @@ class ListPagesTest {
     private val asked = mutableListOf<String>()
     private val saved = mutableListOf<Any?>()
     private var gate: CompletableDeferred<Unit>? = null
-
-    /** The part of [all] a page of a list has, as Komga cuts it. */
-    private fun <T> cut(all: List<T>, request: KomgaPageRequest?): Page<T> {
-        val whole = TestData.page(all)
-        if (request?.unpaged == true) return whole
-        val size = request?.size ?: 20
-        val number = request?.pageIndex ?: 0
-        return whole.copy(
-            content = all.drop(number * size).take(size), number = number, totalPages = (all.size + size - 1) / size,
-        )
-    }
 
     private val bookApi = fake<KomgaBookApi> { method, args ->
         when (method.name.substringBefore('-')) {
