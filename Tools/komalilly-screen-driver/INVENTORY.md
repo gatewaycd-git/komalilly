@@ -263,7 +263,8 @@ one-at-a-time test).
   reads it back; `hide_keyboard`; the keyboard's top is the screen's bottom while it shows (`keyboard_top`).
 - On a low screen (a phone on its side): a tap goes to the middle of the part that shows (`seen`), and not to a bar in a
   window of its own over the list's end (`floor`); the keyboard is put away before something is looked for; a button far
-  below its label is found by going on from the label (`further_down`; `test_screen`, `test_device`).
+  below its label is found by going on from the label (`further_down`); a list of choices open over the rest is scrolled
+  first (`lists`; `test_screen`, `test_device`).
 - What is wrong is only believed when a later look says the same (`becomes`); "not there" needs words on the screen:
   an empty screen or another app's proves nothing (`words_of`).
 - Turning: devices turned on their side and back to their own way; a cut-off run's turn is put right

@@ -58,6 +58,19 @@ class Seen(unittest.TestCase):
         self.assertEqual((book.seen(s.floor(book)), edit.seen(s.floor(edit))), ((440, 835), (1140, 1010)))
 
 
+class Lists(unittest.TestCase):
+    """Which list is looked through first."""
+
+    def test_the_open_choices_come_before_the_sheet_behind_them(self):
+        node = lambda box, inner='', more='': f'<node package="app.test" text="" bounds="{box}" {more}>{inner}</node>'
+        sheet = node('[0,0][1080,2400]', node('[400,200][1000,1000]', more='scrollable="true"') +
+                     node('[0,300][400,2300]', more='scrollable="true"'))
+        choices = node('[450,1000][900,1500]', node('[450,1000][900,1500]', more='scrollable="true"'))
+        for windows in ((sheet, choices), (choices, sheet)):    # Android names them in either order
+            self.assertEqual([b.box for b in screen(*windows).lists()],
+                             [(450, 1000, 900, 1500), (0, 300, 400, 2300), (400, 200, 1000, 1000)])
+
+
 class FurtherDown(unittest.TestCase):
     """steps.further_down: a card's button, where the card's name is out of view by the time the button comes."""
 

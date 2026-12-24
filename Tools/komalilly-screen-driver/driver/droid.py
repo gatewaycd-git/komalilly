@@ -180,6 +180,14 @@ class Screen:
         return min((w.box[1] for w in self.nodes if not w.parent and w is not own and w.h < self.H * .25
                     and w.box[1] > self.H / 2 and w.box[0] <= n.x <= w.box[2]), default=self.H)
 
+    def lists(self):
+        """What can be scrolled, in the order to look through it: a list of choices that is open over the rest first (24
+        Dec: the swipe went to the sheet behind it, and closed it), then the largest."""
+        main = max((n for n in self.nodes if not n.parent), key=lambda n: n.w * n.h, default=None)
+        over = lambda b: b.window() is not main
+        those = [b for b in self.nodes if b.on('scrollable') and b.h > self.H * (.15 if over(b) else .25)]
+        return sorted(those, key=lambda b: (not over(b), -b.w * b.h))
+
     def find(self, rx, i=0):
         hits = [n for n in self.nodes if n.label and re.search(rx, n.label) and n.w > 0 and n.h > 0]
         return hits[i] if -len(hits) <= i < len(hits) else None
@@ -629,7 +637,7 @@ class Dev:
             # slow swipe that begins on a key types it: 23 Dec, "555" and "GT GT GT" in the search
             s = self.hide_keyboard(); n = get(s)
             if n: return s, n
-        boxes = sorted((b for b in s.nodes if b.on('scrollable') and b.h > s.H * .25), key=lambda b: -b.w * b.h)[:3]
+        boxes = s.lists()[:3]
         # a swipe that begins on a bar over the list's end doesn't move the list (24 Dec: choosing books, held sideways)
         for box in [(*b.box[:3], min(b.box[3], s.floor(b))) for b in boxes]:
             # further down first; pulling down on a sheet would close it

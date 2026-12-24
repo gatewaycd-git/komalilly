@@ -16,7 +16,8 @@ steps:
   - tap: Books
     then: Amber 01
   - picture: books
-  - see: 60 books
+  - wait for: 60 books    # a slower device is still reading them (24 Dec); "see" would look for it further down
+    within: 90
     check: all books of the library are counted
   - tap: F    # a low screen's strip has dots for A, C, E and so on
     then: Fern 01
