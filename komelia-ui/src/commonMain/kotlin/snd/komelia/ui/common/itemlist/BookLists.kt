@@ -72,7 +72,9 @@ fun BookLazyCardGrid(
             verticalArrangement = Arrangement.spacedBy(15.dp),
             // fork: while books are chosen, room for the bar over the end of the list too (phone held sideways): the
             // last row's titles were under it
-            contentPadding = PaddingValues(bottom = if (selectedBooks.isEmpty()) 30.dp else BulkActionsPanelHeight + 8.dp),
+            contentPadding = PaddingValues(
+                bottom = if (selectedBooks.isEmpty()) 30.dp else BulkActionsPanelHeight + 8.dp
+            ),
             modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin)
         ) {
 
