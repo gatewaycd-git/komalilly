@@ -329,7 +329,9 @@ fun HttpTextField(
                 https = isHttps,
                 onHttpsChange = {
                     isHttps = it
-                    onValueChange(httpText + strippedValue)
+                    // fork (24 Dec): httpText is still the one from before the tap here: https:// was shown and
+                    // http:// handed on
+                    onValueChange((if (it) "https://" else "http://") + strippedValue)
                 },
                 interactionSource = interactionSource
             )
@@ -378,7 +380,9 @@ fun OutlinedHttpTextField(
                 warnInsecure = warnInsecure,
                 onHttpsChange = {
                     isHttps = it
-                    onValueChange(httpText + strippedValue)
+                    // fork (24 Dec): httpText is still the one from before the tap here: https:// was shown and
+                    // http:// handed on
+                    onValueChange((if (it) "https://" else "http://") + strippedValue)
                 },
                 interactionSource = interactionSource
             )

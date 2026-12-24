@@ -5,6 +5,10 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **The http:// / https:// button before an address sets what it shows** (`TextFields.kt`, both address fields; test
+  `SchemeButtonTest`). From 5 December (`5ca7878a`, in 1.0.638 too) a tap on it changed only what was shown: with "Allow
+  insecure connections" on, a tap on http:// showed https:// with a closed lock while the sign-in still went over
+  http://, the password with it. The same on the Komf page and in Komf's settings.
 - **Replacing a downloaded book on Android never leaves the device without one** (new `DownloadPlacing.kt`;
   `BookDownloadService`, `LocalFolderAccess`, `MissingDownloads.kt`; tests `DownloadPlacingTest`, `MissingDownloadsTest`,
   on devices `replaced-in-folder.yaml`). In a folder picked with Android's folder picker the old copy was deleted before
