@@ -5,6 +5,11 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **What the review of Komelia's own code found** (24 December), each with a test that failed before:
+  - **Changing the order of a collection or read list keeps what isn't on screen** (`NewOrder.kt`,
+    `CollectionViewModel.kt`, `ReadListViewModel.kt`; `NewOrderTest`). Only what was loaded, and not hidden as
+    unavailable, was sent as the whole list, so Komga dropped the rest. An answer that comes in during a drag no longer
+    undoes it, and a read list that couldn't be loaded can be tried again.
 - **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
   `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
   and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).

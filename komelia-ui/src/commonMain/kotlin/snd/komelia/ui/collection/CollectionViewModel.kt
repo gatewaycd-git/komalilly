@@ -16,12 +16,13 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaCollectionsApi
 import snd.komelia.komga.api.KomgaSeriesApi
@@ -32,12 +33,14 @@ import snd.komelia.ui.LoadState.Loading
 import snd.komelia.ui.LoadState.Success
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
+import snd.komelia.ui.common.inNewOrder
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.collection.KomgaCollectionUpdateRequest
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.PatchValue.Some
+import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.sse.KomgaEvent.CollectionChanged
 import snd.komga.client.sse.KomgaEvent.ReadProgressSeriesChanged
@@ -75,6 +78,10 @@ class CollectionViewModel(
 
     private var isAnyItemDragging = MutableStateFlow(false)
 
+    /** fork: the latest request for the series: an answer to one before it is no longer wanted. */
+    private var latestLoad = 0
+    private val savingOrder = Mutex()
+
     private val reloadEventsEnabled = MutableStateFlow(true)
     private val reloadJobsFlow = MutableSharedFlow<Unit>(1, 0, DROP_OLDEST)
     fun initialize() {
@@ -86,16 +93,6 @@ class CollectionViewModel(
         }
 
 
-        isAnyItemDragging
-            .filter { isDragging -> !isDragging && state.value != Uninitialized }
-            .onEach {
-                notifications.runCatchingToNotifications {
-                    collectionApi.updateOne(
-                        collectionId,
-                        KomgaCollectionUpdateRequest(seriesIds = Some(series.map { it.id }))
-                    )
-                }
-            }.launchIn(screenModelScope)
         startKomgaEventListener()
 
         reloadJobsFlow.onEach {
@@ -164,7 +161,25 @@ class CollectionViewModel(
     }
 
     fun onSeriesReorderDragStateChange(isDragging: Boolean) {
+        val dropped = isAnyItemDragging.value && !isDragging
         isAnyItemDragging.value = isDragging
+        if (dropped) saveOrder(series.map { it.id })
+    }
+
+    /**
+     * fork (24 Dec): in the whole collection, as the server has it. What was on screen was saved as all of it: with
+     * a part of it loaded, or unavailable books hidden, the rest was taken out of the collection.
+     */
+    private fun saveOrder(shown: List<KomgaSeriesId>) {
+        notifications.runCatchingToNotifications(screenModelScope) {
+            savingOrder.withLock {
+                val all = collectionApi.getOne(collectionId).seriesIds
+                collectionApi.updateOne(
+                    collectionId,
+                    KomgaCollectionUpdateRequest(seriesIds = Some(all.inNewOrder(shown)))
+                )
+            }
+        }
     }
 
     private suspend fun loadCollection() {
@@ -186,9 +201,18 @@ class CollectionViewModel(
     private suspend fun loadSeries(pageRequest: KomgaPageRequest) {
         if (state.value is Error) return
 
+        val load = ++latestLoad
         notifications.runCatchingToNotifications {
             mutableState.value = Loading
             val collectionPage = collectionApi.getSeriesForCollection(collectionId, pageRequest = pageRequest)
+            // fork (24 Dec): asked for again meanwhile (all of them, for editing): that answer is the one to show
+            if (load != latestLoad) return@runCatchingToNotifications
+            // ... and nothing is changed under the finger: asked for again once it is up
+            if (isAnyItemDragging.value) {
+                mutableState.value = Success(Unit)
+                reloadJobsFlow.tryEmit(Unit)
+                return@runCatchingToNotifications
+            }
 
             currentSeriesPage = collectionPage.number + 1
             totalSeriesPages = collectionPage.totalPages
@@ -197,7 +221,7 @@ class CollectionViewModel(
 
             mutableState.value = Success(Unit)
         }.onFailure {
-            mutableState.value = LoadState.Error(it)
+            if (load == latestLoad) mutableState.value = LoadState.Error(it)
         }
     }
 

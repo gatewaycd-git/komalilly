@@ -16,12 +16,13 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
@@ -31,7 +32,9 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
+import snd.komelia.ui.common.inNewOrder
 import snd.komelia.ui.common.menus.BookMenuActions
+import snd.komga.client.book.KomgaBookId
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.PatchValue
 import snd.komga.client.readlist.KomgaReadList
@@ -74,6 +77,10 @@ class ReadListViewModel(
 
     private var isAnyItemDragging = MutableStateFlow(false)
 
+    /** fork: the latest request for the books: an answer to one before it is no longer wanted. */
+    private var latestLoad = 0
+    private val savingOrder = Mutex()
+
     private val reloadEventsEnabled = MutableStateFlow(true)
     private val reloadJobsFlow = MutableSharedFlow<Unit>(1, 0, BufferOverflow.DROP_OLDEST)
     fun initialize() {
@@ -85,16 +92,6 @@ class ReadListViewModel(
         }
 
 
-        isAnyItemDragging
-            .filter { isDragging -> !isDragging && state.value != Uninitialized }
-            .onEach {
-                notifications.runCatchingToNotifications {
-                    readListApi.updateOne(
-                        readListId,
-                        KomgaReadListUpdateRequest(bookIds = PatchValue.Some(books.map { it.id }))
-                    )
-                }
-            }.launchIn(screenModelScope)
         startKomgaEventListener()
 
         reloadJobsFlow.onEach {
@@ -111,6 +108,8 @@ class ReadListViewModel(
     private suspend fun reloadData() {
         isAnyItemDragging.first { !it } // suspend while drag is in progress
 
+        // fork (24 Dec): nothing is loaded after an error, so Try again stayed on the error for good
+        if (state.value is Error) mutableState.value = LoadState.Loading
         loadReadList()
 
         if (isInEditMode) loadAllBooks()
@@ -172,7 +171,25 @@ class ReadListViewModel(
     }
 
     fun onSeriesReorderDragStateChange(isDragging: Boolean) {
+        val dropped = isAnyItemDragging.value && !isDragging
         isAnyItemDragging.value = isDragging
+        if (dropped) saveOrder(books.map { it.id })
+    }
+
+    /**
+     * fork (24 Dec): in the whole read list, as the server has it. What was on screen was saved as all of it: with
+     * a part of it loaded, or unavailable books hidden, the rest was taken out of the read list.
+     */
+    private fun saveOrder(shown: List<KomgaBookId>) {
+        notifications.runCatchingToNotifications(screenModelScope) {
+            savingOrder.withLock {
+                val all = readListApi.getOne(readListId).bookIds
+                readListApi.updateOne(
+                    readListId,
+                    KomgaReadListUpdateRequest(bookIds = PatchValue.Some(all.inNewOrder(shown)))
+                )
+            }
+        }
     }
 
     private suspend fun loadReadList() {
@@ -195,9 +212,18 @@ class ReadListViewModel(
     private suspend fun loadBooks(pageRequest: KomgaPageRequest) {
         if (state.value is Error) return
 
+        val load = ++latestLoad
         notifications.runCatchingToNotifications {
             mutableState.value = LoadState.Loading
             val readListPage = readListApi.getBooksForReadList(readListId, pageRequest = pageRequest)
+            // fork (24 Dec): asked for again meanwhile (all of them, for editing): that answer is the one to show
+            if (load != latestLoad) return@runCatchingToNotifications
+            // ... and nothing is changed under the finger: asked for again once it is up
+            if (isAnyItemDragging.value) {
+                mutableState.value = LoadState.Success(Unit)
+                reloadJobsFlow.tryEmit(Unit)
+                return@runCatchingToNotifications
+            }
 
             currentBookPage = readListPage.number + 1
             totalBookPages = readListPage.totalPages
@@ -205,7 +231,7 @@ class ReadListViewModel(
             books = readListPage.content
             mutableState.value = LoadState.Success(Unit)
 
-        }.onFailure { mutableState.value = Error(it) }
+        }.onFailure { if (load == latestLoad) mutableState.value = Error(it) }
     }
 
     fun stopKomgaEventHandler() {
