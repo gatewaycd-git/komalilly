@@ -21,6 +21,7 @@ import snd.komga.client.series.KomgaSeriesId
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.sql.DriverManager
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -104,6 +105,32 @@ class QueuedTasksTest {
 
         assertEquals(TaskData.DownloadBook(book), queue.takeNew()?.task)
     }
+
+    /** Of a newer version, say, after going back to this one: it came first, and nothing after it was ever done. */
+    @Test
+    fun oneThatCannotBeReadHoldsUpNothing() = runBlocking {
+        queue.save(TaskEntry(TaskData.DeleteBook(book), priority = HIGH_PRIORITY))
+        queue.save(TaskEntry(TaskData.DownloadBook(book)))
+        close()
+        DriverManager.getConnection("jdbc:sqlite:${databaseFile()}").use { connection ->
+            val changed = connection.createStatement()
+                .executeUpdate("UPDATE TASK SET task = '{\"type\":\"Unheard of\"}' WHERE priority = $HIGH_PRIORITY")
+            assertEquals(1, changed)
+        }
+        open()
+
+        assertEquals<TaskData?>(TaskData.DownloadBook(book), queue.takeNew()?.task)
+        assertNull(queue.takeNew())
+        // kept, for a version that knows it, and tried once at each start
+        assertEquals(2, queue.resetAllRunning())
+    }
+
+    private fun databaseFile() = folder.root.walk().filter { it.extension in setOf("sqlite", "db") }
+        .single { file ->
+            DriverManager.getConnection("jdbc:sqlite:$file").use { connection ->
+                connection.metaData.getTables(null, null, "TASK", null).next()
+            }
+        }
 
     @Test
     fun whatTheAppAsksForIsWhatIsQueued() = runBlocking {

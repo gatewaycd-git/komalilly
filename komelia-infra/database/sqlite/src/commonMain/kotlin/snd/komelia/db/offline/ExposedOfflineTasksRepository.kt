@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
@@ -19,6 +20,8 @@ import snd.komelia.offline.tasks.model.TaskEntry.TaskStatus.NEW
 import snd.komelia.offline.tasks.model.TaskEntry.TaskStatus.RUNNING
 import snd.komelia.offline.tasks.repository.OfflineTasksRepository
 
+private val logger = KotlinLogging.logger("snd.komelia.db.offline.ExposedOfflineTasksRepository")
+
 class ExposedOfflineTasksRepository(database: Database) : ExposedRepository(database), OfflineTasksRepository {
 
     val tasksTable = OfflineTaskTable
@@ -26,18 +29,24 @@ class ExposedOfflineTasksRepository(database: Database) : ExposedRepository(data
 
     override suspend fun takeNew(): TaskEntry? {
         return transaction {
-            val selectStatement = tasksTable.select(tasksTable.uniqueName)
-                .where(tasksTable.status.eq(NEW.name))
-                .orderBy(tasksTable.priority to SortOrder.DESC, tasksTable.createdDate to SortOrder.ASC)
-                .limit(1)
-
-            tasksTable.updateReturning(
-                returning = tasksTable.columns,
-                where = { tasksTable.uniqueName.inSubQuery(selectStatement) }
-            ) {
-                it[tasksTable.status] = RUNNING.name
-            }.firstOrNull()?.toModel()
+            // fork (24 Dec): past those that can't be read (of a newer version, say): the first one of those stopped
+            // everything after it, at every start. They stay marked as taken, and are tried once more at the next one
+            generateSequence { takeFirst() }.firstNotNullOfOrNull { row -> row.toModelOrNull() }
         }
+    }
+
+    private fun takeFirst(): ResultRow? {
+        val selectStatement = tasksTable.select(tasksTable.uniqueName)
+            .where(tasksTable.status.eq(NEW.name))
+            .orderBy(tasksTable.priority to SortOrder.DESC, tasksTable.createdDate to SortOrder.ASC)
+            .limit(1)
+
+        return tasksTable.updateReturning(
+            returning = tasksTable.columns,
+            where = { tasksTable.uniqueName.inSubQuery(selectStatement) }
+        ) {
+            it[tasksTable.status] = RUNNING.name
+        }.firstOrNull()
     }
 
     override suspend fun save(entry: TaskEntry) {
@@ -90,6 +99,13 @@ class ExposedOfflineTasksRepository(database: Database) : ExposedRepository(data
                 it[status] = NEW.name
             }
         }
+    }
+
+    private fun ResultRow.toModelOrNull(): TaskEntry? = try {
+        toModel()
+    } catch (e: Exception) {
+        logger.error(e) { "A task that can't be read is left out: ${this[tasksTable.uniqueName]}" }
+        null
     }
 
     private fun ResultRow.toModel(): TaskEntry {

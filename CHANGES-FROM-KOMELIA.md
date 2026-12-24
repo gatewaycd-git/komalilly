@@ -49,6 +49,9 @@ automated tests, they are named. These are the changes made leading up to versio
   - **Choosing a library's folder on the server** lists the folders (`ServerFolderDialogTest`). Their kind was compared
     with this app's word "Directory", while Komga says "directory": the list was always empty. A server that is down or
     in trouble is said in the dialog, with Try again; nothing was said, and it stayed empty.
+  - **Offline tasks** (downloads, deletes) go on after one that can't be read, such as a newer version's, and after the
+    device was full (`QueuedTasksTest`, `TaskProcessorTest`). The first one of those stopped all others at every start.
+    One that ran out of memory is told of and leaves the queue.
 - **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
   `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
   and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).
