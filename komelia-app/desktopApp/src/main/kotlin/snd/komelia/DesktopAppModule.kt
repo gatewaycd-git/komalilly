@@ -68,10 +68,12 @@ import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.http.APP_USER_AGENT
 import snd.komelia.image.DesktopOnnxRuntimeUpscaler
 import snd.komelia.image.DesktopPanelDetector
+import snd.komelia.image.DesktopPdfPageDrawer
 import snd.komelia.image.DesktopReaderImageFactory
 import snd.komelia.image.KomeliaImageDecoder
 import snd.komelia.image.KomeliaPanelDetector
 import snd.komelia.image.KomeliaUpscaler
+import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.SkiaBitmap
 import snd.komelia.image.UpsamplingMode
@@ -114,11 +116,22 @@ class DesktopAppModule(
 ) : AppModule() {
     private val databases = KomeliaDatabase(AppDirectories.databaseDirectory.toString())
 
+    // fork (24 Dec): PDF books' pages are drawn here, not by Komga
+    override val pdfPages = PdfPages(DesktopPdfPageDrawer())
+
     private val okHttpLogger = KotlinLogging.logger("http.logging")
     private val okHttpClientWithoutCache: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(0, TimeUnit.SECONDS)
         .writeTimeout(0, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.SECONDS)
+        // fork: a PDF book's page is asked for as it is, and drawn here (see PdfPages)
+        .addInterceptor { chain ->
+            val request = chain.request()
+            when (val accept = pdfPages.acceptHeader(request.url.encodedPath)) {
+                null -> chain.proceed(request)
+                else -> chain.proceed(request.newBuilder().header("Accept", accept).build())
+            }
+        }
         .addInterceptor(HttpLoggingInterceptor { okHttpLogger.info { it } }
             .setLevel(HttpLoggingInterceptor.Level.BASIC))
         .build()

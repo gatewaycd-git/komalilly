@@ -10,6 +10,7 @@ import org.apache.pdfbox.rendering.PDFRenderer
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.local.UnreadableArchiveException
+import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.imageio.IIOImage
@@ -90,23 +91,24 @@ class PdfBoxExtractor(private val passwords: ArchivePasswords = ArchivePasswords
         openRenderer = null
         openPath = null
     }
+}
 
-    private fun encodeJpeg(image: java.awt.image.BufferedImage): ByteArray {
-        val writer = ImageIO.getImageWritersByFormatName("jpeg").next()
-        try {
-            val params = writer.defaultWriteParam.apply {
-                compressionMode = ImageWriteParam.MODE_EXPLICIT
-                compressionQuality = PDF_PAGE_JPEG_QUALITY / 100f
-            }
-            return ByteArrayOutputStream().use { out ->
-                ImageIO.createImageOutputStream(out).use { imageOut ->
-                    writer.output = imageOut
-                    writer.write(null, IIOImage(image, null, null), params)
-                }
-                out.toByteArray()
-            }
-        } finally {
-            writer.dispose()
+/** A drawn PDF page as a JPEG. */
+fun encodeJpeg(image: BufferedImage): ByteArray {
+    val writer = ImageIO.getImageWritersByFormatName("jpeg").next()
+    try {
+        val params = writer.defaultWriteParam.apply {
+            compressionMode = ImageWriteParam.MODE_EXPLICIT
+            compressionQuality = PDF_PAGE_JPEG_QUALITY / 100f
         }
+        return ByteArrayOutputStream().use { out ->
+            ImageIO.createImageOutputStream(out).use { imageOut ->
+                writer.output = imageOut
+                writer.write(null, IIOImage(image, null, null), params)
+            }
+            out.toByteArray()
+        }
+    } finally {
+        writer.dispose()
     }
 }

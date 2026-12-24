@@ -115,6 +115,7 @@ kotlin {
             implementation(libs.dbus.java.core)
             implementation(libs.java.keyring)
             implementation(libs.jbr.api)
+            implementation(libs.pdfbox) // fork: draws Komga's PDF pages (DesktopPdfPageDrawer)
             api(libs.ktor.client.okhttp)
             api(libs.logback.core)
             api(libs.logback.classic)
