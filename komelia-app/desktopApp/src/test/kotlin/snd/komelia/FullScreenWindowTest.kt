@@ -103,7 +103,8 @@ class FullScreenWindowTest {
         assertFalse(state.isFullscreenNow)
         Thread.sleep(700)
         assertEquals(before, onEventThread { window.bounds })
-        assertTrue(drawn.height < before.height * window.graphicsConfiguration.defaultTransform.scaleY, "with its frame")
+        val scale = window.graphicsConfiguration.defaultTransform.scaleY
+        assertTrue(drawn.height < before.height * scale, "with its frame")
     }
 
     private fun waitFor(what: String, now: () -> String = { "" }, isSo: () -> Boolean) {
