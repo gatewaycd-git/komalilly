@@ -65,8 +65,8 @@ class BookImageLoader(
             return ImageSource.MemorySource(bytes)
         }
 
-        val existingSnapshot = diskCache.openSnapshot(pageId.toString())
         val fileSystem = diskCache.fileSystem
+        val existingSnapshot = keptPage(diskCache, pageId.toString())
         if (existingSnapshot != null) {
             return ImageSource.FilePathSource(existingSnapshot)
         }
@@ -84,21 +84,48 @@ class BookImageLoader(
 
     private suspend fun fetchPicture(bookId: KomgaBookId, page: Int): ByteArray {
         val fetched = bookClient.value.getPage(bookId, page)
-        return pdfPages?.pictureOf(bookId, fetched) { bookClient.value.getPage(bookId, page) } ?: fetched
+        val picture = pdfPages?.pictureOf(bookId, fetched) { bookClient.value.getPage(bookId, page) } ?: fetched
+        // fork (24 Dec): a Wi-Fi's sign-in page was kept on disk as the book's page, and shown at every try after that
+        if (isNoPicture(picture)) throw NotAPictureException("page $page of book $bookId: the answer is no picture")
+        return picture
     }
 
+    /** fork: the page as kept on disk; null when it isn't, can't be read, or is a web page kept before 24 December. */
+    private fun keptPage(diskCache: DiskCache, cacheKey: String): DiskCache.Snapshot? {
+        var kept: DiskCache.Snapshot? = null
+        return try {
+            kept = diskCache.openSnapshot(cacheKey) ?: return null
+            val start = diskCache.fileSystem.read(kept.data) {
+                request(WEB_PAGE_START.toLong())
+                readByteArray(minOf(buffer.size, WEB_PAGE_START.toLong()))
+            }
+            if (!isNoPicture(start)) return kept
+            kept.close()
+            diskCache.remove(cacheKey)
+            null
+        } catch (e: Exception) {
+            logger.warn(e) { "a page kept on disk can't be read; it is asked for again" }
+            runCatching { kept?.close() }
+            null
+        }
+    }
+
+    /** The page as kept on disk now; null when it can't be kept: it is shown all the same. */
     private fun writeToDiskCache(
         fileSystem: FileSystem,
         cacheKey: String,
         bytes: ByteArray,
     ): DiskCache.Snapshot? {
-        val editor = diskCache?.openEditor(cacheKey) ?: return null
-        try {
+        var editor: DiskCache.Editor? = null
+        return try {
+            editor = diskCache?.openEditor(cacheKey) ?: return null
             fileSystem.write(editor.data) { this.write(bytes) }
-            return editor.commitAndOpenSnapshot()
+            editor.commitAndOpenSnapshot()
         } catch (e: Exception) {
-            editor.abort()
-            throw e
+            // fork (24 Dec): with the device's storage full no page could be read online, though each had arrived
+            logger.warn(e) { "a page can't be kept on disk; it is shown without" }
+            runCatching { editor?.abort() }
+            null
         }
     }
 }

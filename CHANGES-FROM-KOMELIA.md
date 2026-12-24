@@ -29,6 +29,10 @@ automated tests, they are named. These are the changes made leading up to versio
     `ColorCorrectionViewModel.kt`), and Android 8 and 9 say so when there is no memory for one.
   - **A grey page with both an overall and a red, green or blue curve** is shown (`ColorCorrectionStep.kt`;
     `GreyPageCurvesTest`); the picture was closed before it was drawn.
+  - **With the device's storage full, books can be read online** (`BookImageLoader.kt`; `PageThatCannotBeKeptTest`): a
+    page that can't be kept is shown all the same.
+  - **A Wi-Fi's sign-in page isn't kept as a page of the book** (`NotAPictureException.kt`): it was shown at every try after
+    that. It is said what it is, and one kept before is asked for again.
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).

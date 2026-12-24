@@ -8,6 +8,7 @@ import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.isCertificateFailureText
 import snd.komelia.heartbeat.isSignInRefused
+import snd.komelia.image.NotAPictureException
 import snd.komelia.offline.isDeviceFull
 import snd.komelia.offline.isDeviceFullText
 import snd.komelia.offline.isSignInPageInFront
@@ -64,7 +65,7 @@ fun errorKind(e: Throwable): ErrorKind = when {
     isSignInPageInFront(e) -> ErrorKind.SIGN_IN_PAGE
     isSignInRefused(e) -> ErrorKind.SIGN_IN_REFUSED
     e is ResponseException -> kindOfStatus(e.response.status.value)
-    isUnreadableAnswer(e) -> ErrorKind.UNREADABLE_ANSWER
+    isUnreadableAnswer(e) || e is NotAPictureException -> ErrorKind.UNREADABLE_ANSWER
     e is URLParserException -> ErrorKind.BAD_ADDRESS
     e.message.isNullOrBlank() || e::class.simpleName in TECHNICAL -> ErrorKind.UNKNOWN
     else -> ErrorKind.OWN_WORDS
@@ -121,7 +122,7 @@ fun errorKindOfText(text: String): ErrorKind {
         isCertificateFailureText(text) -> ErrorKind.CERTIFICATE
         className in NO_ANSWER_CLASSES -> ErrorKind.NO_ANSWER
         isSignInPageInFrontText(text) -> ErrorKind.SIGN_IN_PAGE
-        className == "NoTransformationFoundException" -> ErrorKind.UNREADABLE_ANSWER
+        className in UNREADABLE_CLASSES -> ErrorKind.UNREADABLE_ANSWER
         className in RESPONSE_CLASSES && status == 401 -> ErrorKind.SIGN_IN_REFUSED
         className in RESPONSE_CLASSES && status != null -> kindOfStatus(status)
         message.isBlank() || className in TECHNICAL -> ErrorKind.UNKNOWN
@@ -139,6 +140,8 @@ private val NO_ANSWER_CLASSES = setOf(
     "UnknownHostException", "UnresolvedAddressException", "NoRouteToHostException", "SocketException",
     "EOFException", "IOException", "ClosedReceiveChannelException", "SSLException", "SSLHandshakeException",
 )
+
+private val UNREADABLE_CLASSES = setOf("NoTransformationFoundException", "NotAPictureException")
 
 /** The error as it is, for "Details". */
 fun technicalText(e: Throwable): String = listOfNotNull(e::class.simpleName, e.message).joinToString(": ")

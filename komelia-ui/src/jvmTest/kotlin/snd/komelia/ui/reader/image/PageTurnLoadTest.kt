@@ -77,7 +77,7 @@ class PageTurnLoadTest {
                     throw e
                 }
                 arrived[page] = clock.elapsedNow().inWholeMilliseconds
-                ByteArray(0)
+                ByteArray(1)
             }
 
             method.name.startsWith("isContentLocal") -> false
