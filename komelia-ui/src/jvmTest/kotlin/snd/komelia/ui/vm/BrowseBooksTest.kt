@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import snd.komelia.AppNotifications
@@ -122,6 +123,26 @@ class BrowseBooksTest {
         events.emit(KomgaEvent.BookChanged(KomgaBookId("a3"), KomgaSeriesId("alpha"), l1))
         advanceUntilIdle()
         assertEquals("a0" to 40, state.shown().first() to state.data().books.size)
+    }
+
+    @Test
+    fun `the letters are counted again when there are more or fewer books, not at every change`() = runTest {
+        val state = state(endless = true)
+        advanceUntilIdle()
+        val counts = { asked.count { it.second.size == 1 } }
+        val before = counts()
+        events.emit(KomgaEvent.BookChanged(KomgaBookId("a3"), KomgaSeriesId("alpha"), l1))
+        advanceUntilIdle()
+        assertEquals(before, counts())
+        advanceTimeBy(1_500) // the pause between two reloads
+        books = books.drop(1)
+        events.emit(KomgaEvent.BookDeleted(KomgaBookId("a0"), KomgaSeriesId("alpha"), l1))
+        advanceUntilIdle()
+        assertEquals(mapOf('A' to 0, 'Z' to 44), state.letters.value?.filter { it.second != null }?.toMap())
+        val afterDelete = counts()
+        state.reload()
+        advanceUntilIdle()
+        assertEquals(true, counts() > afterDelete, "asked for by hand")
     }
 
     @Test

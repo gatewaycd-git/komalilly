@@ -295,7 +295,10 @@ class SettingsPagesTest {
         start()
         val settings = Store<ImageReaderSettingsRepository>()
         var cleared = 0
-        val covers = fake<MemoryCache> { method, _ -> if (method.name == "clear") cleared++; null }
+        val covers = fake<MemoryCache> { method, _ ->
+            if (method.name == "clear") cleared += 1
+            null
+        }
         val page = fresh {
             ImageReaderSettingsViewModel(settings.repo, notifications, null, null, null, null, null, covers, null)
         }

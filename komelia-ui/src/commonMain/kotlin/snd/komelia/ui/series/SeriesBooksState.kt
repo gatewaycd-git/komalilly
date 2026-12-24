@@ -117,7 +117,7 @@ class SeriesBooksState(
         reloadJobsFlow.onEach {
             reloadEventsEnabled.first { it }
             // fork (23 Dec): all that was loaded: only the last part was, and the list jumped there
-            if (state.value is LoadState.Success) reload()
+            if (state.value is LoadState.Success) loadShownAgain()
             delay(1000)
         }.launchIn(screenModelScope)
 
@@ -132,7 +132,11 @@ class SeriesBooksState(
     }
 
     suspend fun reload() {
-        lettersFor = null
+        lettersFor = null // counted again too
+        loadShownAgain()
+    }
+
+    private suspend fun loadShownAgain() {
         when (val currentState = state.value) {
             // Browse > Books scrolling endlessly: reload everything loaded so far in one go
             is LoadState.Success<BooksData> ->
@@ -205,7 +209,9 @@ class SeriesBooksState(
                 )
             }
             mutableState.value = LoadState.Success(newState)
-            if (libraries != null) refreshLetters(force = refreshLoaded && atLeast == 0)
+            // fork: counting is a request for each letter, so after a change on the server only when it's more or fewer
+            val countedBefore = (currentState as? LoadState.Success<BooksData>)?.value?.totalBooks
+            if (libraries != null) refreshLetters(force = countedBefore != pageResponse.totalElements)
         }.onFailure { mutableState.value = LoadState.Error(it) }
     }
 
