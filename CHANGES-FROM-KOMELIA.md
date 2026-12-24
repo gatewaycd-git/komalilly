@@ -62,6 +62,9 @@ automated tests, they are named. These are the changes made leading up to versio
   `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 or
   JBIG2 scan was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
   page says what it is and that the file isn't damaged. The book stays readable, without a cover if it's the first page.
+- **Choosing books in a read list, the last row can be read** (24 Dec; `BookLists.kt`, `BulkActions.kt`, test
+  `RoomUnderTheBarTest`). On a phone held sideways, the bar with what can be done with them lay over the titles of the
+  last row. The list now goes far enough up for them.
 - **A read list or collection shows its new name after it is changed** (24 Dec; `ManagedKomgaEvents.kt`, test
   `LiveEventsAndCoversTest`). Komga 1.23 tells of the change a moment before it can be read, so the page now and then
   asked too early and kept the old name. It now asks half a second later. Komga 1.30 doesn't do that any more.

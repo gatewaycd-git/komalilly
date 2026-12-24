@@ -29,6 +29,7 @@ import snd.komelia.ui.common.cards.BookImageCard
 import snd.komelia.ui.common.cards.DraggableImageCard
 import snd.komelia.ui.common.components.Pagination
 import snd.komelia.ui.common.menus.BookMenuActions
+import snd.komelia.ui.common.menus.bulk.BulkActionsPanelHeight
 import snd.komelia.ui.platform.VerticalScrollbar
 
 @Composable
@@ -69,7 +70,9 @@ fun BookLazyCardGrid(
             // fork: Browse's gaps (15dp) and the screen's page margin (16 / 24 / 32dp)
             horizontalArrangement = Arrangement.spacedBy(15.dp),
             verticalArrangement = Arrangement.spacedBy(15.dp),
-            contentPadding = PaddingValues(bottom = 30.dp),
+            // fork: while books are chosen, room for the bar over the end of the list too (phone held sideways): the
+            // last row's titles were under it
+            contentPadding = PaddingValues(bottom = if (selectedBooks.isEmpty()) 30.dp else BulkActionsPanelHeight + 8.dp),
             modifier = Modifier.padding(horizontal = LocalPageLayout.current.margin)
         ) {
 

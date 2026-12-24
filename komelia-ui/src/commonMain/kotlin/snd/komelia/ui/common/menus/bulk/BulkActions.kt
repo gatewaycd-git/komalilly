@@ -121,6 +121,9 @@ fun BulkActionsContainer(
  * Android's bars is high, but counted from the top of the screen: right only where the status bar is as high as this
  * bar, and under Android's three buttons on most devices.
  */
+/** The bar of [BottomPopupBulkActionsPanel] lies over the end of the list: that much room is left there. */
+val BulkActionsPanelHeight = 52.dp
+
 @Composable
 fun BottomPopupBulkActionsPanel(content: @Composable RowScope.() -> Unit) {
     // looked at here: a popup is a window of its own, and Android doesn't tell that one of its bars
@@ -134,7 +137,7 @@ fun BottomPopupBulkActionsPanel(content: @Composable RowScope.() -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(BulkActionsPanelHeight)
                     .clip(cornerShape(5.dp))
                     .background(MaterialTheme.colorScheme.secondary.copy(alpha = .3f))
                     .padding(sides)
