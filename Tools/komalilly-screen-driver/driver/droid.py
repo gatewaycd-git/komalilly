@@ -590,7 +590,9 @@ class Dev:
         """Scrolls a little further where a tap at the edge of a list did nothing: what has only just come into view can
         lie half under a bar that stays (23 Dec: Browse's orders under its title)."""
         if s.find('^Drag handle$'): return    # pulling at a sheet would close it
-        around = [b.box for b in s.nodes if b.on('scrollable') and b.h > s.H * .25 and b.box[0] <= t.x <= b.box[2] and b.box[1] <= t.y <= b.box[3]]
+        # Android tells the whole button, also what is hidden of it: its middle can be outside the list it is in
+        over = lambda b: b[0] <= t.x <= b[2] and t.box[1] < b[3] and t.box[3] > b[1]
+        around = [b.box for b in s.nodes if b.on('scrollable') and b.h > s.H * .25 and over(b.box)]
         if not around: return
         box = min(around, key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); edge = (box[3] - box[1]) * .2
         if t.y < box[1] + edge: self.swipe_in(box, False, .2)
@@ -602,6 +604,11 @@ class Dev:
         s = self.still(); n = get(s)
         if n: return s, n
         boxes = sorted((b for b in s.nodes if b.on('scrollable') and b.h > s.H * .25), key=lambda b: -b.w * b.h)[:3]
+        if boxes and max(b.box[1] + b.h * .75 for b in boxes) >= self.keyboard_top(s):
+            # a slow swipe that begins on a key types it: 23 Dec, "555" and "GT GT GT" in the search
+            s = self.hide_keyboard(); n = get(s)
+            if n: return s, n
+            boxes = sorted((b for b in s.nodes if b.on('scrollable') and b.h > s.H * .25), key=lambda b: -b.w * b.h)[:3]
         for box in [b.box for b in boxes]:
             # further down first; pulling down on a sheet would close it
             for down in (True,) if s.find('^Drag handle$') else (True, False):

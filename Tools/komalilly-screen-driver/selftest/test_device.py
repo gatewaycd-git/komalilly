@@ -79,23 +79,45 @@ class Results(Quiet):
 
 
 class AtTheEdge(Quiet):
-    """Browse on Android 8 (23 Dec): a list from 180 to 1590, the button looked for at its upper edge, half covered."""
-    LIST = types.SimpleNamespace(box=(0, 180, 1080, 1590), h=1410, on=lambda what: what == 'scrollable')
+    """Browse on Android 10 (23 Dec): a list from 349 to 1590, the button looked for at its upper edge, half hidden."""
+    LIST = types.SimpleNamespace(box=(0, 349, 1080, 1590), h=1241, on=lambda what: what == 'scrollable')
 
     def swiped(self, y, *shown):
         s = types.SimpleNamespace(nodes=[self.LIST], H=1920, find=lambda rx: rx.strip('^$') in shown)
         self.d.swipe_in = mock.Mock()
-        self.d.off_the_edge(s, button(463, y))
+        self.d.off_the_edge(s, types.SimpleNamespace(x=463, y=y, box=(266, y - 62, 660, y + 63)))
         return [c.args[1] for c in self.d.swipe_in.call_args_list]
 
     def test_it_is_brought_away_from_the_edge_it_is_at(self):
-        self.assertEqual(self.swiped(345), [False], 'at the top: what is above comes down')
+        self.assertEqual(self.swiped(346), [False], 'at the top, its middle already outside: what is above comes down')
         self.assertEqual(self.swiped(1500), [True], 'at the bottom: what is below comes up')
+        self.assertEqual(self.swiped(1600), [True], 'at the bottom, its middle already outside')
 
     def test_nothing_is_moved_where_that_is_no_help(self):
         self.assertEqual(self.swiped(900), [], 'in the middle')
         self.assertEqual(self.swiped(1700), [], 'not in the list')
-        self.assertEqual(self.swiped(345, 'Drag handle'), [], 'a sheet would close')
+        self.assertEqual(self.swiped(346, 'Drag handle'), [], 'a sheet would close')
+
+
+class Looking(Quiet):
+    """reveal: what isn't on the screen is looked for further down, but never by a swipe that begins on a key."""
+    def look_for(self, keyboard_top):
+        far = types.SimpleNamespace(y=700)
+        listed = types.SimpleNamespace(box=(0, 400, 1080, 1700), w=1080, h=1300, on=lambda what: what == 'scrollable')
+        screen = types.SimpleNamespace(nodes=[listed], H=1920, find=lambda rx, i=0: None, key=lambda: 'the same')
+        clear = types.SimpleNamespace(find=lambda rx, i=0: far)
+        self.d.still, self.d.guard, self.d.swipe_in = mock.Mock(return_value=screen), mock.Mock(), mock.Mock()
+        self.d.keyboard_top, self.d.hide_keyboard = mock.Mock(return_value=keyboard_top), mock.Mock(return_value=clear)
+        return self.d.reveal('Amber 03')[1] is far
+
+    def test_the_keyboard_goes_before_a_swipe_would_begin_on_it(self):
+        self.assertTrue(self.look_for(1015))
+        self.d.swipe_in.assert_not_called()
+
+    def test_without_one_it_swipes_at_once(self):
+        self.assertFalse(self.look_for(1920))
+        self.d.hide_keyboard.assert_not_called()
+        self.assertGreater(self.d.swipe_in.call_count, 0)
 
 
 class WindowsOverTheApp(Quiet):
