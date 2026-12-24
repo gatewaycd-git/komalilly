@@ -195,8 +195,9 @@ class SeriesSearchHelper(
     private fun KomgaSearchCondition.Complete.toCompleteCondition(): Pair<Op<Boolean>, Set<RequiredJoin>> {
         val bookCount = OfflineSeriesMetadataTable.totalBookCount
         return when (this.operator) {
-            IsFalse -> bookCount.isNotNull().and { bookCount.eq(OfflineSeriesTable.booksCount) }
-            IsTrue -> bookCount.isNotNull().and { bookCount.neq(OfflineSeriesTable.booksCount) }
+            // fork (23 Dec): these two were the wrong way round
+            IsTrue -> bookCount.isNotNull().and { bookCount.eq(OfflineSeriesTable.booksCount) }
+            IsFalse -> bookCount.isNotNull().and { bookCount.neq(OfflineSeriesTable.booksCount) }
         } to setOf(RequiredJoin.SeriesMetadata)
     }
 
@@ -247,8 +248,9 @@ class SeriesSearchHelper(
         val op = when (val operator = this.operator) {
             is KomgaSearchOperator.Is -> seriesId.inSubQuery(innerEquals(operator.value))
             is KomgaSearchOperator.IsNot -> seriesId.notInSubQuery(innerEquals(operator.value))
-            is KomgaSearchOperator.IsNotNullT -> seriesId.notInSubQuery(innerAny())
-            is KomgaSearchOperator.IsNullT -> seriesId.inSubQuery(innerAny())
+            // fork (23 Dec): these two were the wrong way round
+            is KomgaSearchOperator.IsNullT -> seriesId.notInSubQuery(innerAny())
+            is KomgaSearchOperator.IsNotNullT -> seriesId.inSubQuery(innerAny())
         }
 
         return op to emptySet()

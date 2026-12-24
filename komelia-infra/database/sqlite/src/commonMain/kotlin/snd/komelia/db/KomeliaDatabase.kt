@@ -123,7 +123,8 @@ class KomeliaDatabase(
                 // fork: kept connections: opening one for every lookup took most of its time
                 val offlineReadOnlyDatasource = pool(
                     HikariConfig().apply {
-                        dataSource = SQLiteDataSource(offlineReadOnlyConfig).apply { url = offlineUrl }
+                        dataSource =
+                            SturdyDataSource(SQLiteDataSource(offlineReadOnlyConfig).apply { url = offlineUrl })
                         poolName = "DB offline read pool"
                         maximumPoolSize = 4
                         minimumIdle = 1

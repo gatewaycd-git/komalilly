@@ -18,10 +18,15 @@ import javax.sql.DataSource
  * [SturdyConnection] begins the next transaction itself when that happens.
  */
 internal class SturdyDataSource(private val inner: SQLiteDataSource) : DataSource by inner {
-    override fun getConnection(): Connection = SturdyConnection(inner.connection)
+    override fun getConnection(): Connection = sturdy(inner.connection)
 
     override fun getConnection(username: String?, password: String?): Connection =
-        SturdyConnection(inner.getConnection(username, password))
+        sturdy(inner.getConnection(username, password))
+
+    private fun sturdy(connection: Connection): Connection {
+        PlainText.teach(connection)
+        return SturdyConnection(connection)
+    }
 }
 
 internal class SturdyConnection(private val inner: Connection) : Connection by inner {

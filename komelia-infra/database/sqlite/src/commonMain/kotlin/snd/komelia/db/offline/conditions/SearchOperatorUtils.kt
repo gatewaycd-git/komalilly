@@ -7,17 +7,20 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.ExpressionWithColumnType
+import org.jetbrains.exposed.v1.core.LikePattern
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.greaterEq
 import org.jetbrains.exposed.v1.core.isNotNull
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.less
+import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.like
-import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.notLike
 import org.jetbrains.exposed.v1.core.or
+import snd.komelia.db.plain
 import snd.komga.client.search.KomgaSearchOperator
 import snd.komga.client.search.KomgaSearchOperator.IsFalse
 import snd.komga.client.search.KomgaSearchOperator.IsNotNull
@@ -96,8 +99,9 @@ fun KomgaSearchOperator.NumericNullable<Int>.toCondition(field: Column<Int?>) =
     when (this) {
         is KomgaSearchOperator.Is<Int> -> field.eq(value)
         is KomgaSearchOperator.IsNot<Int> -> field.neq(value).or(field.isNull())
-        is KomgaSearchOperator.GreaterThan -> field.greater(value)
-        is KomgaSearchOperator.LessThan -> field.less(value)
+        // fork (23 Dec): the number itself too, as Komga has it
+        is KomgaSearchOperator.GreaterThan -> field.greaterEq(value)
+        is KomgaSearchOperator.LessThan -> field.lessEq(value)
         is KomgaSearchOperator.IsNullT -> field.isNull()
         is KomgaSearchOperator.IsNotNullT -> field.isNotNull()
     }
@@ -106,8 +110,8 @@ fun KomgaSearchOperator.Numeric<Float>.toCondition(field: Column<Float>) =
     when (this) {
         is KomgaSearchOperator.Is<Float> -> field.eq(value)
         is KomgaSearchOperator.IsNot<Float> -> field.neq(value)
-        is KomgaSearchOperator.GreaterThan -> field.greater(value)
-        is KomgaSearchOperator.LessThan -> field.less(value)
+        is KomgaSearchOperator.GreaterThan -> field.greaterEq(value)
+        is KomgaSearchOperator.LessThan -> field.lessEq(value)
     }
 
 fun KomgaSearchOperator.StringOp.toCondition(field: Column<String>) =
@@ -125,27 +129,31 @@ fun KomgaSearchOperator.StringOp.toCondition(field: Column<String>) =
 
 private fun Instant.toLocalDateUtc() = this.toLocalDateTime(UTC).date
 
-infix fun ExpressionWithColumnType<String?>.equalsIgnoreCaseNullable(t: String): Op<Boolean> = this.lowerCase().eq(t)
-infix fun ExpressionWithColumnType<String?>.notEqualsIgnoreCaseNullable(t: String): Op<Boolean> = this.lowerCase()
-    .neq(t)
+// fork (23 Dec): what is asked for was compared as it was written with the stored text in small letters, so an author,
+// tag, genre or title with a capital letter was never found. Now neither capitals nor accents count (see [plain])
+infix fun ExpressionWithColumnType<String?>.equalsIgnoreCaseNullable(t: String): Op<Boolean> = plain().eq(plain(t))
+infix fun ExpressionWithColumnType<String?>.notEqualsIgnoreCaseNullable(t: String): Op<Boolean> = plain().neq(plain(t))
+infix fun ExpressionWithColumnType<String>.equalsIgnoreCase(t: String): Op<Boolean> = plain().eq(plain(t))
+infix fun ExpressionWithColumnType<String>.notEqualsIgnoreCase(t: String): Op<Boolean> = plain().neq(plain(t))
 
-infix fun ExpressionWithColumnType<String>.equalsIgnoreCase(t: String): Op<Boolean> = this.lowerCase().eq(t)
-infix fun ExpressionWithColumnType<String>.notEqualsIgnoreCase(t: String): Op<Boolean> = this.lowerCase().neq(t)
+// fork (23 Dec): a "%" or "_" that is looked for is that sign, not "anything"
+private fun literally(t: String) = LikePattern.ofLiteral(plain(t))
+private fun anything() = LikePattern("%", escapeChar = '\\')
 
 infix fun ExpressionWithColumnType<String>.startsWithIgnoreCase(t: String): Op<Boolean> =
-    this.lowerCase().like("$t%")
+    plain().like(literally(t) + "%")
 
 infix fun ExpressionWithColumnType<String>.doesNotStartWithIgnoreCase(t: String): Op<Boolean> =
-    this.lowerCase().notLike("$t%")
+    plain().notLike(literally(t) + "%")
 
 infix fun ExpressionWithColumnType<String>.endsWithIgnoreCase(t: String): Op<Boolean> =
-    this.lowerCase().like("%$t")
+    plain().like(anything() + literally(t))
 
 infix fun ExpressionWithColumnType<String>.doesNotEndWithIgnoreCase(t: String): Op<Boolean> =
-    this.lowerCase().notLike("%$t")
+    plain().notLike(anything() + literally(t))
 
 infix fun ExpressionWithColumnType<String>.containsIgnoreCase(t: String): Op<Boolean> =
-    this.lowerCase().like("%$t%")
+    plain().like(anything() + literally(t) + "%")
 
 infix fun ExpressionWithColumnType<String>.notContainsIgnoreCase(t: String): Op<Boolean> =
-    this.lowerCase().notLike("%$t%")
+    plain().notLike(anything() + literally(t) + "%")

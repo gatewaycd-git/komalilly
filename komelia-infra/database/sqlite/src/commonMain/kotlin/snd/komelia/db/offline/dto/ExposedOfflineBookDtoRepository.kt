@@ -1,9 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.dto
 
+import snd.komelia.db.offline.conditions.containsIgnoreCase
 import snd.komelia.db.offline.progressOwners
 import org.jetbrains.exposed.v1.core.or
-import org.jetbrains.exposed.v1.core.lowerCase
 import snd.komelia.db.offline.visibleLibraryIds
 import kotlinx.datetime.LocalDate
 import org.jetbrains.exposed.v1.core.ColumnSet
@@ -49,6 +49,7 @@ import snd.komelia.db.offline.tables.OfflineSeriesMetadataTable
 import snd.komelia.db.offline.tables.OfflineSeriesTable
 import snd.komelia.db.offline.tables.OfflineUserTable
 import snd.komelia.db.offline.toSortFields
+import snd.komelia.db.plain
 import snd.komelia.formatDecimal
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.api.repository.OfflineBookDtoRepository
@@ -88,9 +89,9 @@ class ExposedOfflineBookDtoRepository(
     private val userTable = OfflineUserTable
 
     private val sorts = mapOf(
-        // fork: titles sort ignoring case, as on Komga
-        "name" to bookTable.name.lowerCase(),
-        "series" to seriesMetaTable.titleSort.lowerCase(),
+        // fork: titles sort without regard to capitals and accents, as on Komga
+        "name" to bookTable.name.plain(),
+        "series" to seriesMetaTable.titleSort.plain(),
         "created" to bookTable.createdDate,
         "createdDate" to bookTable.createdDate,
         "lastModified" to bookTable.lastModifiedDate,
@@ -103,7 +104,9 @@ class ExposedOfflineBookDtoRepository(
         "media.comment" to mediaTable.comment,
         "media.mediaType" to mediaTable.mediaType,
         "media.pagesCount" to mediaTable.pageCount,
-        "metadata.title" to bookMetaTable.title.lowerCase(),
+        // fork (23 Dec): what the client calls it
+        "metadata.pagesCount" to mediaTable.pageCount,
+        "metadata.title" to bookMetaTable.title.plain(),
         "metadata.numberSort" to bookMetaTable.numberSort,
         "metadata.releaseDate" to bookMetaTable.releaseDate,
         "readProgress.lastModified" to readProgressTable.lastModifiedDate,
@@ -116,7 +119,7 @@ class ExposedOfflineBookDtoRepository(
      * offline; "All libraries" read from the device online needs books findable by title, as on Komga)
      */
     private fun matchesSearch(term: String): Op<Boolean> =
-        bookMetaTable.title.like("%$term%") or OfflineSeriesMetadataTable.title.like("%$term%")
+        bookMetaTable.title.containsIgnoreCase(term) or OfflineSeriesMetadataTable.title.containsIgnoreCase(term)
 
     // fork: the user's server and this device's local libraries (see visibleLibraryIds)
     private fun serverLibrariesCondition(userId: KomgaUserId): Query = visibleLibraryIds(userId)

@@ -59,7 +59,7 @@ fun <T> page(
             unpaged = false
         )
 
-    return page(result, pageable, count.toInt())
+    return pageOf(result, pageable, count.toInt())
 }
 
 fun <T> page(
@@ -82,5 +82,11 @@ fun <T> page(
         unpaged = false
     )
 
-    return page(result, pageable, count.toInt())
+    return pageOf(result, pageable, count.toInt())
+}
+
+/** fork (23 Dec): the client's own says "first" and "last" the wrong way round (komga-client 0.11.0). */
+private fun <T> pageOf(result: List<T>, pageable: Pageable, count: Int): Page<T> {
+    val page = page(result, pageable, count)
+    return page.copy(first = page.number == 0, last = page.number + 1 >= page.totalPages)
 }

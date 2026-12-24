@@ -28,6 +28,7 @@ import snd.komelia.db.offline.tables.OfflineSeriesMetadataSharingTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTagTable
 import snd.komelia.db.offline.tables.OfflineSeriesTable
+import snd.komelia.db.plain
 import snd.komelia.offline.api.repository.OfflineReferentialRepository
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.common.KomgaAuthor
@@ -306,7 +307,7 @@ class ExposedOfflineReferentialRepository(
                 .select(bookTagAlias)
                 .union(seriesMetaTagTable.select(seriesTagAlias))
                 .map { it[bookTagAlias] }
-                .sortedBy { it.lowercase() }
+                .sortedBy(::plain)
         }
     }
 
@@ -336,7 +337,7 @@ class ExposedOfflineReferentialRepository(
                         .where { seriesTable.libraryId.inList(libraryIds.map { it.value }) }
                 )
                 .map { it[bookTagAlias] }
-                .sortedBy { it.lowercase() }
+                .sortedBy(::plain)
         }
     }
 
@@ -349,6 +350,8 @@ class ExposedOfflineReferentialRepository(
         return transaction {
             seriesMetaTagTable
                 .select(seriesMetaTagTable.tag)
+                // fork (23 Dec): a tag of two series was listed twice
+                .withDistinct()
                 .orderBy(seriesMetaTagTable.tag)
                 .map { it[seriesMetaTagTable.tag] }
         }
@@ -364,6 +367,7 @@ class ExposedOfflineReferentialRepository(
                     otherColumn = seriesTable.id,
                 )
                 .select(seriesMetaTagTable.tag)
+                .withDistinct()
                 .where { seriesTable.libraryId.eq(libraryId.value) }
                 .orderBy(seriesMetaTagTable.tag)
                 .map { it[seriesMetaTagTable.tag] }

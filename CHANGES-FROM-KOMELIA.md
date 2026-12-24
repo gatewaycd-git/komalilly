@@ -5,6 +5,18 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Offline, search, filters and orders give the same answers as Komga** (`SearchOperatorUtils.kt`,
+  `SeriesSearchHelper.kt`, the `Exposed…Repository` files, `PlainText.kt`; tests `OfflineSearchTest`, `PlainTextTest`,
+  and `SameAnswersLiveTest`, which asks a real Komga and the downloaded copy of its books the same 60 questions).
+  Among the downloaded books, a filter by tag ended in an error; an author, tag, genre or title with a capital letter
+  was never found; "complete" and "shared with a label" gave the opposite; a "%" or "_" that was looked for meant
+  "anything"; "older than" and "after number" left out the age and the number themselves; and a tag of two series was
+  listed twice. "Élan" came after "Zot", wasn't among the E's of the A–Z strip and wasn't found by "elan": titles are
+  compared without their accents now, as on Komga. A list also said the wrong way round whether it was the first or the
+  last page.
+- **Every setting is tested to be kept** (`SettingsSavedTest`, `SavedColoursAndFontsTest`): each one the app has is
+  found by the test itself, changed, and read again after the app's database was opened anew; and changing one changes
+  no other.
 - **Replacing a downloaded book on Android never leaves the device without one** (new `DownloadPlacing.kt`;
   `BookDownloadService`, `LocalFolderAccess`, `MissingDownloads.kt`; tests `DownloadPlacingTest`, `MissingDownloadsTest`,
   on devices `replaced-in-folder.yaml`). In a folder picked with Android's folder picker the old copy was deleted before

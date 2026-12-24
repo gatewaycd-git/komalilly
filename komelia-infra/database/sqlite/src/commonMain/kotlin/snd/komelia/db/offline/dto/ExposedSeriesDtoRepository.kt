@@ -1,9 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.dto
 
+import snd.komelia.db.offline.conditions.containsIgnoreCase
 import snd.komelia.db.offline.progressOwners
-import org.jetbrains.exposed.v1.core.lowerCase
 import snd.komelia.db.offline.visibleLibraryIds
+import snd.komelia.db.plain
 import snd.komelia.offline.user.model.OfflineUser
 import org.jetbrains.exposed.v1.core.inSubQuery
 import kotlinx.datetime.LocalDate
@@ -76,8 +77,8 @@ class ExposedSeriesDtoRepository(
 
     private val sorts: Map<String, ExpressionWithColumnType<out Any?>> =
         mapOf(
-            // fork: titles sort ignoring case, as on Komga ("Above" before "AD")
-            "metadata.titleSort" to seriesMetaTable.titleSort.lowerCase(),
+            // fork: titles sort without regard to capitals and accents, as on Komga ("Above" before "AD")
+            "metadata.titleSort" to seriesMetaTable.titleSort.plain(),
             "createdDate" to seriesTable.createdDate,
             "created" to seriesTable.createdDate,
             "lastModifiedDate" to seriesTable.lastModifiedDate,
@@ -85,7 +86,7 @@ class ExposedSeriesDtoRepository(
             "booksMetadata.releaseDate" to bookMetaAggregation.releaseDate,
             "readDate" to OfflineReadProgressSeriesTable.mostRecentReadDate,
 //            "collection.number" to cs.NUMBER,
-            "name" to seriesTable.name.lowerCase(),
+            "name" to seriesTable.name.plain(),
             "booksCount" to seriesTable.booksCount,
             "random" to Random(),
         )
@@ -128,14 +129,7 @@ class ExposedSeriesDtoRepository(
         userId: KomgaUserId,
         pageRequest: KomgaPageRequest
     ): Page<KomgaSeries> {
-        val (conditions, joins) = SeriesSearchHelper(userId).toCondition(search.condition)
-        return findAll(
-            conditions = scoped(conditions, userId),
-            joins = joins,
-            searchTerm = search.fullTextSearch,
-            userId = userId,
-            pageRequest = pageRequest,
-        )
+        return findAll(search, userId, pageRequest, alsoTrue = Op.TRUE)
     }
 
     override suspend fun findAllRecentlyUpdated(
@@ -144,26 +138,23 @@ class ExposedSeriesDtoRepository(
         pageRequest: KomgaPageRequest
     ): Page<KomgaSeries> {
         val pageable = pageRequest.copy(sort = KomgaSort.KomgaSeriesSort.byLastModifiedDateDesc())
-        val (conditions, joins) = SeriesSearchHelper(userId).toCondition(search.condition)
-        val conditionsRefined = conditions.and(seriesTable.createdDate.neq(seriesTable.lastModifiedDate))
-
         return findAll(
-            conditions = scoped(conditionsRefined, userId),
-            joins = joins,
-            searchTerm = search.fullTextSearch,
-            userId = userId,
-            pageRequest = pageable,
+            search, userId, pageable,
+            alsoTrue = seriesTable.createdDate.neq(seriesTable.lastModifiedDate),
         )
     }
 
     private suspend fun findAll(
-        conditions: Op<Boolean>,
-        joins: Set<RequiredJoin> = emptySet(),
-        searchTerm: String? = null,
+        search: KomgaSeriesSearch,
         userId: KomgaUserId,
         pageRequest: KomgaPageRequest,
+        alsoTrue: Op<Boolean>,
     ): Page<KomgaSeries> {
         return transaction {
+            // fork (23 Dec): put together in the transaction: a filter by tag needs it, and ended in an error before
+            val hasText = search.fullTextSearch?.let(seriesMetaTable.title::containsIgnoreCase) ?: Op.TRUE
+            val (asked, joins) = SeriesSearchHelper(userId).toCondition(search.condition)
+            val conditions = scoped(asked and alsoTrue and hasText, userId)
 
             val count = seriesTable
                 .join(
@@ -203,11 +194,6 @@ class ExposedSeriesDtoRepository(
                 }
                 .select(seriesTable.id.countDistinct())
                 .where { conditions }
-                .apply {
-                    if (searchTerm != null) andWhere {
-                        OfflineSeriesMetadataTable.title.like("%${searchTerm}%")
-                    }
-                }
                 .firstOrNull()
                 ?.let { it[seriesTable.id.countDistinct()] } ?: 0
 
@@ -217,11 +203,6 @@ class ExposedSeriesDtoRepository(
 
             val result = selectBase(userId, joins)
                 .where { conditions }
-                .apply {
-                    if (searchTerm != null) andWhere {
-                        OfflineSeriesMetadataTable.title.like("%${searchTerm}%")
-                    }
-                }
                 .orderBy(*orderBy.toTypedArray())
                 .apply { if (pageRequest.unpaged == false) limit(pageRequest.size ?: 20).offset(pageRequest.offset()) }
                 .fetchAndMap()
