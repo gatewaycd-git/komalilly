@@ -104,7 +104,7 @@ class ColorCorrectionViewModel(
             val throttleDelay = coroutineScope { async { delay(100) } }
             val processed = processDisplayImage(image, targetSize, channelsLut)
             val bitmap = processed.toImageBitmap()
-            if (image !== originalImage.value) processed.close()
+            if (processed !== image) processed.close() // fork (24 Dec): drawn, no longer needed; none was ever freed
 
             throttleDelay.await()
             bitmap
@@ -206,49 +206,31 @@ class ColorCorrectionViewModel(
     suspend fun onSave() {
         // fork: still loading, or failed: there is nothing to save, and saving that would delete what is saved
         if (state.value !is LoadState.Success) return
-        val type = correctionType.value
-        bookColorCorrectionRepository.setCurrentType(bookId, type)
-        when (type) {
-            COLOR_CURVES -> {
-                val points = ColorCurvePoints(
-                    colorCurvePoints = curvesState.colorCurve.points.value,
-                    redCurvePoints = curvesState.redCurve.points.value,
-                    greenCurvePoints = curvesState.greenCurve.points.value,
-                    blueCurvePoints = curvesState.blueCurve.points.value,
-                )
-                val bookPoints = ColorCurveBookPoints(
-                    bookId = bookId,
-                    channels = points
-                )
-
-                if (points == ColorCurvePoints.DEFAULT) {
-                    bookColorCorrectionRepository.deleteSettings(bookId)
-                } else {
-                    bookColorCorrectionRepository.saveCurve(bookPoints)
-                }
-
-            }
-
-            COLOR_LEVELS -> {
-                val channels = ColorLevelChannels(
-                    color = levelsState.colorLevels.levelsConfig.value,
-                    red = levelsState.redLevels.levelsConfig.value,
-                    green = levelsState.greenLevels.levelsConfig.value,
-                    blue = levelsState.blueLevels.levelsConfig.value,
-                )
-                val bookPoints = BookColorLevels(
-                    bookId = bookId,
-                    channels = channels
-                )
-
-                if (channels == ColorLevelChannels.DEFAULT) {
-                    bookColorCorrectionRepository.deleteSettings(bookId)
-                } else {
-                    bookColorCorrectionRepository.saveLevels(bookPoints)
-                }
-
-            }
+        val curve = ColorCurvePoints(
+            colorCurvePoints = curvesState.colorCurve.points.value,
+            redCurvePoints = curvesState.redCurve.points.value,
+            greenCurvePoints = curvesState.greenCurve.points.value,
+            blueCurvePoints = curvesState.blueCurve.points.value,
+        )
+        val levels = ColorLevelChannels(
+            color = levelsState.colorLevels.levelsConfig.value,
+            red = levelsState.redLevels.levelsConfig.value,
+            green = levelsState.greenLevels.levelsConfig.value,
+            blue = levelsState.blueLevels.levelsConfig.value,
+        )
+        // fork (24 Dec): each for itself. Only the one on screen was looked at, and with nothing set there both were
+        // deleted: a look at Levels cost the book its curve
+        val noCurve = curve == ColorCurvePoints.DEFAULT
+        val noLevels = levels == ColorLevelChannels.DEFAULT
+        if (noCurve && noLevels) {
+            bookColorCorrectionRepository.deleteSettings(bookId)
+            return
         }
+        bookColorCorrectionRepository.setCurrentType(bookId, correctionType.value)
+        if (noCurve) bookColorCorrectionRepository.deleteCurve(bookId)
+        else bookColorCorrectionRepository.saveCurve(ColorCurveBookPoints(bookId = bookId, channels = curve))
+        if (noLevels) bookColorCorrectionRepository.deleteLevels(bookId)
+        else bookColorCorrectionRepository.saveLevels(BookColorLevels(bookId = bookId, channels = levels))
     }
 
     override fun onDispose() {

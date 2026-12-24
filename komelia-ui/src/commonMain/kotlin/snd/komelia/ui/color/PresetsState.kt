@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color
 
 import kotlinx.coroutines.CoroutineScope
@@ -42,9 +43,15 @@ sealed class PresetsState<T : Preset>(
             appNotifications.add(AppNotification.Error("preset with $preset does not exist"))
             return
         }
-        presets.update { it.minus(preset) }
-        selectedPreset.value = null
-        coroutineScope.launch { presetDelete(preset) }
+        // fork (24 Dec): deleted first, then taken off the list: the other way round it was looked up in the list to be
+        // deleted, never found there, and back the next time
+        coroutineScope.launch {
+            appNotifications.runCatchingToNotifications {
+                presetDelete(deletePreset)
+                presets.update { it.minus(deletePreset) }
+                selectedPreset.value = null
+            }
+        }
     }
 
 
@@ -56,18 +63,15 @@ sealed class PresetsState<T : Preset>(
         }
 
         coroutineScope.launch {
-            val preset = presetSave(presetName)
-            if (existingPreset != null) {
+            appNotifications.runCatchingToNotifications {
+                val preset = presetSave(presetName)
                 presets.update { presets ->
-                    val updated = presets.toMutableList()
-                    val index = updated.indexOfFirst { it.name == preset.name }
-                    updated[index] = preset
-                    updated
+                    val index = presets.indexOfFirst { it.name == preset.name }
+                    if (index == -1) presets + preset
+                    else presets.toMutableList().also { it[index] = preset }
                 }
-            } else {
-                presets.update { it.plus(preset) }
+                onPresetSelect(preset)
             }
-            onPresetSelect(preset)
         }
     }
 
@@ -109,11 +113,7 @@ class CurvePresetsState(
         return preset
     }
 
-    override suspend fun presetDelete(preset: ColorCurvePreset) {
-        presets.value.firstOrNull { it.name == preset.name }?.let {
-            presetRepository.deletePreset(it)
-        }
-    }
+    override suspend fun presetDelete(preset: ColorCurvePreset) = presetRepository.deletePreset(preset)
 
     override fun presetSelect(preset: ColorCurvePreset) {
         presets.value.firstOrNull { it.name == preset.name }?.let {
@@ -149,11 +149,7 @@ class LevelsPresetsState(
         return preset
     }
 
-    override suspend fun presetDelete(preset: ColorLevelsPreset) {
-        presets.value.firstOrNull { it.name == preset.name }?.let {
-            presetRepository.deletePreset(it)
-        }
-    }
+    override suspend fun presetDelete(preset: ColorLevelsPreset) = presetRepository.deletePreset(preset)
 
     override fun presetSelect(preset: ColorLevelsPreset) {
         presets.value.firstOrNull { it.name == preset.name }?.let {

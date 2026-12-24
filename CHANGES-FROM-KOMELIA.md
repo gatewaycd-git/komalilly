@@ -40,6 +40,8 @@ automated tests, they are named. These are the changes made leading up to versio
     after the other, the newest first, also when the book is closed meanwhile.
   - **A blank page with "Crop borders" on is shown** (`CropBordersStep.kt`, `PanelsReaderState.kt`;
     `BlankPageCropTest`) instead of an error.
+  - **Colour presets can be deleted** (`PresetsState.kt`; `ColorEditorTest`), and a look at Levels keeps the book's curve
+    (`ColorCorrectionViewModel.kt`).
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).
