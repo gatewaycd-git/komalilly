@@ -5,10 +5,13 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Desktop: downloaded and local PDFs open in the release build** (24 Dec; `desktop.pro`, in 1.0.638 too). What a
+  library looks up by its name only is taken for unused when the release is shrunk: PDFBox lacked its logging, so it
+  didn't start, and its handlers of passwords. The new Gradle task `releaseJarsTest` runs the tests of PDFs and archives
+  on the release's own jars, at every push; all other tests run on the full code and couldn't see it.
 - **Desktop: black-and-white scans in PDFs are shown** (24 Dec; `jbig2-imageio` of the PDFBox project, Apache License
   2.0; `PdfPageRenderer`, tests `PdfBoxExtractorTest`, `DesktopPdfPageDrawerTest`). Scanning programs save such pages as
-  JBIG2, which Java can't read by itself. PDFBox finds the library by its name only, so `desktop.pro` keeps it in the
-  release build.
+  JBIG2, which Java can't read by itself.
 - **A damaged scan in a PDF says so on a computer** (24 Dec; `DamagedScanException`, `PdfPages`, tests also
   `PdfPagesTest`, `PageErrorKindTest`, `LocalScannedPdfTest`), also one that claims to be larger than there is memory
   for: the page was white, with nothing said. Read from Komga, that page is asked of Komga first. In a local library the

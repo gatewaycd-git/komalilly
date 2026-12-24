@@ -111,3 +111,21 @@ tasks.withType<Zip>().named {
 }.configureEach {
     exclude("META-INF/*.RSA", "META-INF/*.SF", "META-INF/*.DSA")
 }
+
+// fork (24 Dec): the tests of PDFs and archives, run on the release build's jars. What a library finds by name only is
+// taken for unused and left out of them unless desktop.pro keeps it, and tests of the full code can't see that.
+tasks.register<Test>("releaseJarsTest") {
+    group = "verification"
+    description = "Runs the tests of PDFs and archives on the jars of the release build"
+    dependsOn("proguardReleaseJars", ":komelia-domain:offline:jvmTestClasses")
+    val offlineBuild = rootProject.file("komelia-domain/offline/build")
+    val releaseJars = fileTree(layout.buildDirectory.dir("compose/tmp/main-release/proguard")) { include("*.jar") }
+    val testTools = configurations.testRuntimeClasspath.get()
+        .filter { it.name.startsWith("kotlin-test") || it.name.startsWith("junit") || it.name.startsWith("hamcrest") }
+    testClassesDirs = files(offlineBuild.resolve("classes/kotlin/jvm/test"))
+    classpath = testClassesDirs + files(offlineBuild.resolve("processedResources/jvm/test")) + releaseJars + testTools
+    filter {
+        includeTestsMatching("*.PdfBoxExtractorTest")
+        includeTestsMatching("*.LocalArchiveReaderTest")
+    }
+}

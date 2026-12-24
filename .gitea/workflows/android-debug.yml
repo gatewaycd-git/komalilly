@@ -146,8 +146,9 @@ jobs:
       - name: Web app compiles
         run: ./gradlew --no-configuration-cache :komelia-app:webApp:compileKotlinWasmJs
 
-      - name: Desktop app compiles
-        run: ./gradlew --no-configuration-cache :komelia-app:desktopApp:classes
+      # its release jars too: what a library finds by name only is missing there unless desktop.pro keeps it
+      - name: Desktop app compiles, and its release build opens PDFs and archives
+        run: ./gradlew --no-configuration-cache :komelia-app:desktopApp:releaseJarsTest
 
       - name: Build debug APK
         run: |
