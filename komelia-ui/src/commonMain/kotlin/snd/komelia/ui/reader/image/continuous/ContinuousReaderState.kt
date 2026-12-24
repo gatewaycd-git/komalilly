@@ -364,9 +364,17 @@ class ContinuousReaderState(
         }
     }
 
-    /** fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. */
+    /**
+     * fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. That isn't saved as its
+     * place, as in the paged reader: only its next page is. The book can be the open one already, by a page of it
+     * above or below the card.
+     */
     fun openBook(book: KomeliaBook, page: Int) {
-        stateScope.launch { if (goToBook(book.id, page)) scrollToBookPage(page) }
+        stateScope.launch {
+            if (!goToBook(book.id, page)) return@launch
+            readerState.readProgressPage.value = page
+            scrollToBookPage(page)
+        }
     }
 
     fun wayInto(book: BookPagesInterval) =
@@ -706,8 +714,7 @@ class ContinuousReaderState(
             ?: books.firstNotNullOfOrNull { book -> book.pages.firstNotNullOfOrNull { it.size } }
     }
 
-    private fun updatePageSize(page: PageMetadata, image: ReaderImage) {
-        val imageSize = image.originalSize.value
+    private fun updatePageSize(page: PageMetadata, imageSize: IntSize) {
         val updated = page.copy(size = imageSize)
 
         pageIntervals.update { current ->
@@ -762,9 +769,11 @@ class ContinuousReaderState(
     fun onPageDisplay(page: PageMetadata, image: ReaderImage) {
         stateScope.launch {
             imagesInUse[page.toPageId()] = image
-            if (page.size == null) updatePageSize(page, image)
             updateVisibleImages()
             imageDisplayFlow.emit(image)
+            // fork: waited for. A picture that was only just opened has no size yet, and pages not seen so far take
+            // theirs from the ones that are known
+            if (page.size == null) updatePageSize(page, image.originalSize.filterNotNull().first())
         }
     }
 

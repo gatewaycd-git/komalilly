@@ -40,6 +40,24 @@ class PageReachedTest {
     }
 
     @Test
+    fun `going back from the next book isn't going on to this one's pages`() {
+        // the last page, the card and the next book's first page are on screen
+        val jump = PageReached(page(10), page(1, "next"))
+        assertEquals(page(1), jump.scrolledTo(page(1), page(2)))
+
+        val little = PageReached(page(9), page(1, "next"))
+        assertNull(little.scrolledTo(page(9), page(10)))
+        assertEquals(page(8), little.scrolledTo(page(8), page(9)))
+        assertEquals(page(10), little.scrolledTo(page(9), page(10)))
+    }
+
+    @Test
+    fun `a jump to the end counts for the page, not for the next book below it`() {
+        val reached = opened(1, 2)
+        assertEquals(page(10), reached.scrolledTo(page(10), page(1, "next")))
+    }
+
+    @Test
     fun `pages that changed without scrolling aren't reached`() {
         val reached = opened(5, 5)
         reached.settle(page(3), page(3))

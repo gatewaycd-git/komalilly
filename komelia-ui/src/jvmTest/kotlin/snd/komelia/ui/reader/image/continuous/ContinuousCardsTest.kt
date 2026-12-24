@@ -19,12 +19,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import snd.komelia.image.ReaderImage
 import snd.komelia.settings.model.ReaderType
+import snd.komelia.ui.fake
 import snd.komelia.ui.reader.image.PageMetadata
 import snd.komelia.ui.reader.image.common.ReaderInTest
 import snd.komelia.ui.vm.TestData
@@ -119,6 +122,26 @@ class ContinuousCardsTest {
         assertEquals("before", openedBook())
         assertEquals("before" to 1, list.pageOnTop())
         assertEquals(emptyList(), reader.saved.toList(), "its place is kept until a page is turned in it")
+    }
+
+    /** Its last page showing above the card is enough for a book to be the open one; its button is still there. */
+    @Test
+    fun startingTheBookBeforeFromTheCoverKeepsItsPlaceUntilItsNextPage() = runComposeUiTest {
+        open(at = 1)
+        scrollUntil("Start from the cover", -20f)
+        repeat(60) { if (openedBook() == "book") scrollBy(-20f) }
+        assertEquals("before" to 5, openedBook() to page)
+        assertTrue(shows("Start from the cover"))
+        assertTrue(shows("Continue from page 3"))
+
+        onNodeWithText("Start from the cover").performClick()
+        waitForIdle()
+        assertEquals("before" to 1, list.pageOnTop())
+        assertEquals(1, page)
+        assertEquals(emptyList(), reader.saved.toList(), "its place is kept until a page is turned in it")
+
+        repeat(60) { if (page == 1) scrollBy(100f) }
+        assertEquals("before" to page, reader.saved.last())
     }
 
     @Test
@@ -267,6 +290,23 @@ class ContinuousCardsTest {
         tap(1)
         assertEquals("book", openedBook())
         assertEquals("book" to 1, list.pageOnTop())
+    }
+
+    @Test
+    fun aPagesSizeIsKeptOnceItsPictureIsOpen() = runComposeUiTest {
+        open(at = 1)
+        val shown = list.pageIntervals.value.first { it.book.id.value == "book" }.pages[0]
+        // it is on the screen before anything of it is known, its size included
+        val size = MutableStateFlow<IntSize?>(null)
+        val picture = fake<ReaderImage> { method, _ -> if (method.name == "getOriginalSize") size else null }
+        fun kept() = list.pageIntervals.value.first { it.book.id.value == "book" }.pages[0].size
+        list.onPageDisplay(shown, picture)
+        waitForIdle()
+        assertEquals(null, kept())
+
+        size.value = IntSize(1000, 1500)
+        waitUntil(timeoutMillis = 5_000) { kept() != null }
+        assertEquals(IntSize(1000, 1500), kept())
     }
 
     @Test

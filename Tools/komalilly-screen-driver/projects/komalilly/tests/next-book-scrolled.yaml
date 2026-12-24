@@ -42,10 +42,11 @@ steps:
   - read: Beta 02
   - turn until: Next up
     times: 30
+  # in a tall window its top can come first; the next tap brings the rest
+  - turn until: Start from the cover
   - see: ~Beta 03
     check: after the last page is the next book
   - picture: scrolled-next-up
-  - turn until: Start from the cover
   - tap: Start from the cover
   - page is: 1 / 8
     within: 20
