@@ -142,17 +142,15 @@ fun ReaderContent(
             .focusRequester(topLevelFocus)
             .onFocusChanged { hasFocus = it.hasFocus }
             .onKeyEvent { event ->
-                if (event.type != KeyUp) return@onKeyEvent false
+                // fork (24 Dec): with nothing to close, the window on a computer leaves full screen with it
+                if (event.key == Key.Escape && !showSettingsMenu && showsTurns) return@onKeyEvent false
+                if (event.type != KeyUp) return@onKeyEvent event.key == Key.Escape
 
                 var consumed = true
                 if (keys.isFullScreen(event)) windowState.setFullscreen(!isFullScreen.value)
                 else when (keys.keyOf(event)) {
                     Key.M -> showSettingsMenu = !showSettingsMenu
-                    Key.Escape -> when {
-                        showSettingsMenu -> showSettingsMenu = false
-                        // fork (24 Dec): on a computer; a phone's reader is always full screen
-                        showsTurns && isFullScreen.value -> windowState.setFullscreen(false)
-                    }
+                    Key.Escape -> showSettingsMenu = false
                     Key.H -> showHelpDialog = true
                     Key.DirectionLeft -> if (event.isAltPressed) onExit() else consumed = false
                     Key.U -> commonReaderState.onStretchToFitCycle()

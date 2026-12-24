@@ -163,7 +163,7 @@ private fun FullScreenButton(isFullScreen: Boolean, onClick: () -> Unit, modifie
         if (isFullScreen) Res.string.button_leave_full_screen else Res.string.button_full_screen
     )
     Box(modifier) {
-        Tooltip("$name (F11)") {
+        Tooltip(if (isFullScreen) "$name (Esc)" else "$name (F11)") {
             IconButton(onClick = onClick) {
                 Icon(if (isFullScreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen, name)
             }

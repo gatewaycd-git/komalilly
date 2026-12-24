@@ -775,6 +775,7 @@ function nextBook() {
  * are done here: before the reader's own keys, which don't work while text is selected or in a field.
  */
 function fullscreenKeyPressed(e: KeyboardEvent) {
+  if (e.key === 'Escape' && !e.repeat && isTextSelected(e)) leaveFullscreen()
   const isMeant = e.key === 'F11' || (e.key === 'Enter' && e.altKey && !e.ctrlKey)
   if (!fullscreenIsAvailable.value || !isMeant) return
   e.preventDefault()
@@ -787,6 +788,19 @@ function listenInChapters() {
   document.querySelectorAll('iframe').forEach((chapter) => {
     chapter.contentDocument?.addEventListener('keydown', fullscreenKeyPressed, true)
   })
+}
+
+/** With text selected the reader's own keys don't work, so that Escape doesn't get to closeDialog. */
+function isTextSelected(e: KeyboardEvent): boolean {
+  const selection = (e.target as Node | null)?.ownerDocument?.defaultView?.getSelection()
+  return selection != null && !selection.isCollapsed
+}
+
+/** Whether it was full screen. */
+async function leaveFullscreen(): Promise<boolean> {
+  if (!fullscreenIsAvailable.value || !(await externalFunctions.isFullscreen())) return false
+  await switchFullscreen()
+  return true
 }
 
 async function switchFullscreen() {
@@ -1034,7 +1048,7 @@ function goToEntry(tocEntry: TocEntry) {
   }
 }
 
-function closeDialog() {
+async function closeDialog() {
   if (showToc.value) {
     showToc.value = false
     return
@@ -1047,6 +1061,8 @@ function closeDialog() {
     showToolbars.value = false
     return
   }
+  // fork (24 Dec): Escape leaves full screen before it closes the book
+  if (await leaveFullscreen()) return
   closeBook()
 }
 

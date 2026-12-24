@@ -253,7 +253,9 @@ private fun ApplicationScope.MainAppContent(
     onCloseRequest: () -> Unit,
 ) {
     var showLogWindow by remember { mutableStateOf(false) }
-    val fullScreenKeys = remember { FullScreenKeys { windowState.toggleFullscreen() } }
+    val fullScreenKeys = remember {
+        FullScreenKeys({ windowState.isFullscreenNow }, windowState::toggleFullscreen, { keyEvents.tryEmit(it) })
+    }
     val undecorated = remember { canIntegrateWithSystemBar() && DesktopPlatform.Current == Linux }
 
     Window(
@@ -266,9 +268,8 @@ private fun ApplicationScope.MainAppContent(
         // fixed in jdk22
 //        transparent = undecorated,
         transparent = false,
-        onPreviewKeyEvent = { event ->
-            fullScreenKeys.on(event).also { isTheirs -> if (!isTheirs) keyEvents.tryEmit(event) }
-        }
+        onPreviewKeyEvent = fullScreenKeys::before,
+        onKeyEvent = fullScreenKeys::after,
     ) {
         // fork (20 Dec): a later start of the app brings this window forward
         LaunchedEffect(Unit) {

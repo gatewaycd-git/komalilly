@@ -39,7 +39,9 @@ internal fun ApplicationScope.BookWindowContent(path: String, dependencies: Depe
     val composeWindow = remember { MutableStateFlow<ComposeWindow?>(null) }
     val state = remember { AwtWindowState(composeWindow.filterNotNull()).apply { size = DpSize(1100.dp, 850.dp) } }
     val keys = remember { MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MAX_VALUE) }
-    val fullScreenKeys = remember { FullScreenKeys { state.toggleFullscreen() } }
+    val fullScreenKeys = remember {
+        FullScreenKeys({ state.isFullscreenNow }, state::toggleFullscreen, { keys.tryEmit(it) })
+    }
     val file = remember(path) {
         object : FileToOpen {
             override suspend fun read() = DesktopIncomingFiles.read(path)
@@ -54,9 +56,8 @@ internal fun ApplicationScope.BookWindowContent(path: String, dependencies: Depe
         onCloseRequest = onClose,
         state = state,
         icon = BitmapPainter(useResource("ic_launcher.png", ::loadImageBitmap)),
-        onPreviewKeyEvent = { event ->
-            fullScreenKeys.on(event).also { isTheirs -> if (!isTheirs) keys.tryEmit(event) }
-        },
+        onPreviewKeyEvent = fullScreenKeys::before,
+        onKeyEvent = fullScreenKeys::after,
     ) {
         LaunchedEffect(Unit) {
             window.minimumSize = Dimension(MINIMUM_SIDE, MINIMUM_SIDE)

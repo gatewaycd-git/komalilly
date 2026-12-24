@@ -26,7 +26,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType.Companion.KeyDown
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
@@ -56,7 +58,10 @@ class SettingsScreen(private val initialSection: SettingsSection? = null) : Scre
         val vm = rememberScreenModel { viewModelFactory.getSettingsNavigationViewModel(currentNavigator) }
 
         LaunchedEffect(Unit) { vm.initialize() }
-        LaunchedEffect(Unit) { keyEvents.collect { if (it.key == Key.Escape) currentNavigator.pop() } }
+        // fork (24 Dec): when it is pressed only: let go it may have left full screen or closed a menu
+        LaunchedEffect(Unit) {
+            keyEvents.collect { if (it.key == Key.Escape && it.type == KeyDown) currentNavigator.pop() }
+        }
 
         val layout = vm.layout.collectAsState().value
         var section by rememberSaveable { mutableStateOf(initialSection ?: SettingsSection.APPEARANCE) }

@@ -12,10 +12,11 @@ automated tests, they are named. These are the changes made leading up to versio
   own full screen and the app's change to the window's frame got in each other's way. The frame is now taken off and the
   window made as big as its screen, as browsers do it; then both are put back, a maximized window as a maximized one,
   on Linux too.
-  F11 and Alt+Enter switch it on and off in every window, also while reading an EPUB, and count once when held down. F
-  does in the comic reader with Gamer Mode, and Escape leaves it when the controls are closed. There is a button in the
-  bar at the top, which only had the way out, a switch in the comic reader's controls, and a button in the explanation
-  the first comic opens with.
+  F11 and Alt+Enter switch it on and off in every window, also while reading an EPUB, and count once when held down; F
+  does in the comic reader with Gamer Mode. Escape leaves it everywhere: first it closes what is open (a menu, a dialog,
+  the reader's controls), then full screen, and only then a book or the settings. There is a button in the
+  top bar, which only had the way out, a switch in the comic reader's controls, and a button in the explanation the
+  first comic opens with.
 - **Gamer Mode's keys are explained once too** (24 Dec; `PageTurning.kt`, `ReaderHint.kt`, settings migration V55,
   `gamer_mode_hint_shown`; tests `PageTurningTest`, `DatabaseSetupTest`): the first time a comic is read with it, or at
   once in a book's own window that is open when it is switched on. Until now whoever had seen the usual explanation never

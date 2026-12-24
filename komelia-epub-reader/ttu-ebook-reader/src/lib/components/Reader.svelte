@@ -445,6 +445,11 @@
       if (!ev.repeat) onFullscreenClick();
       return;
     }
+    // Escape leaves it; the pictures' own view is closed by it first (book-reader-image-gallery)
+    if (fullscreenAvailable && ev.key === 'Escape' && !ev.repeat && !showReaderImageGallery) {
+      leaveFullscreen();
+      return;
+    }
     if (
       $skipKeyDownListener$ ||
       ev.altKey ||
@@ -543,6 +548,10 @@
     if (!data || !bookmarkManager) return;
 
     bookmarkManager.scrollToBookmark(data, customReadingPointScrollOffset);
+  }
+
+  async function leaveFullscreen() {
+    if (await externalFunctions.isFullscreen()) await externalFunctions.exitFullscreen()
   }
 
   async function onFullscreenClick() {

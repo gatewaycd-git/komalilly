@@ -45,6 +45,7 @@ declare global {
         saveSettings: (settings: EpubReaderSettings) => Promise<CallbackResponse<undefined>>
 
         isFullscreenAvailable: () => Promise<CallbackResponse<boolean>>
+        isFullscreen: () => Promise<CallbackResponse<boolean>>
         toggleFullscreen: () => Promise<CallbackResponse<undefined>>
     }
 }
@@ -135,6 +136,10 @@ export default class ExternalFunctions {
 
     async isFullscreenAvailable(): Promise<boolean> {
         return window.isFullscreenAvailable().then((value) => value.result)
+    }
+
+    async isFullscreen(): Promise<boolean> {
+        return window.isFullscreen().then((value) => value.result)
     }
 
     async toggleFullscreen(): Promise<undefined> {

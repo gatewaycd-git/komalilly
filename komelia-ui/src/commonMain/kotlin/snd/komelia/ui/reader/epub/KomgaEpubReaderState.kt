@@ -189,6 +189,7 @@ class KomgaEpubReaderState(
         webview.bind<Unit, Boolean>("isFullscreenAvailable") {
             platformType != PlatformType.MOBILE
         }
+        webview.bind<Unit, Boolean>("isFullscreen") { windowState.isFullscreen.first() }
         webview.bind<Unit, Unit>("toggleFullscreen") {
             val fullscreen = windowState.isFullscreen.first()
             windowState.setFullscreen(!fullscreen)

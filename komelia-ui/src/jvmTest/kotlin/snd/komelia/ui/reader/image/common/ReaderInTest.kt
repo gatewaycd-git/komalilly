@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -131,6 +133,9 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
 
     val window = TestWindow()
 
+    /** The keys that nothing in the reader used: they are the window's. */
+    val unused = mutableListOf<KeyEvent>()
+
     override fun close() = scope.cancel()
 
     val page get() = paged.currentSpreadIndex.value + 1
@@ -176,7 +181,12 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
                 LocalWindowHeight provides WindowSizeClass.FULL,
                 LocalReaderKeys provides ReaderKeys(gamerMode),
             ) {
-                Box(Modifier.size(width, height).testTag("reader")) {
+                Box(
+                    Modifier.size(width, height).testTag("reader").onKeyEvent {
+                        unused += it
+                        false
+                    }
+                ) {
                     ReaderContent(
                         commonReaderState = reader,
                         pagedReaderState = paged,
