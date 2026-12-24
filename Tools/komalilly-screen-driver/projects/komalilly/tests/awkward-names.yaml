@@ -63,6 +63,18 @@ steps:
     within: 20
     check: a book in a folder with an awkward name opens
   - leave reader
+  # found without typing the accent, however it is written: the app teaches the device's database to compare so
+  - open library: Awkward Names
+  - tap if there: Search    # a phone's magnifier; a wider screen has the field open
+  - tap: Search series
+  - shell: input text cafe
+  - wait until gone: Awkward
+    within: 15
+    check: searching leaves out the series without it
+  - see: /^Caf.* ワン$/
+    check: '"cafe" finds "Café"'
+  - tap: Clear search
+  - wait for: Awkward
   - bud does not say: ~can't be found
     check: nothing is missing
 afterwards:

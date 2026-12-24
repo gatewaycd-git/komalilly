@@ -2,10 +2,15 @@
 package snd.komelia.db.offline
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.descriptors.elementNames
 import snd.komelia.db.KomeliaDatabase
 import snd.komelia.offline.model.BookMetadataPatchCapability
+import snd.komelia.offline.local.model.LocalLibrary
+import snd.komelia.offline.local.repository.LocalLibraryRepository
+import snd.komelia.offline.tasks.model.TaskAddedEvent
+import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.offline.tasks.model.HIGH_PRIORITY
 import snd.komelia.offline.tasks.model.LOW_PRIORITY
 import snd.komelia.offline.tasks.model.TaskData
@@ -21,6 +26,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Instant
 
 /** What the app has still to do is kept in the database, and is the same when it is taken out again. */
 class QueuedTasksTest {
@@ -97,5 +103,47 @@ class QueuedTasksTest {
         assertEquals(1, queue.resetAllRunning())
 
         assertEquals(TaskData.DownloadBook(book), queue.takeNew()?.task)
+    }
+
+    @Test
+    fun whatTheAppAsksForIsWhatIsQueued() = runBlocking {
+        val asked = MutableSharedFlow<TaskAddedEvent>(extraBufferCapacity = 64)
+        val emitter = OfflineTaskEmitter(queue, asked)
+        val file = PlatformFile(File("a folder", "Élan 1 %.cbz"))
+        with(emitter) {
+            scanLibrary(library, scanDeep = true)
+            emptyTrash(library)
+            refreshSeriesMetadata(series)
+            aggregateSeriesMetadata(series)
+            deleteBook(book)
+            deleteBookFiles(file)
+            deleteSeries(series)
+            deleteLibrary(library)
+            downloadBook(book)
+            downloadSeries(series)
+            cancelBookDownload(book)
+        }
+        val taken = generateSequence { runBlocking { queue.takeNew() } }.map { it.task }.toSet()
+        assertEquals(tasks.filterNot { it is TaskData.RefreshBookMetadata }.toSet(), taken)
+    }
+
+    /** The user's own files: not even asked for, whatever goes wrong later. */
+    @Test
+    fun aLocalLibrarysFilesAreNeverAskedToBeDeleted() = runBlocking {
+        val local = File(folder.root, "My comics")
+        val libraries = object : LocalLibraryRepository by ExposedLocalLibraryRepository(database.offline) {
+            val mine = LocalLibrary(library, local.path, Instant.fromEpochSeconds(0))
+            override suspend fun find(libraryId: KomgaLibraryId) = mine.takeIf { it.libraryId == libraryId }
+            override suspend fun findAll() = listOf(mine)
+        }
+        val emitter = OfflineTaskEmitter(queue, MutableSharedFlow(extraBufferCapacity = 8), libraries)
+
+        emitter.deleteBookFiles(PlatformFile(File(local, "One/1.cbz")))
+        emitter.deleteBookFiles(PlatformFile(File(folder.root, "elsewhere/1.cbz")), libraryId = library)
+        assertNull(queue.takeNew(), "in its folder, and one of its books wherever it lies")
+
+        val download = PlatformFile(File(folder.root, "downloads/1.cbz"))
+        emitter.deleteBookFiles(download, libraryId = KomgaLibraryId("komga's"))
+        assertEquals<TaskData?>(TaskData.DeleteBookFiles(download), queue.takeNew()?.task)
     }
 }
