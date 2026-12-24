@@ -80,7 +80,8 @@ compose.desktop {
             appResourcesRootDir.set(
                 project.projectDir.resolve("desktopUnpackedResources")
             )
-            modules("jdk.security.auth", "java.sql")
+            // fork (24 Dec): jdk.unsupported is looked for by PDFBox, which logs an error without it
+            modules("jdk.security.auth", "java.sql", "jdk.unsupported")
 
             windows {
                 menu = true

@@ -9,6 +9,7 @@ automated tests, they are named. These are the changes made leading up to versio
   library looks up by its name only is taken for unused when the release is shrunk: PDFBox lacked its logging, so it
   didn't start, and its handlers of passwords. The new Gradle task `releaseJarsTest` runs the tests of PDFs and archives
   on the release's own jars, at every push; all other tests run on the full code and couldn't see it.
+  The packaged Java has the module `jdk.unsupported` too, which PDFBox looks for: it logged an error without it.
 - **Desktop: black-and-white scans in PDFs are shown** (24 Dec; `jbig2-imageio` of the PDFBox project, Apache License
   2.0; `PdfPageRenderer`, tests `PdfBoxExtractorTest`, `DesktopPdfPageDrawerTest`). Scanning programs save such pages as
   JBIG2, which Java can't read by itself.
