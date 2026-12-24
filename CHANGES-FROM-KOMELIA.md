@@ -33,6 +33,9 @@ automated tests, they are named. These are the changes made leading up to versio
     page that can't be kept is shown all the same.
   - **A Wi-Fi's sign-in page isn't kept as a page of the book** (`NotAPictureException.kt`): it was shown at every try after
     that. It is said what it is, and one kept before is asked for again.
+  - **A blank or bare page in an EPUB no longer keeps the whole book from opening** in the text reader
+    (`TtsuReaderState.kt`; `OddEpubsTest`), and Komga is told the right place in a chapter of several files: it was sent
+    17% for the middle.
   - **A search the server can't answer says so** (`SearchViewModel.kt`; `LateAnswersTest`) instead of "No results", and
     the next one that works shows its results.
   - **A book's page that couldn't be loaded can be tried again** (`BookViewModel.kt`; `LateAnswersTest`).

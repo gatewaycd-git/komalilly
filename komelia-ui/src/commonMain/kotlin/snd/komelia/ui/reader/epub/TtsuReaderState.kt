@@ -414,10 +414,15 @@ class TtsuReaderState(
         bookApi.updateReadiumProgression(bookId.value, newProgression)
     }
 
-    /** How far into [section] (0 to 1) the reader is after [exploredCharCount] characters of the book. */
+    /**
+     * How far into [section]'s own file (0 to 1) the reader is after [exploredCharCount] characters of the book.
+     * fork (24 Dec): its own characters are charactersWeight; `characters` counts the files after it too when they
+     * belong to the same chapter, and Komga was sent 17% for the middle of a file.
+     */
     private fun chapterProgress(section: TtuSection, exploredCharCount: Long?): Float {
-        if (exploredCharCount == null || section.characters == 0L) return 0f
-        return ((exploredCharCount - section.startCharacter).toDouble() / section.characters).toFloat()
+        if (exploredCharCount == null || section.charactersWeight == 0L) return 0f
+        val read = (exploredCharCount - section.startCharacter).toDouble() / section.charactersWeight
+        return read.toFloat().coerceIn(0f, 1f)
     }
 
     private fun getBeforeTextForCharCount(
@@ -509,9 +514,7 @@ class TtsuReaderState(
 
         val chapterBody = chapterDocument.body()
         cleanBookHtml(chapterBody)
-        if (chapterBody.children().isEmpty()) {
-            error("Unable to find valid body content while parsing EPUB")
-        }
+        // fork (24 Dec): one blank page, or one with nothing but bare text, kept the whole book from opening
         val htmlClass = chapterDocument.selectFirst("html")?.className() ?: ""
         val chapterBodyId = chapterBody.id().ifBlank { null }
         val chapterBodyClass = chapterBody.className()
