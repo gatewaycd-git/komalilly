@@ -344,7 +344,8 @@ abstract class OfflineModule(
             ),
             readListApi = OfflineReadListApi(),
             referentialApi = OfflineReferentialApi(
-                referentialRepository = repositories.referentialRepository
+                referentialRepository = repositories.referentialRepository,
+                offlineUserId = offlineUserId,
             ),
             seriesApi = OfflineSeriesApi(
                 actions = actions,

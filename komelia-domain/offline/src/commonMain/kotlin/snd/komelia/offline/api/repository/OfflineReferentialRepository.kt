@@ -9,8 +9,12 @@ import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.user.KomgaUserId
 
 interface OfflineReferentialRepository {
+    /** fork: the libraries whose books and series are listed for [userId]; every one for this device's root user. */
+    suspend fun findListedLibraries(userId: KomgaUserId): List<KomgaLibraryId>
+
 
     suspend fun findAllAuthorsByName(
         search: String,

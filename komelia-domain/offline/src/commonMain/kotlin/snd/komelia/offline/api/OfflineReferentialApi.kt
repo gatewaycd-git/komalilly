@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.api
 
+import kotlinx.coroutines.flow.StateFlow
 import snd.komelia.komga.api.KomgaReferentialApi
 import snd.komelia.offline.api.repository.OfflineReferentialRepository
 import snd.komga.client.collection.KomgaCollectionId
@@ -10,10 +11,18 @@ import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.user.KomgaUserId
 
 class OfflineReferentialApi(
-    private val referentialRepository: OfflineReferentialRepository
+    private val referentialRepository: OfflineReferentialRepository,
+    private val offlineUserId: StateFlow<KomgaUserId>,
 ) : KomgaReferentialApi {
+    /**
+     * fork (24 Dec): with none named, the libraries whose books and series are listed. It was everything on the device,
+     * also of servers that aren't shown: a Home row's editor offered names that find nothing.
+     */
+    private suspend fun listedLibraries() = referentialRepository.findListedLibraries(offlineUserId.value)
+
     override suspend fun getAuthors(
         search: String?,
         role: String?,
@@ -53,9 +62,10 @@ class OfflineReferentialApi(
                 pageRequest
             )
 
-            else -> referentialRepository.findAllAuthorsByName(
+            else -> referentialRepository.findAllAuthorsByNameAndLibraries(
                 search,
                 role,
+                listedLibraries(),
                 pageRequest
             )
         }
@@ -76,7 +86,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllGenresByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllGenresByCollection(collectionId)
-            else -> referentialRepository.findAllGenres()
+            else -> referentialRepository.findAllGenresByLibraries(listedLibraries())
         }
     }
 
@@ -87,7 +97,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllSharingLabelsByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllSharingLabelsByCollection(collectionId)
-            else -> referentialRepository.findAllSharingLabels()
+            else -> referentialRepository.findAllSharingLabelsByLibraries(listedLibraries())
         }
     }
 
@@ -98,7 +108,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllSeriesAndBookTagsByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllSeriesAndBookTagsByCollection(collectionId)
-            else -> referentialRepository.findAllSeriesAndBookTags()
+            else -> referentialRepository.findAllSeriesAndBookTagsByLibraries(listedLibraries())
         }
     }
 
@@ -111,7 +121,7 @@ class OfflineReferentialApi(
             seriesId != null -> referentialRepository.findAllBookTagsBySeries(seriesId)
             readListId != null -> referentialRepository.findAllBookTagsByReadList(readListId)
             libraryIds.isNotEmpty() -> referentialRepository.findAllBookTagsByLibraries(libraryIds)
-            else -> referentialRepository.findAllBookTags()
+            else -> referentialRepository.findAllBookTagsByLibraries(listedLibraries())
         }
     }
 
@@ -122,7 +132,8 @@ class OfflineReferentialApi(
         return when {
             libraryId != null -> referentialRepository.findAllSeriesTagsByLibrary(libraryId)
             collectionId != null -> referentialRepository.findAllSeriesTagsByCollection(collectionId)
-            else -> referentialRepository.findAllSeriesTags()
+            else -> listedLibraries().flatMap { referentialRepository.findAllSeriesTagsByLibrary(it) }
+                .distinct().sortedBy { it.lowercase() }
         }
     }
 
@@ -133,7 +144,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllLanguagesByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllLanguagesByCollection(collectionId)
-            else -> referentialRepository.findAllLanguages()
+            else -> referentialRepository.findAllLanguagesByLibraries(listedLibraries())
         }
     }
 
@@ -144,7 +155,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllPublishersByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllPublishersByCollection(collectionId)
-            else -> referentialRepository.findAllPublishers()
+            else -> referentialRepository.findAllPublishersByLibraries(listedLibraries())
         }
     }
 
@@ -155,7 +166,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllAgeRatingsByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllAgeRatingsByCollection(collectionId)
-            else -> referentialRepository.findAllAgeRatings()
+            else -> referentialRepository.findAllAgeRatingsByLibraries(listedLibraries())
         }.map { it?.toString() ?: "None" }
     }
 
@@ -166,7 +177,7 @@ class OfflineReferentialApi(
         return when {
             libraryIds.isNotEmpty() -> referentialRepository.findAllSeriesReleaseDatesByLibraries(libraryIds)
             collectionId != null -> referentialRepository.findAllSeriesReleaseDatesByCollection(collectionId)
-            else -> referentialRepository.findAllSeriesReleaseDates()
+            else -> referentialRepository.findAllSeriesReleaseDatesByLibraries(listedLibraries())
         }.map { it.year.toString() }
     }
 }

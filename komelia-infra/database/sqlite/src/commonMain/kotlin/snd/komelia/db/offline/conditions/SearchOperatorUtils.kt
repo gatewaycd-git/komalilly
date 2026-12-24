@@ -66,8 +66,9 @@ fun <T> KomgaSearchOperator.Equality<T>.toConditionNullable(
         else field.eq(converter(this.value))
 
     is KomgaSearchOperator.IsNot<T> ->
-        if (ignoreCase) field.notEqualsIgnoreCaseNullable(converter(this.value))
-        else field.neq(converter(this.value))
+        // fork (24 Dec): what has none isn't that one either, as Komga has it (a file of no known kind is no PDF)
+        (if (ignoreCase) field.notEqualsIgnoreCaseNullable(converter(this.value))
+        else field.neq(converter(this.value))).or(field.isNull())
 }
 
 fun KomgaSearchOperator.Date.toCondition(field: Column<String?>): Op<Boolean> =

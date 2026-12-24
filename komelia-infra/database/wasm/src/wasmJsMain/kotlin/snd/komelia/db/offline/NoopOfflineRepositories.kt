@@ -54,8 +54,8 @@ import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeries
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.series.KomgaSeriesSearch
-import snd.komga.client.user.KomgaUserId
 import kotlin.time.Instant
+import snd.komga.client.user.KomgaUserId
 
 class NoopOfflineMediaServerRepository : OfflineMediaServerRepository {
     override suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean) = Unit
@@ -565,6 +565,8 @@ class NoopOfflineBookDtoRepository : OfflineBookDtoRepository {
 }
 
 class NoopOfflineReferentialRepository : OfflineReferentialRepository {
+    override suspend fun findListedLibraries(userId: KomgaUserId): List<KomgaLibraryId> = emptyList()
+
     override suspend fun findAllAuthorsByName(search: String): List<KomgaAuthor> {
         TODO("Not yet implemented")
     }

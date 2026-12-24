@@ -93,6 +93,35 @@ class SeveralServersListsTest : TwoServersTest() {
         )
     }
 
+    /** A Home row's editor asks for the names to choose from without a library: those of the libraries listed. */
+    @Test
+    fun theNamesToFilterByAreOfTheServersListed() = runBlocking<Unit> {
+        bothReady()
+        val genres = mapOf(KomgaSeriesId("home-ser") to "Gardening", friendSeriesId to "Botany")
+        for ((series, genre) in genres) {
+            val details = checkNotNull(repos.seriesMetadataRepository.find(series))
+            val own = details.copy(genres = listOf(genre), tags = listOf(genre), publisher = genre, language = genre)
+            repos.seriesMetadataRepository.save(own)
+        }
+        goOfflineAs("home-user")
+        env.eventually("read as home's account") {
+            env.offline.komgaApi.libraryApi.getLibraries().map { it.id } == listOf(homeLibraryId)
+        }
+
+        val alone = env.offline.komgaApi.referentialApi
+        val together = offlineMode().referentialApi
+
+        for ((where, lists, names) in listOf(
+            Triple("home alone", alone, listOf("gardening")),
+            Triple("both together", together, listOf("botany", "gardening")),
+        )) {
+            assertEquals(names, lists.getGenres().map { it.lowercase() }.sorted(), "genres, $where")
+            assertEquals(names, lists.getTags().map { it.lowercase() }.sorted(), "tags, $where")
+            assertEquals(names, lists.getPublishers().map { it.lowercase() }.sorted(), "publishers, $where")
+            assertEquals(names, lists.getLanguages().map { it.lowercase() }.sorted(), "languages, $where")
+        }
+    }
+
     @Test
     fun theLibraryListHoldsEveryServersLibraries() = runBlocking<Unit> {
         bothReady()

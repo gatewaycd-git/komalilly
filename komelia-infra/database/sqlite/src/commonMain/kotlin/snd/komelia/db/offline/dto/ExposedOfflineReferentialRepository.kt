@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.offline.dto
 
+import snd.komelia.db.offline.tables.OfflineLibraryTable
 import kotlinx.datetime.LocalDate
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -28,8 +29,10 @@ import snd.komelia.db.offline.tables.OfflineSeriesMetadataSharingTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTable
 import snd.komelia.db.offline.tables.OfflineSeriesMetadataTagTable
 import snd.komelia.db.offline.tables.OfflineSeriesTable
+import snd.komelia.db.offline.visibleLibraryIds
 import snd.komelia.db.plain
 import snd.komelia.offline.api.repository.OfflineReferentialRepository
+import snd.komelia.offline.user.model.OfflineUser
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.common.KomgaPageRequest
@@ -37,6 +40,7 @@ import snd.komga.client.common.Page
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.series.KomgaSeriesId
+import snd.komga.client.user.KomgaUserId
 
 class ExposedOfflineReferentialRepository(
      database: Database
@@ -52,6 +56,13 @@ class ExposedOfflineReferentialRepository(
     private val bookMetaAggregationTable = OfflineBookMetadataAggregationTable
     private val bookMetaAggregationAuthorTable = OfflineBookMetadataAggregationAuthorTable
     private val bookTagAggregationTable = OfflineBookMetadataAggregationTagTable
+
+    override suspend fun findListedLibraries(userId: KomgaUserId): List<KomgaLibraryId> = transaction {
+        val libraries =
+            if (userId == OfflineUser.ROOT) OfflineLibraryTable.select(OfflineLibraryTable.id)
+            else visibleLibraryIds(userId)
+        libraries.map { KomgaLibraryId(it[OfflineLibraryTable.id]) }
+    }
 
     override suspend fun findAllAuthorsByName(search: String): List<KomgaAuthor> {
         return transaction {

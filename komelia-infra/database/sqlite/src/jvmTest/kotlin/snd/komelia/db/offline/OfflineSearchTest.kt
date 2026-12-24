@@ -8,6 +8,7 @@ import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.local.LocalLibraries.AddResult
 import snd.komelia.offline.local.model.LocalLibraryStatus
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.MediaProfile
 import snd.komga.client.common.KomgaAuthor
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.common.KomgaSort
@@ -163,6 +164,23 @@ class OfflineSearchTest {
         assertEquals(listOf(false, false, true), pages.take(3).map { it.last })
         val everything = shelves.books().content.map { it.id }.toSet<KomgaBookId>()
         assertEquals(everything, pages.flatMap { it.content }.map { it.id }.toSet<KomgaBookId>())
+    }
+
+    /** A file that can't be read is of no known kind: Komga lists it under "is not PDF", and so does the device. */
+    @Test
+    fun aBookOfNoKnownKindIsNotAPdf() = runBlocking {
+        temp.resolve("Odd/Odd").mkdirs()
+        temp.resolve("Odd/Odd/Odd 01.cbz").writeText("no archive at all")
+        val added = env.offline.localLibraries!!.add(PlatformFile(temp.resolve("Odd")), "Odd")
+        val id = (added as AddResult.Added).libraryId
+        env.eventually("scanned") { repos.localLibraryRepository.find(id)?.lastScanDate != null }
+
+        val everything = api.bookApi.getBookList(allOfBooks { }).content
+        assertEquals(listOf(null), everything.map { it.media.mediaProfile })
+        val notPdf = api.bookApi.getBookList(allOfBooks { mediaProfile { isNotEqualTo(MediaProfile.PDF) } }).content
+        assertEquals(everything.map { it.id }, notPdf.map { it.id })
+        val pdf = api.bookApi.getBookList(allOfBooks { mediaProfile { isEqualTo(MediaProfile.PDF) } }).content
+        assertEquals(emptyList(), pdf)
     }
 
     @Test

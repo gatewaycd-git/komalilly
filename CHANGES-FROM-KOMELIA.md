@@ -58,6 +58,10 @@ automated tests, they are named. These are the changes made leading up to versio
   Their pages are asked for as they are and drawn on the PC, as Android has done since 10 December; Komga had to draw
   each one first. With both on one PC, twelve pages took 2.4 s instead of 3.9 s. A page with a picture Java can't read
   (JPEG 2000, JBIG2) is left to Komga: PDFBox would leave it white and only log it.
+- **Offline filters** (24 Dec; `OfflineSearchTest`, `SeveralServersListsTest`): "is not PDF" and the like also list a file
+  that couldn't be read, as Komga does; it was missing. With no library picked (a Home row's editor), the genres, tags,
+  authors and so on to choose from are those of the libraries that are listed; they were those of everything on the
+  device, a server that isn't shown included.
   - **Home's rows**: "equals" and "not equals" are no longer offered for titles (`HomeRowsKeptTest`): the client library
     can neither send nor store them, so such a row showed an error, and every change made in the editor was lost. Rows
     that can't be saved are told of, and the editor stays open. A group whose last condition is taken away shows it at
