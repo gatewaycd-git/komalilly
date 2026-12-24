@@ -43,8 +43,11 @@ def add(d, *path):
     # a folder added before brings its name back ("Added in Komalilly before"), in a field that is there already; the
     # sheet may show "Name it yourself" for a moment until it has read that
     if not any_field(d.still()): d.tap('^Name it yourself$', expect=any_field, must=False)
-    if not d.until(any_field, 10, 'the field for the name'): d.stop('there is no field to name the library in')
-    d.fill('.', path[-1])
+    s = d.until(any_field, 10, 'the field for the name')
+    if not s: d.stop('there is no field to name the library in')
+    # the folder's own name is in it already; typing needs the keyboard, and on Android 8 held sideways the way to put it
+    # away closed the sheet (24 Dec)
+    if any_field(s).text != path[-1]: d.fill('.', path[-1])
     d.tap('^Add and scan$', expect=lambda s: not s.find('^Add and scan$'), secs=60)
 
 

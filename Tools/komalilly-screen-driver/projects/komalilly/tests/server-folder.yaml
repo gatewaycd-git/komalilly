@@ -12,19 +12,21 @@ steps:
   - tap: Choose library
     then: Choose several libraries
   - tap: /^Add library/
-    then: Root folder
+    then: Name    # on a low screen the keyboard is over what comes after it
   - tap: Browse
     number: -1
     then: Library's root folder
   # what the server names first is the top of its files
   - tap: /^\/$/
-    then: ${folder}
+    then: Parent
+  # looked for further down too: a low screen shows five folders at a time
   - see: ${folder}
     within: 20
     check: the server's folders are listed
   - picture: folders
   - tap: ${folder}
-    then: ${KOMGA_LIBRARY}
+  - see: ${KOMGA_LIBRARY}
+    within: 20
     check: a folder opens, with those in it
   - tap: Choose
   - see: ~/${folder}

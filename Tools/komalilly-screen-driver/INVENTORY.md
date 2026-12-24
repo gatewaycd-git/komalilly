@@ -261,6 +261,9 @@ one-at-a-time test).
 - Tapping a label taps the nearest clickable element around it (`target`); through the fast reader where it can
   (`touch`); `reveal` scrolls whichever list holds a label into view; `fill` types only once the field has focus, and
   reads it back; `hide_keyboard`; the keyboard's top is the screen's bottom while it shows (`keyboard_top`).
+- On a low screen (a phone on its side): a tap goes to the middle of the part that shows (`seen`), and not to a bar in a
+  window of its own over the list's end (`floor`); the keyboard is put away before something is looked for; a button far
+  below its label is found by going on from the label (`further_down`; `test_screen`, `test_device`).
 - What is wrong is only believed when a later look says the same (`becomes`); "not there" needs words on the screen:
   an empty screen or another app's proves nothing (`words_of`).
 - Turning: devices turned on their side and back to their own way; a cut-off run's turn is put right

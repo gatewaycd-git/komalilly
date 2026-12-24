@@ -92,7 +92,7 @@ def keep(device, check):
         except Exception as e: return [what, f'  not known: {type(e).__name__}: {e}'[:200]]
     test = device.test
     lines = part('what was done:', lambda: test.told[-8:])
-    lines += part('on the screen:', lambda: list(dict.fromkeys(x[:100] for x in device.look().labels()))[:40])
+    lines += part('on the screen:', lambda: list(dict.fromkeys(f'{n.label[:100]}  {n.box}' for n in device.look().nodes if n.label))[:60])
     lines += part("the app's log:", lambda: log(device))
     hidden = {str(v) for k, v in (*os.environ.items(), *(test.values if test else {}).items()) if SECRET.search(k) and len(str(v)) > 3}
     text = '\n'.join(lines)

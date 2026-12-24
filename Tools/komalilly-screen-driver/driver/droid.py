@@ -96,6 +96,21 @@ class Node:
         while n and not (n.on('clickable') or n.on('checkable')): n = n.parent
         return n or self
 
+    def window(self):
+        n = self
+        while n.parent: n = n.parent
+        return n
+
+    def seen(self, floor=None):
+        """The middle of the part of it that shows: what hangs over the edge of a list it is in is cut off there.
+        floor: where a bar over the bottom begins, see Screen.floor."""
+        l, t, r, b = self.box; n = self.parent
+        if floor is not None: b = min(b, floor)
+        while n:
+            if n.on('scrollable'): l, t, r, b = max(l, n.box[0]), max(t, n.box[1]), min(r, n.box[2]), min(b, n.box[3])
+            n = n.parent
+        return ((l + r) // 2, (t + b) // 2) if l < r and t < b else (self.x, self.y)
+
     def inside(self, other):
         n = self
         while n:
@@ -158,6 +173,12 @@ class Screen:
         asking = [w for w in apps if w.pkg in PICKERS]
         self.nodes = [n for w in asking or apps for n in w.all()]
         self.pkg = self.nodes[0].pkg if self.nodes else ''
+
+    def floor(self, n):
+        """Where a bar of its own window begins that lies over the bottom of what n is in, or the bottom of the screen."""
+        own = n.window()
+        return min((w.box[1] for w in self.nodes if not w.parent and w is not own and w.h < self.H * .25
+                    and w.box[1] > self.H / 2 and w.box[0] <= n.x <= w.box[2]), default=self.H)
 
     def find(self, rx, i=0):
         hits = [n for n in self.nodes if n.label and re.search(rx, n.label) and n.w > 0 and n.h > 0]
@@ -603,13 +624,14 @@ class Dev:
         get = test or (lambda s: s.find(rx, i))
         s = self.still(); n = get(s)
         if n: return s, n
-        boxes = sorted((b for b in s.nodes if b.on('scrollable') and b.h > s.H * .25), key=lambda b: -b.w * b.h)[:3]
-        if boxes and max(b.box[1] + b.h * .75 for b in boxes) >= self.keyboard_top(s):
-            # a slow swipe that begins on a key types it: 23 Dec, "555" and "GT GT GT" in the search
+        if self.keyboard_top(s) < s.H:
+            # it may be under the keyboard, which can leave no list to look through at all (24 Dec, held sideways). And a
+            # slow swipe that begins on a key types it: 23 Dec, "555" and "GT GT GT" in the search
             s = self.hide_keyboard(); n = get(s)
             if n: return s, n
-            boxes = sorted((b for b in s.nodes if b.on('scrollable') and b.h > s.H * .25), key=lambda b: -b.w * b.h)[:3]
-        for box in [b.box for b in boxes]:
+        boxes = sorted((b for b in s.nodes if b.on('scrollable') and b.h > s.H * .25), key=lambda b: -b.w * b.h)[:3]
+        # a swipe that begins on a bar over the list's end doesn't move the list (24 Dec: choosing books, held sideways)
+        for box in [(*b.box[:3], min(b.box[3], s.floor(b))) for b in boxes]:
             # further down first; pulling down on a sheet would close it
             for down in (True,) if s.find('^Drag handle$') else (True, False):
                 for _ in range(25):
@@ -631,11 +653,13 @@ class Dev:
                 if attempt < 2: time.sleep(1.5); continue
                 if must: self.stop(f'{rx} is there but greyed out', s)
                 return False
-            if t.y >= self.keyboard_top(s): self.hide_keyboard(); continue
-            self.guard(s); self.touch(t.x, t.y); time.sleep(.3)
+            # where it shows: the middle of a button half out of its list was on the button under it (24 Dec, a low dialog)
+            x, y = t.seen(s.floor(t))
+            if y >= self.keyboard_top(s): self.hide_keyboard(); continue
+            self.guard(s); self.touch(x, y); time.sleep(.3)
             if not ok: return True
             if self.until(ok, secs, expect): return True
-            print(f'    nothing came of the tap on {rx} at {t.x}, {t.y}: it was at {t.box}, on a screen of {s.W} x {s.H}; {self.got(t.x, t.y)}', flush=True)
+            print(f'    nothing came of the tap on {rx} at {x}, {y}: it was at {t.box}, on a screen of {s.W} x {s.H}; {self.got(x, y)}', flush=True)
             if self.still().key() != s.key(): break    # something else came: a second tap could do anything
             self.off_the_edge(s, t)
         if must: self.stop(f'tapped {rx}, but {expect if isinstance(expect, str) else "what should come"} did not come')

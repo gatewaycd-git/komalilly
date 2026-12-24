@@ -104,7 +104,8 @@ class Looking(Quiet):
     def look_for(self, keyboard_top):
         far = types.SimpleNamespace(y=700)
         listed = types.SimpleNamespace(box=(0, 400, 1080, 1700), w=1080, h=1300, on=lambda what: what == 'scrollable')
-        screen = types.SimpleNamespace(nodes=[listed], H=1920, find=lambda rx, i=0: None, key=lambda: 'the same')
+        screen = types.SimpleNamespace(nodes=[listed], H=1920, find=lambda rx, i=0: None, key=lambda: 'the same',
+                                       floor=lambda n: 1920)
         clear = types.SimpleNamespace(find=lambda rx, i=0: far)
         self.d.still, self.d.guard, self.d.swipe_in = mock.Mock(return_value=screen), mock.Mock(), mock.Mock()
         self.d.keyboard_top, self.d.hide_keyboard = mock.Mock(return_value=keyboard_top), mock.Mock(return_value=clear)
@@ -113,6 +114,13 @@ class Looking(Quiet):
     def test_the_keyboard_goes_before_a_swipe_would_begin_on_it(self):
         self.assertTrue(self.look_for(1015))
         self.d.swipe_in.assert_not_called()
+
+    def test_the_keyboard_goes_also_where_it_leaves_no_list(self):
+        far = types.SimpleNamespace(y=700)
+        self.d.still = mock.Mock(return_value=types.SimpleNamespace(nodes=[], H=1080, find=lambda rx, i=0: None))
+        self.d.keyboard_top = mock.Mock(return_value=500)
+        self.d.hide_keyboard = mock.Mock(return_value=types.SimpleNamespace(find=lambda rx, i=0: far))
+        self.assertIs(self.d.reveal('Root folder')[1], far)
 
     def test_without_one_it_swipes_at_once(self):
         self.assertFalse(self.look_for(1920))

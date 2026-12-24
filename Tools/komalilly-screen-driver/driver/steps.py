@@ -95,6 +95,7 @@ def tap(d, text, then=None, number=1, within=10, below=None):
             found = [n for n in s.nodes if n.y > top.y and re.search(rx(text), n.label or '')] if top else []
             return top and min(found, key=lambda n: (-kin(top, n), n.y), default=None)
         s, n = d.reveal(None, test=under)
+        if not n: s, n = further_down(d, rx(below), rx(text))
         if not n: d.stop(f'there is no {text} below {below}', s)
         if n.target().a.get('enabled') != 'true': d.stop(f'{text} below {below} is there but greyed out', s)
         d.guard(s); d.touch(n.target().x, n.target().y)
@@ -103,15 +104,42 @@ def tap(d, text, then=None, number=1, within=10, below=None):
     d.tap(rx(text), i=number - 1 if number > 0 else number, expect=rx(then) if then else None, secs=within)
 
 
+def further_down(d, label, text):
+    """The first text after this label, where the two are too far from each other to be on the screen together: goes on
+    from the label in small steps, in its own list. What is there once the label has gone out at the top is below it."""
+    s, top = d.reveal(label)
+    lists = [b for b in s.nodes if top and b.on('scrollable') and b.box[0] <= top.x <= b.box[2] and b.box[1] <= top.y <= b.box[3]]
+    if not lists: return s, None
+    within = min(lists, key=lambda b: b.w * b.h).box
+    inside = lambda n: within[0] <= n.x <= within[2] and within[1] <= n.y <= within[3]
+    for _ in range(12):
+        above = next((n.y for n in s.nodes if inside(n) and re.search(label, n.label or '')), within[1])
+        found = min((n for n in s.nodes if inside(n) and n.y > above and re.search(text, n.label or '')), key=lambda n: n.y, default=None)
+        if found: return s, found
+        before = s.key(); d.guard(s); d.swipe_in(within, True, .3); s = d.still(3)
+        if s.key() == before: break
+    return s, None
+
+
+def switch_of(s, label):
+    """The switch or box that belongs to this label: around it, or a node of its own in the same row."""
+    n = s.find(label)
+    if not n: return None
+    if n.target().on('checkable'): return n.target()
+    those = [x for x in s.nodes if x.on('checkable')]
+    beside = [x for x in those if x.box[1] - 40 <= n.y <= x.box[3] + 40]
+    if beside: return min(beside, key=lambda x: abs(x.y - n.y))
+    # In a narrow pane the label and the text under it take several lines, and the switch is level with the middle of
+    # both (24 Dec: Settings on Android 12 held sideways). Not just the next switch further down: that can be another's
+    under = [x for x in s.nodes if x.label and abs(x.box[0] - n.box[0]) <= 4 and x.box[1] >= n.box[3] - 4]
+    text = min(under, key=lambda x: x.box[1], default=None)
+    return next((x for x in those if text and abs(x.y - (n.box[1] + text.box[3]) // 2) <= 12), None)
+
+
 @step('switch')
 def switch(d, label, to):
     """Turns the switch or box with this label on (true) or off (false); nothing when it is that already."""
-    def its(s):
-        n = s.find(rx(label))
-        if not n: return None
-        if n.target().on('checkable'): return n.target()
-        beside = [x for x in s.nodes if x.on('checkable') and x.box[1] - 40 <= n.y <= x.box[3] + 40]    # a node of its own, in the same row
-        return min(beside, key=lambda x: abs(x.y - n.y), default=None)
+    its = lambda s: switch_of(s, rx(label))
     s, n = d.reveal(None, test=its)
     if not n: d.stop(f'there is no switch {label}', s)
     if n.on('checked') == bool(to): return
