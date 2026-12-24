@@ -522,6 +522,8 @@ class SeriesBooksState(
         events.collect { event ->
             when (event) {
                 is KomgaEvent.BookEvent -> onBookChanged(event.seriesId)
+                // fork (24 Dec): the scan of a folder on this device tells of new books with their series only
+                is KomgaEvent.SeriesEvent -> onBookChanged(event.seriesId)
                 is KomgaEvent.ReadProgressEvent -> onBookReadProgressChanged(event.bookId)
                 else -> {}
             }

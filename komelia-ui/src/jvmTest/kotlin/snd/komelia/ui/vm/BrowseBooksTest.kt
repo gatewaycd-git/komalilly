@@ -126,6 +126,22 @@ class BrowseBooksTest {
         assertEquals("a0" to 40, state.shown().first() to state.data().books.size)
     }
 
+    /** Seen on 24 Dec: opened while a new library was still being read, it stayed at the 34 books there were then. */
+    @Test
+    fun `books that a scan finds later are listed, on a series' page too`() = runTest {
+        val all = books
+        books = all.filter { it.id.value in listOf("a0", "a1") }
+        val browse = state(endless = true)
+        val page = state(endless = true, ofSeries = true)
+        advanceUntilIdle()
+        assertEquals(listOf(2, 2), listOf(browse, page).map { it.data().totalBooks })
+        books = all
+        events.emit(KomgaEvent.SeriesChanged(KomgaSeriesId("alpha"), l1))
+        advanceUntilIdle()
+        assertEquals(listOf(60, 45), listOf(browse, page).map { it.data().totalBooks })
+        assertEquals(setOf('A', 'Z'), browse.letters.value?.filter { it.second != null }?.toMap()?.keys)
+    }
+
     @Test
     fun `the letters are counted again when there are more or fewer books, not at every change`() = runTest {
         val state = state(endless = true)

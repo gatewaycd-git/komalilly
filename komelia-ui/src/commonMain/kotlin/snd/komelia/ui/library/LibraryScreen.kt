@@ -62,6 +62,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -609,6 +610,33 @@ private fun BooksFiltersSheet(
     }
 }
 
+/** What the search box needs for its icon and "Search books". */
+private val SEARCH_BOX_LEAST = 140.dp
+
+/**
+ * fork: the search box, up to 320 dp wide; where the row leaves it too little to read what it is for, [icon] instead,
+ * which opens the box below the row (24 Dec: a phone on its side showed "..").
+ */
+@Composable
+internal fun SearchBoxOrIcon(
+    search: BrowseHeaderSearch,
+    onSqueezed: (Boolean) -> Unit,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier.widthIn(max = 320.dp)) {
+        val squeezed = maxWidth < SEARCH_BOX_LEAST
+        SideEffect { onSqueezed(squeezed) }
+        if (squeezed) icon()
+        else BrowseSearchField(
+            term = search.term,
+            onTermChange = search.onTermChange,
+            placeholder = search.placeholder,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
 @Composable
 fun LibraryToolBar(
     search: BrowseHeaderSearch? = null,
@@ -701,22 +729,25 @@ fun LibraryToolBar(
         // off ("Collectio…"); there search and filters are the phone's two icons and the search box opens below
         val iconSearch = !wideRow && (collectionsCount > 0 || readListsCount > 0)
         var searchOpen by rememberSaveable { mutableStateOf(false) }
-        val showSearch = search != null && iconSearch && (searchOpen || search.term.isNotEmpty())
+        // the library's name can leave the box too little
+        var squeezed by remember { mutableStateOf(false) }
+        val showSearch = search != null && (iconSearch || squeezed) && (searchOpen || search.term.isNotEmpty())
+        val searchIcon: @Composable (BrowseHeaderSearch) -> Unit = {
+            BrowseSearchIconButton(active = showSearch) {
+                if (showSearch) {
+                    searchOpen = false
+                    it.onTermChange("")
+                } else searchOpen = true
+            }
+        }
         val searchAndPill: @Composable RowScope.() -> Unit = {
             if (search != null && iconSearch) {
-                BrowseSearchIconButton(active = showSearch) {
-                    if (showSearch) {
-                        searchOpen = false
-                        search.onTermChange("")
-                    } else searchOpen = true
-                }
+                searchIcon(search)
                 FiltersButton(search.filterCount, search.onFiltersClick, iconOnly = true)
             } else if (search != null) {
-                BrowseSearchField(
-                    term = search.term,
-                    onTermChange = search.onTermChange,
-                    placeholder = search.placeholder,
-                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 320.dp).fillMaxWidth(),
+                SearchBoxOrIcon(
+                    search, onSqueezed = { squeezed = it }, icon = { searchIcon(search) },
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(10.dp))
                 FiltersButton(search.filterCount, search.onFiltersClick)

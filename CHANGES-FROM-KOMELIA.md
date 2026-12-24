@@ -62,6 +62,12 @@ automated tests, they are named. These are the changes made leading up to versio
   `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 or
   JBIG2 scan was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
   page says what it is and that the file isn't damaged. The book stays readable, without a cover if it's the first page.
+- **Browse's search box is never too small to read** (24 Dec; `LibraryScreen.kt`, test `SearchBoxOrIconTest`). On a
+  phone held sideways, a library's name could leave it room for ".." only. There it is the magnifier now, which opens
+  the box below, as on a phone held upright.
+- **Books found while you look are listed** (24 Dec; `SeriesBooksState.kt`, test `BrowseBooksTest`). Browse's books,
+  opened while a new library on the device was still being read, stayed at the number there was by then, and a series'
+  page didn't show a book added to its folder, until the page was opened again.
 - **Dialogs keep still while you type** (24 Dec; `AppDialogs.kt` and its platform parts, `TabDialog.kt`,
   `NameColourDialog.kt`, test `RoomForTypingTest`). On Android the keyboard pushed the whole dialog up, and with every
   letter it jumped and slid back. Dialogs now fit themselves above the keyboard. On a phone held sideways, where that
