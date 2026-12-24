@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,10 +25,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -40,6 +48,23 @@ import kotlin.math.roundToInt
 
 // FIXME starting from compose 1.8.0 Android doesn't properly display animatedContentSize inside dialog
 expect val dialogAnimateContentSize: Modifier
+
+/**
+ * fork: on Android the dialog fits itself above the keyboard. By default Android pushes the whole window up instead,
+ * for each letter typed to where all of the field shows, and then back to where only its line of text does.
+ */
+expect val appDialogProperties: DialogProperties
+
+/** What a field typed in needs. While the keyboard leaves less, title and buttons make way for it. */
+private val LeastBodyHeight = 72.dp
+
+/** Whether Android's keyboard is on the screen. */
+@Composable
+internal fun keyboardShows(): Boolean {
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    return remember(keyboard, density) { derivedStateOf { keyboard.getBottom(density) > 0 } }.value
+}
 
 @Composable
 fun AppDialog(
@@ -74,15 +99,12 @@ fun BasicAppDialog(
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-
-            )
+        properties = appDialogProperties,
     ) {
         val focusManager = LocalFocusManager.current
         // fork: a margin round the dialog; with the platform's width off it ran edge to edge on a phone, its
         // buttons touching the screen's side
-        Box(Modifier.padding(16.dp)) {
+        Box(Modifier.safeDrawingPadding().padding(16.dp)) {
         Surface(
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.surfaceContainerHighest),
             shape = cornerShape(12.dp),
@@ -103,6 +125,7 @@ fun AppDialogLayout(
     header: (@Composable () -> Unit)? = null,
     controlButtons: (@Composable () -> Unit)? = null,
     contentPadding: PaddingValues,
+    keyboardShows: Boolean = keyboardShows(),
 ) {
     SubcomposeLayout { constraints ->
         val topPadding = contentPadding.calculateTopPadding().roundToPx()
@@ -137,9 +160,13 @@ fun AppDialogLayout(
                 }.first()
         }
 
-        val headerHeight = headerPlaceable?.height ?: 0
-        val buttonsHeight = buttonsPlaceable?.height ?: 0
         val dialogMaxHeight = (constraints.maxHeight * 0.9).roundToInt()
+        val roomBeside = dialogMaxHeight - verticalPadding -
+            (headerPlaceable?.height ?: 0) - (buttonsPlaceable?.height ?: 0)
+        // fork: a phone on its side has room for the keyboard and one field
+        val bodyAlone = keyboardShows && roomBeside < LeastBodyHeight.roundToPx()
+        val headerHeight = if (bodyAlone) 0 else headerPlaceable?.height ?: 0
+        val buttonsHeight = if (bodyAlone) 0 else buttonsPlaceable?.height ?: 0
 
         val resizedBodyPlaceable = subcompose(DialogSlots.Body, body).map {
             it.measure(
@@ -169,7 +196,7 @@ fun AppDialogLayout(
             height = headerHeight + resizedBodyPlaceable.height + buttonsHeight + verticalPadding
         ) {
 
-            headerPlaceable?.let {
+            if (!bodyAlone) headerPlaceable?.let {
                 it.placeRelative(x = leftPadding, y = topPadding)
                 heightUsed += it.height + topPadding
             }
@@ -177,15 +204,39 @@ fun AppDialogLayout(
             resizedBodyPlaceable.placeRelative(x = leftPadding, y = heightUsed)
             heightUsed += resizedBodyPlaceable.height
 
-            buttonsPlaceable?.placeRelative(
+            if (!bodyAlone) buttonsPlaceable?.placeRelative(
                 x = constraints.maxWidth - buttonsPlaceable.width - rightPadding,
                 y = heightUsed
             )
 
             scrollbarPlaceable?.placeRelative(
                 x = constraints.maxWidth - scrollbarPlaceable.width - 2,
-                y = (headerPlaceable?.height ?: 0) + topPadding
+                y = headerHeight + topPadding
             )
+        }
+    }
+}
+
+/** fork: [header] with [body] below it, which has the rest of the height; all of it when that would be too little. */
+@Composable
+internal fun HeaderMakesWay(
+    header: @Composable () -> Unit,
+    body: @Composable () -> Unit,
+    keyboardShows: Boolean = keyboardShows(),
+) {
+    Layout(contents = listOf(header, body), modifier = Modifier.fillMaxSize()) { (headers, bodies), constraints ->
+        val top = headers.map { it.measure(constraints.copy(minHeight = 0)) }
+        val headerHeight = top.sumOf { it.height }
+        val bodyAlone = keyboardShows && constraints.maxHeight - headerHeight < LeastBodyHeight.roundToPx()
+        val bodyTop = if (bodyAlone) 0 else headerHeight.coerceAtMost(constraints.maxHeight)
+        val room = constraints.maxHeight - bodyTop
+        val rest = bodies.map { it.measure(constraints.copy(minHeight = 0, maxHeight = room)) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            if (!bodyAlone) {
+                var y = 0
+                top.forEach { it.placeRelative(0, y); y += it.height }
+            }
+            rest.forEach { it.placeRelative(0, bodyTop) }
         }
     }
 }

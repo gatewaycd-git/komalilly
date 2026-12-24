@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +42,7 @@ import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.dialogs.AppDialogLayout
 import snd.komelia.ui.dialogs.BasicAppDialog
 import snd.komelia.ui.dialogs.DialogConfirmCancelButtons
+import snd.komelia.ui.dialogs.HeaderMakesWay
 import snd.komelia.ui.platform.VerticalScrollbar
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.platform.WindowSizeClass.EXPANDED
@@ -112,65 +112,66 @@ private fun CompactTabDialog(
     onTabChange: (DialogTab) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(
-            modifier = Modifier.padding(5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (showCancelButton) {
-                IconButton(
-                    onClick = onDismissRequest,
+    HeaderMakesWay(
+        header = {
+            Row(
+                modifier = Modifier.padding(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (showCancelButton) {
+                    IconButton(
+                        onClick = onDismissRequest,
+                        modifier = Modifier.cursorForHand()
+                    ) {
+                        Icon(Icons.Default.Close, stringResource(Res.string.dialog_close))
+                    }
+                }
+                Text(
+                    text = title,
+                    style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 350.dp).weight(1f)
+                )
+
+                ElevatedButton(
+                    enabled = canConfirm,
+                    onClick = { onConfirm() },
+                    colors = ButtonDefaults.elevatedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
                     modifier = Modifier.cursorForHand()
                 ) {
-                    Icon(Icons.Default.Close, stringResource(Res.string.dialog_close))
+                    Text(confirmationText, fontWeight = FontWeight.Bold)
                 }
             }
-            Text(
-                text = title,
-                style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 350.dp).weight(1f)
-            )
 
-            ElevatedButton(
-                enabled = canConfirm,
-                onClick = { onConfirm() },
-                colors = ButtonDefaults.elevatedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
-                modifier = Modifier.cursorForHand()
+            val currentIndex = tabs.indexOf(currentTab)
+            SecondaryScrollableTabRow(
+                selectedTabIndex = currentIndex,
+                indicator = {
+                    if (currentIndex < tabs.size) {
+                        TabRowDefaults.SecondaryIndicator(
+                            modifier = Modifier.tabIndicatorOffset(currentIndex),
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                },
+                divider = {}
+
             ) {
-                Text(confirmationText, fontWeight = FontWeight.Bold)
+                TabNavigationItems(currentIndex, tabs, onTabChange)
             }
-        }
-
-        val currentIndex = tabs.indexOf(currentTab)
-        SecondaryScrollableTabRow(
-            selectedTabIndex = currentIndex,
-            indicator = {
-                if (currentIndex < tabs.size) {
-                    TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(currentIndex),
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
-            },
-            divider = {}
-
-        ) {
-            TabNavigationItems(currentIndex, tabs, onTabChange)
-        }
-
-        Column(
-            Modifier
-                .fillMaxSize()
-                .imePadding() // before the scrolling: the field typed in is then scrolled up above the keyboard
-                .padding(5.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            currentTab.Content()
-        }
-    }
-
+        },
+        body = {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(5.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                currentTab.Content()
+            }
+        },
+    )
 }
 
 @Composable
@@ -211,7 +212,6 @@ private fun TabColumnDialog(
                         .padding(bottom = 10.dp, start = 10.dp, end = 30.dp)
                 ) {
                     currentTab.Content()
-                    Spacer(Modifier.imePadding())
                 }
             }
         },
