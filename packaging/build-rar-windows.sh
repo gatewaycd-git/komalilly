@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Builds komelia_rar.dll (CBR books on Windows) from this checkout, with MinGW in Komelia's Windows build image, and
-# puts it where the .msi takes it from. Needs bash, Docker and the image (README.md, "Building", step 2):
+# puts it where the .msi takes it from. Needs bash, Docker and the image (README.md, "Building", "Windows"):
 #   docker build -t komelia-build-windows-x86_64 . -f ./cmake/windows-x86_64.Dockerfile
 # The checkout is mounted read-only; cmake builds in the container.
 set -euo pipefail
