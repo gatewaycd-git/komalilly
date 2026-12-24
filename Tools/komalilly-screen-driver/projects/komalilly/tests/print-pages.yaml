@@ -1,0 +1,24 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A comic with pages as they come from print shops and scanners
+steps:
+  - run: parts/changed-files-library.yaml
+  - push: comics/formats/Prints
+    to: ${library}/
+  - end app
+  - start app    # it looks for new books as it starts
+  - open series: Prints
+  - read: Prints 01
+  - reading mode: Paged
+  - turn to page: 1
+  - mostly: "#f30e12"    # how red ink is, is a matter of opinion: naive or like a press, this is near both
+    check: a CMYK picture is shown
+  - turn to page: 2
+  - mostly: "#145a3c"
+    check: a PNG with 16 bits for each colour is shown
+  - turn to page: 3
+  - mostly: "#969696"
+    check: a grey one too
+  - turn pages: 1
+  - mostly: "#1e3c82"
+    check: and the page after them
+  - leave reader

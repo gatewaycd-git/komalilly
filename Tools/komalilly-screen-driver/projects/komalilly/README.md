@@ -59,6 +59,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `opened-first` | a book only opened, in each reader (comic, PDF, both for EPUB), is offered under Continue reading on Home; a finished one stays finished, one read incognito isn't offered |
 | `next-book` | reading on past the last page opens the next book, and the one before counts as read |
 | `image-formats` | a comic with a JPEG, PNG, GIF, WebP, BMP and AVIF page: each is shown in its own colour |
+| `print-pages` | a comic with a CMYK page and pages of 16 bits for each colour, as print shops and scanners make them |
 | `marked-read` | a book is marked as read, and as unread again |
 | `browse-books` | sixty books of a local library under Browse: the letters, orders, search, a filter, choosing several and all of them |
 | `lists-and-editing` | books of a server are put in a read list, which is renamed and deleted; a book's title is edited (needs a test server) |
@@ -66,6 +67,8 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `removed-library` | a local library is removed from the app: every file stays, and it can be added again |
 | `broken-file` | a downloaded file that can't be read any more: the page says so in plain words, other books are not touched |
 | `server-gone` | the server goes away while the app is open, and comes back |
+| `started-without-server` | the app is started while its server can't be reached, or never answers |
+| `server-folder` | the folder of a new library is chosen on the server; nothing is added (needs a test server) |
 | `wrong-sign-in` | a wrong password, a wrong address, then the right ones |
 | `two-servers` | two servers at once; one is signed out, then removed with its downloads |
 | `kept-downloads` | a server is removed, and its downloads are kept as a local library |

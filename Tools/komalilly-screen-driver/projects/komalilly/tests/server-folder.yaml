@@ -1,0 +1,39 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A folder on the server is chosen for a new library
+values:
+  # where the server keeps its libraries, as it names the folder itself
+  folder: data
+steps:
+  - run: parts/signed-in.yaml
+  - settings page: Library & browsing
+  - switch: Hide Komga edit and library tools
+    to: false
+  - browse
+  - tap: Choose library
+    then: Choose several libraries
+  - tap: /^Add library/
+    then: Root folder
+  - tap: Browse
+    number: -1
+    then: Library's root folder
+  # what the server names first is the top of its files
+  - tap: /^\/$/
+    then: ${folder}
+  - see: ${folder}
+    within: 20
+    check: the server's folders are listed
+  - picture: folders
+  - tap: ${folder}
+    then: ${KOMGA_LIBRARY}
+    check: a folder opens, with those in it
+  - tap: Choose
+  - see: ~/${folder}
+    check: the folder chosen is filled in
+  - picture: chosen
+  # nothing is added: the dialog is left
+  - back
+  - home
+afterwards:
+  - settings page: Library & browsing
+  - switch: Hide Komga edit and library tools
+    to: true

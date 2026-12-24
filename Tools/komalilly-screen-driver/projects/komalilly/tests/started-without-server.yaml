@@ -30,6 +30,13 @@ steps:
     to: ${host}
   - start app
   - open library: ${KOMGA_LIBRARY}
+  - browse
+  - bud says: ~Can't reach
+    within: 90
+    check: that a server never answers is said too
+  - see: /^\d+ series$/
+    within: 20
+    check: Browse, open all the while, then lists what is on the device
   - open series: ${series}
   - see: Alpha 01
     within: 60

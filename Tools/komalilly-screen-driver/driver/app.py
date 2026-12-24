@@ -101,7 +101,14 @@ class App(Dev):
         found = re.search(r'(?:127\.0\.0\.1|localhost):(\d+)', str(address))
         if not found: return
         line = self.lines.get(int(found[1]))    # a test holds it, see around.py
-        self.adb('reverse', f'tcp:{found[1]}', f'tcp:{line.own if line else found[1]}')
+        port, to = f'tcp:{found[1]}', f'tcp:{line.own if line else found[1]}'
+        for again in (True, False):
+            self.adb('reverse', port, to)
+            if f'{port} {to}' in self.adb('reverse', '--list'): return
+            # An emulator's adb may refuse it for good ("more than one device/emulator", Android 8, 24 Dec) until it is
+            # started anew. Nothing was said of it, and the app's tests failed for want of a server
+            if again: self.sh('su 0 setprop ctl.restart adbd'); time.sleep(5); self.adb('wait-for-device', timeout=60)
+        raise Stuck(f'the device can\'t be given a line to {address} on this computer: "adb reverse" does not take')
 
     def pick_folder(self, *path):
         """In Android's folder picker, from wherever it opened, down path to its last folder. With "memory card" as its

@@ -4,7 +4,9 @@ shorter, red one to replace a book with; a large one, whose download can be inte
 series each of RAR, ZIP and PDF files of every kind. Needs Pillow."""
 import io
 import random
+import struct
 import zipfile
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -42,6 +44,25 @@ def formats(path):
             data = io.BytesIO()
             Image.new('RGB', (800, 1200), colour).save(data, kind)
             comic.writestr(f'{n:03}.{ending}', data.getvalue())
+
+
+def png16(colour, size=(800, 1200)):
+    """A PNG with 16 bits for each colour, as scanners make them; one number for a grey one. Pillow can't write those."""
+    def part(kind, data): return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    row = b'\0' + b''.join(struct.pack('>H', c * 257) for c in colour) * size[0]
+    head = struct.pack('>IIBBBBB', *size, 16, 0 if len(colour) == 1 else 2, 0, 0, 0)
+    return b'\x89PNG\r\n\x1a\n' + part(b'IHDR', head) + part(b'IDAT', zlib.compress(row * size[1])) + part(b'IEND', b'')
+
+
+def prints(path):
+    """Pages as they come from print shops and scanners: a CMYK JPEG, 16-bit PNGs in colour and grey, and a plain one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cmyk, plain = io.BytesIO(), io.BytesIO()
+    Image.new('CMYK', (800, 1200), (0, 255, 255, 0)).save(cmyk, 'JPEG')
+    Image.new('RGB', (800, 1200), (30, 60, 130)).save(plain, 'JPEG')
+    pages = ('jpg', cmyk.getvalue()), ('png', png16((20, 90, 60))), ('png', png16((150,))), ('jpg', plain.getvalue())
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as comic:
+        for n, (ending, data) in enumerate(pages, 1): comic.writestr(f'{n:03}.{ending}', data)
 
 
 def heic(path):
@@ -146,6 +167,7 @@ book(HERE / 'new' / 'Alpha 01.cbz', 'Alpha 01\nNEW', 3, (170, 30, 30))
 book(HERE / 'large' / 'Large 01.cbz', 'Large 01', 4, (90, 60, 20), noise=750_000)
 formats(HERE / 'formats' / 'Formats' / 'Formats 01.cbz')
 heic(HERE / 'formats' / 'Heic' / 'Heic 01.cbz')
+prints(HERE / 'formats' / 'Prints' / 'Prints 01.cbz')
 # our own pages, named after a well-known manga so that Find details has something to find online
 book(HERE / 'finder' / 'Akira' / 'Akira 01.cbz', 'Not Akira', 3, (90, 90, 100))
 # a Western comic for ComicVine's books one by one (our own pages under its name)
