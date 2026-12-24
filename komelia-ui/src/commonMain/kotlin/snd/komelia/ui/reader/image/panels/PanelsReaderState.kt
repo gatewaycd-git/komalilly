@@ -512,8 +512,9 @@ class PanelsReaderState(
 
             val panelRatio = if (untrimmedRatio < .8f) {
                 val trim = originalImage.findTrim()
-                val imageArea = trim.width * trim.height
-                val ratio = panelsArea / imageArea
+                val trimmedArea = trim.width * trim.height
+                // fork (24 Dec): a blank page is border all over
+                val ratio = if (trimmedArea <= 0) untrimmedRatio else panelsArea / trimmedArea
                 logger.info { "trimmed panels area coverage ${ratio * 100}%" }
                 ratio
             } else {

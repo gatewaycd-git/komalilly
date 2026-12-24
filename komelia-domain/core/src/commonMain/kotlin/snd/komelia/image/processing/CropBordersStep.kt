@@ -17,6 +17,8 @@ class CropBordersStep(
         if (!enabled.value) return null
         val result = measureTimedValue {
             val trim = image.findTrim()
+            // fork (24 Dec): a blank page is border all over: it stays as it is (nothing can't be cut out of it)
+            if (trim.width <= 0 || trim.height <= 0) return null
             image.extractArea(trim)
         }
         logger.info { "page ${pageId.pageNumber} completed border crop in ${result.duration}" }
