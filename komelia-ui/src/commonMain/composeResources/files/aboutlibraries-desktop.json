@@ -887,6 +887,15 @@
             ]
         },
         {
+            "uniqueId": "org.apache.pdfbox:jbig2-imageio",
+            "artifactVersion": "3.0.5",
+            "name": "PDFBox JBIG2 ImageIO plugin",
+            "website": "https://www.apache.org/jbig2-imageio/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "org.apache.pdfbox:pdfbox",
             "artifactVersion": "3.0.3",
             "name": "Apache PDFBox",

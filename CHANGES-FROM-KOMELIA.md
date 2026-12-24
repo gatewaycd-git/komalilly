@@ -5,6 +5,14 @@ Everything Komalilly changed after departing from [Komelia](https://github.com/S
 automated tests, they are named. These are the changes made leading up to version 1.0.0; the changes after it are in
 [CHANGELOG.md](CHANGELOG.md), version by version.
 
+- **Desktop: black-and-white scans in PDFs are shown** (24 Dec; `jbig2-imageio` of the PDFBox project, Apache License
+  2.0; `PdfPageRenderer`, tests `PdfBoxExtractorTest`, `DesktopPdfPageDrawerTest`). Scanning programs save such pages as
+  JBIG2, which Java can't read by itself. PDFBox finds the library by its name only, so `desktop.pro` keeps it in the
+  release build.
+- **A damaged scan in a PDF says so on a computer** (24 Dec; `DamagedScanException`, `PdfPages`, tests also
+  `PdfPagesTest`, `PageErrorKindTest`, `LocalScannedPdfTest`), also one that claims to be larger than there is memory
+  for: the page was white, with nothing said. Read from Komga, that page is asked of Komga first. In a local library the
+  book stays readable, without a cover if it's the first page.
 - **What the review of Komelia's own code found** (24 December), each with a test that failed before:
   - **Changing the order of a collection or read list keeps what isn't on screen** (`NewOrder.kt`,
     `CollectionViewModel.kt`, `ReadListViewModel.kt`; `NewOrderTest`). Only what was loaded, and not hidden as
@@ -57,10 +65,10 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Desktop: PDF books read from Komga load faster** (24 Dec; `DesktopPdfPageDrawer`, test `DesktopPdfPageDrawerTest`).
   Their pages are asked for as they are and drawn on the PC, as Android has done since 10 December; Komga had to draw
   each one first. With both on one PC, twelve pages took 2.4 s instead of 3.9 s. A page with a picture Java can't read
-  (JPEG 2000, JBIG2) is left to Komga: PDFBox would leave it white and only log it.
+  (JPEG 2000) is left to Komga: PDFBox would leave it white and only log it.
 - **Desktop: a scanned PDF page that can't be shown says so** (24 Dec; `PdfPageRenderer`, `UnsupportedScanException`, tests
-  `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 or
-  JBIG2 scan was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
+  `PdfBoxExtractorTest`, `LocalScannedPdfTest`). A downloaded or local PDF's page that is nothing but a JPEG 2000 scan
+  was white, with nothing said. A downloaded one now comes from Komga while it can be reached; otherwise the
   page says what it is and that the file isn't damaged. The book stays readable, without a cover if it's the first page.
 - **Browse's search box is never too small to read** (24 Dec; `LibraryScreen.kt`, test `SearchBoxOrIconTest`). On a
   phone held sideways, a library's name could leave it room for ".." only. There it is the magnifier now, which opens

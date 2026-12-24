@@ -19,7 +19,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A scanned PDF in a local library, of a kind that can't be shown on a computer (Java can't read JPEG 2000). */
+/** Scanned PDFs in a local library that can't be shown on a computer: Java can't read JPEG 2000, or it is damaged. */
 class LocalScannedPdfTest {
     private val env = OfflineTestEnvironment(coverMaker = COVERS)
     private val repos = env.repositories
@@ -43,22 +43,24 @@ class LocalScannedPdfTest {
             addRect(50f, 50f, 100f, 100f)
             fill()
         }
-        pdf("Scan.pdf") { document ->
-            val scan = ByteArrayInputStream(ByteArray(64))
-            val picture = PDImageXObject(document, scan, COSName.JPX_DECODE, 8, 8, 8, PDDeviceRGB.INSTANCE)
-            drawImage(picture, 0f, 0f, 600f, 780f)
+        for ((name, kind) in listOf("Scan.pdf" to COSName.JPX_DECODE, "Torn.pdf" to COSName.JBIG2_DECODE)) {
+            pdf(name) { document ->
+                val scan = ByteArrayInputStream(ByteArray(64))
+                val picture = PDImageXObject(document, scan, kind, 8, 8, 8, PDDeviceRGB.INSTANCE)
+                drawImage(picture, 0f, 0f, 600f, 780f)
+            }
         }
         val id = (env.offline.localLibraries!!.add(PlatformFile(folder), "Docs") as AddResult.Added).libraryId
         env.eventually("scanned") { repos.localLibraryRepository.find(id)?.lastScanDate != null }
 
         val ids = repos.bookRepository.findAllIdsByLibraryId(id)
         val books = ids.map { repos.bookRepository.get(it) }.sortedBy { it.name }
-        assertEquals(listOf("Drawn", "Scan"), books.map { it.name })
+        assertEquals(listOf("Drawn", "Scan", "Torn"), books.map { it.name })
         val media = books.map { repos.mediaRepository.get(it.id) }
-        assertEquals(listOf(KomgaMediaStatus.READY, KomgaMediaStatus.READY), media.map { it.status })
-        assertEquals(listOf(1, 1), media.map { it.pageCount })
+        assertEquals(List(3) { KomgaMediaStatus.READY }, media.map { it.status })
+        assertEquals(listOf(1, 1, 1), media.map { it.pageCount })
         val hasCover = books.map { repos.thumbnailBookRepository.findSelectedByBookId(it.id) != null }
-        assertEquals(listOf(true, false), hasCover)
+        assertEquals(listOf(true, false, false), hasCover)
     }
 
     private companion object {

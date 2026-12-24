@@ -5,7 +5,6 @@ import io.github.vinceglb.filekit.PlatformFile
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
-import snd.komelia.image.UnsupportedScanException
 import snd.komelia.komga.api.model.LocalBookTrouble
 import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.local.UnreadableArchiveException
@@ -44,8 +43,7 @@ class PdfBoxExtractor(private val passwords: ArchivePasswords = ArchivePasswords
         val scale = width / pageWidth
 
         val drawn = renderer.draw(pageIndex, scale)
-        // a scan that can't be read here came out as a white page, and nothing was said
-        drawn.leftOut?.let { if (drawn.isBlank()) throw UnsupportedScanException(it) }
+        drawn.nothingToSee()?.let { throw it }
         encodeJpeg(drawn.picture)
     }
 

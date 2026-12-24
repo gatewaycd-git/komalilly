@@ -63,6 +63,8 @@ kotlin {
             kotlin.srcDir(generateAppVersion)
         }
         if (hasFindDetails) jvmTest { kotlin.srcDir("src/jvmTest/findDetails") }
+        // fork: the scanned PDF that both modules' tests read
+        jvmTest { resources.srcDir(rootProject.file("komelia-domain/offline/src/jvmTest/resources")) }
         // fork (19 Dec): Java code that the desktop and Android builds share (reading a server's certificate)
         jvmMain { kotlin.srcDir("src/jvmAndAndroid/kotlin") }
         androidMain { kotlin.srcDir("src/jvmAndAndroid/kotlin") }

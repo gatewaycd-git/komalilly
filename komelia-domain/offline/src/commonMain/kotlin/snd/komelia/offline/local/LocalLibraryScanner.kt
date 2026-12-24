@@ -674,7 +674,7 @@ class LocalLibraryScanner(
         return Analysis(media, null, cover)
     }
 
-    /** Null for a scan that can't be shown here: the book has no cover then, and the pages that can be shown are. */
+    /** Null for a scan that can't be shown: the book has no cover then, and the pages that can be shown are. */
     private fun firstPageOf(pdf: PdfExtractor, file: PlatformFile): ByteArray? = try {
         pdf.renderPage(file, 0)
     } catch (e: UnsupportedPictureException) {

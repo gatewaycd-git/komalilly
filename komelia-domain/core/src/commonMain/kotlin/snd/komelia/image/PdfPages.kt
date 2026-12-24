@@ -16,6 +16,9 @@ private val pagePath = Regex("/books/([^/]+)/pages/\\d+$")
 /** Draws a PDF's first page; the answer is an encoded picture. Throws when it can't. */
 fun interface PdfPageDrawer {
     suspend fun draw(pdf: ByteArray): ByteArray
+
+    /** Whether there is nothing but white on [picture]; false when that can't be told. */
+    suspend fun isBlank(picture: ByteArray): Boolean = false
 }
 
 /**
@@ -26,7 +29,7 @@ fun interface PdfPageDrawer {
  * and only for PDF books: every other book's pages come as the pictures they are.
  *
  * A page that can't be drawn here is asked for again as a picture ([pictureOf]), and so are the book's other pages
- * from then on.
+ * from then on. When its scan is damaged only that page is, and it is told of when Komga has nothing to show either.
  */
 class PdfPages(private val drawer: PdfPageDrawer) {
     private val drawnByServer = MutableStateFlow<Set<String>>(emptySet())
@@ -44,6 +47,10 @@ class PdfPages(private val drawer: PdfPageDrawer) {
             drawer.draw(page)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: DamagedScanException) {
+            logger.warn(e) { "a PDF page of book $bookId is damaged; the server is asked to draw it" }
+            // it draws a white page when it can't read the scan either
+            askAgain().also { if (drawer.isBlank(it)) throw e }
         } catch (e: Exception) {
             logger.warn(e) { "can't draw a PDF page of book $bookId here; the server draws this book's pages" }
             drawnByServer.update { it + bookId.value }

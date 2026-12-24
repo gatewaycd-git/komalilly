@@ -6,11 +6,16 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.apache.pdfbox.Loader
+import org.apache.pdfbox.filter.MissingImageReaderException
 import org.apache.pdfbox.pdmodel.PDDocument
+import snd.komelia.offline.mediacontainer.NoMemoryForPictureException
 import snd.komelia.offline.mediacontainer.PdfPageRenderer
 import snd.komelia.offline.mediacontainer.encodeJpeg
+import snd.komelia.offline.mediacontainer.isBlank
 import java.awt.GraphicsEnvironment
+import java.io.ByteArrayInputStream
 import java.io.IOException
+import javax.imageio.ImageIO
 import kotlin.math.roundToInt
 
 /** Draws with Apache PDFBox, as Komga does. [screenShortSide]: of the largest screen, in pixels (see [pdfPageSize]). */
@@ -38,9 +43,18 @@ class DesktopPdfPageDrawer(
         val height = if (upright) page.cropBox.height else page.cropBox.width
         val size = pdfPageSize(width.roundToInt(), height.roundToInt(), screenShortSide())
         val drawn = PdfPageRenderer(document).draw(0, size.width / width.coerceAtLeast(1f))
+        val leftOut = drawn.leftOut
         // PDFBox leaves out a picture of a kind Java can't read; Komga may have what it takes to read it
-        drawn.leftOut?.let { throw it }
+        if (leftOut is MissingImageReaderException) throw leftOut
+        drawn.nothingToSee()?.let { throw it }
+        // Komga may have more memory
+        if (leftOut is NoMemoryForPictureException) throw leftOut
         drawn.picture
+    }
+
+    override suspend fun isBlank(picture: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        // null: a kind of picture that isn't known here, so nothing can be said of it
+        runCatching { ImageIO.read(ByteArrayInputStream(picture)) }.getOrNull()?.isBlank() ?: false
     }
 }
 

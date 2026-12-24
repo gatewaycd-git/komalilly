@@ -66,6 +66,7 @@ kotlin {
             implementation(libs.commons.compress)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.pdfbox)
+            runtimeOnly(libs.pdfbox.jbig2) // fork: black-and-white scans in PDFs; PDFBox finds it by itself
             implementation(projects.komeliaInfra.jni)
             implementation(projects.komeliaInfra.rar)
         }

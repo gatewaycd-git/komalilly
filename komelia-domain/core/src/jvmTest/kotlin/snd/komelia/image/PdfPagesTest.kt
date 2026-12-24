@@ -48,6 +48,18 @@ class PdfPagesTest {
         assertEquals("application/pdf, image/*", pages.acceptHeader("/api/v1/books/B2/pages/1"), "another book")
     }
 
+    /** Komga draws with the same library: for a damaged scan it may have nothing but a white page. */
+    @Test
+    fun `a page with a damaged scan is Komga's, or told of`() {
+        val pages = PdfPages(object : PdfPageDrawer {
+            override suspend fun draw(pdf: ByteArray) = throw DamagedScanException(IOException("cut off"))
+            override suspend fun isBlank(picture: ByteArray) = picture.isEmpty()
+        })
+        assertContentEquals(picture, runBlocking { pages.pictureOf(book, pdf) { picture } })
+        assertFailsWith<DamagedScanException> { runBlocking { pages.pictureOf(book, pdf) { ByteArray(0) } } }
+        assertEquals("application/pdf, image/*", pages.acceptHeader(pagePath), "the other pages are drawn here")
+    }
+
     @Test
     fun `leaving the reader while a page is drawn isn't taken for a page that can't be`() {
         val pages = PdfPages { throw CancellationException() }

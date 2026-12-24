@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_damaged_scan
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_local
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_local_library
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_error_network
@@ -53,6 +54,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_err
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_page_retry
 import io.ktor.client.plugins.ResponseException
 import kotlinx.io.IOException
+import snd.komelia.image.DamagedScanException
 import snd.komelia.image.UnsupportedPictureException
 import snd.komelia.image.UnsupportedScanException
 import snd.komelia.offline.mediacontainer.BookNotDownloadedException
@@ -106,6 +108,9 @@ enum class PageErrorKind(val message: StringResource) {
 
     /** fork (24 Dec): the same for a scan in a PDF (on a computer). */
     UNSUPPORTED_SCAN(Res.string.reader_page_error_unsupported_scan),
+
+    /** fork (24 Dec): the page is a scan that is damaged in the book's file, or too large for the memory. */
+    DAMAGED_SCAN(Res.string.reader_page_error_damaged_scan),
     UNKNOWN(Res.string.reader_page_error_unknown);
 
     val canBeTriedAgain get() = this != UNSUPPORTED && this != UNSUPPORTED_SCAN
@@ -123,9 +128,8 @@ fun pageErrorKind(
 ): PageErrorKind {
     val noLeaveKind = if (isLocalLibrary) noLeaveKind(error, noLeave) else null
     if (noLeaveKind != null) return noLeaveKind
-    val causes = generateSequence(error) { it.cause }.take(10)
-    if (causes.any { it is UnsupportedScanException }) return PageErrorKind.UNSUPPORTED_SCAN
-    if (causes.any { it is UnsupportedPictureException }) return PageErrorKind.UNSUPPORTED
+    val pictureKind = pictureKind(error, isDownloaded = isLocalCopy == true && !isLocalLibrary)
+    if (pictureKind != null) return pictureKind
     if (errorKind(error) == ErrorKind.SERVER_OUT_OF_MEMORY) return PageErrorKind.OUT_OF_MEMORY
     if (error is ResponseException) {
         return when (error.response.status.value) {
@@ -139,6 +143,18 @@ fun pageErrorKind(
     if (isLocalCopy == true) return PageErrorKind.LOCAL_FILE
     if (error is IOException) return PageErrorKind.NETWORK
     return PageErrorKind.UNKNOWN
+}
+
+/** A picture that arrived and can't be shown; null when that isn't it. */
+private fun pictureKind(error: Throwable, isDownloaded: Boolean): PageErrorKind? {
+    val picture = generateSequence(error) { it.cause }.take(10).firstOrNull { it is UnsupportedPictureException }
+    return when (picture) {
+        null -> null
+        is UnsupportedScanException -> PageErrorKind.UNSUPPORTED_SCAN
+        // a downloaded copy can be downloaded again, and its message says so
+        is DamagedScanException -> if (isDownloaded) PageErrorKind.LOCAL_FILE else PageErrorKind.DAMAGED_SCAN
+        else -> PageErrorKind.UNSUPPORTED
+    }
 }
 
 /** A local library's folder or file the system no longer lets the app read; null when that isn't it. */
