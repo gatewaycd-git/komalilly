@@ -105,6 +105,7 @@ They are in `modules`, one file for each part of the app: `accounts`, `libraries
 | `settings page: name`, `downloads page` | one of the pages in Settings; the list of what is downloaded now |
 | `server book: file` with `server:`, `user:`, `password:`, `library:`, `folder:` | makes or replaces the one book of a series of the device's own on the test server; `save as` keeps the series' name |
 | `forget progress: series` with `server:`, `user:`, `password:` | on the server, as if nobody had read it |
+| `forget read list: name` with `server:`, `user:`, `password:` | deletes the read lists of that name on the server |
 | `open library: name`, `open series: name`, `read: book` | one after the other |
 | `reading mode: Continuous` | `Paged`, `Panels` or `Continuous`, for the open book |
 | `read again` | from a book's page |

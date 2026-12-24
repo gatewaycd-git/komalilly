@@ -467,6 +467,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `home` | | the app's first page, from wherever it is, as `project.yaml` describes it |
 | `fresh start` | | clears the app's data and opens it |
 | `tap: label` | `then: label`, `number: 2`, `below: label`, `within: 10` | taps it; `then` is what has to come; `number` which one, -1 the last; `below` the first one under that label, where every card has the same button |
+| `hold: label` | `then: label`, `number: 2`, `within: 10` | keeps a finger on it, which in most lists chooses it; `then` is what has to come |
 | `nowhere: label` ✓, `nowhere: [labels]` ✓ | `within: 10` | none of it on the whole page, scrolled from end to end; `do not see` and `wait until gone` only look at what is shown just now |
 | `switch: label` | `to: true` | turns the switch or box beside that label on or off; nothing when it is that already |
 | `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords |
@@ -958,6 +959,7 @@ after that; it is given up, and the others go on.
 | `driver/kit.py` | what modules may use: the one door between them and the driver |
 | `driver/modules.py` | plugs in what lies in `modules`, and keeps what is wrong with it from the rest |
 | `modules/whole_page.py` | the step for a page longer than the screen |
+| `modules/hold.py` | the step for keeping a finger on something |
 | `modules/around.py` | the steps for a memory card, the line to a server and Wi-Fi |
 | `modules/crash.py` | the step that makes the app crash, to see how it gets over it |
 | `modules/guards.py` | no steps, only hooks: the screen stays on during a run (its owner's setting is put back after it, also after a run that was cut off), and a device with too little room, a battery about to go off or a clock that is wrong is stopped or said |

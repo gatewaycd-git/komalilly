@@ -29,6 +29,8 @@ automated tests, they are named. These are the changes made leading up to versio
   is chosen is only what is listed: a series that had left the list stayed chosen unseen, and an action was done to it
   too; and once no chosen book was listed any more, an empty page stayed, for choosing nothing (device test
   `browse-books`).
+- **"Hide Komga edit and library tools" hides Edit for several books or series too** (`BookBulkActions.kt`,
+  `SeriesBulkActions.kt`; tests `MenuActionsTest`, on devices `lists-and-editing`): it hid it for one only.
 - **What the pages ask and send is tested** (`ListPagesTest`, `SettingsPagesTest`, `FilterChoicesTest`,
   `MenuActionsTest`, `EditDialogsTest`, `LiveEventsAndCoversTest`, `SeriesGoneFromKomgaTest`): search, read lists,
   collections, a book's and a one-shot's page, the settings pages, every filter, every entry of the menus, and that the

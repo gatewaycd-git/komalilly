@@ -1,0 +1,83 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Browse in a library of 60 books, with its orders, letters, search, filters and choosing several
+values:
+  folder: /sdcard/KomalillyMany
+  library: ${folder}/Many Books
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${library}"
+  - push: comics/Changed Files/Alpha/Alpha 01.cbz
+    to: ${folder}/one.cbz
+  - shell: >-
+      cd "${library}"; for s in Amber Birch Cedar Daisy Elder; do mkdir $s;
+      for n in 01 02 03 04 05 06 07 08 09 10 11 12; do cp ${folder}/one.cbz "$s/$s $n.cbz"; done; done
+  - run: parts/signed-in.yaml
+  - add local library: KomalillyMany/Many Books
+  - browse
+  - tap: Books
+    then: Amber 01
+  - picture: books
+  - see: 60 books
+    check: all books of the library are counted
+  - tap: E
+    then: Elder 01
+  - do not see: Amber 01
+    check: the letter E leads to the first book of Elder
+  - picture: letter
+  - hold: Elder 01
+    then: 1 selected
+  - tap: Mark as read
+  - wait for: Read
+    check: a book far down is marked as read
+  - do not see: Amber 01
+    check: and the list stays where it was
+  - tap: Close
+  - wait until gone: 1 selected
+  - tap: Number ascending
+    then: Number descending
+  - tap: Number descending
+    then: Elder 12
+  - do not see: Amber 01
+    check: the other way round, the last book comes first
+  - tap: Number descending
+    then: Title ascending
+  - tap: Title ascending
+    then: Amber 01
+  - tap: Search
+    then: Search books
+  - shell: input text cedar
+  - wait for: 12 books
+    check: a search finds the books of one series
+  - do not see: Amber 01
+    check: and no others
+  - picture: search
+  - tap: Clear search
+    then: 60 books
+  - hold: Amber 01
+    then: 1 selected
+  - tap: Amber 03
+    then: 2 selected
+  - picture: chosen
+  - tap: Mark as read
+  - tap: Filters
+    then: Read status
+  - tap: Any
+    below: Read status
+    then: In progress
+  - tap: Read
+    then: Show 3 books
+  - tap: Done
+  - tap: Show 3 books
+    then: 3 books
+  - see: [Amber 01, Amber 03, Elder 01]
+    check: the filter lists the three that were marked as read
+  - do not see: Amber 02
+    check: and not the one between two of them
+  - picture: filtered
+  - tap: Select all
+    then: 3 selected
+  - tap: Mark as unread
+  - wait for: 0 books
+    check: marked as unread again, none is left there
+afterwards:
+  - remove local library: Many Books
+  - shell: rm -rf ${folder}

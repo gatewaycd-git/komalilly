@@ -4,6 +4,7 @@ package snd.komelia.ui.common.menus.bulk
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.bulk_delete_local_left_out
 import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komga.client.library.KomgaLibraryId
+import snd.komelia.ui.common.canEditAll
 import snd.komelia.ui.common.isAdminOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -127,15 +128,17 @@ fun rememberBookBulkActionsState(
     val factory = LocalViewModelFactory.current
     val isOffline = LocalOfflineMode.current.collectAsState().value
     val isAdmin = isAdminOf(books.map { it.libraryId })
+    val canEdit = canEditAll(books.map { it.libraryId })
     val offlineAvailable = LocalOfflineAvailable.current
     val localIds = LocalLibraryKinds.current.localIds
-    return remember(books, actions, isOffline, localIds) {
+    return remember(books, actions, isOffline, isAdmin, canEdit, localIds) {
         BookBulkActionsState(
             localIds = localIds,
             books = books,
             actions = actions ?: factory.getBookBulkActions(),
             isOffline = isOffline,
             isAdmin = isAdmin,
+            canEdit = canEdit,
             offlineAvailable = offlineAvailable,
             coroutineScope = coroutineScope,
         )
@@ -147,6 +150,8 @@ data class BookBulkActionsState(
     val actions: BookBulkActions,
     private val isOffline: Boolean,
     private val isAdmin: Boolean,
+    /** fork (23 Dec): the edit tools may be hidden in Settings; for one book they were, for several they weren't */
+    private val canEdit: Boolean,
     private val offlineAvailable: Boolean,
     private val coroutineScope: CoroutineScope,
     /** fork: local libraries' books are their own files: never downloaded or deleted from here */
@@ -176,7 +181,7 @@ data class BookBulkActionsState(
                 icon = Icons.Default.BookmarkRemove,
                 onClick = { coroutineScope.launch { actions.markAsUnread(books) } }
             ))
-        if (!isOffline && isAdmin) add(
+        if (canEdit) add(
             BulkActionButtonData(
                 description = Res.string.book_edit,
                 icon = Icons.Default.Edit,

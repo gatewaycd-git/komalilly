@@ -58,3 +58,7 @@ fun canEdit(libraryId: KomgaLibraryId): Boolean {
     val isOffline = LocalOfflineMode.current.collectAsState().value
     return isAdmin && !isOffline && !LocalHideLibraryTools.current
 }
+
+/** [canEdit] for things of several libraries: all of them. */
+@Composable
+fun canEditAll(libraryIds: Collection<KomgaLibraryId>): Boolean = libraryIds.distinct().map { canEdit(it) }.all { it }

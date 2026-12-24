@@ -1,0 +1,135 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Books of a server are put in a read list, and a book's title is edited
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - server book: comics/large/Large 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  # left behind by a run that was cut off
+  - forget read list: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - forget read list: ${series} again
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - web: ${server}/series/list?size=1
+    method: POST
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {fullTextSearch: "${series}"}
+    pick: content.0.id
+    save as: id
+  - web: ${server}/series/${id}/books?sort=metadata.numberSort,asc
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    pick: content.1.id
+    save as: book
+  - web: ${server}/books/${book}/metadata
+    method: PATCH
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {title: Large 01, titleLock: false}
+  - run: parts/signed-in.yaml
+  - settings page: Library & browsing
+  - switch: Hide Komga edit and library tools
+    to: true
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - hold: Alpha 01
+    then: 1 selected
+  - tap: Large 01
+    then: 2 selected
+  - do not see: Edit
+    check: with the edit tools hidden, several can't be edited either
+  - tap: More
+    then: Add to read list
+  - tap: Add to read list
+  - fill: Search or create read list
+    value: ${series}
+  - tap: Create
+  - wait until gone: Add to read list
+    check: the new read list is made
+  - browse
+  - tap: Read lists
+    then: ${series}
+  - tap: ${series}
+    then: Alpha 01
+  - see: [Alpha 01, Large 01]
+    check: it holds the two books
+  - picture: read-list
+  - tap: More
+    then: Delete
+  - tap: Edit
+    then: Name
+  - fill: Name
+    value: ${series} again
+  - tap: Save
+  - wait until gone: Manual ordering
+  - see: ${series} again
+    check: the read list has its new name
+  - tap: More
+    then: Delete
+  - tap: Delete
+    then: Delete read list
+  - tap: ~Yes, delete read list
+  - tap: Confirm
+  - wait until gone: Delete read list
+  - browse
+  - tap: Read lists
+  - wait until gone: ${series} again
+    check: the read list is gone, and only it
+  - settings page: Library & browsing
+  - switch: Hide Komga edit and library tools
+    to: false
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - see: [Alpha 01, Large 01]
+    check: its books are all still there
+  - tap: Large 01
+    then: Download
+  - tap: Edit
+    then: Title
+  - fill: Title
+    value: Large 01 edited
+  - picture: editing
+  - tap: Save
+  - wait for: Large 01 edited
+    check: the book has its new title
+  - web: ${server}/books/${book}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    pick: metadata.title
+    expected: Large 01 edited
+    within: 30
+    check: on the server too
+afterwards:
+  - settings page: Library & browsing
+  - switch: Hide Komga edit and library tools
+    to: true
+  - web: ${server}/books/${book}/metadata
+    method: PATCH
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {title: Large 01, titleLock: false}
+  - forget read list: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - forget read list: ${series} again
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}

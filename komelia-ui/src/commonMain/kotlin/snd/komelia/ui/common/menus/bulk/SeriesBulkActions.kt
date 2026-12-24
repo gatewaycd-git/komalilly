@@ -3,6 +3,7 @@ package snd.komelia.ui.common.menus.bulk
 
 import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komga.client.library.KomgaLibraryId
+import snd.komelia.ui.common.canEditAll
 import snd.komelia.ui.common.isAdminOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -151,12 +152,13 @@ fun rememberSeriesBulkActionsState(
     val factory = LocalViewModelFactory.current
     val isOffline = LocalOfflineMode.current.collectAsState().value
     val isAdmin = isAdminOf(series.map { it.libraryId })
+    val canEdit = canEditAll(series.map { it.libraryId })
     val isKomfEnabled = LocalKomfIntegration.current.collectAsState(false).value
     val offlineAvailable = LocalOfflineAvailable.current
     val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
     val localIds = LocalLibraryKinds.current.localIds
 
-    return remember(series, coroutineScope, isOffline, isAdmin, isKomfEnabled, findDetails, localIds) {
+    return remember(series, coroutineScope, isOffline, isAdmin, canEdit, isKomfEnabled, findDetails, localIds) {
         SeriesBulkActionsState(
             localIds = localIds,
             series = series,
@@ -164,6 +166,7 @@ fun rememberSeriesBulkActionsState(
             coroutineScope = coroutineScope,
             isOffline = isOffline,
             isAdmin = isAdmin,
+            canEdit = canEdit,
             isKomfEnabled = isKomfEnabled,
             offlineAvailable = offlineAvailable,
             findDetails = findDetails,
@@ -178,6 +181,8 @@ data class SeriesBulkActionsState(
     private val isOffline: Boolean,
     private val isKomfEnabled: Boolean,
     private val isAdmin: Boolean,
+    /** fork (23 Dec): the edit tools may be hidden in Settings; for one series they were, for several they weren't */
+    private val canEdit: Boolean,
     private val offlineAvailable: Boolean,
     /** fork: Find details is part of this app (not the web app). */
     private val findDetails: Boolean = false,
@@ -211,7 +216,7 @@ data class SeriesBulkActionsState(
                 onClick = { coroutineScope.launch { actions.markAsUnread(series) } }
             )
         )
-        if (!isOffline && isAdmin) {
+        if (canEdit) {
             add(
                 BulkActionButtonData(
                     description = Res.string.series_edit,
@@ -219,6 +224,8 @@ data class SeriesBulkActionsState(
                     onClick = { showEditDialog = true }
                 )
             )
+        }
+        if (!isOffline && isAdmin) {
             add(
                 BulkActionButtonData(
                     description = Res.string.series_add_to_collection,

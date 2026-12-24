@@ -80,3 +80,11 @@ def forget_progress(d, series, server, user, password):
     ask = lambda path, **more: web(d, f'{server}/{path}', user=user, password=password, **more)
     for book in ask('books/list?size=500', method='POST', send={})['content']:
         if book['seriesTitle'] == series and book['readProgress']: ask(f"books/{book['id']}/read-progress", method='DELETE')
+
+
+@step('forget read list', needs='test server')
+def forget_read_list(d, name, server, user, password):
+    """Deletes the read lists of this name on the server, if there are any."""
+    ask = lambda path, **more: web(d, f'{server}/{path}', user=user, password=password, **more)
+    for found in ask('readlists?unpaged=true')['content']:
+        if found['name'] == name: ask(f"readlists/{found['id']}", method='DELETE')

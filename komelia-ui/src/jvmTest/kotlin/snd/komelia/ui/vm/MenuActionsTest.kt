@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.vm
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_edit
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_edit
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -20,8 +23,11 @@ import snd.komelia.ui.common.menus.BookMenuActions
 import snd.komelia.ui.common.menus.LibraryMenuActions
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komelia.ui.common.menus.bulk.BookBulkActions
+import snd.komelia.ui.common.menus.bulk.BookBulkActionsState
 import snd.komelia.ui.common.menus.bulk.CollectionBulkActions
 import snd.komelia.ui.common.menus.bulk.ReadListBulkActions
+import snd.komelia.ui.common.menus.bulk.SeriesBulkActions
+import snd.komelia.ui.common.menus.bulk.SeriesBulkActionsState
 import snd.komelia.ui.fake
 import snd.komelia.ui.suspending
 import snd.komga.client.collection.KomgaCollection
@@ -137,6 +143,23 @@ class MenuActionsTest {
         assertEquals("deleteBook b1; deleteBook b2", does { bar.delete(two) })
         assertEquals("queued DownloadBook(bookId=b2)", does { bar.download(two) }, "the server has no file for b1")
         assertEquals("queued DeleteBook(bookId=b1); queued DeleteBook(bookId=b2)", does { bar.deleteDownloaded(two) })
+    }
+
+    /** Hidden by default for what is on Komga: "Edit" for several was still there. */
+    @Test
+    fun `several can be edited only where one can`() = runTest {
+        fun entries(canEdit: Boolean) = listOf(
+            BookBulkActionsState(
+                listOf(book), BookBulkActions(server<KomgaBookApi>(), tasks, notifications), isOffline = false,
+                isAdmin = true, canEdit = canEdit, offlineAvailable = true, coroutineScope = this,
+            ).buttons,
+            SeriesBulkActionsState(
+                listOf(series), SeriesBulkActions({}, {}, {}, {}, {}, {}), this,
+                isOffline = false, isKomfEnabled = false, isAdmin = true, canEdit = canEdit, offlineAvailable = true,
+            ).buttons,
+        ).map { bar -> bar.map { it.description }.count { it == Res.string.book_edit || it == Res.string.series_edit } }
+        assertEquals(listOf(0, 0), entries(canEdit = false))
+        assertEquals(listOf(1, 1), entries(canEdit = true))
     }
 
     @Test
