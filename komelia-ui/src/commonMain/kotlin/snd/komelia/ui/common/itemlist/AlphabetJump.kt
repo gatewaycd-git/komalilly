@@ -56,6 +56,7 @@ import snd.komelia.settings.model.AlphabetStripStyle
 import snd.komelia.ui.LocalAlphabetStripStyle
 import snd.komelia.ui.theme.cornerShape
 import snd.komelia.ui.theme.pillShape
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
@@ -211,31 +212,37 @@ fun BoxScope.AlphabetStrip(
     }
 }
 
-/** Taps and drags along a column of [count] slots of [slotPx] starting [topPx] down: the slot and its centre. */
-private fun Modifier.slotGestures(
-    key: Any,
-    count: () -> Int,
-    topPx: () -> Float,
-    slotPx: () -> Float,
-    offsetPx: () -> Float,
-    onSlot: (Int, Float) -> Unit,
-    onEnd: () -> Unit,
-): Modifier {
-    fun at(y: Float, block: (Int, Float) -> Unit) {
-        val slot = ((y - topPx()) / slotPx()).toInt().coerceIn(0, (count() - 1).coerceAtLeast(0))
-        block(slot, offsetPx() + topPx() + (slot + 0.5f) * slotPx())
+/** A column of [count] slots of [slotPx] each, starting [topPx] down; [offsetPx]: from there to the strip's top. */
+private class Slots(
+    val count: Int,
+    val topPx: Float,
+    val slotPx: Float,
+    val offsetPx: () -> Float,
+    val onSlot: (Int, Float) -> Unit,
+    val onEnd: () -> Unit,
+) {
+    fun touchedAt(y: Float) {
+        val slot = ((y - topPx) / slotPx).toInt().coerceIn(0, (count - 1).coerceAtLeast(0))
+        onSlot(slot, offsetPx() + topPx + (slot + 0.5f) * slotPx)
     }
-    return this
-        .pointerInput(key) { detectTapGestures(onPress = { at(it.y, onSlot); tryAwaitRelease(); onEnd() }) }
-        .pointerInput(key) {
-            detectVerticalDragGestures(
-                onDragStart = { at(it.y, onSlot) },
-                onDragEnd = onEnd,
-                onDragCancel = onEnd,
-                onVerticalDrag = { change, _ -> at(change.position.y, onSlot) },
-            )
-        }
 }
+
+/**
+ * Taps and drags along [slots], always as they are now: the strip gets another height when the device is turned or the
+ * bar over the list goes, also in the middle of a drag. Measured by the old height, a tap went to another letter.
+ */
+private fun Modifier.slotGestures(slots: () -> Slots): Modifier = this
+    .pointerInput(Unit) {
+        detectTapGestures(onPress = { slots().touchedAt(it.y); tryAwaitRelease(); slots().onEnd() })
+    }
+    .pointerInput(Unit) {
+        detectVerticalDragGestures(
+            onDragStart = { slots().touchedAt(it.y) },
+            onDragEnd = { slots().onEnd() },
+            onDragCancel = { slots().onEnd() },
+            onVerticalDrag = { change, _ -> slots().touchedAt(change.position.y) },
+        )
+    }
 
 /** Pill: the letters bunched in the middle on a rounded track; the touched letter in an accent circle. */
 @Composable
@@ -253,11 +260,27 @@ private fun PillStrip(
         contentAlignment = Alignment.Center,
     ) {
         val pad = 6.dp
-        val slot = ((maxHeight - pad * 2) / letters.size.coerceAtLeast(1)).coerceAtMost(17.dp)
+        // whole pixels, as they are drawn: rounded only there, the letters further down were beside their slots
+        val slotPx = with(density) {
+            floor(((maxHeight - pad * 2) / letters.size.coerceAtLeast(1)).coerceAtMost(17.dp).toPx()).coerceAtLeast(1f)
+        }
+        val slot = with(density) { slotPx.toDp() }
         // too short for every letter: every other one is a dot, still a target
         val compact = slot < 12.dp
-        val slotPx = with(density) { slot.toPx() }
         val padPx = with(density) { pad.toPx() }
+        val slots by rememberUpdatedState(
+            Slots(
+                count = letters.size,
+                // the touches are told from the first letter on, inside the track's padding: with that taken off once
+                // more, a tap went to the letter above where they are small (phone sideways)
+                topPx = 0f,
+                slotPx = slotPx,
+                // from the first letter to the strip's top (+8dp padding), so the bubble lines up with the finger
+                offsetPx = { trackTop - boxTop + padPx + with(density) { 8.dp.toPx() } },
+                onSlot = onSlot,
+                onEnd = onEnd,
+            )
+        )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -265,16 +288,7 @@ private fun PillStrip(
                 .clip(pillShape())
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(vertical = pad, horizontal = 2.dp)
-                .slotGestures(
-                    key = letters,
-                    count = { letters.size },
-                    topPx = { padPx },
-                    slotPx = { slotPx },
-                    // from the track to the strip's top (+8dp padding), so the bubble lines up with the finger
-                    offsetPx = { trackTop - boxTop + with(density) { 8.dp.toPx() } },
-                    onSlot = onSlot,
-                    onEnd = onEnd,
-                ),
+                .slotGestures { slots },
         ) {
             letters.forEachIndexed { i, (letter, index) ->
                 val active = letter == touching
@@ -343,7 +357,8 @@ private fun ThumbStrip(
                     fontSize = if (compact) 9.sp else 10.5.sp,
                     lineHeight = if (compact) 9.sp else 11.sp,
                     // fork: one slot each, the letter at its full height over it (see the strip above)
-                    modifier = Modifier.height(slotDp).wrapContentHeight(unbounded = true),
+                    modifier = Modifier.height(with(density) { floor(slotPx).toDp() })
+                        .wrapContentHeight(unbounded = true),
                     softWrap = false,
                     fontWeight = if (letter == current) FontWeight.Bold else FontWeight.Medium,
                     color = when {
@@ -376,16 +391,9 @@ private fun ThumbStrip(
             )
         }
         // the whole edge is the target, as on the Pill
-        Box(
-            Modifier.fillMaxSize().slotGestures(
-                key = letters,
-                count = { letters.size },
-                topPx = { padPx },
-                slotPx = { slotPx },
-                offsetPx = { 0f },
-                onSlot = onSlot,
-                onEnd = onEnd,
-            )
+        val slots by rememberUpdatedState(
+            Slots(letters.size, topPx = padPx, slotPx = slotPx, offsetPx = { 0f }, onSlot = onSlot, onEnd = onEnd)
         )
+        Box(Modifier.fillMaxSize().slotGestures { slots })
     }
 }
