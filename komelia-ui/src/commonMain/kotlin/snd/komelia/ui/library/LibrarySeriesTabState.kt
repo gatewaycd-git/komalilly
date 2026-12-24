@@ -181,10 +181,21 @@ class LibrarySeriesTabState(
                 fulltextSearch = filter.searchTerm.ifBlank { null },
                 pageRequest = KomgaPageRequest(size = loaded, pageIndex = 0, sort = filter.sortOrder.komgaSort)
             )
-            series = all.content
+            // fork (23 Dec): searched or filtered meanwhile: these are from before
+            if (filter != filterState.state.value) return@runCatchingToNotifications
+            show(all.content)
             totalSeriesCount = all.totalElements
             refreshLetters(force = true)
         }
+    }
+
+    /** fork (23 Dec): of what is chosen, only what is listed stays: an action would be done unseen to the others. */
+    private fun show(listed: List<KomeliaSeries>) {
+        series = listed
+        if (selectedSeries.isEmpty()) return
+        val ids = selectedSeries.mapTo(HashSet()) { it.id }
+        selectedSeries = listed.filter { it.id in ids }
+        if (selectedSeries.isEmpty()) onEditModeChange(false)
     }
 
     fun onPageChange(pageNumber: Int) {
@@ -302,7 +313,9 @@ class LibrarySeriesTabState(
                 fulltextSearch = filter.searchTerm.ifBlank { null },
                 pageRequest = KomgaPageRequest(size = index + size, pageIndex = 0, sort = filter.sortOrder.komgaSort)
             )
-            series = all.content
+            // fork (23 Dec): searched or filtered meanwhile: these are from before
+            if (filter != filterState.state.value) return@runCatchingToNotifications
+            show(all.content)
             totalSeriesCount = all.totalElements
             // the next page asked for overlaps what's loaded rather than leaving a gap
             currentSeriesPage = series.size / size
@@ -314,14 +327,17 @@ class LibrarySeriesTabState(
         notifications.runCatchingToNotifications {
             val loadStateDelay = delayLoadState()
             currentSeriesPage = page
-            val seriesPage = getAllSeries(page, filterState.state.value)
+            val filter = filterState.state.value
+            val seriesPage = getAllSeries(page, filter)
 
             loadStateDelay.cancel()
+            // fork (23 Dec): as above; the list for what is asked now comes after this one
+            if (filter != filterState.state.value) return@runCatchingToNotifications
 
             currentSeriesPage = seriesPage.number + 1
             totalSeriesPages = seriesPage.totalPages
             totalSeriesCount = seriesPage.totalElements
-            series = seriesPage.content
+            show(seriesPage.content)
             mutableState.value = LoadState.Success(Unit)
             refreshLetters()
         }.onFailure { mutableState.value = LoadState.Error(it) }

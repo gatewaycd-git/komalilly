@@ -189,8 +189,9 @@ class SeriesBooksState(
                 sort = bookSort(filter),
             )
             val pageResponse = fetchBooks(filter, condition, pageRequest)
-            // fork (23 Dec): searched or filtered meanwhile: this is the next part of the list from before
-            if (append && filter != filterState.state.value) return@runCatchingToNotifications
+            // fork (23 Dec): searched or filtered meanwhile: these are from before, the others are on their way
+            val outdated = filter != filterState.state.value
+            if (currentState is LoadState.Success && outdated) return@runCatchingToNotifications
 
             // fork (23 Dec): as it is now: what was chosen while the books were loading was forgotten
             val newState = when (val shown = state.value as? LoadState.Success<BooksData> ?: currentState) {
@@ -291,6 +292,7 @@ class SeriesBooksState(
         // fork: selection kept across all books shown; it was kept only for the newly loaded page, so with endless
         // scrolling the books selected further up were deselected when the next page came in
         val selectedIds = current.selectedBooks.mapTo(HashSet()) { it.id }
+        val selected = books.filter { it.id in selectedIds }
         return current.copy(
             books = books,
             pageSize = pageLoadSize,
@@ -302,7 +304,10 @@ class SeriesBooksState(
             currentPage =
                 if (refreshLoaded) pagesFor(pageResponse.content.size, pageLoadSize)
                 else pageResponse.number + 1,
-            selectedBooks = books.filter { it.id in selectedIds },
+            // fork (23 Dec): none of those chosen is listed any more (marked as unread under the filter Read): an empty
+            // page stayed, for choosing nothing
+            selectionMode = current.selectionMode && (selected.isNotEmpty() || selectedIds.isEmpty()),
+            selectedBooks = selected,
         )
     }
 

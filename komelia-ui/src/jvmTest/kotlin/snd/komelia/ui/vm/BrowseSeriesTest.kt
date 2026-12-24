@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -121,6 +122,44 @@ class BrowseSeriesTest {
         advanceUntilIdle()
         assertEquals(series.take(tab.series.size).map { it.id.value }, tab.shown(), "none missing, none twice")
         assertEquals(10, tab.loadUpTo(10), "loaded already")
+    }
+
+    @Test
+    fun `what is chosen is only what is listed`() = runTest {
+        val tab = browse(endless = true)
+        advanceUntilIdle()
+        tab.series.take(2).forEach { tab.onSeriesSelect(it) }
+        series = series.drop(1)
+        tab.reload()
+        advanceUntilIdle()
+        assertEquals(listOf("a1") to true, tab.selectedSeries.map { it.id.value } to tab.isInEditMode.value)
+        tab.filterState.onSearchTermChange("Z")
+        advanceUntilIdle()
+        assertEquals(0 to false, tab.selectedSeries.size to tab.isInEditMode.value)
+    }
+
+    @Test
+    fun `a slow answer to a change doesn't bring back the list from before a search`() = lateAnswer(parts = 1)
+
+    @Test
+    fun `nor does it with more of the list loaded`() = lateAnswer(parts = 2)
+
+    private fun lateAnswer(parts: Int) = runTest {
+        val tab = browse(endless = true)
+        advanceUntilIdle()
+        repeat(parts - 1) {
+            tab.loadMore()
+            advanceUntilIdle()
+        }
+        val slow = CompletableDeferred<Unit>()
+        gate = slow
+        events.emit(KomgaEvent.SeriesChanged(KomgaSeriesId("a1"), KomgaLibraryId("l1")))
+        advanceTimeBy(1_500)
+        tab.filterState.onSearchTermChange("Z")
+        advanceUntilIdle()
+        slow.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(List(9) { "z$it" }, tab.shown())
     }
 
     @Test

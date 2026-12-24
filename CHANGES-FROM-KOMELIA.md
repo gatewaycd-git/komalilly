@@ -25,7 +25,10 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Browse without end keeps its place when something changes** (`SeriesBooksState.kt`, `LibrarySeriesTabState.kt`;
   tests `BrowseBooksTest`, `BrowseSeriesTest`): scrolled down in Browse › Books, any change on the server put only the
   last part of the list there, without all that came before it; a slow next part brought back the list from before a
-  search, or mixed into the new one; and a book chosen while the next part loaded was no longer chosen after it.
+  search, or mixed into the new one; and a book chosen while the next part loaded was no longer chosen after it. What
+  is chosen is only what is listed: a series that had left the list stayed chosen unseen, and an action was done to it
+  too; and once no chosen book was listed any more, an empty page stayed, for choosing nothing (device test
+  `browse-books`).
 - **What the pages ask and send is tested** (`ListPagesTest`, `SettingsPagesTest`, `FilterChoicesTest`,
   `MenuActionsTest`, `EditDialogsTest`, `LiveEventsAndCoversTest`, `SeriesGoneFromKomgaTest`): search, read lists,
   collections, a book's and a one-shot's page, the settings pages, every filter, every entry of the menus, and that the

@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
@@ -162,6 +163,24 @@ class BrowseBooksTest {
     }
 
     @Test
+    fun `choosing ends when none of the chosen is listed any more`() = runTest {
+        val state = state(endless = true)
+        state.filterState.onSearchTermChange("z")
+        advanceUntilIdle()
+        state.data().books.take(2).forEach { state.onBookSelect(it) }
+        val all = books
+        books = all.filter { it.id.value != "z0" }
+        state.reload()
+        assertEquals(listOf("z1") to true, state.data().selectedBooks.map { it.id.value } to state.data().selectionMode)
+        books = all.filter { it.id.value.startsWith("a") }
+        state.reload()
+        assertEquals(0 to false, state.data().books.size to state.data().selectionMode)
+        state.setSelectionMode(true)
+        state.reload()
+        assertEquals(true, state.data().selectionMode, "nothing chosen yet: that is only its beginning")
+    }
+
+    @Test
     fun `a book chosen while the next part loads stays chosen`() = runTest {
         val state = state(endless = true)
         advanceUntilIdle()
@@ -173,6 +192,22 @@ class BrowseBooksTest {
         advanceUntilIdle()
         assertEquals(40, state.data().books.size)
         assertEquals(listOf("a2") to true, state.data().selectedBooks.map { it.id.value } to state.data().selectionMode)
+    }
+
+    @Test
+    fun `a slow answer to a change doesn't bring back the list from before a search`() = runTest {
+        val state = state(endless = true)
+        advanceUntilIdle()
+        val slow = CompletableDeferred<Unit>()
+        gate = slow
+        events.emit(KomgaEvent.BookChanged(KomgaBookId("a3"), KomgaSeriesId("alpha"), l1))
+        runCurrent()
+        gate = null
+        state.filterState.onSearchTermChange("z")
+        advanceUntilIdle()
+        slow.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(books.filter { it.id.value.startsWith("z") }.map { it.id.value }, state.shown())
     }
 
     @Test
