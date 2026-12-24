@@ -316,7 +316,8 @@ class LoginViewModelTest {
 
         assertIs<LoadState.Error>(login.settled())
         assertTrue(login.autoLoginUnreachable.value)
-        assertEquals(getString(Res.string.login_server_unreachable, "https://komga.home"), login.autoLoginError.value)
+        val why = login.autoLoginError.first { it != null }
+        assertEquals(getString(Res.string.login_server_unreachable, "https://komga.home"), why)
         assertFalse(wentOffline)
     }
 
@@ -525,7 +526,7 @@ class LoginViewModelTest {
         login.initialize(hasLanPermission = true)
 
         assertIs<LoadState.Error>(login.settled())
-        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.message())
         assertNull(login.autoLoginError.value, "the form, not the could-not-sign-in page")
         assertEquals("https://komga.home", login.url.value)
         assertEquals("ann@example.org", login.user.value)
@@ -541,7 +542,7 @@ class LoginViewModelTest {
         login.initialize(hasLanPermission = true)
 
         assertIs<LoadState.Error>(login.settled())
-        assertEquals(getString(Res.string.login_not_kept, "Cornflower"), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_not_kept, "Cornflower"), login.message())
         assertFalse(login.keepSignedIn.value, "nothing is agreed to in advance")
     }
 
@@ -555,7 +556,7 @@ class LoginViewModelTest {
         login.cancelAdding()
 
         assertIs<LoadState.Error>(login.settled())
-        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.message())
         assertEquals("https://komga.home", login.url.value)
     }
 
@@ -669,7 +670,7 @@ class LoginViewModelTest {
         login.loginWithApiKey()
 
         assertIs<LoadState.Error>(login.settled())
-        assertEquals(getString(Res.string.login_api_key_refused), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_api_key_refused), login.message())
         assertNull(keptKeys["https://komga.home"], "not tried again at the next start")
         assertNull(sessions.session("https://komga.home").apiKey)
     }
@@ -730,7 +731,7 @@ class LoginViewModelTest {
 
         assertIs<LoadState.Error>(login.settled())
         assertTrue(login.useApiKey.value, "the key field, not username and password")
-        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.userLoginError.value)
+        assertEquals(getString(Res.string.login_sign_in_ran_out, "Cornflower"), login.message())
     }
 
     @Test

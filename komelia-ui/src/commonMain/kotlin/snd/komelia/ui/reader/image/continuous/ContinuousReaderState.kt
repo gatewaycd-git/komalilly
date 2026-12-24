@@ -365,8 +365,8 @@ class ContinuousReaderState(
     }
 
     /**
-     * fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. That isn't saved as its
-     * place, as in the paged reader: only its next page is. The book can be the open one already, by a page of it
+     * fork (23 Dec, the user): from the card before or after a book: that other book, on [page]. That isn't saved as
+     * its place, as in the paged reader: only its next page is. The book can be the open one already, by a page of it
      * above or below the card.
      */
     fun openBook(book: KomeliaBook, page: Int) {
