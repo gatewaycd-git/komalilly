@@ -2,7 +2,7 @@
 
 What is new in each version, the newest at the top.
 
-## 1.0.792 (24 December 2026)
+## 1.0.796 (24 December 2026)
 
 Fixes, most of them found in a full review of the app and in tests on seven devices.
 
@@ -14,7 +14,9 @@ Fixes, most of them found in a full review of the app and in tests on seven devi
   instead of being white.
 - A page in CMYK or with 16 bits for each colour no longer ends the app.
 - A cancelled download stays cancelled.
-- The comic reader shows how pages turn, and has a Gamer Mode.
+- Full screen works on Windows, where F11 only made the window flicker. F11 and Alt+Enter switch it on and off in every
+  window, and there are buttons for it at the top and in the comic reader's controls.
+- The comic reader shows how pages turn, and has a Gamer Mode, whose keys are explained when it is first used.
 
 **Reading**
 
