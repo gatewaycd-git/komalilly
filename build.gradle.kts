@@ -265,8 +265,8 @@ tasks.register<Sync>("windows-x86_64_copyJniLibs") {
     duplicatesStrategy = EXCLUDE
     from("$windowsBuildDir/sysroot/bin/")
     into(resourcesDir)
-    val dependencies = windowsLibs
-    include { it.name in windowsLibs }
+    val dependencies = windowsLibs // fork: a local copy, which the configuration cache can store
+    include { it.name in dependencies }
 
     // include mingw dlls if compiled using system toolchain
     from("/usr/x86_64-w64-mingw32/bin/")

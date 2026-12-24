@@ -24,7 +24,7 @@ docker info > /dev/null 2>&1 || fail "Docker isn't running"
 version=$(sed -n 's/^app-version *= *"\(.*\)"/\1/p' gradle/libs.versions.toml | tr -d '\r')
 [ -n "$version" ] || fail "no app-version in gradle/libs.versions.toml"
 natives=${NATIVE_LIBS:-komelia-infra/jni/src/jvmMain/resources}
-[ -f "$natives/libkomelia_vips.so" ] || fail "no native libraries in $natives (README.md, \"Building\", step 2)"
+[ -f "$natives/libkomelia_vips.so" ] || fail "no native libraries in $natives (README.md, \"Building\", \"Linux\")"
 for sub in third_party/ChipTextField third_party/secret-service third_party/libarchive third_party/unarr; do
   [ -n "$(ls -A "$sub" 2>/dev/null)" ] || fail "$sub is empty: run git submodule update --init --recursive"
 done
