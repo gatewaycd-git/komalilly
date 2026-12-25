@@ -43,8 +43,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.topbar_downloads_clear
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.topbar_downloads_recent
@@ -94,12 +97,15 @@ fun DownloadsPopupIcon(
             )
 
             if (showNotifications) {
+                // fork: like the app's menus, closed by Escape and by a click anywhere else, its own button included.
+                // Without the focus Escape never got here, and the list stayed open over the next page
                 Popup(
                     popupPositionProvider = TooltipDefaults.rememberTooltipPositionProvider(
                         TooltipAnchorPosition.Below,
                         1.dp
                     ),
                     onDismissRequest = { state.onNotificationsClose() },
+                    properties = PopupProperties(focusable = true),
                 ) {
                     NotificationsContent(
                         notifications = notifications,
@@ -118,8 +124,11 @@ private fun NotificationsContent(
     onNotificationsClear: () -> Unit,
 ) {
     val scrollState = rememberScrollState()
+    // fork: never over its own button, which happened in a low window
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val maxHeight = (windowHeight - 60.dp).coerceIn(200.dp, 600.dp)
     Surface(
-        modifier = Modifier.widthIn(max = 400.dp).heightIn(min = 200.dp, max = 600.dp),
+        modifier = Modifier.widthIn(max = 400.dp).heightIn(min = 200.dp, max = maxHeight),
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.surfaceContainerHighest),
         shape = cornerShape(12.dp),
     ) {
@@ -156,7 +165,10 @@ private fun NotificationsContent(
                         HorizontalDivider()
                     }
                 }
-                VerticalScrollbar(scrollState, modifier = Modifier.align(Alignment.TopEnd))
+                // fork: as high as the list; by itself it made every list as high as it can be
+                Box(Modifier.matchParentSize()) {
+                    VerticalScrollbar(scrollState, modifier = Modifier.align(Alignment.TopEnd))
+                }
             }
         }
     }
