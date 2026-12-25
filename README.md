@@ -42,7 +42,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 | Version | What it brings | State |
 | --- | --- | --- |
 | **1.0** | The first release: everything listed above. Here and on Google Play. | 1.0.809, released on 25 December 2026 |
-| **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
+| **1.1** | Jump to another issue of the series without leaving the reader. Ready for translations: every text in the app can be translated, so later versions can come in other languages. | In progress |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 
 What is new in each released version is in [CHANGELOG.md](CHANGELOG.md).
@@ -68,8 +68,9 @@ new in each version from there on is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Translations
 
-Komalilly's own texts are English only for now. Texts inherited from Komelia keep Komelia's translations, made on
-[Weblate](https://hosted.weblate.org/engage/komelia/).
+Komalilly is in English only for now. The Chinese and Russian texts it has from Komelia, made on
+[Weblate](https://hosted.weblate.org/engage/komelia/), cover less than half of the app, so they are set aside in
+[translations/unfinished](translations/unfinished) until they are complete.
 
 ## Building
 

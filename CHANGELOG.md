@@ -2,6 +2,12 @@
 
 What is new in each version, the newest at the top.
 
+## 1.1 (in progress)
+
+- The app is in English on every device. Where a device is set to Chinese or Russian, it used to be a mix of that
+  language and English, because less than half of the texts were translated. Those languages come back once they are
+  complete.
+
 ## 1.0.809 (25 December 2026)
 
 Fixes, most of them found in a full review of the app and in tests on seven devices.
