@@ -1,6 +1,18 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.api
 
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
+import java.io.IOException
+import kotlinx.coroutines.test.testTimeSource
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.awaitCancellation
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -63,9 +75,16 @@ class LocalFirstBookApiTest {
         var failWith: Throwable? = null
         var contentLocal = true
 
+        /** It takes the call and never answers. */
+        var hangs = false
+        private val neverAnswer: suspend () -> Any? = { awaitCancellation() }
+
+        /** As the network's errors come: later. (A proxy can't throw them itself, they are checked exceptions.) */
+        private val failLater: suspend () -> Any? = { yield(); throw checkNotNull(failWith) }
+
         val api = Proxy.newProxyInstance(
             KomgaBookApi::class.java.classLoader, arrayOf(KomgaBookApi::class.java)
-        ) { _, method, _ ->
+        ) { _, method, args ->
             // value-class parameters add a "-hash" suffix to the JVM method name
             when (val call = method.name.substringBefore('-')) {
                 "toString" -> name
@@ -73,8 +92,10 @@ class LocalFirstBookApiTest {
                 "equals" -> false
                 else -> {
                     calls += call
-                    failWith?.let { throw it }
-                    when (call) {
+                    failWith?.let { if (it !is IOException) throw it }
+                    if (hangs || failWith != null) @Suppress("UNCHECKED_CAST") {
+                        ((if (hangs) neverAnswer else failLater) as (Any?) -> Any?)(args.last())
+                    } else when (call) {
                         "getBookPages" -> emptyList<KomgaBookPage>()
                         "getPage", "getPageThumbnail", "getBookEpubResource" -> name.encodeToByteArray()
                         "isContentLocal" -> contentLocal
@@ -361,6 +382,80 @@ class LocalFirstBookApiTest {
 
         assertEquals(emptyList(), remote.calls)
         assertEquals(listOf("marked book page=7 completed=null onKomga=false"), mirror.calls)
+    }
+
+    // 25 Dec: a server that takes the call and doesn't answer
+    private fun TestScope.withPatience() = LocalFirstBookApi(
+        remote.api, local.api, offlineBooks, preferLocal, notifications, mirror, time = testTimeSource,
+    )
+
+    @Test
+    fun aKeptBookDoesntWaitLongForAServerThatHangs() = runTest {
+        downloaded()
+        remote.hangs = true
+        val api = withPatience()
+
+        api.getOne(bookId)
+        assertEquals(listOf("getOne"), local.calls)
+        assertEquals(5.seconds, currentTime.milliseconds)
+
+        // nor again a moment later, and the reader is told once that the place is the device's
+        api.getReadiumProgression(bookId)
+        api.getReadiumProgression(bookId)
+        assertEquals(5.seconds, currentTime.milliseconds)
+        assertEquals(listOf("getOne"), remote.calls)
+        assertEquals(1, notifications.getNotifications().first().size)
+    }
+
+    @Test
+    fun theServerIsAskedAgainAfterAWhile() = runTest {
+        downloaded()
+        remote.hangs = true
+        val api = withPatience()
+        api.getOne(bookId)
+        remote.hangs = false
+        delay(21.seconds)
+
+        api.getOne(bookId)
+        assertEquals(listOf("getOne", "getOne"), remote.calls)
+        assertEquals(listOf("getOne"), local.calls)
+    }
+
+    /** It is sent from there with the next sync, which looks for what Komga doesn't have. */
+    @Test
+    fun progressAServerDoesntTakeInTimeIsKeptOnTheDevice() = runTest {
+        downloaded()
+        remote.hangs = true
+        withPatience().markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 7))
+        assertEquals(listOf("marked book page=7 completed=null onKomga=false"), mirror.calls)
+    }
+
+    @Test
+    fun aKeptBookGoesOnWhenTheServerCantBeReached() = runTest {
+        downloaded()
+        remote.failWith = java.net.ConnectException("refused")
+        val api = withPatience()
+        api.getOne(bookId)
+        api.markReadProgress(bookId, KomgaBookReadProgressUpdateRequest(page = 7))
+        assertEquals(listOf("getOne"), local.calls)
+        assertEquals(listOf("marked book page=7 completed=null onKomga=false"), mirror.calls)
+    }
+
+    /** The device has nothing better to offer. */
+    @Test
+    fun aBookNotOnTheDeviceWaitsForTheServer() = runTest {
+        remote.hangs = true
+        val api = withPatience()
+        assertNull(withTimeoutOrNull(29.seconds) { api.getOne(bookId) })
+        assertTrue(local.calls.isEmpty())
+    }
+
+    @Test
+    fun aBookIsOnlyMarkedUnreadWhereKomgaTakesIt() = runTest {
+        downloaded()
+        remote.failWith = java.net.ConnectException("refused")
+        assertFailsWith<java.net.ConnectException> { withPatience().deleteReadProgress(bookId) }
+        assertTrue(mirror.calls.isEmpty())
     }
 
     @Test

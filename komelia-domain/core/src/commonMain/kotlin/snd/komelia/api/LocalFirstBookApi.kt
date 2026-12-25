@@ -3,13 +3,16 @@ package snd.komelia.api
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ResponseException
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
+import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.book.repository.OfflineBookRepository
@@ -26,6 +29,7 @@ import snd.komga.client.common.Page
 import snd.komga.client.readlist.KomgaReadList
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -60,9 +64,46 @@ class LocalFirstBookApi(
     private val copyPages = MutableStateFlow<Map<KomgaBookId, Int>>(emptyMap())
     private val serverPages = MutableStateFlow<Map<KomgaBookId, Int>>(emptyMap())
 
+    /** fork (25 Dec): when the server last let a book kept here wait in vain, see [inTime] */
+    private val silentSince = MutableStateFlow<TimeMark?>(null)
+    private val placeToldFor = MutableStateFlow<TimeMark?>(null)
+
     private companion object {
         /** A downloaded file that couldn't be read is tried again after this long. */
         val LOCAL_RETRY_AFTER = 5.minutes
+
+        /** How long a book kept here waits for the server; a server that hangs takes half a minute to fail. */
+        val PATIENCE = 5.seconds
+
+        /** After waiting in vain nothing waits again for this long; the app has noticed by then that it is down. */
+        val SILENT_FOR = 20.seconds
+    }
+
+    /** The server didn't answer, or not in time, and the device can answer or keep it instead. */
+    private class ServerSilentException : Exception()
+
+    private class Answer<T>(val value: T)
+
+    /**
+     * fork (25 Dec): [call] to the server for a book that is read from this device, which can go on without it: opening
+     * one while the server hung took half a minute, and one that couldn't be reached failed. For any other book as
+     * long as it takes.
+     */
+    private suspend fun <T> inTime(bookId: KomgaBookId, call: suspend () -> T): T {
+        if (!useLocal(bookId)) return call()
+        if (silentSince.value?.let { it.elapsedNow() < SILENT_FOR } == true) throw ServerSilentException()
+        val answer = try {
+            withTimeoutOrNull(PATIENCE) { Answer(call()) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // an error of the server's own is said, as before
+            if (e is ResponseException || !isServerUnreachable(e)) throw e
+            logger.warn(e) { "The server can't be reached; book $bookId goes on with the device's own" }
+            null
+        }
+        silentSince.value = if (answer == null) time.markNow() else null
+        return (answer ?: throw ServerSilentException()).value
     }
 
     override suspend fun getBookPages(bookId: KomgaBookId): List<KomgaBookPage> =
@@ -114,7 +155,20 @@ class LocalFirstBookApi(
         fromDeviceWhenGone(bookId, { local.getDefaultThumbnail(bookId) }, { remote.getDefaultThumbnail(bookId) })
 
     override suspend fun getReadiumProgression(bookId: KomgaBookId): R2Progression? =
-        fromDeviceWhenGone(bookId, { local.getReadiumProgression(bookId) }, { remote.getReadiumProgression(bookId) })
+        fromDeviceWhenGone(
+            bookId,
+            { local.getReadiumProgression(bookId).also { tellOfDevicesPlace() } },
+            { remote.getReadiumProgression(bookId) },
+        )
+
+    /** Once for each time the server is silent: it may know of a place read up to elsewhere. */
+    private fun tellOfDevicesPlace() {
+        val silent = silentSince.value ?: return
+        if (placeToldFor.getAndUpdate { silent } === silent) return
+        notifications?.add(
+            AppNotification.Normal("The server isn't answering. The book opens at the place this device has.")
+        )
+    }
 
     override suspend fun getAllReadListsByBook(bookId: KomgaBookId): List<KomgaReadList> =
         fromDeviceWhenGone(bookId, { local.getAllReadListsByBook(bookId) }, { remote.getAllReadListsByBook(bookId) })
@@ -141,7 +195,7 @@ class LocalFirstBookApi(
         return if (kept.content.isEmpty()) listed else kept
     }
 
-    /** The device answers for a downloaded book Komga no longer has; otherwise Komga, as before. */
+    /** The device answers for a downloaded book Komga no longer has, or doesn't answer for; otherwise Komga. */
     private suspend fun <T> fromDeviceWhenGone(
         bookId: KomgaBookId,
         deviceCall: suspend () -> T,
@@ -149,7 +203,9 @@ class LocalFirstBookApi(
     ): T {
         if (keptOnlyHere(bookId)) return deviceCall()
         return try {
-            serverCall()
+            inTime(bookId, serverCall)
+        } catch (_: ServerSilentException) {
+            deviceCall()
         } catch (e: ClientRequestException) {
             // the device may not have heard yet that the book is gone
             if (e.response.status != HttpStatusCode.NotFound || keptCopy(bookId) == null) throw e
@@ -181,19 +237,27 @@ class LocalFirstBookApi(
     }
 
     override suspend fun deleteReadProgress(bookId: KomgaBookId) {
-        toServerUnlessGone(bookId) { remote.deleteReadProgress(bookId) }
+        // taken away on the device only, the server's would come back with the next sync
+        toServerUnlessGone(bookId, canKeep = false) { remote.deleteReadProgress(bookId) }
         mirror(bookId) { it.deleted(bookId) }
     }
 
     /**
      * fork: progress of a downloaded book Komga no longer has is kept on the device only (see [mirror]); Komga would
      * refuse it with "not found", and that failed the reader's every page turn. Answers whether Komga took it.
+     * (25 Dec) So is progress the server didn't take in time; it is sent with the next sync, if it is the newest then.
      */
-    private suspend fun toServerUnlessGone(bookId: KomgaBookId, call: suspend () -> Unit): Boolean {
+    private suspend fun toServerUnlessGone(
+        bookId: KomgaBookId,
+        canKeep: Boolean = true,
+        call: suspend () -> Unit,
+    ): Boolean {
         if (keptOnlyHere(bookId)) return false
         try {
-            call()
+            if (canKeep && progressMirror != null) inTime(bookId, call) else call()
             return true
+        } catch (_: ServerSilentException) {
+            return false
         } catch (e: ClientRequestException) {
             if (e.response.status != HttpStatusCode.NotFound || keptCopy(bookId) == null) throw e
             logger.info { "Book $bookId is gone from the server; its progress is kept on this device only" }
