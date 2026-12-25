@@ -266,11 +266,9 @@ def text_controls(d, _):
         s = d.still()
         if s.find(bar): return
         strip = s.find('^Show the controls$')    # one reader has a strip for it along the top
-        if strip and attempt:
-            # the bar can be there and Android not know of it yet: closed, and opened again, it is told anew
-            d.touch(s.W // 2, s.H // 2)
-            time.sleep(1)
-        d.touch(*((strip.x, strip.y) if strip else (s.W // 2, s.H // 2)))
+        # the bar can be there and Android not know of it yet: a tap in the middle closes it, and the next one opens it
+        # again, which is told anew. Never the strip twice: the bar's buttons are over it then
+        d.touch(*((strip.x, strip.y) if strip and not attempt else (s.W // 2, s.H // 2)))
         if d.until(bar, 5, 'the bar of the reader'): return
     d.stop('the reader does not show its bar')
 
