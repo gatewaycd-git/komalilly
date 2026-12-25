@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""The beholder that idles in watch-out.py, in blocks: it hovers, looks around, blinks, and moves its eyestalks and its
+"""The Eye Monster that idles in watch-out.py, in blocks: it hovers, looks around, blinks, and moves its eyestalks and its
 little tentacles, which have eyes too. Each character is two blocks above each other."""
 import math
 import random
@@ -121,7 +121,7 @@ DIES, CHEERS, BOOPS, MARK = 2.4, 4.0, .8, 1.2    # seconds: its death, the party
 
 
 class Fight:
-    """Space in the beholder's look: each blow a red -1 (damage) somewhere around it; after LIFE of them it dies, the party gets
+    """Space in the Eye Monster's look: each blow a red -1 (damage) somewhere around it; after LIFE of them it dies, the party gets
     10 EXP each and is glad for a while, and the next one boops in."""
 
     def __init__(self):

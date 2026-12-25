@@ -1,5 +1,5 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""The party that faces the beholder in watch-out.py: four heads in blocks, who have seen a dungeon or two, and show it: each passes the time in its own way."""
+"""The party that faces the Eye Monster in watch-out.py: four heads in blocks, who have seen a dungeon or two, and show it: each passes the time in its own way."""
 
 WIDE, HIGH = 16, 8    # characters for each, with a block of room to move on every side; a character is two blocks above each other
 COLOURS = dict(F='e8b488', f='c08858', e='181420', m='a04838', k='1c1814',
@@ -117,13 +117,13 @@ def mood(name, tick):
         at -= long
 
 
-# How each looks when a beholder is beaten
+# How each looks when an Eye Monster is beaten
 HAPPY = {'Paladin': 'firm', 'Cleric': 'kind', 'Mage': 'knows', 'Rogue': 'soft'}
 
 
 def head(name, tick, happy=False):
     """Its rows of characters at a moment, each (colour of its upper block, of its lower block); None where there is nothing.
-    happy: a beholder was just beaten, and everyone hops."""
+    happy: an Eye Monster was just beaten, and everyone hops."""
     face, move, since = (HAPPY[name], 'hops', tick + list(HEADS).index(name)) if happy else mood(name, tick)
     number = list(HEADS).index(name)
     changed = (FLUTTERS.get(name, {}) if (tick + number) // 3 % 2 else {}) | FACES[name].get(face, {})

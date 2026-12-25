@@ -16,7 +16,7 @@ import webbrowser
 from pathlib import Path
 
 sys.dont_write_bytecode = True    # not even Python's own copies of what it imports, beside the driver's files
-from driver import beholder, party    # noqa: E402
+from driver import eye_monster, party    # noqa: E402
 from running import remedies    # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -67,18 +67,18 @@ LOOKS = {
     'ega': look('ffffff', EGA, green='55ff55', grey='aaaaaa', red='ff5555', orange='ff55ff', yellow='ffff55', blue='55ffff', again='00aaaa', bold='ffff55',
                 chosen=ink('000000', '00aaaa'), heads=ink('ffff55', 'aa0000'),
                 own_1='55ffff', own_2='ffff55', own_3='55ff55', own_4='ff55ff', own_5='ffffff', own_6='aaaaaa'),
-    # Eye of the Beholder, 1991: a wall of stone, torchlight and old gold
-    'beholder': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', again='94a4ac', bold='f0b848',
-                     chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
-                     own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
+    # the dungeon of the Eye Monster: a wall of stone, torchlight and old gold
+    'eye_monster': look('e8dcc0', STONE, green='6cc04c', grey='a0988c', red='f0543c', orange='f08c30', yellow='f8d048', blue='8cb4d8', again='94a4ac', bold='f0b848',
+                        chosen=ink('201810', 'd8a040'), heads=ink('f8e8b0', '6c4424'),
+                        own_1='8cb4d8', own_2='d8a040', own_3='9cc48c', own_4='d09080', own_5='e8dcc0', own_6='b8a0c8')}
 JOKES = {'cga': 'Palette 1 of 2. The other one is worse.', 'cga2': 'Palette 2 of 2. The other one is better.', 'pc98': 'MEMORY 640KB + 14336KB OK', 'ega': 'Insert disk 2 of 5 into drive A: and press any key',
-         'beholder': "You can't rest here, there are monsters nearby!"}
+         'eye_monster': "You can't rest here, there are monsters nearby!"}
 # the bar with them: its colour, the text, Esc, the shadow, and what is around it
 BARS = {'cga': (CYAN, '000000', '000000', '3c3c3c', '000000'), 'cga2': (GREEN, '000000', '000000', '3c3c3c', '000000'), 'pc98': ('ffffff', '000000', '0000ff', '2c2c54', '000000'),
-        'ega': ('aaaaaa', '000000', 'aa0000', '000000', EGA), 'beholder': ('5c5046', 'e8dcc0', 'f0b848', '12100e', STONE)}
+        'ega': ('aaaaaa', '000000', 'aa0000', '000000', EGA), 'eye_monster': ('5c5046', 'e8dcc0', 'f0b848', '12100e', STONE)}
 TODO_MOST = 8    # rows of the to-do list at most: a longer one scrolls, and leaves the tests their room
 PARTY_HIGH = party.HIGH + 3    # with its border and the names
-LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the beholder; W in cga: its other palette
+LOOK_KEYS = {'a': 'cga', 'P': 'pc98', 'e': 'ega'}    # and i, seven times: the Eye Monster; W in cga: its other palette
 
 
 def paint(text, colour): return f'{COLOURS[colour]}{text}{OFF}' if colour else text
@@ -460,7 +460,7 @@ class View:
         self.item = self.test = 0    # where it is in the to-do list, and in the tests
         self.on = None    # the name of that test
         self.said, self.seen = '', 0
-        self.fight = beholder.Fight()    # Space in the beholder's look
+        self.fight = eye_monster.Fight()    # Space in the Eye Monster's look
 
     def follow(self):
         """The test that was chosen stays so when others come or go; when it went itself, the one in its place."""
@@ -495,7 +495,7 @@ class View:
         """Whether to go on."""
         self.said = ''
         self.called = self.called + 1 if k == 'i' else 0
-        if self.called == 7: self.look, self.helping = 'beholder', False; return True
+        if self.called == 7: self.look, self.helping = 'eye_monster', False; return True
         if self.helping: self.helping = False; return k != 'q'
         steps = {'up': 1, 'k': 1, 'down': -1, 'j': -1, 'pageup': 10, 'pagedown': -10}
         if k == 'esc' and self.look: self.look = None; return True
@@ -524,7 +524,7 @@ class View:
         elif k == '[': self.log_back += 5
         elif k == ']': self.log_back = max(0, self.log_back - 5)
         elif k == 'f': self.only_bad, self.back = not self.only_bad, 0
-        elif k == ' ' and self.look == 'beholder': self.fight.hit()    # p still holds the screen
+        elif k == ' ' and self.look == 'eye_monster': self.fight.hit()    # p still holds the screen
         elif k in ('p', ' '): self.held = not self.held
         elif k == '?': self.helping = True
         elif k == 'W' and self.look in ('cga', 'cga2'): self.look = 'cga2' if self.look == 'cga' else 'cga'    # the card's other palette
@@ -546,7 +546,7 @@ class View:
         rows = self.summary(wide) + self.devices(wide, high // 2)
         if not self.run.todo and self.within == 'todo': self.within = 'checks'
         self.todo_high = min(len(self.run.todo), max(3, high // 3), TODO_MOST) + 2 if 'todo' in self.boxes and self.run.todo else 0
-        beside = self.look == 'beholder' and not self.helping and wide >= 120 and self.boxes & {'tests', 'checks'} and self.boxes & {'check', 'log'}
+        beside = self.look == 'eye_monster' and not self.helping and wide >= 120 and self.boxes & {'tests', 'checks'} and self.boxes & {'check', 'log'}
         todo = self.box_todo(wide, self.todo_high) if self.todo_high and not beside else []
         foot = self.bar(wide) if self.look else self.foot(wide)
         left = high - len(rows) - len(todo) - len(foot)
@@ -615,14 +615,14 @@ class View:
         """The boxes that are on, in two columns where there is room."""
         left = [b for b in ('tests', 'checks') if b in self.boxes]
         right = [b for b in ('check', 'log') if b in self.boxes]
-        if self.look == 'beholder':    # it and the party in the places of those two
-            right = [{'check': 'beholder', 'log': 'party'}[b] for b in right]
-            if len(right) == 2 and high < PARTY_HIGH + 9: right = ['beholder']
+        if self.look == 'eye_monster':    # it and the party in the places of those two
+            right = [{'check': 'eye_monster', 'log': 'party'}[b] for b in right]
+            if len(right) == 2 and high < PARTY_HIGH + 9: right = ['eye_monster']
         if not left and not right: return [' ' * wide] * high
         if wide < 120 or not left or not right: return self.column(left + right, wide, high)
         half = wide * 11 // 20
         if 'party' in right: half = min(half, wide - 4 - party.WIDE * len(party.HEADS))    # nobody stays outside
-        if self.look == 'beholder' and self.todo_high:    # what to do is under the checks, and leaves them some room
+        if self.look == 'eye_monster' and self.todo_high:    # what to do is under the checks, and leaves them some room
             under = min(self.todo_high, max(0, high - 5 * len(left)))
             under = under if under >= 3 else 0
             return [a + b for a, b in zip(self.column(left, half, high - under) + (self.box_todo(half, under) if under else []), self.column(right, wide - half, high))]
@@ -700,16 +700,16 @@ class View:
         why = wrap(MEANS[c['result']] + c['why'], inner)
         return box('³check', rows + why[:max(1, high - 3 - len(rows))] + [picture], wide, high, paint(c['result'], colour))
 
-    def box_beholder(self, wide, high):
+    def box_eye_monster(self, wide, high):
         now, fight = time.time(), self.fight
         fight.update(now)
-        rows = beholder.picture(int(now * 5), wide - 4, high - 2, fight.dying(now), fight.scale(now)) if high > 2 else []
+        rows = eye_monster.picture(int(now * 5), wide - 4, high - 2, fight.dying(now), fight.scale(now)) if high > 2 else []
         over = {}    # each -1 where it fell, rising a little as it fades
         for across, down, when in fight.marks:
-            j = int(down * len(rows) - (now - when) / beholder.MARK * 2)
+            j = int(down * len(rows) - (now - when) / eye_monster.MARK * 2)
             i = int(across * (wide - 6))
             if 0 <= j < len(rows): over.setdefault(j, {}).update({i: '-', i + 1: '1'})
-        return box('³beholder', [in_blocks(row, over.get(j)) for j, row in enumerate(rows)], wide, high)
+        return box('³Eye Monster', [in_blocks(row, over.get(j)) for j, row in enumerate(rows)], wide, high)
 
     def box_party(self, wide, high):
         """The four heads beside each other, with their names; as many as there is room for."""
@@ -769,7 +769,7 @@ class View:
     def bar(self, wide):
         """The foot in one of the other looks, with its shadow below. Esc leaves the look, not the viewer; the other keys work too."""
         paper, text, bold, shadow, around = BARS[self.look]
-        out, said = ' ESC to FLEE! ' if self.look == 'beholder' else ' ESC to exit ', self.said or JOKES[self.look]
+        out, said = ' ESC to FLEE! ' if self.look == 'eye_monster' else ' ESC to exit ', self.said or JOKES[self.look]
         if not self.said:
             if self.look == 'pc98' and time.time() % 1.6 < .5: text = '505050'    # it flickers a little
             if self.look == 'ega': said += ' ' + '_ '[int(time.time() * 2) % 2]    # the cursor waits
@@ -848,7 +848,7 @@ def full_screen(run):
             if now != before: print(''.join(f'\033[{i};1H{x}' for i, x in enumerate(now, 1) if not before or i > len(before) or x != before[i - 1]), end='', flush=True)
             size = wide, high
             before = now
-            k = keys.pressed(.15 if view.look == 'beholder' else .3)
+            k = keys.pressed(.15 if view.look == 'eye_monster' else .3)
             try:
                 if k and not view.key(k): return
             except Exception as e: view.said = f'that key did nothing: {type(e).__name__}: {e}'
