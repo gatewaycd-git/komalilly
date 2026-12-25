@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -35,7 +36,12 @@ import java.io.File
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun ApplicationScope.BookWindowContent(path: String, dependencies: DependencyContainer?, onClose: () -> Unit) {
+internal fun ApplicationScope.BookWindowContent(
+    path: String,
+    dependencies: DependencyContainer?,
+    toFront: Flow<Unit>,
+    onClose: () -> Unit,
+) {
     val composeWindow = remember { MutableStateFlow<ComposeWindow?>(null) }
     val state = remember { AwtWindowState(composeWindow.filterNotNull()).apply { size = DpSize(1100.dp, 850.dp) } }
     val keys = remember { MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MAX_VALUE) }
@@ -65,6 +71,11 @@ internal fun ApplicationScope.BookWindowContent(path: String, dependencies: Depe
             // a book handed over by a later start comes up in front
             window.toFront()
             window.requestFocus()
+            toFront.collect {
+                state.isMinimized = false
+                window.toFront()
+                window.requestFocus()
+            }
         }
         val sides = (window.insets.left + window.insets.right).dp
         val topAndBottom = (window.insets.top + window.insets.bottom).dp

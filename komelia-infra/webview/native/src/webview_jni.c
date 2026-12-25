@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include <stdlib.h>
 #include <stdint.h>
 #include <glib.h>
@@ -19,8 +20,10 @@ komelia_webview_t *komelia_webview_from_jvm(JNIEnv *env, jobject jvm_webview) {
 
 void webview_dispatch_navigate(webview_t webview, void *uri) { webview_navigate(webview, uri); }
 
-JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_navigate(JNIEnv *env, jobject this, jstring jvm_uri) {
+// fork (24 Dec): closed already: each call threw, and went on with nothing, which ended the app
+JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_load(JNIEnv *env, jobject this, jstring jvm_uri) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
     webview_t webview = komelia_webview_get_webview(webview_data);
 
     const char *uri_chars = (*env)->GetStringUTFChars(env, jvm_uri, 0);
@@ -31,6 +34,7 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_navigate(JNIEnv *env, job
 
 JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_updateSize(JNIEnv *env, jobject this, jint width, jint height) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
     webview_t webview = komelia_webview_get_webview(webview_data);
     webview_set_size(webview, width, height, WEBVIEW_HINT_NONE);
 }
@@ -42,6 +46,7 @@ void webview_dispatch_bind(webview_t webview, void *data) {
 
 JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_bind(JNIEnv *env, jobject this, jstring name, jobject jvm_callback) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
     webview_t webview = komelia_webview_get_webview(webview_data);
     bind_callback_t *callback = komelia_bind_callback_create(env, name, jvm_callback, webview);
 
@@ -50,6 +55,7 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_bind(JNIEnv *env, jobject
 
 JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_bindReturn(JNIEnv *env, jobject this, jstring id, jstring result) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
     webview_t webview = komelia_webview_get_webview(webview_data);
     const char *id_chars = (*env)->GetStringUTFChars(env, id, NULL);
     const char *result_chars = (*env)->GetStringUTFChars(env, result, NULL);
@@ -62,6 +68,7 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_bindReturn(JNIEnv *env, j
 
 JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_bindReject(JNIEnv *env, jobject this, jstring id, jstring result) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
     webview_t webview = komelia_webview_get_webview(webview_data);
 
     const char *id_chars = (*env)->GetStringUTFChars(env, id, NULL);
@@ -74,6 +81,7 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_bindReject(JNIEnv *env, j
 
 JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_runMainLoop(JNIEnv *env, jobject this, jobject callback) {
     komelia_webview_t *komelia_webview = komelia_webview_from_jvm(env, this);
+    if (komelia_webview == NULL) return;
 
     main_started_callback_t *started_callback = malloc(sizeof(main_started_callback_t));
     started_callback->jvm = komelia_webview_get_jvm(komelia_webview);
@@ -96,6 +104,7 @@ Java_snd_webview_KomeliaWebview_create(JNIEnv *env, jobject this, jobject awt_wi
 JNIEXPORT void JNICALL
 Java_snd_webview_KomeliaWebview_setRequestInterceptor(JNIEnv *env, jobject this, jobject jvm_interceptor) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
     webview_t webview = komelia_webview_get_webview(webview_data);
 
     request_interceptor *interceptor = komelia_interceptor_create(env, jvm_interceptor, webview);

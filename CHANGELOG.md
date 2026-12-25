@@ -17,6 +17,8 @@ Fixes, most of them found in a full review of the app and in tests on seven devi
 - Full screen works on Windows, where F11 only made the window flicker. F11 and Alt+Enter switch it on and off in every
   window, and there are buttons for it at the top and in the comic reader's controls.
 - Escape closes what is open, then leaves full screen, and then the book, in every reader.
+- On Windows, closing an EPUB after full screen no longer freezes the app, and an EPUB that can't be shown says why,
+  where the app ended or the window stayed black.
 - The comic reader shows how pages turn, and has a Gamer Mode, whose keys are explained when it is first used.
 
 **Reading**

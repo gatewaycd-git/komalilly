@@ -13,11 +13,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import snd.webview.KomeliaWebview
+import snd.webview.WebviewFailure
 
 @Composable
 actual fun Webview(
     onCreated: (KomeliaWebview) -> Unit,
     onGone: () -> Unit,
+    onFailed: (WebviewFailure) -> Unit,
 ) {
     var gone by remember { mutableStateOf(false) }
     // not used in "update" itself: that loads the page anew whenever something it uses changes

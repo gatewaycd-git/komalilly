@@ -17,11 +17,12 @@ import snd.jni.Managed
 import snd.jni.NativePointer
 import snd.webview.WebviewCallback.CallbackResponse
 import java.awt.Component
-import java.util.concurrent.Callable
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.io.encoding.Base64
 import kotlin.reflect.KClass
 import kotlin.reflect.typeOf
@@ -38,31 +39,42 @@ actual class KomeliaWebview private constructor(
     }
     val base64 = Base64.Default
 
-    @Volatile
-    var isRunning = false
+    private val isLoopAskedFor = AtomicBoolean(false)
+    private val running = CompletableFuture<Unit>()
 
     private class WebViewFinalizer(private var ptr: Long) : Runnable {
         override fun run() = destroy(ptr)
     }
 
     actual fun start() {
-        if (isRunning) return
+        runLoop()
+        running.get()
+    }
 
-        val future = CompletableFuture<Unit>()
+    private fun runLoop() {
+        if (!isLoopAskedFor.compareAndSet(false, true)) return
         mainLoopExecutor.execute {
-            runMainLoop {
-                future.complete(Unit)
-                isRunning = true
+            runCatching { runMainLoop { running.complete(Unit) } }.onFailure {
+                logger.error(it) { "the web view's loop ended with an error" }
+                running.completeExceptionally(it)
             }
         }
-        future.get()
+    }
+
+    /**
+     * fork (24 Dec): its window is taken down by its own loop only. Left before that ran, the window stayed, and the
+     * app waited for it without end; so then the loop runs for that.
+     */
+    override fun close() {
+        runLoop()
+        running.whenComplete { _, _ -> synchronized(this) { super.close() } }
     }
 
     actual suspend inline fun <reified JsArgs, reified Result> bind(
         name: String,
         function: JsCallback<JsArgs, Result>
     ) {
-        bind(name) { id, jsRequest ->
+        val callback = WebviewCallback { id, jsRequest ->
             coroutineScope.launch {
                 runCatching {
                     val argsClass = typeOf<JsArgs>().classifier as KClass<*>
@@ -81,29 +93,28 @@ actual class KomeliaWebview private constructor(
                     if (resultClass == Unit::class) {
                         val jsonString = json.encodeToString(CallbackResponse(""))
                         val base64 = base64.encode(jsonString.encodeToByteArray())
-                        bindReturn(id, base64)
+                        ifOpen { bindReturn(id, base64) }
                     } else {
                         val jsonString = json.encodeToString<CallbackResponse<Result>>(CallbackResponse(result))
                         val base64 = base64.encode(jsonString.encodeToByteArray())
-                        bindReturn(id, base64)
+                        ifOpen { bindReturn(id, base64) }
                     }
                 }.onFailure { error ->
                     logger.error(error) {
                         "Encountered error during execution of bind function \"$name\"; js params: $jsRequest"
                     }
-                    if (!isClosed) {
-                        val message = json.encodeToString<CallbackResponse<String>>(
-                            CallbackResponse(error.message ?: error.stackTraceToString())
-                        )
-                        bindReject(id, message)
-                    }
+                    val message = json.encodeToString<CallbackResponse<String>>(
+                        CallbackResponse(error.message ?: error.stackTraceToString())
+                    )
+                    ifOpen { bindReject(id, message) }
                 }
             }
         }
+        ifOpen { bind(name, callback) }
     }
 
     actual fun registerRequestInterceptor(handler: RequestInterceptor) {
-        setRequestInterceptor { uri ->
+        val callback = RequestInterceptorCallback { uri ->
             coroutineScope.async {
                 handler.run(
                     ResourceRequest(
@@ -114,11 +125,17 @@ actual class KomeliaWebview private constructor(
                 )
             }.asCompletableFuture()
         }
+        ifOpen { setRequestInterceptor(callback) }
     }
+
+    actual fun navigate(uri: String) = ifOpen { load(uri) }
+
+    /** fork: not while it is being closed: a call to a web view that is gone ends the app. */
+    fun ifOpen(call: () -> Unit) = synchronized(this) { if (!isClosed) call() }
 
     private external fun setRequestInterceptor(handler: RequestInterceptorCallback)
 
-    actual external fun navigate(uri: String)
+    private external fun load(uri: String)
 
     external fun updateSize(width: Int, height: Int)
 
@@ -133,12 +150,28 @@ actual class KomeliaWebview private constructor(
     companion object {
         val mainLoopExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
 
-        fun webview(window: Component, onLoad: (KomeliaWebview) -> Unit) {
-            mainLoopExecutor.submit(Callable {
-                val ptr = create(window)
-                onLoad(KomeliaWebview(ptr))
-            })
+        /**
+         * fork (24 Dec): [onFailed] when there is no web view, for instance as the computer has none; it was an empty
+         * reader, or the end of the app. The web views are made and run in one thread, so also when another one has it.
+         */
+        fun webview(window: Component, onLoad: (KomeliaWebview) -> Unit, onFailed: (WebviewFailure) -> Unit) {
+            val isDecided = AtomicBoolean(false)
+            CompletableFuture.delayedExecutor(THREAD_WAIT_SECONDS, TimeUnit.SECONDS).execute {
+                if (isDecided.compareAndSet(false, true)) onFailed(WebviewFailure.OTHER_IS_OPEN)
+            }
+            mainLoopExecutor.execute {
+                if (!isDecided.compareAndSet(false, true)) return@execute
+                val webview = runCatching {
+                    val ptr = create(window)
+                    if (ptr == 0L) throw WebviewException("no web view")
+                    KomeliaWebview(ptr)
+                }.onFailure { logger.error(it) { "can't make a web view" } }.getOrNull()
+                if (webview != null) onLoad(webview) else onFailed(WebviewFailure.NOT_STARTED)
+            }
         }
+
+        /** One that is being closed is gone well before. */
+        private const val THREAD_WAIT_SECONDS = 5L
 
         @JvmStatic
         private external fun create(window: Component): NativePointer

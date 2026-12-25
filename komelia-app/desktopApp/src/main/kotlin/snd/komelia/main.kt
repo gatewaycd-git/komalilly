@@ -103,6 +103,7 @@ private val keyEvents = MutableSharedFlow<KeyEvent>(extraBufferCapacity = Int.MA
 /** fork (20 Dec): a book opened from the file manager, shown in a window of its own. */
 private class BookWindow(val path: String) {
     val id = nextBookWindow.incrementAndGet()
+    val toFront = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 }
 
 private val nextBookWindow = AtomicInteger()
@@ -240,7 +241,7 @@ private fun ApplicationScope.AppWindows(loaded: DependencyContainer?) {
     }
     for (book in openBooks) {
         key(book.id) {
-            BookWindowContent(book.path, loaded, onClose = { bookWindows.update { it - book } })
+            BookWindowContent(book.path, loaded, book.toFront, onClose = { bookWindows.update { it - book } })
         }
     }
 }
@@ -468,8 +469,17 @@ private fun openBooksOrHandOver(args: Array<String>) {
         }
     }
     if (!leadOrHandOver(books)) exitProcess(0)
-    bookWindows.value = books.map(::BookWindow)
+    openBooks(books)
     mainWindowShown.value = books.isEmpty()
+}
+
+/** fork (24 Dec): a book that is open already comes to the front: two windows of one book turned each other's pages. */
+private fun openBooks(paths: List<String>) {
+    val open = bookWindows.value.filter { it.path in paths }
+    bookWindows.update { shown ->
+        shown + paths.distinct().filter { path -> shown.none { it.path == path } }.map(::BookWindow)
+    }
+    open.forEach { it.toFront.tryEmit(Unit) }
 }
 
 /**
@@ -494,7 +504,7 @@ private fun leadOrHandOver(books: List<String>): Boolean {
                         mainWindowToFront.tryEmit(Unit)
                     }
 
-                    is SingleCopy.Ask.OpenBooks -> bookWindows.update { it + ask.paths.map(::BookWindow) }
+                    is SingleCopy.Ask.OpenBooks -> openBooks(ask.paths)
                 }
             }
         } catch (e: Exception) {

@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "webview2_window.h"
 #include <stddef.h>
 #include <pthread.h>
@@ -89,4 +90,17 @@ window_t create_webview_window() {
                     window);
 
     return window;
+}
+
+void discard_webview_window(window_t window) {
+    if (window->native_window) {
+        // what is in it belongs to a page that isn't there any more: not to be told of its end
+        for (HWND child = GetWindow(window->native_window, GW_CHILD); child; child = GetWindow(child, GW_HWNDNEXT)) {
+            SetWindowLongPtrW(child, GWLP_WNDPROC, (LONG_PTR) DefWindowProcW);
+        }
+        // nor is this thread to end its loop: the next page is made in it
+        SetWindowLongPtrW(window->native_window, GWLP_USERDATA, 0);
+        DestroyWindow(window->native_window);
+    }
+    free(window);
 }

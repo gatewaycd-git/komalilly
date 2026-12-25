@@ -201,6 +201,14 @@ komelia_webview_t komelia_webview_create(JNIEnv *env, jobject awt_window) {
 
     gtk_widget_show(gtk_plug);
     webview_t webview = webview_create(0, gtk_plug);
+    // fork (24 Dec): said, where the reader stayed empty
+    if (webview == NULL) {
+        gtk_widget_destroy(gtk_plug);
+        g_hash_table_destroy(webview_data->bind_callbacks);
+        free(webview_data);
+        komelia_throw_jvm_exception(env, "WebKitGTK didn't start");
+        return NULL;
+    }
 
     WebKitWebView *webkit_webview = webview_get_native_handle(webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER);
     WebKitSettings *setting = webkit_web_view_get_settings(webkit_webview);

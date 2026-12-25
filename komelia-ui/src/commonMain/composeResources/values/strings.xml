@@ -1545,6 +1545,8 @@
     <string name="reader_unavailable_downloaded_offline">The server can't be reached. This book is downloaded: try again in a moment, or go offline to read it now.</string>
     <string name="epub_no_webview">EPUB books need Android System WebView, which is missing or turned off on this device. Install it or turn it on (Settings > Apps), then open the book again.</string>
     <string name="epub_webview_gone">The page showing the book stopped, most likely because the device was short of memory. Your place is kept.</string>
+    <string name="epub_webview_not_started">EPUB books are shown with a browser inside the app, and that didn't start. Try again. If it still doesn't work, restart the app. On Windows, also check that Microsoft Edge WebView2 Runtime is installed.</string>
+    <string name="epub_webview_other_is_open">On a computer, one EPUB book can be open at a time. Close the other one, then try again.</string>
     <string name="epub_old_webview_other_reader">The Komga EPUB reader needs Android System WebView %1$d or newer; this device has %2$d. Update Android System WebView (or Chrome) in the app store, or choose the ッツ Ebook Reader in Settings > Reading: that one works here.</string>
     <string name="epub_old_webview">EPUB books need Android System WebView %1$d or newer; this device has %2$d. Update Android System WebView (or Chrome) in the app store, then open the book again.</string>
     <string name="reader_unavailable_title">Can't open this book</string>

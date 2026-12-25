@@ -158,6 +158,7 @@ class EpubScreen(
                     },
                     onBackButtonPress = state.value::onBackButtonPress,
                     onWebviewGone = vm::onWebviewGone,
+                    onWebviewFailed = vm::onWebviewFailed,
                 )
             }
         }

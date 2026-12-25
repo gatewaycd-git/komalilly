@@ -2,7 +2,10 @@
 package snd.komelia.ui.reader.epub
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.epub_webview_gone
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.epub_webview_not_started
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.epub_webview_other_is_open
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +42,7 @@ import snd.komelia.AppNotification
 import snd.komelia.ui.reader.OpenBookWatch
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_book_file_replaced_reopen
 import kotlinx.coroutines.flow.emptyFlow
+import snd.webview.WebviewFailure
 import snd.webview.embeddedBrowser
 import snd.webview.KomeliaWebview
 
@@ -95,14 +99,24 @@ class EpubReaderViewModel(
     }
 
     /** The book's page ended by itself; the place read up to was saved while reading. */
-    fun onWebviewGone() {
+    fun onWebviewGone() = failWith(Res.string.epub_webview_gone)
+
+    /** There is no page for the book. */
+    fun onWebviewFailed(failure: WebviewFailure) = failWith(
+        when (failure) {
+            WebviewFailure.NOT_STARTED -> Res.string.epub_webview_not_started
+            WebviewFailure.OTHER_IS_OPEN -> Res.string.epub_webview_other_is_open
+        }
+    )
+
+    private fun failWith(message: StringResource) {
         // the book read by then: the reader goes on to the next ones by itself
         (state.value as? LoadState.Success)?.value?.book?.value?.let {
             book = it
             bookId = it.id
         }
         screenModelScope.launch {
-            mutableState.value = LoadState.Error(EpubBrowserException(getString(Res.string.epub_webview_gone)))
+            mutableState.value = LoadState.Error(EpubBrowserException(getString(message)))
         }
     }
 

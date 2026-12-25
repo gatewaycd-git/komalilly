@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.webview
 
 import java.awt.BorderLayout
@@ -11,11 +12,14 @@ import javax.swing.event.AncestorEvent
 import javax.swing.event.AncestorListener
 
 class WebviewPanel(
-    onCreated: (KomeliaWebview) -> Unit
+    private val onCreated: (KomeliaWebview) -> Unit,
+    private val onFailed: (WebviewFailure) -> Unit,
 ) : JPanel() {
 
     private val drawSurface: Component = Canvas().apply { background = Color.black }
     private var webview: KomeliaWebview? = null
+    private var isGone = false
+    private val lock = Any()
 
     init {
         background = Color.black
@@ -24,11 +28,11 @@ class WebviewPanel(
         addAncestorListener(
             object : AncestorListener {
                 override fun ancestorAdded(event: AncestorEvent) {
-                    KomeliaWebview.webview(drawSurface) { webview ->
-                        this@WebviewPanel.webview = webview
-                        webview.updateSize(event.component.width, event.component.height)
-                        onCreated(webview)
-                    }
+                    KomeliaWebview.webview(
+                        window = drawSurface,
+                        onLoad = { place(it, event.component.width, event.component.height) },
+                        onFailed = { if (!synchronized(lock) { isGone }) onFailed(it) },
+                    )
                 }
 
                 override fun ancestorRemoved(event: AncestorEvent) {}
@@ -38,8 +42,40 @@ class WebviewPanel(
         )
         addComponentListener(object : ComponentAdapter() {
             override fun componentResized(e: ComponentEvent) {
-                webview?.updateSize(e.component.width, e.component.height)
+                val shown = synchronized(lock) { webview } ?: return
+                shown.ifOpen { shown.updateSize(e.component.width, e.component.height) }
             }
         })
+    }
+
+    private fun place(created: KomeliaWebview, width: Int, height: Int) {
+        val isLate = synchronized(lock) {
+            webview = created
+            isGone
+        }
+        if (isLate) {
+            created.close()
+            return
+        }
+        created.ifOpen { created.updateSize(width, height) }
+        onCreated(created)
+    }
+
+    override fun addNotify() {
+        synchronized(lock) { isGone = false }
+        super.addNotify()
+    }
+
+    /**
+     * fork (24 Dec): the page has no place any more, so it ends, however the reader was left and also when it was still
+     * being made. Going on, it kept the thread that all pages are made in, and could stop the whole app.
+     */
+    override fun removeNotify() {
+        val shown = synchronized(lock) {
+            isGone = true
+            webview.also { webview = null }
+        }
+        shown?.close()
+        super.removeNotify()
     }
 }

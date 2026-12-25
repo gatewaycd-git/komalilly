@@ -4,6 +4,7 @@ package snd.komelia.ui.reader.epub
 import androidx.compose.runtime.Composable
 import snd.komelia.ui.platform.BackPressHandler
 import snd.webview.KomeliaWebview
+import snd.webview.WebviewFailure
 import snd.webview.compose.Webview
 
 @Composable
@@ -11,7 +12,8 @@ fun EpubContent(
     onWebviewCreated: (KomeliaWebview) -> Unit,
     onBackButtonPress: () -> Unit,
     onWebviewGone: () -> Unit = {},
+    onWebviewFailed: (WebviewFailure) -> Unit = {},
 ) {
-    Webview(onWebviewCreated, onWebviewGone)
+    Webview(onWebviewCreated, onWebviewGone, onWebviewFailed)
     BackPressHandler(onBackButtonPress)
 }

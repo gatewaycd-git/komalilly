@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #ifndef WEBVIEW2_WINDOW_H
 #define WEBVIEW2_WINDOW_H
 
@@ -11,5 +12,8 @@ typedef struct window_ {
 
 
 window_t create_webview_window();
+
+// fork: a window no page came into, or came out of again
+void discard_webview_window(window_t window);
 
 #endif //WEBVIEW2_WINDOW_H

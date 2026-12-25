@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "komelia_callbacks.h"
 
 #include <glib.h>
@@ -145,9 +146,12 @@ void komelia_bind_callback_destroy(void *data) {
     JNIEnv *env = NULL;
     int requires_detach = jvm_attach_if_necessary(jvm, &env);
 
-    const char *jvm_name_chars = (*env)->GetStringUTFChars(env, callback->name, 0);
-    webview_unbind(callback->webview, jvm_name_chars);
-    (*env)->ReleaseStringUTFChars(env, callback->name, jvm_name_chars);
+    // fork: none when the page is gone already
+    if (callback->webview != NULL) {
+        const char *jvm_name_chars = (*env)->GetStringUTFChars(env, callback->name, 0);
+        webview_unbind(callback->webview, jvm_name_chars);
+        (*env)->ReleaseStringUTFChars(env, callback->name, jvm_name_chars);
+    }
 
     (*env)->DeleteGlobalRef(env, callback->name);
     (*env)->DeleteGlobalRef(env, callback->object);

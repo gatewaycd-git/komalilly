@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "webview2_window.h"
 #include <glib.h>
 #include <jni.h>
@@ -22,6 +23,8 @@ typedef struct {
     GHashTable *bind_callbacks;
     request_interceptor *interceptor;
     window_t webview_window;
+    // the window with the web page, inside the app's window
+    HWND widget;
 } webview2_data;
 
 HWND get_awt_hwnd(JNIEnv *env, jobject awt_window) {
@@ -68,6 +71,23 @@ HWND get_awt_hwnd(JNIEnv *env, jobject awt_window) {
 }
 
 webview_t komelia_webview_create(JNIEnv *env, jobject awt_window) {
+    window_t webview_window = create_webview_window();
+    // fork (24 Dec): no WebView2 on this computer, or it didn't start: said, where it ended the app
+    ICoreWebView2Controller *webview_controller = webview_window->webview == NULL ? NULL :
+        webview_get_native_handle(webview_window->webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER);
+    HWND controller_parent = NULL;
+    if (webview_controller != NULL) {
+        webview_controller->lpVtbl->get_ParentWindow(webview_controller, &controller_parent);
+    }
+    // the reader may be left by now: then its place in the app is gone
+    HWND hwnd = controller_parent == NULL ? NULL : get_awt_hwnd(env, awt_window);
+    if (hwnd == NULL) {
+        if (webview_window->webview != NULL) webview_destroy(webview_window->webview);
+        discard_webview_window(webview_window);
+        if (!(*env)->ExceptionCheck(env)) komelia_throw_jvm_exception(env, "WebView2 didn't start");
+        return NULL;
+    }
+
     webview2_data *webview_data = malloc(sizeof(webview2_data));
     (*env)->GetJavaVM(env, &webview_data->jvm);
     webview_data->bind_callbacks = g_hash_table_new_full(g_str_hash,
@@ -75,18 +95,11 @@ webview_t komelia_webview_create(JNIEnv *env, jobject awt_window) {
                                                          NULL,
                                                          komelia_bind_callback_destroy);
     webview_data->interceptor = NULL;
-
-    window_t webview_window = create_webview_window();
     webview_data->webview = webview_window->webview;
     webview_data->webview_window = webview_window;
 
-    ICoreWebView2Controller *webview_controller = webview_get_native_handle(webview_window->webview,
-                                                                            WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER);
-
-    HWND hwnd = get_awt_hwnd(env, awt_window);
-    HWND controller_parent = NULL;
-    webview_controller->lpVtbl->get_ParentWindow(webview_controller, &controller_parent);
     SetParent(controller_parent, hwnd);
+    webview_data->widget = controller_parent;
     return webview_data;
 }
 
@@ -96,7 +109,20 @@ void komelia_webview_destroy_callback(webview_t webview, void *data) {
 
     webview_terminate(webview);
     webview_destroy(webview);
+    // fork (24 Dec): it stayed after full screen, although webview_destroy destroys it. Nothing answers for it any more
+    // once this thread has left its loop
+    if (webview_data->widget && IsWindow(webview_data->widget)) DestroyWindow(webview_data->widget);
     DestroyWindow(webview_data->webview_window->native_window);
+
+    // fork (24 Dec): these two only here, in the page's own thread: freed before, the page could still be asking for its
+    // files or calling them. Nor are the callbacks taken out of a page that is gone, or going: that ended the app
+    static_interceptor = NULL;
+    if (webview_data->interceptor != NULL) komelia_interceptor_destroy(webview_data->interceptor);
+    GHashTableIter callbacks;
+    gpointer callback = NULL;
+    g_hash_table_iter_init(&callbacks, webview_data->bind_callbacks);
+    while (g_hash_table_iter_next(&callbacks, NULL, &callback)) ((bind_callback_t *) callback)->webview = NULL;
+    g_hash_table_destroy(webview_data->bind_callbacks);
 
     free(webview_data->webview_window);
     free(webview_data);
@@ -108,10 +134,9 @@ void komelia_webview_destroy_callback(webview_t webview, void *data) {
 void komelia_webview_destroy(komelia_webview_t data) {
     webview2_data *webview_data = data;
 
-    if (webview_data->interceptor != NULL) { komelia_interceptor_destroy(webview_data->interceptor); }
-    g_hash_table_destroy(webview_data->bind_callbacks);
-
-    SetParent(webview_data->webview_window->native_window, NULL);
+    // fork (24 Dec): the page out of the app's window, before the app goes on to close it. It was this one's own window
+    // that was taken out, which never was in there: the app waited for the page's thread, without end
+    if (webview_data->widget) SetParent(webview_data->widget, webview_data->webview_window->native_window);
     webview_dispatch(webview_data->webview, komelia_webview_destroy_callback, webview_data);
 }
 

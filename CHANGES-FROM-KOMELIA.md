@@ -17,6 +17,15 @@ automated tests, they are named. These are the changes made leading up to versio
   the reader's controls), then full screen, and only then a book or the settings. There is a button in the
   top bar, which only had the way out, a switch in the comic reader's controls, and a button in the explanation the
   first comic opens with.
+- **Desktop: an EPUB can be left at any moment, and says so when it can't be shown** (24 Dec; new `WebviewFailure.kt`;
+  `Webview.jvm.kt`, `WebviewPanel.kt`, `EpubReaderViewModel.kt` and the C code in `komelia-infra/webview/native`).
+  On Windows the app stopped answering when an EPUB was closed after full screen: the page's window stayed inside the
+  app's, and nothing answered for it any more. It is taken out and closed now. The same for a book left while its page
+  was still being made, and for one closed with the window's X, after which the next EPUB stayed empty. A computer
+  without a working WebView2 ended the app; the reader now says what is missing, with a button to try again. So it does
+  for a second EPUB opened beside another one, which stayed black: there can be one at a time. A call to a page that is
+  closed is dropped; it could end the app. A file that is open in a window already comes to the front (`main.kt`,
+  `BookWindowContent.kt`): two windows of one book turned each other's pages.
 - **Desktop: Escape leaves every reader** (24 Dec; new `EscapeHandler.kt`; `ReaderContent.kt`, `ImageReaderScreen.kt`,
   `EpubScreen.kt`, `OpenFileScreen.kt`, `FullScreenKeys.kt`, and both EPUB readers' pages; tests `FullScreenTest`,
   `FullScreenKeysTest`): the comic reader, both EPUB readers, and a book that is still loading or couldn't be opened.
