@@ -2,8 +2,9 @@
 
 > [!WARNING]
 > **Komalilly is free. If anyone charges you for it, you are being scammed.**
-> The only place to get it now is this repository. It isn't in any app store yet: Google Play and F-Droid are part of
-> the plan, but until this line is gone, a Komalilly you find there isn't ours.
+> Get it here, from the [releases](https://github.com/gatewaycd-git/komalilly/releases/latest), or on
+> [Google Play](https://play.google.com/store/apps/details?id=app.komalilly.garden). It isn't on F-Droid or in any other
+> store yet: a Komalilly you find there isn't ours.
 
 Komalilly is a reader for comics, manga and books. It connects to a [Komga](https://komga.org) server to browse and
 read your library, downloads books to read offline, and can also read folders of files on the device itself, with no
@@ -41,7 +42,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 
 | Version | What it brings | State |
 | --- | --- | --- |
-| **1.0** | The first release: everything listed above. Here; Google Play is to follow, F-Droid later. | 1.0.809, released on 25 December 2026 |
+| **1.0** | The first release: everything listed above. Here and on Google Play; F-Droid later. | 1.0.809, released on 25 December 2026 |
 | **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 
