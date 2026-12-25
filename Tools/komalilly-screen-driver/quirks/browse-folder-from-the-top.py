@@ -11,5 +11,7 @@ FILES = re.compile(r'documentsui$')
 def show_folder(d, its_name, folder):
     d.sh(f'am start -p {its_name} -a android.provider.action.BROWSE -d {STORAGE}/root/primary')
     if not d.until(lambda s: bool(FILES.search(s.pkg)), 20, 'the Files app'): d.stop('the Files app did not open')
+    # its list comes in a moment after its window: a name was looked for in the empty one (25 Dec, Android 8)
+    d.until('^(Android|Alarms|DCIM|Download)$', 20, 'the list of folders')
     for part in folder.split('/'): d.tap('^' + re.escape(part) + '$')
     return True
