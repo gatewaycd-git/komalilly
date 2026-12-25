@@ -1,0 +1,33 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: A book for reading that was never opened, from the server, opens at its very start
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+steps:
+  - server book: comics/epubs/Novels/Novels 01.epub
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - run: parts/signed-in.yaml
+  - settings page: Reading
+  - tap: ッツ Ebook Reader
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - remove downloads
+  - read: Novels 01
+  - wait for: 0 / 4965 0.00%    # Komga counts the page one is on as read: 11% of this short book
+    within: 30
+    check: nothing of it is read
+  - see: ~Novel 1, chapter 1
+  - leave reader
+  - read again
+  - wait for: 0 / 4965 0.00%
+    within: 30
+    check: and it opens there again after it was closed at once
+  - leave reader

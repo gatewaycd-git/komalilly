@@ -19,8 +19,11 @@ import snd.komelia.ui.reader.epub.TtsuReaderState.TtuEpubData
 import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.TestData
 import snd.komga.client.book.KomgaBookId
+import snd.komga.client.book.MediaProfile
+import snd.komga.client.book.R2Device
 import snd.komga.client.book.R2Location
 import snd.komga.client.book.R2Locator
+import snd.komga.client.book.R2LocatorText
 import snd.komga.client.book.R2Positions
 import snd.komga.client.book.R2Progression
 import snd.komga.client.book.WPPublication
@@ -28,6 +31,7 @@ import kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 /** Books with chapters that aren't quite ordinary, in the text reader. */
 class OddEpubsTest {
@@ -49,37 +53,47 @@ class OddEpubsTest {
         "toc":[${contents.joinToString { (name, title) -> """{"href":"${address(name)}","title":"$title"}""" }}]}"""
     )
 
+    private val bookApi = fake<KomgaBookApi> { method, args ->
+        when (method.name.substringBefore('-')) {
+            "getWebPubManifest" -> suspending(args) { manifest() }
+            "getReadiumPositions" -> suspending(args) {
+                var n = 0
+                R2Positions(
+                    chapters.size * 10,
+                    chapters.keys.flatMap { name ->
+                        (0..9).map {
+                            R2Locator(
+                                name, "application/xhtml+xml",
+                                locations = R2Location(
+                                    position = ++n, progression = it / 10f,
+                                    totalProgression = n / (chapters.size * 10f),
+                                ),
+                            )
+                        }
+                    },
+                )
+            }
+
+            "getBookEpubResource" -> suspending(args) { chapters.getValue(args[1] as String).encodeToByteArray() }
+            "updateReadiumProgression" -> {
+                sent += args[1] as R2Progression
+                Unit
+            }
+
+            // Komga puts in the part of the whole book by its own positions: more than nothing at the very start
+            "getReadiumProgression" -> sent.lastOrNull()?.let { place ->
+                val position = place.locator.locations?.position ?: 1
+                val locations = place.locator.locations?.copy(totalProgression = position / (chapters.size * 10f))
+                place.copy(locator = place.locator.copy(locations = locations))
+            }
+
+            else -> error("unexpected ${method.name}")
+        }
+    }
+
     private fun reader() = TtsuReaderState(
         bookId = KomgaBookId("b"), book = TestData.book("b"),
-        bookApi = fake<KomgaBookApi> { method, args ->
-            when (method.name.substringBefore('-')) {
-                "getWebPubManifest" -> suspending(args) { manifest() }
-                "getReadiumPositions" -> suspending(args) {
-                    var n = 0
-                    R2Positions(
-                        chapters.size * 10,
-                        chapters.keys.flatMap { name ->
-                            (0..9).map {
-                                R2Locator(
-                                    name, "application/xhtml+xml",
-                                    locations = R2Location(
-                                        position = ++n, progression = it / 10f, totalProgression = 0f,
-                                    ),
-                                )
-                            }
-                        },
-                    )
-                }
-
-                "getBookEpubResource" -> suspending(args) { chapters.getValue(args[1] as String).encodeToByteArray() }
-                "updateReadiumProgression" -> {
-                    sent += args[1] as R2Progression
-                    Unit
-                }
-
-                else -> error("unexpected ${method.name}")
-            }
-        },
+        bookApi = bookApi,
         notifications = AppNotifications(), markReadProgress = true, serverUrl = flowOf("http://server"),
         epubSettingsRepository = fake(), fontsRepository = fake(), windowState = fake(),
         platformType = PlatformType.DESKTOP, coroutineScope = scope,
@@ -121,6 +135,60 @@ class OddEpubsTest {
         chapters += mapOf("a.xhtml" to chapter(text), "bare.xhtml" to chapter("just words"))
         contents = listOf("a.xhtml" to "One")
         assertEquals(809, reader().open().characterCount)
+    }
+
+    /** 25 Dec: the words before the place are saved with it; the first of them in the chapter opened the book there. */
+    @Test
+    fun thePlaceAmongParagraphsOfTheSameWords() = runBlocking {
+        val same = "<p>The same words.</p>".repeat(40) // 13 characters each
+        listOf("a.xhtml", "b.xhtml", "c.xhtml").forEach { chapters[it] = chapter("<p>Its heading</p>$same") }
+        contents = listOf("a.xhtml" to "One")
+        val reader = reader()
+        reader.open()
+        val length = 10 + 40 * 13L
+        // the second chapter: its start, after its heading, the middle, near the end, where Komga knows no more
+        // positions, and the very end, which is where the third one starts
+        for (at in listOf(0L, 10, 10 + 25 * 13, 10 + 37 * 13, 10 + 39 * 13, length).map { length + it }) {
+            reader.call<Any?>("putBookmark", TtuBookmarkData("b", 0.0, at, null, null, 0, 1, address("b.xhtml")))
+            assertEquals(at, reader.savedPlace().exploredCharCount)
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private suspend fun TtsuReaderState.savedPlace(): TtuBookmarkData {
+        val method = javaClass.declaredMethods.single { it.name == "getBookmark" && it.parameterCount == 1 }
+        method.isAccessible = true
+        return suspendCoroutineUninterceptedOrReturn { method.invoke(this, it) }
+    }
+
+    /** Opening a book saves its start as the place, without words; it opened a page further on, never at its cover. */
+    @Test
+    fun aBookNotBegunOpensAtItsStart() = runBlocking {
+        listOf("a.xhtml", "b.xhtml").forEach { chapters[it] = chapter(text) }
+        contents = listOf("a.xhtml" to "One", "b.xhtml" to "Two")
+        val reader = reader()
+        reader.open()
+        assertEquals(0, reader.savedPlace().exploredCharCount)
+        val book = TestData.book("b").let { it.copy(media = it.media.copy(mediaProfile = MediaProfile.EPUB)) }
+        saveOpeningPlace(bookApi, book)
+        assertEquals("a.xhtml", sent.single().locator.href)
+        assertEquals(0, reader.savedPlace().exploredCharCount)
+    }
+
+    /** A place another reader saved: the part of its chapter says more than the part of the book. */
+    @Test
+    fun aPlaceWithoutWords() = runBlocking {
+        listOf("a.xhtml", "b.xhtml").forEach { chapters[it] = chapter(text) } // 800 characters each
+        contents = listOf("a.xhtml" to "One", "b.xhtml" to "Two")
+        val reader = reader()
+        reader.open()
+        val place = R2Location(position = 16, progression = 0.55f, totalProgression = 0.8f)
+        for (words in listOf(null, R2LocatorText(after = "words that aren't in it", before = "nor these")))
+            for ((part, at) in listOf(0.55f to 800L + 440, null to 1280L)) {
+                val locator = R2Locator("b.xhtml", "", locations = place.copy(progression = part), text = words)
+                sent += R2Progression(Instant.DISTANT_PAST, R2Device("k", "Komga"), locator)
+                assertEquals(at, reader.savedPlace().exploredCharCount, "part $part, words $words")
+            }
     }
 
     /** The place in a chapter that is several files, of which the contents name the first (most are). */

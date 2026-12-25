@@ -5,8 +5,6 @@ import kotlinx.serialization.json.JsonObject
 import cafe.adriel.voyager.navigator.Navigator
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Element
-import com.fleeksoft.ksoup.nodes.Node
-import com.fleeksoft.ksoup.nodes.TextNode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.vinceglb.filekit.FileKit
@@ -32,7 +30,6 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import snd.komelia.AppNotifications
 import snd.komelia.AppWindowState
-import snd.komelia.codepointsCount
 import snd.komelia.fonts.UserFont
 import snd.komelia.fonts.UserFontsRepository
 import snd.komelia.fonts.getSystemFontNames
@@ -356,18 +353,8 @@ class TtsuReaderState(
         val section = data.sections.getOrNull(foundIndex)
         val chapterIndex = if (section == null) 0 else foundIndex
         val totalProgress = progress.locator.locations?.totalProgression?.toDouble() ?: .0
-        val textBefore = progress.locator.text?.before
-
-        // fork: the saved text not found in its chapter (saved by another reader, or spanning two paragraphs) put the
-        // reader at the chapter's start, e.g. 0% after the device turned; the book's total progress is used then
-        val sectionElement = section?.let { data.element.getElementById(it.reference) }
-        val sectionExploredChars =
-            if (sectionElement == null || textBefore == null) null
-            else charCountForElementBeforeText(sectionElement, textBefore)
-        val exploredCharCount =
-            if (section != null && sectionExploredChars != null) section.startCharacter + sectionExploredChars
-            else (data.characterCount * totalProgress).roundToLong()
-
+        val exploredCharCount = section?.let { placeInSection(data, it, progress.locator) }
+            ?: (data.characterCount * totalProgress).roundToLong()
 
         return TtuBookmarkData(
             bookId = bookId.value.value,
@@ -390,8 +377,7 @@ class TtsuReaderState(
         val type = manifestLink.type ?: return
         val epubSection = epubData.sections.find { it.reference == bookmark.chapterReference } ?: return
 
-        val beforeText = bookmark.exploredCharCount
-            ?.let { getBeforeTextForCharCount(epubData, epubSection, it) }
+        val text = bookmark.exploredCharCount?.let { wordsAround(epubData, epubSection, it) }
 
         val chapterProgressPercentage = chapterProgress(epubSection, bookmark.exploredCharCount)
 
@@ -402,6 +388,20 @@ class TtsuReaderState(
             .mapNotNull { locator -> locator.locations?.let { ChapterPosition.of(it) } }
         val before = chapterPositions
             .filter { it.progression <= chapterProgressPercentage }
+    /**
+     * The characters of the book before [place] in [section], or null when the place tells only the part of the book.
+     * fork: by the words saved with it, if they are found (another reader's may not be), or else by the part of the
+     * chapter. Komga's part of the book counts the page one is on as read: by it (until 25 Dec) a book just begun
+     * opened a page after its start, so its cover was never seen.
+     */
+    private fun placeInSection(data: TtuEpubData, section: TtuSection, place: R2Locator): Long? {
+        val part = place.locations?.progression
+        val expected = (section.charactersWeight * (part ?: 0f)).roundToLong()
+        val element = data.element.getElementById(section.reference)
+        val byWords = place.text?.let { words -> element?.let { placeOf(it, words, expected) } }
+        return (byWords ?: expected.takeIf { part != null })?.let { section.startCharacter + it }
+    }
+
             .maxByOrNull { it.position }
         val after = chapterPositions
             .filter { it.progression > chapterProgressPercentage }
@@ -424,7 +424,7 @@ class TtsuReaderState(
                     totalProgression = bookmark.exploredCharCount
                         ?.let { it.toDouble() / epubData.characterCount }?.toFloat()
                 ),
-                text = beforeText?.let { R2LocatorText(before = it) },
+                text = text,
             )
         )
         bookApi.updateReadiumProgression(bookId.value, newProgression)
@@ -441,16 +441,9 @@ class TtsuReaderState(
         return read.toFloat().coerceIn(0f, 1f)
     }
 
-    private fun getBeforeTextForCharCount(
-        epubData: TtuEpubData,
-        epubSection: TtuSection,
-        exploredCharCount: Long
-    ): String? {
+    private fun wordsAround(epubData: TtuEpubData, epubSection: TtuSection, exploredCharCount: Long): R2LocatorText? {
         val elem = epubData.element.getElementById(epubSection.reference) ?: return null
-        val charCount = exploredCharCount - epubSection.startCharacter
-        val textNode = getTextNodeForCharCount(elem, charCount) ?: return null
-
-        return textNode.text()
+        return wordsAround(elem, exploredCharCount - epubSection.startCharacter)
     }
 
     data class Chapter(
@@ -619,84 +612,6 @@ class TtsuReaderState(
                 res.href?.let { proxyResourceRequest(bookApi, it, serverUrl).data.decodeToString() }
             }
             .fold("") { acc, css -> acc + css }
-
-    private val whitespaceRegex = "\\R|\\s".toRegex()
-    private fun String.removeWhitespacesAndLineBreaks() = this.replace(whitespaceRegex, "")
-
-    /** Characters in [elem] up to and including the first [beforeText]; null when it isn't there. */
-    private fun charCountForElementBeforeText(elem: Element, beforeText: String): Long? {
-        var acc = 0L
-        for (node in getTextOrGaijiNodes(elem)) {
-            if (node !is TextNode) {
-                if (isNodeGaiji(node)) acc += 1
-                continue
-            }
-            val nodeText = node.text()
-            val indexOfText = nodeText.indexOf(beforeText)
-            if (indexOfText == -1) {
-                acc += codepointsCount(nodeText.removeWhitespacesAndLineBreaks())
-                continue
-            }
-            val textEnd = indexOfText + beforeText.length
-            val counted = if (textEnd < nodeText.length) nodeText.substring(0, textEnd) else nodeText
-            return acc + codepointsCount(counted.removeWhitespacesAndLineBreaks())
-        }
-        return null
-    }
-
-    private fun charCountForElement(elem: Element): Long {
-        return getTextOrGaijiNodes(elem).fold(0L) { acc, node ->
-            when {
-                node is TextNode -> acc + codepointsCount(node.text().removeWhitespacesAndLineBreaks())
-                isNodeGaiji(node) -> acc + 1
-                else -> acc
-            }
-        }
-    }
-
-    private fun getTextNodeForCharCount(elem: Element, targetCharCount: Long): TextNode? {
-        var charAcc = 0L
-        getTextOrGaijiNodes(elem).forEach { node ->
-            if (node is TextNode) {
-                charAcc += codepointsCount(node.text().removeWhitespacesAndLineBreaks())
-                if (charAcc >= targetCharCount) return node
-            } else if (isNodeGaiji(node)) {
-                charAcc += 1
-            }
-        }
-
-        return null
-    }
-
-    private fun getTextOrGaijiNodes(node: Node): List<Node> {
-        if (node.childNodeSize() == 0 || !isValidParagraph(node)) {
-            return emptyList()
-        }
-
-        return node.childNodes().flatMap { childNode ->
-            when {
-                childNode is TextNode && !childNode.isBlank() -> listOf(childNode)
-                isNodeGaiji(childNode) && isValidParagraph(childNode) -> listOf(childNode)
-                else -> getTextOrGaijiNodes(childNode)
-            }
-        }
-    }
-
-    private fun isValidParagraph(node: Node) = when {
-        node !is Element -> true
-        node.normalName() == "rt" -> false
-        node.hasAttr("aria-hidden") || node.hasAttr("hidden") -> false
-        else -> true
-    }
-
-    private fun isNodeGaiji(node: Node): Boolean {
-        return if (node !is Element || node.tag().normalName() != "img") false
-        else isElementGaiji(node)
-    }
-
-    private fun isElementGaiji(el: Element): Boolean {
-        return el.classNames().any { it.contains("gaiji") }
-    }
 
     private fun addCrossOriginToElements(body: Element) {
         buildList {
