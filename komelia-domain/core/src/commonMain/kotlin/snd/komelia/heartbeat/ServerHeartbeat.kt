@@ -161,7 +161,7 @@ class ServerHeartbeat(
     suspend fun checkNow(): Boolean {
         val reachable = probe()
         val offline = isOffline.first()
-        _state.value = _state.value.copy(
+        if (!isSigningIn) _state.value = _state.value.copy(
             serverReachable = reachable,
             signInNeeded = signInRefused && !offline,
             slow = slow && reachable && !offline,
@@ -183,12 +183,40 @@ class ServerHeartbeat(
         }
     }
 
+    /** Someone is signing in: see [duringSignIn]. */
+    private var isSigningIn = false
+
+    /** How many sign-ins began or ended: a check that was going on at that moment says nothing of what is now. */
+    private var signInSteps = 0
+
+    /**
+     * fork (25 Dec): what was known of the server until now is about the sign-in kept before, or about the server used
+     * before: forgotten while [signIn] runs. With a refused sign-in, or a server that's down, the app reads from the
+     * device; it went on doing that during the sign-in, which waits for the server's own answer: no one could sign in
+     * until the app was started again. The server is asked again as soon as it's over, however it ended.
+     */
+    suspend fun <T> duringSignIn(signIn: suspend () -> T): T {
+        isSigningIn = true
+        signInSteps++
+        _state.value = HeartbeatState()
+        try {
+            return signIn()
+        } finally {
+            isSigningIn = false
+            signInSteps++
+            tracker.reset()
+            wake()
+        }
+    }
+
     private suspend fun runLoop(offline: Boolean) {
         while (true) {
             waitUntilVisible()
             val timeout = unreachableTimeoutSeconds.first().coerceAtLeast(1).seconds
+            val step = signInSteps
             val reachable = probe()
-            _state.value = tracker.onPingResult(
+            if (step != signInSteps && !isSigningIn) continue // over meanwhile: ask again, now
+            if (!isSigningIn) _state.value = tracker.onPingResult(
                 reachable = reachable,
                 nowMs = nowMs(),
                 isOffline = offline,

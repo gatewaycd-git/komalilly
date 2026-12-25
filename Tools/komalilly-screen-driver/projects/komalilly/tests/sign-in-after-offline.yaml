@@ -1,0 +1,59 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Signing in works after offline mode, with downloads and a sign-in that wasn't kept
+values:
+  host: ${KOMGA_HOST:-127.0.0.1:25600}
+steps:
+  - run: parts/one-of-two.yaml    # with no download there is nothing to read offline
+  - settings page: Accounts & libraries
+  - tap: Sign out
+    then: ~Your downloaded books stay on this device
+  - tap: Sign out
+    number: -1
+  - wait for: Signed out
+    within: 45
+  - tap: Sign in
+    then: Sign in to Komga
+  - sign in: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    keep: false
+  - end app
+  - start app
+  - see: Read downloads offline
+    within: 45
+  - fill: Password
+    value: a
+    secret: true
+  - do not see: Welcome to Komalilly
+    check: typing in the form leaves it on screen
+  - see: Read downloads offline
+  - tap: Read downloads offline
+  - see: [Home, Browse, Settings]
+    within: 30
+    check: the downloads can be read without signing in
+  - tap: Go online
+  - wait for: Sign in to Komga
+    within: 45
+    check: going online asks to sign in
+  - picture: asked
+  - send sign-in form: ${host}
+    user: ${KOMGA_USER}
+    password: not the password
+  - wait for: ~The username or password isn't right
+    within: 30
+    check: the server is asked, not this device, which takes any password
+  - picture: refused
+  - send sign-in form: ${host}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - wait for: Browse
+    within: 30
+    check: and the right one signs in
+  - do not see: Go online
+    check: the app is online
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - see: [Alpha 01, Large 01]
+    check: and lists what the server has
+afterwards:
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

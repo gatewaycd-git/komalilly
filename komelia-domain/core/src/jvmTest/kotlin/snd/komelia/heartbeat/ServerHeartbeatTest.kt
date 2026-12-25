@@ -7,7 +7,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -15,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -78,6 +81,66 @@ class ServerHeartbeatTest {
     fun answeringServerIsReportedReachable() = runTest {
         val heartbeat = started()
         assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value)
+    }
+
+    /**
+     * 25 Dec: with a refused sign-in the app reads from the device until it's renewed, and signing in asked the device
+     * too: it waited for the server's own answer, which was only asked for once signed in.
+     */
+    @Test
+    fun aRefusedSignInIsForgottenWhileSigningIn() = runTest {
+        pingFailure = refused()
+        val heartbeat = started()
+        assertTrue(heartbeat.state.value.signInNeeded)
+
+        val signIn = async {
+            heartbeat.duringSignIn {
+                heartbeat.state.first { !it.signInNeeded && !it.serverDown } // what the server's own answer waits for
+                delay(25.seconds) // checks go on meanwhile, and are still refused
+                assertFalse(heartbeat.state.value.signInNeeded)
+                pingFailure = null
+            }
+        }
+        wait(25)
+        signIn.await()
+        runCurrent()
+        assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value, "asked again at once")
+    }
+
+    @Test
+    fun aSignInThatFailsLeavesItNeeded() = runTest {
+        pingFailure = refused()
+        val heartbeat = started()
+        assertFailsWith<IllegalArgumentException> {
+            heartbeat.duringSignIn { throw IllegalArgumentException("the wrong password") }
+        }
+        runCurrent()
+        assertTrue(heartbeat.state.value.signInNeeded)
+    }
+
+    /** The answer to it is from before the sign-in. */
+    @Test
+    fun aCheckThatWasGoingOnWhenTheSignInEndedDoesntCount() = runTest {
+        val heartbeat = started()
+        answerSeconds = 2
+        pingFailure = refused()
+        wait(10) // the next check begins, and takes 2 s
+        heartbeat.duringSignIn { delay(1.seconds) }
+        wait(1)
+        assertFalse(heartbeat.state.value.signInNeeded, "refused, but asked before the sign-in was there")
+        pingFailure = null
+        wait(2)
+        assertEquals(HeartbeatState(serverReachable = true), heartbeat.state.value, "asked again at once")
+    }
+
+    /** Adding another server while the one used before is down: its state isn't the new one's. */
+    @Test
+    fun aServerThatIsDownIsForgottenWhileSigningIn() = runTest {
+        pingFailure = IOException("gone")
+        val heartbeat = started()
+        wait(60)
+        assertTrue(heartbeat.state.value.serverDown)
+        heartbeat.duringSignIn { assertFalse(heartbeat.state.value.serverDown) }
     }
 
     @Test

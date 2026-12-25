@@ -1369,6 +1369,7 @@
     <string name="login_back">Back</string>
     <string name="login_read_offline">Read downloads offline</string>
     <string name="login_plain_http_hint">Insecure connections are off. Use https://, or turn on Allow insecure connections below.</string>
+    <string name="login_still_on_device">Komalilly is still reading from this device, so it can't ask the server. Close the app, open it again and sign in then.</string>
     <string name="login_plain_http_off">This address isn't secure (http://), and insecure connections are turned off. Use an https:// address, or turn on Allow insecure connections.</string>
     <string name="settings_allow_plain_http">Allow insecure connections</string>
     <string name="settings_allow_plain_http_off_title">Turn off insecure connections?</string>

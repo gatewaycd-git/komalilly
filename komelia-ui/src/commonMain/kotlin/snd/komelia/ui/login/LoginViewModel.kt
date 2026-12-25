@@ -27,6 +27,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_un
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_still_on_device
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode.Companion.NotFound
@@ -729,7 +730,11 @@ class LoginViewModel(
     private suspend fun userApiToAsk(byHand: Boolean): KomgaUserApi {
         if (!byHand) return komgaUserApi.first()
         return withTimeoutOrNull(API_FOLLOWS_WITHIN) { komgaUserApi.first { it !is OfflineUserApi } }
-            ?: error("Still reading from this device, so the server can't be asked")
+            ?: throw StillOnDeviceException()
+    }
+
+    private suspend fun ServerHeartbeat?.duringSignIn(signIn: suspend () -> Unit) {
+        if (this == null) signIn() else duringSignIn(signIn)
     }
 
     private suspend fun tryUserLogin(username: String?, password: String?) {
@@ -738,7 +743,7 @@ class LoginViewModel(
         var signedIn = false
         try {
             wasOffline = leaveOfflineMode()
-            tryLogin(username, password, byHand = true)
+            serverHeartbeat.duringSignIn { tryLogin(username, password, byHand = true) }
             signedIn = true
         } catch (e: Throwable) {
             currentCoroutineContext().ensureActive()
@@ -754,6 +759,7 @@ class LoginViewModel(
             else when (e) {
                 is AlreadyAddedException ->
                     getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
+                is StillOnDeviceException -> getString(Res.string.login_still_on_device)
                 is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
                 is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> when (e.response.status) {
@@ -833,6 +839,9 @@ class LoginViewModel(
 
 /** A server that's signed in to already, reached by another address. */
 private class AlreadyAddedException(val server: OfflineMediaServer) : RuntimeException()
+
+/** The app goes on reading from this device, although it left offline mode: the server can't be asked. */
+private class StillOnDeviceException : IllegalStateException("Still reading from this device")
 
 /** Whether two addresses are the same but for capitals and a slash at the end. */
 internal fun sameAddress(one: String, other: String): Boolean =

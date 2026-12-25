@@ -7,6 +7,10 @@ What is new in each version, the newest at the top.
 - The app is in English on every device. Where a device is set to Chinese or Russian, it used to be a mix of that
   language and English, because less than half of the texts were translated. Those languages come back once they are
   complete.
+- Signing in works again after reading offline, and after a sign-in that ran out, when books of that server are on the
+  device. It said "That didn't work. Please try again." until the app was closed and opened again.
+- The sign-in form stays when you type in it. Without "Keep me signed in", the first letter of the password brought up
+  the welcome page instead, each time the app was opened.
 - In the ッツ EPUB reader, a tap or click in the middle of the page opens the bar with the controls, as in the other
   readers. Only the top edge did, which was hard to find. The first book opens with the bar and says so. Escape closes
   the bar before it closes the book.

@@ -116,6 +116,10 @@ class LoginScreen(
         val platform = LocalPlatform.current
         // no saved login (first launch, or logged out of the last account): welcome page before the login form
         var showWelcome by rememberSaveable { mutableStateOf(!addingServer) }
+        // fork (25 Dec): a message brings up the form instead ("you weren't kept signed in", at every such start).
+        // Typing takes the message away, and the form went with it at the first letter of the password
+        val formMessage = viewModel.userLoginError.collectAsState().value
+        LaunchedEffect(formMessage) { if (formMessage != null) showWelcome = false }
         // fork: adding a local library from here opens the app on this device's libraries
         var addingLocal by remember { mutableStateOf(false) }
         val addLocal: (() -> Unit)? = viewModel.localLibraries?.let { { addingLocal = true } }
@@ -195,7 +199,7 @@ class LoginScreen(
                 val autoLoginError = viewModel.autoLoginError.collectAsState().value
                 when {
                     platform != WEB_KOMF && showWelcome && autoLoginError == null &&
-                            viewModel.userLoginError.collectAsState().value == null -> FadeInFromBud {
+                            formMessage == null -> FadeInFromBud {
                         WelcomeContent(
                             offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                             onConnect = { showWelcome = false },
