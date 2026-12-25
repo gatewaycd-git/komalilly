@@ -41,7 +41,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 
 | Version | What it brings | State |
 | --- | --- | --- |
-| **1.0** | The first release: everything listed above. Here and on Google Play; F-Droid is planned. | 1.0.798, being released |
+| **1.0** | The first release: everything listed above. Here and on Google Play; F-Droid is planned. | 1.0.800, being released |
 | **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 

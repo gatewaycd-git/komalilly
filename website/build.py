@@ -205,7 +205,7 @@ offline, and reads folders of files on the device itself, with no server at all.
 </div></section>
 
 <section class="wrap block" id="get"><h2>Get Komalilly</h2>
-<p class="intro">The version on the downloads page is 1.0.798. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
+<p class="intro">The version on the downloads page is 1.0.800. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
 <div class="platforms">
 <div class="card">{i_phone}<h3>Android</h3><p>On <a href="{play}">Google Play</a>, or the APK from the
 <a href="{releases}">downloads page</a>. Android 8.0 or newer, phones and tablets.</p>
