@@ -23,4 +23,7 @@ steps:
     check: a page of a demo book opens
   - leave reader
 afterwards:
-  - run: parts/signed-in.yaml    # back on the test server for the tests after this one
+  # back on the test server for the tests after this one. Signed in to the demo server, "sign in" has nothing to do, and
+  # with its one library the menu has no "Choose several libraries" to wait for (25 Dec): so the app starts from nothing
+  - fresh start
+  - run: parts/signed-in.yaml
