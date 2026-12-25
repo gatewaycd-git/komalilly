@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +43,8 @@ import snd.komga.client.sse.KomgaEvent.BookChanged
 import snd.komga.client.sse.KomgaEvent.ReadProgressChanged
 import snd.komga.client.sse.KomgaEvent.ReadProgressDeleted
 
+private val logger = KotlinLogging.logger {}
+
 class BookViewModel(
     book: KomeliaBook?,
     private val bookId: KomgaBookId,
@@ -51,6 +55,8 @@ class BookViewModel(
     private val taskEmitter: OfflineTaskEmitter?,
     settingsRepository: CommonSettingsRepository,
     readListApi: KomgaReadListApi,
+    /** fork (24 Dec): the page is built anew as its server went away or came back: the book given is from before. */
+    private val isOld: Boolean = false,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     var library by mutableStateOf<KomgaLibrary?>(null)
@@ -89,6 +95,7 @@ class BookViewModel(
             reload()
         }.launchIn(screenModelScope)
 
+        if (isOld) screenModelScope.launch { refreshShownBook() }
         // fork (24 Dec): last, and on its own: it waits for the book, which may only come with a later try
         screenModelScope.launch { readListsState.initialize() }
     }
@@ -109,6 +116,21 @@ class BookViewModel(
         }
             .onSuccess { mutableState.value = Success(Unit) }
             .onFailure { mutableState.value = Error(it) }
+    }
+
+    /**
+     * fork (24 Dec): the book shown, as it is now: one downloaded on this page was "Not available right now" once its
+     * server went away, as the page was built anew with the book from before the download. When it can't be had, what
+     * is shown stays.
+     */
+    private suspend fun refreshShownBook() {
+        try {
+            book.value = bookApi.getOne(bookId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.info(e) { "Book $bookId stays as it was shown" }
+        }
     }
 
     suspend fun refreshIsLocalCopy() {

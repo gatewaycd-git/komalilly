@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +53,8 @@ import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
 
+private val logger = KotlinLogging.logger {}
+
 class SeriesViewModel(
     series: KomeliaSeries?,
     private val libraries: StateFlow<List<KomgaLibrary>>,
@@ -69,6 +73,8 @@ class SeriesViewModel(
     defaultTab: SeriesTab,
     /** Online only: lists this series' other books for offline use when some of them are downloaded. */
     private val refreshOfflineSiblings: (suspend () -> Unit)? = null,
+    /** fork (24 Dec): the page is built anew as its server went away or came back: the series given is from before. */
+    private val isOld: Boolean = false,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     private val reloadEventsEnabled = MutableStateFlow(true)
@@ -200,6 +206,7 @@ class SeriesViewModel(
         booksState.initialize()
         collectionsState.initialize()
         startKomgaEventListener()
+        if (isOld && providedSeries != null) screenModelScope.launch { refreshShownSeries() }
         screenModelScope.launch { refreshNextRead() }
 
         reloadJobsFlow.onEach {
@@ -222,6 +229,17 @@ class SeriesViewModel(
         this.currentTab = tab
     }
 
+
+    /** fork (24 Dec): the series shown, as it is now (see BookViewModel); when it can't be had, that stays. */
+    private suspend fun refreshShownSeries() {
+        try {
+            series.value = seriesApi.getOneSeries(seriesId).withSortedTags()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.info(e) { "Series $seriesId stays as it was shown" }
+        }
+    }
 
     private suspend fun loadSeries() {
         notifications.runCatchingToNotifications {

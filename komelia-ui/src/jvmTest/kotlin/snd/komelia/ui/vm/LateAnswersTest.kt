@@ -132,6 +132,75 @@ class LateAnswersTest {
         assertEquals("l1", model.library?.id?.value)
     }
 
+    /** Found 24 Dec: "Not available right now" for a book downloaded on this very page, once its server went away. */
+    @Test
+    fun `a page built anew as the server goes away has the book as it is by now`() = runTest {
+        start()
+        val before = TestData.book("b1").copy(downloaded = false)
+        val libraries = MutableStateFlow(listOf(TestData.library("l1")))
+        var asked = 0
+        var gone = false
+        val bookApi = fake<KomgaBookApi> { method, args ->
+            when (method.name.substringBefore('-')) {
+                "getOne" -> suspending(args) {
+                    asked++
+                    if (gone) error("no answer") else before.copy(downloaded = true)
+                }
+                "getAllReadListsByBook" -> suspending(args) { emptyList<KomgaReadList>() }
+                else -> error("unexpected ${method.name}")
+            }
+        }
+        fun page(isOld: Boolean) = fresh {
+            BookViewModel(
+                before, KomgaBookId("b1"), bookApi, notifications, events, libraries, null,
+                Store<CommonSettingsRepository>().repo, fake(), isOld = isOld,
+            )
+        }
+
+        val opened = page(isOld = false)
+        opened.initialize()
+        runCurrent()
+        assertEquals(0, asked, "a page just opened has the book from the list")
+
+        val anew = page(isOld = true)
+        anew.initialize()
+        runCurrent()
+        assertEquals(true, anew.book.value?.downloaded)
+        assertIs<LoadState.Success<Unit>>(anew.state.value)
+
+        gone = true
+        val unanswered = page(isOld = true)
+        unanswered.initialize()
+        runCurrent()
+        assertEquals(before, unanswered.book.value)
+        assertIs<LoadState.Success<Unit>>(unanswered.state.value)
+    }
+
+    @Test
+    fun `a one-shot's page built anew has the book as it is by now`() = runTest {
+        start()
+        val before = TestData.book("b1").copy(downloaded = false)
+        val bookApi = fake<KomgaBookApi> { method, args ->
+            if (method.name.startsWith("getOne")) suspending(args) { before.copy(downloaded = true) }
+            else suspending(args) { emptyList<KomgaReadList>() }
+        }
+        val seriesApi = fake<KomgaSeriesApi> { method, args ->
+            if (method.name.startsWith("getOneSeries")) suspending(args) { TestData.series("s1") }
+            else suspending(args) { emptyList<KomgaCollection>() }
+        }
+        val model = fresh {
+            OneshotViewModel(
+                TestData.series("s1"), before, KomgaSeriesId("s1"), seriesApi, bookApi, events, notifications,
+                MutableStateFlow(listOf(TestData.library("l1"))), null, Store<CommonSettingsRepository>().repo, fake(),
+                fake(), isOld = true,
+            )
+        }
+        model.initialize()
+        runCurrent()
+        assertEquals(true, model.book.value?.downloaded)
+        assertIs<LoadState.Success<Unit>>(model.state.value)
+    }
+
     @Test
     fun `a one-shot opened before the libraries are known is shown once they are`() = runTest {
         start()

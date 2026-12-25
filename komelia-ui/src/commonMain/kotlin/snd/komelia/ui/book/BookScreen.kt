@@ -53,11 +53,14 @@ class BookScreen(
 
     override val key: ScreenKey = bookId.toString()
 
+    /** fork (24 Dec): the page was built before, for the data source of then: [book] is as old as that. */
+    private var wasBuilt = false
+
     @Composable
     override fun Content() {
         val viewModelFactory = LocalViewModelFactory.current
         val vm = rememberScreenModel("${bookId.value}:${LocalDataSourceKey.current}") {
-            viewModelFactory.getBookViewModel(bookId, book)
+            viewModelFactory.getBookViewModel(bookId, book, isOld = wasBuilt).also { wasBuilt = true }
         }
         val navigator = LocalNavigator.currentOrThrow
         val reloadEvents = LocalReloadEvents.current

@@ -52,6 +52,7 @@ class SeriesViewModelTest {
     private var books = listOf<KomeliaBook>()
     private var booksFail = false
     private var seriesLoads = 0
+    private var seriesFail = false
     private val libraries = MutableStateFlow(listOf(TestData.library("l1")))
 
     private val events = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 10)
@@ -69,6 +70,7 @@ class SeriesViewModelTest {
         // a function taking a value class (an id) has a suffix on its name: getOneSeries-abc12
         when (method.name.substringBefore('-')) {
             "getOneSeries" -> suspending(args) {
+                if (seriesFail) error("no answer")
                 seriesLoads++
                 series("s1")
             }
@@ -89,7 +91,7 @@ class SeriesViewModelTest {
     /** A Komf that doesn't answer: nothing listens on port 1. */
     private val komfClient = KomfMangaBakaClient(HttpClient(OkHttp) { defaultRequest { url("http://127.0.0.1:1/") } })
 
-    private fun TestScope.seriesPage(given: KomeliaSeries? = null): SeriesViewModel {
+    private fun TestScope.seriesPage(given: KomeliaSeries? = null, isOld: Boolean = false): SeriesViewModel {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         return fresh {
             SeriesViewModel(
@@ -108,6 +110,7 @@ class SeriesViewModelTest {
                 referentialApi = referentialApi,
                 settingsRepository = Store<CommonSettingsRepository>().repo,
                 defaultTab = SeriesViewModel.SeriesTab.BOOKS,
+                isOld = isOld,
             )
         }
     }
@@ -126,6 +129,28 @@ class SeriesViewModelTest {
         page.initialize()
 
         assertEquals(emptyList(), notifications.getNotifications().first().toList())
+    }
+
+    /** The page is built anew as its server goes away or comes back, with the series as it was when it was opened. */
+    @Test
+    fun `a page built anew has the series as it is by now, or keeps what it has`() = runTest {
+        val before = series("s1").copy(booksCount = 99)
+
+        val opened = seriesPage(before)
+        opened.initialize()
+        assertEquals(0, seriesLoads)
+        assertEquals(99, opened.series.value?.booksCount)
+
+        val anew = seriesPage(before, isOld = true)
+        anew.initialize()
+        assertEquals(1, seriesLoads)
+        assertEquals(series("s1").booksCount, anew.series.value?.booksCount)
+
+        seriesFail = true
+        val unanswered = seriesPage(before, isOld = true)
+        unanswered.initialize()
+        assertEquals(99, unanswered.series.value?.booksCount)
+        assertIs<LoadState.Success<Unit>>(unanswered.state.value)
     }
 
     // --- The main button

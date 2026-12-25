@@ -4,6 +4,8 @@ package snd.komelia.ui.oneshot
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +49,8 @@ import snd.komga.client.sse.KomgaEvent.ReadProgressDeleted
 import snd.komga.client.sse.KomgaEvent.SeriesAdded
 import snd.komga.client.sse.KomgaEvent.SeriesChanged
 
+private val logger = KotlinLogging.logger {}
+
 class OneshotViewModel(
     series: KomeliaSeries?,
     book: KomeliaBook?,
@@ -60,6 +64,8 @@ class OneshotViewModel(
     settingsRepository: CommonSettingsRepository,
     readListApi: KomgaReadListApi,
     collectionApi: KomgaCollectionsApi,
+    /** fork (24 Dec): the page is built anew as its server went away or came back: what is given is from before. */
+    private val isOld: Boolean = false,
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     private val reloadEventsEnabled = MutableStateFlow(true)
@@ -104,12 +110,25 @@ class OneshotViewModel(
         }.launchIn(screenModelScope)
 
         startKomgaEventListener()
+        if (isOld) screenModelScope.launch { refreshShown() }
 
         reloadFlow.onEach {
             reloadEventsEnabled.first { it }
             loadSeries()
             loadBook()
         }.launchIn(screenModelScope)
+    }
+
+    /** fork (24 Dec): what is shown, as it is now (see BookViewModel); when it can't be had, that stays. */
+    private suspend fun refreshShown() {
+        try {
+            book.value?.let { book.value = bookApi.getOne(it.id) }
+            series.value = seriesApi.getOneSeries(seriesId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.info(e) { "One-shot $seriesId stays as it was shown" }
+        }
     }
 
     private suspend fun initState() {

@@ -347,9 +347,11 @@ class ViewModelFactory(
         seriesId: KomgaSeriesId,
         series: KomeliaSeries? = null,
         defaultTab: SeriesTab? = null,
+        isOld: Boolean = false,
     ) = SeriesViewModel(
         seriesId = seriesId,
         series = series,
+        isOld = isOld,
         libraries = dependencies.komgaSharedState.allLibraries,
         seriesApi = komgaApi.seriesApi,
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
@@ -373,9 +375,10 @@ class ViewModelFactory(
         },
     )
 
-    fun getBookViewModel(bookId: KomgaBookId, book: KomeliaBook?): BookViewModel {
+    fun getBookViewModel(bookId: KomgaBookId, book: KomeliaBook?, isOld: Boolean = false): BookViewModel {
         return BookViewModel(
             book = book,
+            isOld = isOld,
             bookId = bookId,
             bookApi = komgaApi.bookApi,
             notifications = dependencies.appNotifications,
@@ -391,9 +394,11 @@ class ViewModelFactory(
         seriesId: KomgaSeriesId,
         series: KomeliaSeries? = null,
         book: KomeliaBook? = null,
+        isOld: Boolean = false,
     ) = OneshotViewModel(
         series = series,
         book = book,
+        isOld = isOld,
         seriesId = seriesId,
         seriesApi = komgaApi.seriesApi,
         bookApi = komgaApi.bookApi,

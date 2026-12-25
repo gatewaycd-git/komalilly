@@ -56,12 +56,15 @@ class OneshotScreen(
 
     override val key: ScreenKey = seriesId.toString()
 
+    /** fork (24 Dec): the page was built before, for the data source of then: [series], [book] are as old as that. */
+    private var wasBuilt = false
+
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModelFactory = LocalViewModelFactory.current
         val vm = rememberScreenModel("${seriesId.value}:${LocalDataSourceKey.current}") {
-            viewModelFactory.getOneshotViewModel(seriesId, series, book)
+            viewModelFactory.getOneshotViewModel(seriesId, series, book, isOld = wasBuilt).also { wasBuilt = true }
         }
         val reloadEvents = LocalReloadEvents.current
         LaunchedEffect(vm) {

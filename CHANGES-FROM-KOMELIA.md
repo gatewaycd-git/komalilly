@@ -124,6 +124,11 @@ automated tests, they are named. These are the changes made leading up to versio
 - **Browse's search box is never too small to read** (24 Dec; `LibraryScreen.kt`, test `SearchBoxOrIconTest`). On a
   phone held sideways, a library's name could leave it room for ".." only. There it is the magnifier now, which opens
   the box below, as on a phone held upright.
+- **A book downloaded on its own page stays readable when the server goes away** (24 Dec; `BookScreen.kt`,
+  `OneshotScreen.kt`, `SeriesScreen.kt` and their view models, tests `LateAnswersTest`, `SeriesViewModelTest`). The page
+  is built anew as the app changes over to the downloads, and it took the book as it was when the page was opened,
+  before the download: "Not available right now", until it was opened again. It now asks for the book as it is by then,
+  and keeps what it has when there is no answer. The pages of a one-shot and a series do the same.
 - **Books found while you look are listed** (24 Dec; `SeriesBooksState.kt`, test `BrowseBooksTest`). Browse's books,
   opened while a new library on the device was still being read, stayed at the number there was by then, and a series'
   page didn't show a book added to its folder, until the page was opened again.
