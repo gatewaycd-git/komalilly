@@ -248,6 +248,38 @@ class OpenWith(unittest.TestCase):
         self.assertTrue(any('vnd.android.document/directory' in c and 'Comics%2FNew' in c for c in d.done))
         self.assertEqual(d.taps, [])
 
+    def with_copies(self, serial, *labels):
+        """The app under test (app.one.test) beside two other builds of it, and Android asking with which to open."""
+        open_with, d = self.device('14')
+        d.serial, d.pkg = serial, 'app.one.test'
+        packages = ('app.one', 'app.one.test', 'app.one.store', 'app.onerous')
+        d.done.clear()    # what was asked of it to choose its quirks
+        d.sh = lambda c: d.done.append(c) or ('\n'.join(f'package:{p}' for p in packages) if 'pm list' in c else '')
+        node = lambda label: types.SimpleNamespace(label=label, w=9, h=9)
+        find = lambda rx: next((n for n in map(node, labels) if re.search(rx, n.label)), None)
+        d.look = lambda: types.SimpleNamespace(pkg='android', nodes=[node(x) for x in labels], find=find)
+        return open_with, d
+
+    def test_on_an_emulator_the_other_copies_are_off_for_as_long_as_a_file_is_opened(self):
+        open_with, d = self.with_copies('emulator-5554')
+        with self.assertRaises(KeyError), open_with.only_this_copy(d):
+            self.assertEqual(d.done[1:], ['pm disable-user --user 0 app.one', 'pm disable-user --user 0 app.one.store'])
+            raise KeyError('whatever goes wrong meanwhile')
+        self.assertEqual(d.done[3:], ['pm enable app.one', 'pm enable app.one.store'])
+
+    def test_a_real_device_is_left_as_it_is_and_no_copy_is_guessed(self):
+        open_with, d = self.with_copies('ZY22', 'Open with One', 'Just once', 'Use a different app', 'One')
+        with open_with.only_this_copy(d): self.assertEqual(d.done, [])
+        d.stop = lambda why: (_ for _ in ()).throw(RuntimeError(why))
+        with self.assertRaises(RuntimeError) as said: open_with.chosen(d, 'One')[2]()
+        self.assertIn('beside app.one.test there is app.one, app.one.store', str(said.exception))
+        self.assertEqual(d.taps, [])
+
+    def test_the_only_one_of_its_name_is_chosen_for_this_time(self):
+        open_with, d = self.with_copies('ZY22', 'Open with One', 'Just once', 'Use a different app', 'One Drive')
+        open_with.chosen(d, 'One')[2]()
+        self.assertEqual(d.taps, [open_with.ONCE])
+
 
 class OutsideTheCore(unittest.TestCase):
     """Owner, 21 Dec: "what if a core is switched in that doesn't have the quirks in it?" They are not in it."""

@@ -3,6 +3,7 @@
 import re
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 from driver.kit import Stuck, step
@@ -32,9 +33,37 @@ def show_folder(d, folder):
     if not d.until(files, 20, 'the Files app'): d.stop('the Files app did not open')
 
 
+def copies(d):
+    """The other builds of the app under test that are on the device: app.name.beta beside app.name, and the like."""
+    base = '.'.join(d.pkg.split('.')[:2])
+    there = [line.replace('package:', '').strip() for line in d.sh(f'pm list packages {base}').splitlines()]
+    return sorted(p for p in there if p != d.pkg and (p == base or p.startswith(base + '.')))
+
+
+@contextmanager
+def only_this_copy(d):
+    """25 Dec: Android's question shows the copies of an app by the same name, and the first one was taken, whichever it
+    was. On an emulator the others are switched off meanwhile (what is in them stays). A real device is left as it is:
+    chosen() stops there before it opens a file in a copy that may be somebody's own."""
+    off = copies(d) if d.serial.startswith('emulator-') else []
+    try:
+        for p in off: d.sh(f'pm disable-user --user 0 {p}')
+        yield
+    finally:
+        for p in off: d.sh(f'pm enable {p}')
+
+
+def rows(s, app):
+    """The apps of this name that Android offers: the one chosen last is named in the title, the others in a list."""
+    return [n for n in s.nodes if n.label and re.search(f'^(Open with )?{app}$', n.label) and n.w > 0 and n.h > 0]
+
+
 def chosen(d, app):
     """What to do when Android asks with which app: this one, and only this time."""
     def choose():
+        if len(rows(d.look(), app)) > 1:
+            d.stop(f'Android offers several apps called {app}, and does not say which is which: beside {d.pkg} there is '
+                   f'{", ".join(copies(d)) or "another one"}. Take it off this device, or run this test on an emulator')
         # the app chosen last stands on top, ready to be tapped: that can be another one
         if not d.look().find(f'^Open with {app}'):
             d.tap(f'^{app}')
@@ -57,9 +86,10 @@ def open_with_app(d, file, named='Komalilly'):
     """Taps a file in Android's Files app (its path in the device's storage) and opens it with the app under test, which
     is called this (named) where Android asks which app it is to be."""
     folder, _, name = str(file).rpartition('/')
-    show_folder(d, folder)
-    open_file(d, name)
-    d.go(lambda s: s.pkg == d.pkg, [chosen(d, named), ('not there yet', files, lambda: d.pause(1))])
+    with only_this_copy(d):
+        show_folder(d, folder)
+        open_file(d, name)
+        d.go(lambda s: s.pkg == d.pkg, [chosen(d, named), ('not there yet', files, lambda: d.pause(1))])
 
 
 @step('files app is shown')
