@@ -33,6 +33,10 @@ steps:
   - wait for: ~#2, Reading now
     check: "Komga's reader: the covers know it"
   - picture: komga-opened
+  - back
+  - wait for: ~Novel 2, chapter
+    check: "Komga's reader: Back closes the bar first, not the book"
+  - picture: komga-opened-back
   - leave reader
   - see: ~Novels 01
     check: "Komga's reader: leaving it leads back to where the reader was opened"
@@ -60,6 +64,10 @@ steps:
   - wait for: ~#2, Reading now
     check: "ッツ: the covers know it"
   - picture: ttsu-opened
+  - back
+  - wait for: ~Novel 2, chapter
+    check: "ッツ: Back closes the bar first, not the book"
+  - picture: ttsu-opened-back
   - leave reader
   - see: ~Novels 01
     check: "ッツ: leaving it leads back to where the reader was opened"

@@ -12,7 +12,9 @@
   import Fa from "svelte-fa";
   import {logger} from "$lib/data/logger";
   import type {BookmarkData} from "$lib/data/books-db";
-  import {tick} from "svelte";
+  import {onMount, tick} from "svelte";
+  import {listenForBack, pressEscape} from "../../shared/back";
+  import {externalFunctions} from "$lib/external";
 
   let showSettings = $state(false)
   /** fork: where the reading was when the settings were opened: the reader is made anew after them. */
@@ -52,6 +54,22 @@
     zIndex = '';
   }
 
+  /** fork (25 Dec): Escape in the settings, where it did nothing: closes a dialog, then them. The reader has its own. */
+  function onKeydown(ev: KeyboardEvent) {
+    if (ev.key !== 'Escape' || !showSettings) return;
+    ev.preventDefault();
+    if (ev.repeat) return;
+    if (dialogs.length === 0) showSettings = false;
+    else if (!clickOnCloseDisabled) closeAllDialogs();
+  }
+
+  onMount(() => {
+    // while the book isn't there yet nothing takes the key: there is only the reader to leave
+    listenForBack(() => {
+      if (!pressEscape()) externalFunctions.closeBook();
+    });
+  });
+
   dialogManager.dialogs$.subscribe((d) => {
     clickOnCloseDisabled = d[0]?.disableCloseOnClick ?? false;
     zIndex = d[0]?.zIndex ?? '';
@@ -59,6 +77,8 @@
   });
 
 </script>
+
+<svelte:window onkeydown={onKeydown}/>
 
 {#if dialogs.length > 0}
   <div class="writing-horizontal-tb fixed inset-0 z-50 h-full w-full" style:z-index={zIndex}>

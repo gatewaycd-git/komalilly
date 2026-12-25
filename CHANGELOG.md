@@ -16,11 +16,13 @@ What is new in each version, the newest at the top.
 - The sign-in form stays when you type in it. Without "Keep me signed in", the first letter of the password brought up
   the welcome page instead, each time the app was opened.
 - In the ッツ EPUB reader, a tap or click in the middle of the page opens the bar with the controls, as in the other
-  readers. Only the top edge did, which was hard to find. The first book opens with the bar and says so. Escape closes
-  the bar before it closes the book.
+  readers. Only the top edge did, which was hard to find. The first book opens with the bar and says so.
 - A new EPUB opens at its start in the ッツ reader. From a server it opened about a page further on, past the cover.
 - The ッツ reader opens a book where you left it, also in a chapter that has the same words more than once ("No.", or
   "* * *" between scenes). It could go back to where they stand first.
+- In both EPUB readers, Back on Android and Escape close what is open first: the covers, the bar, the contents or the
+  settings, and only then the book. Back closed the book at once, and so did Escape until the page was clicked.
+- The page is no longer left dimmed when the contents of the ッツ reader are closed with Escape.
 - The settings of the ッツ reader open at the top. Far into a book they opened halfway down. Closing them leads back to
   the same place, also where the place wasn't saved yet.
 - A downloaded book no longer waits half a minute for a server that hangs. After five seconds it opens with what the

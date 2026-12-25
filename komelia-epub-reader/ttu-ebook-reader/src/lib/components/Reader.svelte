@@ -93,7 +93,7 @@
   import {clickOutside} from '$lib/functions/use-click-outside';
   import {dummyFn, isMobile, isMobile$} from '$lib/functions/utils';
   import {onKeydownReader} from '../../on-keydown-reader';
-  import {IssueStrip} from '../../../../issue-strip/issue-strip';
+  import {IssueStrip} from '../../../../shared/issue-strip';
   import {onDestroy, onMount, tick} from 'svelte';
   import {
     clearRange,
@@ -600,6 +600,7 @@
   async function onEscape() {
     if ($tocIsOpen$) {
       tocIsOpen$.next(false);
+      dialogManager.dialogs$.next([]); // the shade beside them, which stayed over the page
       return;
     }
     const dialogs = dialogManager.dialogs$.getValue();

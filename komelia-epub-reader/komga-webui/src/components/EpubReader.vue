@@ -352,7 +352,8 @@ import {createR2Progression, r2ProgressionToReadingPosition} from '@/functions/r
 import {useDisplay, useRtl} from "vuetify";
 import {EpubReaderSettings} from "@/types/epub-reader-settings";
 import {externalFunctions} from "@/main";
-import {IssueStrip} from '../../../issue-strip/issue-strip'
+import {IssueStrip} from '../../../shared/issue-strip'
+import {listenForBack, pressEscape} from '../../../shared/back'
 import IconFormatLineSpacingDown from "@/components/IconFormatLineSpacingDown.vue";
 import {
   mdiArrowLeft,
@@ -773,6 +774,7 @@ onBeforeUnmount(() => {
 
 onMounted(async () => {
   document.addEventListener('keydown', windowKeyPressed, true)
+  listenForBack(pressEscape)
   let bookId = await externalFunctions.getInitialBookId()
   let externalSettings = await externalFunctions.getReaderSettings()
   fullscreenIsAvailable.value = await externalFunctions.isFullscreenAvailable()

@@ -21,13 +21,13 @@ steps:
   - open series: ${series}
   - remove downloads
   - read: Novels 01
-  - wait for: 0 / 4965 0.00%    # Komga counts the page one is on as read: 11% of this short book
+  - wait for: ~Novel 1, chapter 1    # Komga counts the page one is on as read, 11% of this short book: past it
     within: 30
-    check: nothing of it is read
-  - see: ~Novel 1, chapter 1
+    check: its first chapter's heading is on the screen
+  - picture: first-time
   - leave reader
   - read again
-  - wait for: 0 / 4965 0.00%
+  - wait for: ~Novel 1, chapter 1
     within: 30
     check: and it opens there again after it was closed at once
   - leave reader

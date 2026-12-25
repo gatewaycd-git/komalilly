@@ -88,9 +88,9 @@ class KomgaEpubReaderState(
         coroutineScope.launch { loadEpub(webview) }
     }
 
-    override fun onBackButtonPress() {
-        closeWebview()
-    }
+    private val back = BackInPage(coroutineScope, ::closeWebview)
+
+    override fun onBackButtonPress() = back.onBack()
 
     private fun leave(goOn: (Navigator) -> Unit) {
         webview.value?.close()
@@ -128,6 +128,7 @@ class KomgaEpubReaderState(
         bindBookCalls(webview, serverUrl)
         bindReaderCalls(webview)
         issues.bind(webview)
+        back.bind(webview)
         interceptRequests(webview, serverUrl)
 
         webview.navigate("http://komelia/komga.html")
