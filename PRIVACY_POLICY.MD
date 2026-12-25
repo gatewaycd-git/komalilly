@@ -1,9 +1,9 @@
 # Komalilly privacy policy
 
-Last updated: 23 December 2026
+Last updated: 25 December 2026
 
 Komalilly is a free, open-source reader for comics, manga and books, made by justatheory.me llc ("we"). This policy
-covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play, F-Droid, or a download from
+covers the Komalilly apps for Android, Windows and Linux, from any source: Google Play or a download from
 the project's own pages.
 
 ## In short
@@ -26,7 +26,7 @@ to another. Whoever runs a server can see what is sent to it; their own privacy 
 insecure connections" for that server. If you do, everything sent to that server, your password included, travels
 unencrypted and can be read by anyone on the network between you and it.
 
-### Find details (Google Play and download builds only; not in the F-Droid build)
+### Find details (Google Play and download builds)
 
 Find details looks up series and book information online. It is **off until you switch it on**, and each source is
 off until you switch that source on. When you use it, the app sends the title or search words of the series or book
@@ -122,7 +122,7 @@ Folders and files are reached only through the ones you pick in Android's file p
 
 ## App stores and download pages
 
-Google Play, F-Droid and the sites the app is downloaded from may record installs and downloads under their own
+Google Play and the sites the app is downloaded from may record installs and downloads under their own
 privacy policies. We receive no personal information from them.
 
 ## Children

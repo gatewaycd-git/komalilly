@@ -3,8 +3,7 @@
 > [!WARNING]
 > **Komalilly is free. If anyone charges you for it, you are being scammed.**
 > Get it here, from the [releases](https://github.com/gatewaycd-git/komalilly/releases/latest), or on
-> [Google Play](https://play.google.com/store/apps/details?id=app.komalilly.garden). It isn't on F-Droid or in any other
-> store yet: a Komalilly you find there isn't ours.
+> [Google Play](https://play.google.com/store/apps/details?id=app.komalilly.garden).
 
 Komalilly is a reader for comics, manga and books. It connects to a [Komga](https://komga.org) server to browse and
 read your library, downloads books to read offline, and can also read folders of files on the device itself, with no
@@ -42,7 +41,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 
 | Version | What it brings | State |
 | --- | --- | --- |
-| **1.0** | The first release: everything listed above. Here and on Google Play; F-Droid later. | 1.0.809, released on 25 December 2026 |
+| **1.0** | The first release: everything listed above. Here and on Google Play. | 1.0.809, released on 25 December 2026 |
 | **1.1** | Ready for translations: every text in the app can be translated, so later versions can come in other languages. | Planned |
 | **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
 
@@ -50,7 +49,7 @@ What is new in each released version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## About this fork
 
-Komalilly (app ID `app.komalilly`; the build for Google Play is `app.komalilly.garden`, the one planned for F-Droid `app.komalilly.meadow`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
+Komalilly (app ID `app.komalilly`; the build for Google Play is `app.komalilly.garden`) is a modified fork of [Komelia](https://github.com/Snd-R/Komelia) by Snd-R,
 distributed under the same [Apache License 2.0](LICENSE). It is not affiliated with or endorsed by the Komelia
 project. Files changed from Komelia carry a "Modified in this fork" notice at the top; files added by the fork are new
 work under the same license and are marked "Added in this fork". Exceptions: database migrations already shipped (the
