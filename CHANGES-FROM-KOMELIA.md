@@ -370,6 +370,10 @@ automated tests, they are named. These are the changes made leading up to versio
   no longer answers that it took a book (the book never came, and nothing said so); the later start says it doesn't
   answer. The address a running copy leaves for later starts is removed when another copy takes the lead and when the
   app ends, so the secret and books' paths are never sent to whatever has an old port.
+- **The keyboard is in the window's content, not its frame** (24 Dec; `BringForward.kt`, test `BringForwardTest`). A
+  window asked for the keyboard by itself, and then its frame has it, where nothing listens: always in the main window
+  brought forward by a second start of the app, and on a slow computer in some EPUBs just opened. Escape, F11 and the
+  arrow keys did nothing until the window was clicked. The keyboard now goes where it was in the window last.
 - **A book opened while the app closes** (`SingleCopy.kt`, `main.kt`; tests in `SingleCopyTest`). The copy that runs
   answered "taken" for a moment after its last window had closed, and ended with the book unopened; or the new start
   said that Komalilly was running already when nothing was. A copy on its way out takes nothing now, and the later start

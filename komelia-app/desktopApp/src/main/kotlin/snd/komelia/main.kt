@@ -286,8 +286,7 @@ private fun ApplicationScope.MainAppContent(
         LaunchedEffect(Unit) {
             mainWindowToFront.collect {
                 windowState.isMinimized = false
-                window.toFront()
-                window.requestFocus()
+                window.bringForward()
             }
         }
         LaunchedEffect(Unit) {

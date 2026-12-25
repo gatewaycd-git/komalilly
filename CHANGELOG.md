@@ -21,6 +21,8 @@ Fixes, most of them found in a full review of the app and in tests on seven devi
   where the app ended or the window stayed black. On Linux, an EPUB left while it was opening could end the app.
 - A book opened from a folder just as the app's last window closes is shown. It was lost, or the app said that it was
   running already.
+- The keyboard works at once in a window that opens or comes to the front. Now and then Escape and the arrow keys did
+  nothing in an EPUB until its page was clicked.
 - The comic reader shows how pages turn, and has a Gamer Mode, whose keys are explained when it is first used.
 
 **Reading**

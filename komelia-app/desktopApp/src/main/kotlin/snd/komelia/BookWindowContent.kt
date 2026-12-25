@@ -69,12 +69,10 @@ internal fun ApplicationScope.BookWindowContent(
             window.minimumSize = Dimension(MINIMUM_SIDE, MINIMUM_SIDE)
             composeWindow.value = window
             // a book handed over by a later start comes up in front
-            window.toFront()
-            window.requestFocus()
+            window.bringForward()
             toFront.collect {
                 state.isMinimized = false
-                window.toFront()
-                window.requestFocus()
+                window.bringForward()
             }
         }
         val sides = (window.insets.left + window.insets.right).dp
