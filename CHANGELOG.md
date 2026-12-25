@@ -2,7 +2,7 @@
 
 What is new in each version, the newest at the top.
 
-## 1.0.804 (24 December 2026)
+## 1.0.806 (24 December 2026)
 
 Fixes, most of them found in a full review of the app and in tests on seven devices.
 

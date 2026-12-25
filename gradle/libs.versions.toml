@@ -1,11 +1,11 @@
 # Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 [versions]
-app-version = "1.0.804"
+app-version = "1.0.806"
 agp = "9.1.1"
 android-compileSdk = "37"
 android-targetSdk = "37"
 android-minSdk = "26"
-android-versionCode = "1000804"
+android-versionCode = "1000806"
 
 androidx-activityCompose = "1.13.0"
 androidx-appcompat = "1.8.0"
