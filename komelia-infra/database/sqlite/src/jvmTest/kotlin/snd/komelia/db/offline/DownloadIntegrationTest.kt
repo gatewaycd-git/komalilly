@@ -123,6 +123,27 @@ class DownloadIntegrationTest {
         assertEquals(3, books.findAll(KomgaSeriesId("ser1")).size)
     }
 
+    /** Komga makes a book's cover anew when it reads the file again: the one it has just named is gone then. */
+    @Test
+    fun aCoverMadeAnewMeanwhileDoesntStopTheDownload() = runBlocking {
+        komga.coversNamed["b1"] = listOf("before", "after")
+        komga.coversNamed["ser1"] = listOf("before", "after")
+        komga.covers["after"] = byteArrayOf(1, 2, 3)
+
+        assertIs<DownloadEvent.BookDownloadCompleted>(download(volume1))
+        val cover = env.repositories.thumbnailBookRepository.findSelectedByBookId(KomgaBookId("b1"))
+        assertEquals("after", cover?.id?.value)
+    }
+
+    @Test
+    fun aCoverThatCantBeHadDoesntStopTheDownload() = runBlocking {
+        komga.coversNamed["b1"] = listOf("gone")
+        komga.coversNamed["ser1"] = listOf("gone")
+
+        assertIs<DownloadEvent.BookDownloadCompleted>(download(volume1))
+        assertNull(env.repositories.thumbnailBookRepository.findSelectedByBookId(KomgaBookId("b1")))
+    }
+
     @Test
     fun connectionDroppingMidDownloadLeavesNothingBehind() = runBlocking {
         komga.cutFilesAfter = 100

@@ -4,6 +4,7 @@ package snd.komelia.offline.series.actions
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
 import snd.komelia.offline.book.repository.OfflineBookMetadataAggregationRepository
+import snd.komelia.offline.chosenCover
 import snd.komelia.offline.series.model.OfflineBookMetadataAggregation
 import snd.komelia.offline.series.model.OfflineSeries
 import snd.komelia.offline.series.model.OfflineSeriesMetadata
@@ -44,12 +45,10 @@ class SeriesKomgaImportAction(
     }
 
     /** fork: asks Komga for the cover [save] keeps with the series. */
-    suspend fun fetchThumbnail(series: KomgaSeries) = seriesClient.getThumbnails(series.id)
-        .firstOrNull { it.selected }
-        ?.let { thumb ->
-            val thumbnailBytes = seriesClient.getThumbnail(thumb.seriesId, thumb.id)
-            thumb.toOfflineThumbnailSeries(thumbnailBytes)
-        }
+    suspend fun fetchThumbnail(series: KomgaSeries): OfflineThumbnailSeries? = chosenCover(
+        chosen = { seriesClient.getThumbnails(series.id).firstOrNull { it.selected } },
+        load = { it.toOfflineThumbnailSeries(seriesClient.getThumbnail(it.seriesId, it.id)) },
+    )
 
     /** fork: only saves, nothing is asked of Komga: it can be part of a larger transaction. */
     suspend fun save(series: KomgaSeries, thumbnail: OfflineThumbnailSeries?) = transactionTemplate.execute {

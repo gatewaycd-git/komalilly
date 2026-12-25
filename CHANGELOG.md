@@ -41,7 +41,8 @@ Fixes, most of them found in a full review of the app and in tests on seven devi
 **Servers, downloads and libraries**
 
 - A failed download says why, wherever you are, and replacing a download never loses both copies.
-- When Komga finds new books while the app copies its lists, the copy goes on.
+- When Komga finds new books while the app copies its lists, the copy goes on. When it makes a new cover while the book
+  is downloaded, the download does.
 - The `http://` and `https://` button before an address really changes the address.
 - Without any library the app stays open and leads to setting one up.
 

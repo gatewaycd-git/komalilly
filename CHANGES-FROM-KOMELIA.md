@@ -17,6 +17,10 @@ automated tests, they are named. These are the changes made leading up to versio
   the reader's controls), then full screen, and only then a book or the settings. There is a button in the
   top bar, which only had the way out, a switch in the comic reader's controls, and a button in the explanation the
   first comic opens with.
+- **A download no longer fails over its cover** (24 Dec; new `ChosenCover.kt`; `BookKomgaImportAction.kt`,
+  `SeriesKomgaImportAction.kt`; tests in `DownloadIntegrationTest`). Komga makes a book's cover anew when it reads the
+  file again. In that moment the cover it had just named was gone, and the whole download ended in an error, its file
+  thrown away. The app asks once more now, and a book whose cover can't be had is downloaded without it.
 - **Desktop: an EPUB can be left at any moment, and says so when it can't be shown** (24 Dec; new `WebviewFailure.kt`;
   `Webview.jvm.kt`, `WebviewPanel.kt`, `EpubReaderViewModel.kt` and the C code in `komelia-infra/webview/native`).
   On Windows the app stopped answering when an EPUB was closed after full screen: the page's window stayed inside the

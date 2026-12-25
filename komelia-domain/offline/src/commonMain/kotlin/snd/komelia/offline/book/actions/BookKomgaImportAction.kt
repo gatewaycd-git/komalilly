@@ -3,6 +3,7 @@ package snd.komelia.offline.book.actions
 
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableSharedFlow
+import snd.komelia.offline.chosenCover
 import snd.komelia.offline.media.isFixedLayout
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
@@ -246,12 +247,10 @@ class BookKomgaImportAction(
     private suspend fun fetch(book: KomgaBook, userId: KomgaUserId?, metadataOnly: Boolean): RemoteParts {
         // metadata-only books can't be read, so skip the per-page and epub reading data
         val media = if (metadataOnly) getOfflineMediaSummary(book) else getOfflineMedia(book)
-        val thumbnail = bookClient.getThumbnails(book.id)
-            .firstOrNull { it.selected }
-            ?.let { thumb ->
-                val thumbnailBytes = bookClient.getThumbnail(thumb.bookId, thumb.id)
-                thumb.toOfflineThumbnailBook(thumbnailBytes)
-            }
+        val thumbnail = chosenCover(
+            chosen = { bookClient.getThumbnails(book.id).firstOrNull { it.selected } },
+            load = { it.toOfflineThumbnailBook(bookClient.getThumbnail(it.bookId, it.id)) },
+        )
         val readProgress = userId?.let { getReadProgress(book, it) }
         return RemoteParts(media, thumbnail, readProgress)
     }

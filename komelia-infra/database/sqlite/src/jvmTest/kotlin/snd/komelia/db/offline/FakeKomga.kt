@@ -74,6 +74,29 @@ class FakeKomga(
     val series = ConcurrentHashMap<String, Series>()
     val books = ConcurrentHashMap<String, Book>()
 
+    /**
+     * The cover named each time a book's or series' covers are asked for, by its id: the first, the second, and so on;
+     * the last one from then on. None when it isn't here.
+     */
+    val coversNamed = ConcurrentHashMap<String, List<String>>()
+    private val coversAsked = ConcurrentHashMap<String, Int>()
+
+    /** The covers that can be loaded; one that is named and not here is gone again. */
+    val covers = ConcurrentHashMap<String, ByteArray>()
+
+    private fun coversJson(owner: String, ownerField: String): String {
+        val named = coversNamed[owner] ?: return "[]"
+        val cover = named[(coversAsked.merge(owner, 1, Int::plus)!! - 1).coerceAtMost(named.lastIndex)]
+        return """[{"id":"$cover","$ownerField":"$owner","type":"SIDECAR","selected":true,""" +
+            """"mediaType":"image/jpeg","fileSize":3,"width":1,"height":1}]"""
+    }
+
+    /** A book's or series' covers, or one of them. */
+    private fun HttpExchange.answerCovers(isBook: Boolean, owner: String, tail: String) {
+        if (tail == "thumbnails") respond(200, coversJson(owner, if (isBook) "bookId" else "seriesId"))
+        else covers[tail.substringAfter('/')]?.let { respondFile(it) } ?: respond(404, """{"message":"Not Found"}""")
+    }
+
     /** Every request received, as "METHOD /path". */
     val requests = CopyOnWriteArrayList<String>()
 
@@ -236,9 +259,10 @@ class FakeKomga(
 
             "collections" in path || "readlists" in path -> exchange.answerLists(segments, id, tail)
 
+            "thumbnails" in segments && id != null -> exchange.answerCovers(isBook = segments[2] == "books", id, tail)
+
             segments.take(3) == listOf("api", "v1", "series") && id != null -> when (tail) {
                 "" -> exchange.respondOrNotFound(series[id]?.let(::seriesJson))
-                "thumbnails" -> exchange.respond(200, "[]")
                 else -> exchange.notHandled()
             }
 
@@ -259,7 +283,6 @@ class FakeKomga(
                     "" -> exchange.respond(200, bookJson(book))
                     "pages" -> exchange.respond(200, pagesJson(book))
                     "pages/1" -> exchange.respondFile("${book.id} page 1".encodeToByteArray())
-                    "thumbnails" -> exchange.respond(200, "[]")
                     "file" -> exchange.respondFile(book.file)
                     "read-progress" if method == "PATCH" -> exchange.updateProgress(book)
                     else -> exchange.notHandled()
