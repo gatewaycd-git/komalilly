@@ -174,6 +174,8 @@ SLIDES = [
 ]
 
 PLAY = "https://play.google.com/store/apps/details?id=app.komalilly.garden"
+# False until the app is public on Google Play: until then the link would lead nowhere, and the page names no store.
+ON_PLAY = False
 
 HOME = """<section class="hero"><div class="wrap hero-in">
 <div class="hero-text">
@@ -182,8 +184,7 @@ HOME = """<section class="hero"><div class="wrap hero-in">
 <p class="lead">Komalilly reads your <a href="https://komga.org">Komga</a> libraries, keeps what you download readable
 offline, and reads folders of files on the device itself, with no server at all.</p>
 <div class="actions"><a class="get" href="{releases}">{github}<span><b>Download from GitHub</b>
-<small id="get-os">Android, Windows and Linux</small></span></a>
-<a class="also" href="{play}">or get it on Google Play</a></div>
+<small id="get-os">Android, Windows and Linux</small></span></a>{also_play}</div>
 </div>
 <div class="hero-art">{mark}</div>
 </div></section>
@@ -207,9 +208,9 @@ offline, and reads folders of files on the device itself, with no server at all.
 <section class="wrap block" id="get"><h2>Get Komalilly</h2>
 <p class="intro">The version on the downloads page is 1.0.809. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
 <div class="platforms">
-<div class="card">{i_phone}<h3>Android</h3><p>On <a href="{play}">Google Play</a>, or the APK from the
+<div class="card">{i_phone}<h3>Android</h3><p>{on_play}The APK from the
 <a href="{releases}">downloads page</a>. Android 8.0 or newer, phones and tablets.</p>
-<p class="small">Both are the same app and can sit side by side, but each updates only from where it came.</p></div>
+<p class="small">{which_play}</p></div>
 <div class="card">{i_desktop}<h3>Windows</h3><p>The .msi installer from the <a href="{releases}">downloads page</a>.
 Windows 10 or 11, 64-bit.</p></div>
 <div class="card">{i_terminal}<h3>Linux</h3><p>A .deb, .rpm, AppImage, .tar.gz or Flatpak from the
@@ -250,6 +251,10 @@ def home_page(mark):
     filled = {
         "{slides}": slides,
         "{mark}": mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)"),
+        "{also_play}": '\n<a class="also" href="{play}">or get it on Google Play</a>' if ON_PLAY else "",
+        "{on_play}": 'On <a href="{play}">Google Play</a>. ' if ON_PLAY else "",
+        "{which_play}": "Both are the same app and can sit side by side, but each updates only from where it came."
+        if ON_PLAY else "It isn't in an app store yet. A Komalilly you find in one isn't ours.",
         "{releases}": RELEASES,
         "{play}": PLAY,
         "{github}": GITHUB_MARK,
