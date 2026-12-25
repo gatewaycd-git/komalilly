@@ -7,6 +7,19 @@ What is new in each version, the newest at the top.
 - The app is in English on every device. Where a device is set to Chinese or Russian, it used to be a mix of that
   language and English, because less than half of the texts were translated. Those languages come back once they are
   complete.
+- In the ッツ EPUB reader, a tap or click in the middle of the page opens the bar with the controls, as in the other
+  readers. Only the top edge did, which was hard to find. The first book opens with the bar and says so. Escape closes
+  the bar before it closes the book.
+- The settings of the ッツ reader open at the top. Far into a book they opened halfway down. Closing them leads back to
+  the same place, also where the place wasn't saved yet.
+- A downloaded book no longer waits half a minute for a server that hangs. After five seconds it opens with what the
+  device knows, and the place you read up to is kept there and sent later.
+- Leaving an EPUB while the server hangs takes a second at most. The page stayed gray for up to half a minute.
+- An EPUB that can't be loaded says why, with a button to try again. The readers went on waiting, or opened the book at
+  its start.
+- On the computer, Escape closes the list of recent downloads, and so does its own button. The list is as high as its
+  contents and no longer covers the button in a low window.
+- The open-source licenses page links to Komalilly's own source code.
 
 ## 1.0.809 (25 December 2026)
 

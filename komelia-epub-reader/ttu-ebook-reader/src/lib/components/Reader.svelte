@@ -33,6 +33,8 @@
     autoPositionOnResize$,
     avoidPageBreak$,
     bookId$,
+    controlsHintDue,
+    controlsHintSeen,
     bookReaderKeybindMap$,
     confirmClose$,
     customReadingPointEnabled$,
@@ -102,12 +104,17 @@
   import {externalFunctions} from "$lib/external";
 
   interface Props {
-    onSettingsClick: () => void;
+    onSettingsClick: (place: BookmarkData | undefined) => void;
+    /** fork: where to start instead of at the bookmark, if anywhere */
+    startAt?: BookmarkData;
   }
 
-  let {onSettingsClick}: Props = $props();
+  let {onSettingsClick, startAt}: Props = $props();
 
   let showHeader = $state(false);
+  // fork: the first book opens with the bar shown and what brings it back, until that is touched or read
+  let showHint = $state(false);
+  let clickThatClosed: Event | undefined;
   let isBookmarkScreen = $state(false);
   let showFooter = $state(true);
   let exploredCharCount = $state(0);
@@ -164,6 +171,7 @@
     } finally {
       rawBookData$.next(bookData);
     }
+    if (bookData && controlsHintDue()) showHeader = showHint = true;
   }
 
   const initBookmarkData$ = rawBookData$.pipe(
@@ -493,19 +501,42 @@
     return bookId;
   }
 
-  /** fork: tells the app the place now; it saves it if the book is left before that happens by itself. */
-  function tellPlace() {
+  /** fork: the bar is closed, and the hint under it with it, which was seen then. */
+  function hideHeader() {
+    showHeader = false;
+    if (!showHint) return;
+    showHint = false;
+    controlsHintSeen();
+  }
+
+  /** fork: a tap in the middle of the page opens the bar too; the strip at the top edge, all there was, is hard to find. */
+  function onPageClick(ev: MouseEvent) {
+    // the same tap closed the bar just now; one on a picture's or a word's own action never gets here
+    if (ev === clickThatClosed || ev.defaultPrevented || ev.detail > 1) return;
+    if (showHeader || $tocIsOpen$ || showReaderImageGallery || isSelectingCustomReadingPoint || showCustomReadingPoint) return;
+    if (dialogManager.dialogs$.getValue().length > 0 || window.getSelection()?.toString()) return;
+    if (ev.target instanceof Element && ev.target.closest('a, button, input, [role="button"]')) return;
+    const inTheMiddle = (at: number, size: number) => at > size / 4 && at < size * 3 / 4;
+    if (inTheMiddle(ev.clientX, window.innerWidth) && inTheMiddle(ev.clientY, window.innerHeight)) showHeader = true;
+  }
+
+  /** fork: the place now, in words that hold after a change of the letters or the view. */
+  function currentPlace(): BookmarkData | undefined {
     const bookId = getBookIdSync();
-    if ($manualBookmark$ || !bookId || !bookmarkManager || !$sectionData$?.length) return;
+    if (!bookId || !bookmarkManager || !$sectionData$?.length) return undefined;
 
     const reading = $sectionData$.findIndex((section) => section.progress < 100);
     const index = reading === -1 ? $sectionData$.length - 1 : reading;
     const reference = $sectionData$[index].reference;
-    externalFunctions.placeMoved(
-      isPaginated
-        ? bookmarkManager.formatBookmarkDataByRange(bookId, index, reference, customReadingPointRange)
-        : bookmarkManager.formatBookmarkData(bookId, index, reference, customReadingPointScrollOffset)
-    );
+    return isPaginated
+      ? bookmarkManager.formatBookmarkDataByRange(bookId, index, reference, customReadingPointRange)
+      : bookmarkManager.formatBookmarkData(bookId, index, reference, customReadingPointScrollOffset);
+  }
+
+  /** fork: tells the app the place now; it saves it if the book is left before that happens by itself. */
+  function tellPlace() {
+    const place = $manualBookmark$ ? undefined : currentPlace();
+    if (place) externalFunctions.placeMoved(place);
   }
 
   async function bookmarkPage() {
@@ -562,7 +593,8 @@
       if (!dialogs[0].disableCloseOnClick) dialogManager.dialogs$.next([]);
       return;
     }
-    if (fullscreenAvailable && await externalFunctions.isFullscreen()) await externalFunctions.exitFullscreen();
+    if (showHeader) hideHeader();
+    else if (fullscreenAvailable && await externalFunctions.isFullscreen()) await externalFunctions.exitFullscreen();
     else await leaveReader();
   }
 
@@ -642,7 +674,11 @@
       openActionBackdrop();
 
       if (!$manualBookmark$) {
-        await bookmarkPage();
+        // fork: not for the half minute a server that hangs takes to fail: the app knows the place, and saves it when
+        // the page is gone
+        tellPlace();
+        const saved = bookmarkPage().catch((error: any) => logger.error(error.message));
+        await Promise.race([saved, new Promise((resolve) => setTimeout(resolve, 1000))]);
       }
 
       dialogManager.dialogs$.next([]);
@@ -782,7 +818,7 @@
     <div
         class="elevation-4 writing-horizontal-tb fixed inset-x-0 top-0 z-10 w-full"
         transition:fly|local={{ y: -300, easing: quintInOut }}
-        use:clickOutside={() => (showHeader = false)}
+        use:clickOutside={(ev) => { clickThatClosed = ev; hideHeader(); }}
     >
       <BookReaderHeader
           hasChapterData={!!$sectionData$?.length}
@@ -826,10 +862,17 @@
             showHeader = false;
             showReaderImageGallery = true;
             }}
-          settingsClick={onSettingsClick}
+          settingsClick={() => { hideHeader(); onSettingsClick(currentPlace()); }}
           closeBook={leaveReader}
           bind:isBookmarkScreen
       />
+      {#if showHint}
+        <div role="status" class="flex justify-center p-3">
+          <p class="m-0 max-w-md rounded-lg bg-app-tooltip px-4 py-3 text-center text-base text-app-on-tooltip">
+            Tap or click the middle of the page to show and hide these controls.
+          </p>
+        </div>
+      {/if}
     </div>
   {/if}
   {#if $bookData$ && $rawBookData$}
@@ -863,6 +906,7 @@
         bind:bookCharCount
         bind:isBookmarkScreen
         bind:bookmarkData
+        {startAt}
         bind:autoScroller
         bind:bookmarkManager
         bind:pageManager
@@ -952,6 +996,8 @@
   </div>
 
 {/await}
+
+<svelte:document on:click={onPageClick}/>
 
 <svelte:window
     on:keydown={onKeydown}

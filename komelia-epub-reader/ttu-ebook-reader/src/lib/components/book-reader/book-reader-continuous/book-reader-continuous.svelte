@@ -97,6 +97,9 @@
 
   export let bookmarkData: Promise<BookmarkData | undefined>;
 
+  /** fork: where to start instead of at the bookmark, if anywhere */
+  export let startAt: BookmarkData | undefined;
+
   export let exploredCharCount: number;
 
   export let bookCharCount: number;
@@ -117,6 +120,7 @@
 
   const dispatch = createEventDispatcher<{
     bookmark: void;
+    moved: void;
     contentChange: HTMLElement;
   }>();
 
@@ -410,7 +414,7 @@
     if (scrollWhenReady) {
       scrollWhenReady = false;
 
-      bookmarkData
+      (startAt ? Promise.resolve(startAt) : bookmarkData)
         .then((data) => {
           if (!data || !bookmarkManager) {
             return;

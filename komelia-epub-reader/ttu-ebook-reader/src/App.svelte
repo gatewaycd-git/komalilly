@@ -10,8 +10,23 @@
   import {loadFont} from "$lib/data/fonts";
   import Fa from "svelte-fa";
   import {logger} from "$lib/data/logger";
+  import type {BookmarkData} from "$lib/data/books-db";
+  import {tick} from "svelte";
 
   let showSettings = $state(false)
+  /** fork: where the reading was when the settings were opened: the reader is made anew after them. */
+  let placeBefore: BookmarkData | undefined = $state.raw();
+
+  /**
+   * fork: the settings start at the top. The page kept the place of the book, so far into one they opened halfway down.
+   * Once the reader is gone, or it would take the scrolling for reading.
+   */
+  async function openSettings(place: BookmarkData | undefined) {
+    placeBefore = place;
+    showSettings = true;
+    await tick();
+    window.scrollTo(0, 0);
+  }
 
   let dialogs: Dialog[] = $state([]);
   let clickOnCloseDisabled = $state(false);
@@ -88,7 +103,8 @@
     </div>
   {:else}
     <Reader
-        onSettingsClick={() => showSettings=true}
+        onSettingsClick={openSettings}
+        startAt={placeBefore}
     />
   {/if}
 

@@ -61,6 +61,8 @@ data class TtsuReaderSettings(
     val verticalCustomReadingPosition: Int = 100,
     val horizontalCustomReadingPosition: Int = 0,
     val userFonts: List<TtsuUserFont> = emptyList(),
+    // fork: the hint of how the reader's controls are opened was read
+    val controlsHintSeen: Boolean = false,
 )
 
 @Serializable

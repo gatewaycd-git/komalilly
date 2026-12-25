@@ -339,7 +339,6 @@ import D2Reader, {Locator, ReadingPosition} from '@d-i-t-a/reader'
 import {Locations} from "@d-i-t-a/reader/dist/types/model/Locator";
 import {BookDto} from '@/types/komga-books'
 import {getBookTitleCompact} from '@/functions/book-title'
-import {SeriesDto} from '@/types/komga-series'
 import {TocEntry} from '@/types/epub'
 import TocList from '@/components/TocList.vue'
 import {flattenToc} from '@/functions/toc'
@@ -379,7 +378,6 @@ isRtl.value = false
 const fullscreenIsAvailable = ref(true)
 const d2Reader = ref({} as D2Reader)
 const book = ref(undefined as unknown as BookDto)
-const series = ref(undefined as unknown as SeriesDto)
 const siblingPrevious: Ref<undefined | BookDto> = ref(undefined)
 const siblingNext: Ref<undefined | BookDto> = ref(undefined)
 const incognito = ref(false)
@@ -643,9 +641,9 @@ const hasPageList = computed(() => {
   return tocs.pageList?.length > 0
 })
 const bookTitle = computed(() => {
-  if (!!book.value && !!series.value)
-    return getBookTitleCompact(book.value.metadata.title, series.value.metadata.title)
-  return book.value?.metadata?.title
+  if (!!book.value)
+    return getBookTitleCompact(book.value.metadata.title, book.value.seriesTitle)
+  return undefined
 })
 const appearance = computed({
   get(): string {
@@ -870,8 +868,6 @@ function singleClick(x: number, y: number) {
 async function setupState(currentBookId: string) {
   bookId.value = currentBookId
   book.value = await externalFunctions.bookGet(currentBookId)
-  series.value = await externalFunctions.getOneSeries(book.value.seriesId)
-
   const progression = await externalFunctions.bookGetProgression(currentBookId)
   const serverUrl = await externalFunctions.getServerUrl()
   let initialLocation: ReadingPosition | undefined = undefined
@@ -892,7 +888,7 @@ async function setupState(currentBookId: string) {
 //   //     document.title = `Komga - ${this.contextName} - ${this.book.metadata.title}`
 //   //   }
 // } else {
-  document.title = `Komga - ${getBookTitleCompact(book.value.metadata.title, series.value.metadata.title)}`
+  document.title = `Komga - ${getBookTitleCompact(book.value.metadata.title, book.value.seriesTitle)}`
 // }
 
   incognito.value = await externalFunctions.isIncognito()

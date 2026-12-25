@@ -134,6 +134,17 @@ export interface ReaderSettings {
   verticalCustomReadingPosition: number;
   horizontalCustomReadingPosition: number;
   userFonts: UserFont[];
+  // fork: the hint of how the controls are opened was read
+  controlsHintSeen?: boolean;
+}
+
+/** fork: whether the hint of how the controls are opened is still to be shown; once is enough. */
+export const controlsHintDue = () => !externalSettingsState?.controlsHintSeen;
+
+export function controlsHintSeen() {
+  if (!controlsHintDue()) return;
+  externalSettingsState.controlsHintSeen = true;
+  externalFunctions.putSettings(externalSettingsState);
 }
 
 let externalSettingsState: ReaderSettings;

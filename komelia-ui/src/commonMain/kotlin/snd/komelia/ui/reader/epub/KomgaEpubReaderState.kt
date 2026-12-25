@@ -21,7 +21,6 @@ import snd.komelia.AppNotifications
 import snd.komelia.AppWindowState
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
-import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.EpubReaderSettingsRepository
 import snd.komelia.ui.BookSiblingsContext
@@ -35,9 +34,10 @@ import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.R2Progression
 import snd.komga.client.readlist.KomgaReadListId
-import snd.komga.client.series.KomgaSeriesId
 import snd.webview.KomeliaWebview
 import snd.webview.ResourceLoadResult
+
+import kotlin.coroutines.cancellation.CancellationException
 
 private val logger = KotlinLogging.logger("snd.komelia.ui.reader.epub.KomgaEpubReaderState")
 private val resourceBaseUriRegex = "^http(s)?://.*/resource/".toRegex()
@@ -46,7 +46,6 @@ class KomgaEpubReaderState(
     bookId: KomgaBookId,
     book: KomeliaBook?,
     private val bookApi: KomgaBookApi,
-    private val seriesApi: KomgaSeriesApi,
     private val readListApi: KomgaReadListApi,
     /** fork (several servers): the address of the book's own server */
     private val serverUrl: Flow<String>,
@@ -57,6 +56,7 @@ class KomgaEpubReaderState(
     private val platformType: PlatformType,
     private val coroutineScope: CoroutineScope,
     private val bookSiblingsContext: BookSiblingsContext,
+    private val onLoadFailed: (Throwable) -> Unit = {},
 ) : EpubReaderState {
     override val state = MutableStateFlow<LoadState<Unit>>(Uninitialized)
     override val book = MutableStateFlow(book)
@@ -126,13 +126,14 @@ class KomgaEpubReaderState(
             !markReadProgress
         }
         webview.bind<KomgaBookId, KomeliaBook>("bookGet") { bookId: KomgaBookId ->
-            val book = bookApi.getOne(bookId)
+            val book = needed { bookApi.getOne(bookId) }
             this.book.value = book
             this.bookId.value = book.id
             book
         }
         webview.bind("bookGetProgression") { bookId: KomgaBookId ->
-            bookApi.getReadiumProgression(bookId)
+            // without it the book would open at its start, and that be saved as the place
+            needed { bookApi.getReadiumProgression(bookId) }
                 ?.let { progressionToWebview(it) }
         }
 
@@ -148,10 +149,6 @@ class KomgaEpubReaderState(
 
         webview.bind("bookGetBookSiblingPrevious") { bookId: KomgaBookId ->
             bookApi.getBookSiblingPrevious(bookId)
-        }
-
-        webview.bind("getOneSeries") { seriesId: KomgaSeriesId ->
-            seriesApi.getOneSeries(seriesId)
         }
 
         webview.bind("readListGetOne") { readListId: KomgaReadListId ->
@@ -173,6 +170,16 @@ class KomgaEpubReaderState(
             bookApi.getWebPubManifest(bookId)
         }
 
+    }
+
+    /** fork (25 Dec): what the page can't do without: the app says so when it fails, the page would wait for ever. */
+    private suspend fun <T> needed(call: suspend () -> T): T = try {
+        call()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        onLoadFailed(e)
+        throw e
     }
 
     /** Closing, the server address, the reader's own settings and fullscreen. */
@@ -258,7 +265,11 @@ class KomgaEpubReaderState(
                 document.outerHtml()
             } else cleanBookXhtml(textResponse)
         }
-            .onFailure { logger.catching(it) }
+            .onFailure {
+                logger.catching(it)
+                // the book's list of contents: the page can't show anything of it then
+                if (url.endsWith("/manifest") && it !is CancellationException) onLoadFailed(it)
+            }
             .getOrNull()
     }
 

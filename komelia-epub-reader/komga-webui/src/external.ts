@@ -1,7 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 import {BookDto} from "@/types/komga-books";
 import {R2Progression} from "@/types/readium";
-import {SeriesDto} from "@/types/komga-series";
 import {ReadListDto} from "@/types/komga-readlists";
 import {RequestConfig} from "@d-i-t-a/reader/dist/types/navigator/IFrameNavigator";
 import {EpubReaderSettings} from "@/types/epub-reader-settings";
@@ -22,7 +21,6 @@ declare global {
         }) => Promise<CallbackResponse<undefined>>
         bookGetBookSiblingNext: (bookId: string) => Promise<CallbackResponse<BookDto>>
         bookGetBookSiblingPrevious: (bookId: string) => Promise<CallbackResponse<BookDto>>
-        getOneSeries: (seriesId: string) => Promise<CallbackResponse<SeriesDto>>
 
         readListGetOne: (readListId: string) => Promise<CallbackResponse<ReadListDto>>
         // readListGetBookSiblingNext: (readListId: string, bookId: string) => Promise<BookDto>
@@ -92,10 +90,6 @@ export default class ExternalFunctions {
 
     async bookGetBookSiblingPrevious(bookId: string): Promise<BookDto> {
         return this.callbackResult(window.bookGetBookSiblingPrevious(bookId))
-    }
-
-    async getOneSeries(seriesId: string): Promise<SeriesDto> {
-        return this.callbackResult(window.getOneSeries(seriesId))
     }
 
     async readListGetOne(readListId: string): Promise<ReadListDto> {

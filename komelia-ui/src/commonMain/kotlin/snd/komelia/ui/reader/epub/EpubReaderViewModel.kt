@@ -20,7 +20,6 @@ import snd.komelia.AppWindowState
 import snd.komelia.fonts.UserFontsRepository
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
-import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.EpubReaderSettingsRepository
@@ -51,7 +50,6 @@ class EpubReaderViewModel(
     private var book: KomeliaBook?,
     private val markReadProgress: Boolean,
     private val bookApi: KomgaBookApi,
-    private val seriesApi: KomgaSeriesApi,
     private val readListApi: KomgaReadListApi,
     private val settingsRepository: CommonSettingsRepository,
     private val epubSettingsRepository: EpubReaderSettingsRepository,
@@ -109,12 +107,22 @@ class EpubReaderViewModel(
         }
     )
 
-    private fun failWith(message: StringResource) {
-        // the book read by then: the reader goes on to the next ones by itself
+    /** fork (25 Dec): the book's contents or place can't be had: nobody was told, and the page went on waiting. */
+    private fun onLoadFailed(error: Throwable) {
+        rememberBookRead()
+        mutableState.value = LoadState.Error(error)
+    }
+
+    /** The book read by now, for loading again: the reader goes on to the next ones by itself. */
+    private fun rememberBookRead() {
         (state.value as? LoadState.Success)?.value?.book?.value?.let {
             book = it
             bookId = it.id
         }
+    }
+
+    private fun failWith(message: StringResource) {
+        rememberBookRead()
         screenModelScope.launch {
             mutableState.value = LoadState.Error(EpubBrowserException(getString(message)))
         }
@@ -174,7 +182,6 @@ class EpubReaderViewModel(
                     bookId = bookId,
                     book = book,
                     bookApi = bookApi,
-                    seriesApi = seriesApi,
                     readListApi = readListApi,
                     serverUrl = serverUrl,
                     notifications = notifications,
@@ -184,6 +191,7 @@ class EpubReaderViewModel(
                     platformType = platformType,
                     coroutineScope = screenModelScope,
                     bookSiblingsContext = bookSiblingsContext,
+                    onLoadFailed = ::onLoadFailed,
                 )
                 komgaState.initialize(navigator)
                 when (val res = komgaState.state.value) {
@@ -208,6 +216,7 @@ class EpubReaderViewModel(
                     platformType = platformType,
                     coroutineScope = screenModelScope,
                     bookSiblingsContext = bookSiblingsContext,
+                    onLoadFailed = ::onLoadFailed,
                 )
                 ttsuState.initialize(navigator)
                 when (val res = ttsuState.state.value) {

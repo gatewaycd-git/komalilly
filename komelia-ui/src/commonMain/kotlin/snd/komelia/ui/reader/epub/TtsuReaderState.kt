@@ -62,6 +62,7 @@ import snd.komga.client.book.WPLink
 import snd.komga.client.book.WPPublication
 import snd.webview.KomeliaWebview
 import snd.webview.ResourceLoadResult
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToLong
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -83,6 +84,7 @@ class TtsuReaderState(
     private val platformType: PlatformType,
     private val coroutineScope: CoroutineScope,
     private val bookSiblingsContext: BookSiblingsContext,
+    private val onLoadFailed: (Throwable) -> Unit = {},
 ) : EpubReaderState {
     override val state = MutableStateFlow<LoadState<Unit>>(LoadState.Uninitialized)
     override val book = MutableStateFlow(book)
@@ -112,8 +114,8 @@ class TtsuReaderState(
                 runCatching { epubLoadTask.complete(generateEpubHtml(bookId.value)) }
                     .onFailure {
                         logger.catching(it)
-                        webview.value?.close()
-                        state.value = LoadState.Error(it)
+                        // told when the page asks for the book, see needed
+                        epubLoadTask.completeExceptionally(it)
                     }
             }
             availableSystemFonts.value = getSystemFontNames()
@@ -176,7 +178,7 @@ class TtsuReaderState(
         webview.bind<Unit, JsonObject?>("getAppTheme") { appTheme?.let { epubThemeJson(it) } }
         webview.bind<Unit, String>("getCurrentBookId") { bookId.value.value }
         webview.bind<Unit, TtuBookData>("getBookData") {
-            val data = epubLoadTask.await()
+            val data = needed { epubLoadTask.await() }
             TtuBookData(
                 id = bookId.value.value,
                 title = requireNotNull(book.value?.seriesTitle),
@@ -208,11 +210,14 @@ class TtsuReaderState(
                 }
             )
         }
-        webview.bind<Unit, TtuBookmarkData>("getBookmark") { getBookmark() }
+        // without it the book opened at its start, and that was then saved as the place
+        webview.bind<Unit, TtuBookmarkData>("getBookmark") { needed { getBookmark() } }
 
         webview.bind<TtuBookmarkData, Unit>("putBookmark") {
-            unsavedPlace.value = null
+            // unsaved until it is: the page doesn't wait long for a server when the book is left
+            unsavedPlace.value = it
             putBookmark(it)
+            unsavedPlace.compareAndSet(it, null)
         }
         webview.bind<TtuBookmarkData, Unit>("placeMoved") { if (markReadProgress) unsavedPlace.value = it }
 
@@ -223,6 +228,16 @@ class TtsuReaderState(
             unsavedPlace.value = null // the book is read: no place in it any more
             closeWebview()
         }
+    }
+
+    /** fork (25 Dec): what the page can't do without: the app says so when it fails, the page would wait for ever. */
+    private suspend fun <T> needed(call: suspend () -> T): T = try {
+        call()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        onLoadFailed(e)
+        throw e
     }
 
     /** The system fonts, and fonts the user adds from a file. */

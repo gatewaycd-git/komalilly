@@ -85,6 +85,8 @@
 
   export let bookmarkData: Promise<BookmarkData | undefined>;
 
+  export let startAt: BookmarkData | undefined;
+
   export let autoScroller: AutoScroller | undefined;
 
   export let bookmarkManager: BookmarkManager | undefined;
@@ -282,6 +284,7 @@
         bind:exploredCharCount
         bind:bookCharCount
         bind:bookmarkData
+        {startAt}
         bind:autoScroller
         bind:bookmarkManager
         bind:pageManager
@@ -319,6 +322,7 @@
         bind:bookCharCount
         bind:isBookmarkScreen
         bind:bookmarkData
+        {startAt}
         bind:bookmarkManager
         bind:pageManager
         bind:customReadingPointRange

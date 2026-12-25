@@ -1050,7 +1050,6 @@ class ViewModelFactory(
             book = book,
             markReadProgress = markReadProgress,
             bookApi = komgaApi.bookApi,
-            seriesApi = komgaApi.seriesApi,
             readListApi = komgaApi.readListApi,
             settingsRepository = appRepositories.settingsRepository,
             epubSettingsRepository = appRepositories.epubReaderSettingsRepository,
