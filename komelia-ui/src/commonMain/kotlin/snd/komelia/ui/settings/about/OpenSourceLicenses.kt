@@ -44,6 +44,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_group_sourc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_native_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_source
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_own_source
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_back
 import kotlinx.serialization.Serializable
@@ -164,6 +165,8 @@ private fun sourceLink(entry: NoticeEntry): String? {
     }
 }
 
+private const val OWN_SOURCE = "https://github.com/gatewaycd-git/komalilly"
+
 class OpenSourceLicensesScreen : Screen {
     @Composable
     override fun Content() {
@@ -174,6 +177,9 @@ class OpenSourceLicensesScreen : Screen {
 
         SettingsScreenContainer(stringResource(Res.string.oss_title)) {
             Text(stringResource(Res.string.oss_intro), style = MaterialTheme.typography.bodyMedium)
+            // the LGPL asks where the source is of what is built with the app (unarr, in komelia_rar)
+            val uriHandler = LocalUriHandler.current
+            LinkText(stringResource(Res.string.oss_own_source, OWN_SOURCE)) { uriHandler.openUri(OWN_SOURCE) }
             val loaded = data ?: return@SettingsScreenContainer
             val notices = loaded.notices
 
