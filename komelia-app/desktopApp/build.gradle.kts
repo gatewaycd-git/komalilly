@@ -125,6 +125,15 @@ tasks.register<Test>("releaseJarsTest") {
         .filter { it.name.startsWith("kotlin-test") || it.name.startsWith("junit") || it.name.startsWith("hamcrest") }
     testClassesDirs = files(offlineBuild.resolve("classes/kotlin/jvm/test"))
     classpath = testClassesDirs + files(offlineBuild.resolve("processedResources/jvm/test")) + releaseJars + testTools
+    // a CBR needs komelia_rar for this computer; the test of one is left out without it, and nobody would notice here
+    val rarLibrary = rootProject.file("komelia-infra/rar/build/native")
+    systemProperty("java.library.path", rarLibrary.path)
+    doFirst {
+        if (rarLibrary.list().isNullOrEmpty()) throw GradleException(
+            "The release build's CBR test needs komelia_rar in $rarLibrary: " +
+                "packaging/build-rar-windows.sh builds it on Windows, .gitea/ci/build-rar.sh on Linux"
+        )
+    }
     filter {
         includeTestsMatching("*.PdfBoxExtractorTest")
         includeTestsMatching("*.LocalArchiveReaderTest")
