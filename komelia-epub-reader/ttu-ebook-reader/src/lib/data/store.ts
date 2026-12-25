@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the hint about the controls, shown once.
 /**
  * @license BSD-3-Clause
  * Copyright (c) 2024, ッツ Reader Authors

@@ -1,3 +1,4 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
   import {serifFontFamily$, loadExternalSettings, userFonts$} from '$lib/data/store';
   import {type Dialog, dialogManager} from '$lib/data/dialog-manager';
