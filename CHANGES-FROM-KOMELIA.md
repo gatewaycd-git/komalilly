@@ -365,6 +365,10 @@ automated tests, they are named. These are the changes made leading up to versio
   no longer answers that it took a book (the book never came, and nothing said so); the later start says it doesn't
   answer. The address a running copy leaves for later starts is removed when another copy takes the lead and when the
   app ends, so the secret and books' paths are never sent to whatever has an old port.
+- **A book opened while the app closes** (`SingleCopy.kt`, `main.kt`; tests in `SingleCopyTest`). The copy that runs
+  answered "taken" for a moment after its last window had closed, and ended with the book unopened; or the new start
+  said that Komalilly was running already when nothing was. A copy on its way out takes nothing now, and the later start
+  waits for it to be gone and shows the book itself.
 - **Turning the device doesn't tell the reading mode again; the damaged-data page's status bar is readable**
   (`ReaderContent.kt`, `ReaderState.kt`, `DamagedDataView.kt`; screen driver tests `turned-device`, `damaged-data`).
   The short message with the reading mode ("Paged, left to right") showed as a book opened and again at every turn of

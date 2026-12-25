@@ -19,6 +19,8 @@ Fixes, most of them found in a full review of the app and in tests on seven devi
 - Escape closes what is open, then leaves full screen, and then the book, in every reader.
 - On Windows, closing an EPUB after full screen no longer freezes the app, and an EPUB that can't be shown says why,
   where the app ended or the window stayed black. On Linux, an EPUB left while it was opening could end the app.
+- A book opened from a folder just as the app's last window closes is shown. It was lost, or the app said that it was
+  running already.
 - The comic reader shows how pages turn, and has a Gamer Mode, whose keys are explained when it is first used.
 
 **Reading**

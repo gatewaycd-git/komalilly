@@ -4,6 +4,7 @@ package snd.komelia
 import java.awt.EventQueue
 import java.net.InetAddress
 import java.net.Socket
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -34,11 +35,12 @@ class SingleCopyTest {
 
         val later = SingleCopy(folder)
         assertFalse(later.takeTheLead(), "only one copy leads")
+        val handedOver = SingleCopy.Start.HANDED_OVER
         val books = listOf("C:\\Comics\\Café ワン\\01.cbz", "/home/me/Books/Novel.epub")
-        assertTrue(later.handOver(SingleCopy.Ask.OpenBooks(books)))
+        assertEquals(handedOver, later.leadOrHandOver(SingleCopy.Ask.OpenBooks(books)))
         assertEquals(SingleCopy.Ask.OpenBooks(books), asked.poll(5, TimeUnit.SECONDS))
 
-        assertTrue(later.handOver(SingleCopy.Ask.ShowMainWindow))
+        assertEquals(handedOver, later.leadOrHandOver(SingleCopy.Ask.ShowMainWindow))
         assertEquals(SingleCopy.Ask.ShowMainWindow, asked.poll(5, TimeUnit.SECONDS))
     }
 
@@ -66,8 +68,41 @@ class SingleCopyTest {
         assertTrue(running.takeTheLead())
         folder.resolve("running.txt").toFile().writeText("1 secret")
         val started = System.nanoTime()
-        assertFalse(SingleCopy(folder).handOver(SingleCopy.Ask.ShowMainWindow))
+        val start = SingleCopy(folder).leadOrHandOver(SingleCopy.Ask.ShowMainWindow)
+        assertEquals(SingleCopy.Start.NO_ANSWER, start)
         assertTrue(System.nanoTime() - started < TimeUnit.SECONDS.toNanos(30), "it gives up in good time")
+    }
+
+    @Test
+    fun aBookOpenedWhileTheAppEndsIsOpenedByTheLaterStart() {
+        // found 24 Dec: "taken" was said by a copy whose last window had just closed, and the book never came
+        val running = SingleCopy(folder)
+        assertTrue(running.takeTheLead())
+        val asked = LinkedBlockingQueue<SingleCopy.Ask>()
+        running.listen { asked.put(it) }
+        EventQueue.invokeAndWait { running.end() }
+
+        val later = SingleCopy(folder)
+        val start = CompletableFuture.supplyAsync {
+            later.leadOrHandOver(SingleCopy.Ask.OpenBooks(listOf("/home/me/Book.cbz")))
+        }
+        Thread.sleep(1_200)
+        assertFalse(start.isDone, "it waits for as long as the other copy is there")
+        running.lock!!.release()    // the other copy's process is gone
+        assertEquals(SingleCopy.Start.LEADS, start.get(10, TimeUnit.SECONDS))
+        assertNull(asked.poll(1, TimeUnit.SECONDS), "the copy that ends takes nothing")
+    }
+
+    @Test
+    fun aCopyThatEndsWithoutAWordIsReplaced() {
+        // it ended while it was asked: the later start said it was running already, but didn't answer
+        val running = SingleCopy(folder)
+        assertTrue(running.takeTheLead())
+        folder.resolve("running.txt").toFile().writeText("1 secret")
+        val later = CompletableFuture.supplyAsync { SingleCopy(folder).leadOrHandOver(SingleCopy.Ask.ShowMainWindow) }
+        Thread.sleep(700)
+        running.lock!!.release()
+        assertEquals(SingleCopy.Start.LEADS, later.get(10, TimeUnit.SECONDS))
     }
 
     @Test

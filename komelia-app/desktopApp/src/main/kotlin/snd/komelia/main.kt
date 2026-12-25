@@ -111,6 +111,9 @@ private val bookWindows = MutableStateFlow<List<BookWindow>>(emptyList())
 private val mainWindowShown = MutableStateFlow(true)
 private val mainWindowToFront = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+/** fork: this copy among the ones started; told when the app ends. */
+private val singleCopy = SingleCopy(AppDirectories.databaseDirectory)
+
 
 /** fork: the faults no code caught, for Settings > Advanced > Problems. */
 internal val faults = FaultLog(
@@ -214,12 +217,18 @@ fun main(args: Array<String>) {
                     // fork: the start itself failed: it is done again (the window waited for it forever)
                     if (dependencies.value == null) start()
                 },
-                onExit = { shouldRestart = false }
+                onExit = ::noRestart
             )
         }
     }
 
     exitProcess(0)
+}
+
+/** fork (24 Dec): the app ends: a book asked for from now on is for the next start. */
+private fun noRestart() {
+    shouldRestart = false
+    singleCopy.end()
 }
 
 /** fork (20 Dec): the main window and the books' windows; the app ends with the last of them. */
@@ -228,10 +237,11 @@ private fun ApplicationScope.AppWindows(loaded: DependencyContainer?) {
     val shown by mainWindowShown.collectAsState()
     val openBooks by bookWindows.collectAsState()
     val end = {
-        shouldRestart = false
+        noRestart()
         exitApplication()
     }
-    LaunchedEffect(shown, openBooks.isEmpty()) { if (!shown && openBooks.isEmpty()) end() }
+    // fork (24 Dec): as it is by now: a book can have been asked for since the last window closed
+    LaunchedEffect(shown, openBooks.isEmpty()) { if (!mainWindowShown.value && bookWindows.value.isEmpty()) end() }
     if (shown) {
         MainAppContent(
             windowState = windowState,
@@ -487,24 +497,25 @@ private fun openBooks(paths: List<String>) {
  * asked to bring its window forward), so this one ends. A running copy that doesn't answer is said plainly.
  */
 private fun leadOrHandOver(books: List<String>): Boolean {
-    val single = SingleCopy(AppDirectories.databaseDirectory)
-    val isLead = try {
-        single.takeTheLead()
+    val ask = if (books.isEmpty()) SingleCopy.Ask.ShowMainWindow else SingleCopy.Ask.OpenBooks(books)
+    val start = try {
+        singleCopy.leadOrHandOver(ask)
     } catch (e: Exception) {
         // without the lock, this copy runs as it did before there was one
         logger.warn(e) { "Couldn't tell whether the app runs already" }
         return true
     }
-    if (isLead) {
+    if (start == SingleCopy.Start.HANDED_OVER) return false
+    if (start == SingleCopy.Start.LEADS) {
         try {
-            single.listen { ask ->
-                when (ask) {
+            singleCopy.listen { asked ->
+                when (asked) {
                     SingleCopy.Ask.ShowMainWindow -> {
                         mainWindowShown.value = true
                         mainWindowToFront.tryEmit(Unit)
                     }
 
-                    is SingleCopy.Ask.OpenBooks -> openBooks(ask.paths)
+                    is SingleCopy.Ask.OpenBooks -> openBooks(asked.paths)
                 }
             }
         } catch (e: Exception) {
@@ -514,8 +525,6 @@ private fun leadOrHandOver(books: List<String>): Boolean {
         }
         return true
     }
-    val ask = if (books.isEmpty()) SingleCopy.Ask.ShowMainWindow else SingleCopy.Ask.OpenBooks(books)
-    if (single.handOver(ask)) return false
     JOptionPane.showMessageDialog(
         null,
         "Komalilly is running already, but it doesn't answer.\n" +
