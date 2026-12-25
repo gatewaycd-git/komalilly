@@ -16,11 +16,13 @@ Fixes, most of them found in a full review of the app and in tests on seven devi
 - A cancelled download stays cancelled.
 - Full screen works on Windows, where F11 only made the window flicker. F11 and Alt+Enter switch it on and off in every
   window, and there are buttons for it at the top and in the comic reader's controls.
+- Escape closes what is open, then leaves full screen, and then the book, in every reader.
 - The comic reader shows how pages turn, and has a Gamer Mode, whose keys are explained when it is first used.
 
 **Reading**
 
 - Swiping turns the page as the finger goes, and two pages side by side open like a printed book.
+- Changing the page layout keeps the page being read.
 - The card between two books is there in continuous mode too, and turning the device keeps it.
 - A blank page no longer keeps an EPUB from opening, and Crop borders no longer hides one.
 - Turning pages quickly leaves Komga on the last one, and a book marked as unread on Komga stays unread.

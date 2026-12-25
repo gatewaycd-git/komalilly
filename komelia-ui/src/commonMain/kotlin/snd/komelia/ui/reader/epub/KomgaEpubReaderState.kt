@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -91,7 +92,8 @@ class KomgaEpubReaderState(
     override fun closeWebview() {
         webview.value?.close()
         if (platformType == PlatformType.MOBILE) windowState.setFullscreen(false)
-        navigator.value?.let { nav ->
+        // once: a key or button pressed twice would leave two screens
+        navigator.getAndUpdate { null }?.let { nav ->
             if (nav.canPop) nav.pop()
             else {
                 val screen = book.value?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }

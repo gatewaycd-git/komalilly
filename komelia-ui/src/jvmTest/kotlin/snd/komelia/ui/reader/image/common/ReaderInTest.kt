@@ -4,9 +4,14 @@ package snd.komelia.ui.reader.image.common
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -136,6 +141,19 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
     /** The keys that nothing in the reader used: they are the window's. */
     val unused = mutableListOf<KeyEvent>()
 
+    /** What the window then tells everything in it, as FullScreenKeys does. */
+    private val windowKeys = MutableSharedFlow<KeyEvent>(extraBufferCapacity = 100)
+
+    private fun onUnused(event: KeyEvent) {
+        unused += event
+        if (event.key != Key.Escape) return
+        if (window.isFullscreen.value && event.type == KeyEventType.KeyDown) window.setFullscreen(false)
+        else windowKeys.tryEmit(event)
+    }
+
+    /** Can be switched while the book is open. */
+    val gamerMode = mutableStateOf(false)
+
     override fun close() = scope.cancel()
 
     val page get() = paged.currentSpreadIndex.value + 1
@@ -159,6 +177,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
         previousBook: KomeliaBook = TestData.book("before"),
         book: KomeliaBook = TestData.book("book"),
     ) {
+        this.gamerMode.value = gamerMode
         reader.readerType.value = type
         reader.booksState.value = BookState(
             currentBook = book,
@@ -174,16 +193,16 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
             CompositionLocalProvider(
                 LocalPlatform provides platform,
                 LocalNotifications provides AppNotifications(),
-                LocalKeyEvents provides MutableSharedFlow(),
+                LocalKeyEvents provides windowKeys,
                 LocalKomgaEvents provides MutableSharedFlow(),
                 LocalWindowState provides window,
                 LocalWindowWidth provides WindowSizeClass.FULL,
                 LocalWindowHeight provides WindowSizeClass.FULL,
-                LocalReaderKeys provides ReaderKeys(gamerMode),
+                LocalReaderKeys provides ReaderKeys(this.gamerMode.value),
             ) {
                 Box(
                     Modifier.size(width, height).testTag("reader").onKeyEvent {
-                        unused += it
+                        onUnused(it)
                         false
                     }
                 ) {

@@ -51,6 +51,7 @@ import snd.komelia.ui.common.components.MessagePage
 import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.platform.BackPressHandler
+import snd.komelia.ui.platform.EscapeHandler
 import snd.komelia.ui.reader.readerScreen
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -86,6 +87,7 @@ internal class OpenFileScreen : Screen {
         var trouble by remember { mutableStateOf<Exception?>(null) }
 
         BackPressHandler { file.close() }
+        EscapeHandler { file.close() }
         LaunchedEffect(attempt) {
             if (wasOpened) return@LaunchedEffect file.close()
             trouble = null

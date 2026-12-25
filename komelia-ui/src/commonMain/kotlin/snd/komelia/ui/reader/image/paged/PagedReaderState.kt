@@ -457,8 +457,11 @@ class PagedReaderState(
         // before a page had fully arrived meant waiting for all of it again. Downloads still wanted go on; those of
         // pages outside the new range (a jump with the slider) are stopped
         pageLoadScope.coroutineContext.cancelChildren()
-        stopFetchesOutside(getSpreadLoadRange(spreadIndex))
-        pageLoadScope.launch { loadSpread(spreadIndex) }
+        val range = getSpreadLoadRange(spreadIndex)
+        stopFetchesOutside(range)
+        // as they are paired now: it goes on beside this, and D may pair them anew meanwhile
+        val spreads = pageSpreads.value
+        pageLoadScope.launch { loadSpread(spreads, spreadIndex, range) }
     }
 
     private fun stopFetchesOutside(range: IntRange) {
@@ -473,17 +476,20 @@ class PagedReaderState(
         }
     }
 
-    private suspend fun loadSpread(loadSpreadIndex: Int) {
-        val loadRange = getSpreadLoadRange(loadSpreadIndex)
+    /**
+     * fork (24 Dec): it doesn't set [currentSpreadIndex], which [loadPage] has done: with the pages paired anew at the
+     * very moment one had loaded, the old place came back, which was another page then.
+     */
+    private suspend fun loadSpread(spreads: List<List<PageMetadata>>, loadSpreadIndex: Int, loadRange: IntRange) {
         logger.info { "loading spreads $loadRange around $loadSpreadIndex (local=${readerState.isLocalCopy.value})" }
-        val currentSpreadMetadata = pageSpreads.value[loadSpreadIndex]
+        val currentSpreadMetadata = spreads[loadSpreadIndex]
         val currentSpreadJob = launchSpreadLoadJob(currentSpreadMetadata)
 
         // fork (10 Dec): the spreads ahead first, then the one behind: only two pages are asked of a server at a time
         // (RemoteBookApi), and the page just left was asked before the next one
         val ahead = loadRange.filter { it > loadSpreadIndex }
         val behind = loadRange.filter { it < loadSpreadIndex }
-        val fetched = (ahead + behind).associateWith { fetchPages(pageSpreads.value[it]) }
+        val fetched = (ahead + behind).associateWith { fetchPages(spreads[it]) }
         pageLoadScope.launch {
             awaitDrawn(currentSpreadJob.await().spread.pages)
             fetched
@@ -499,13 +505,11 @@ class PagedReaderState(
                 // another page was turned to meanwhile
                 currentCoroutineContext().ensureActive()
                 currentSpread.value = PageSpread(pagesSoFar)
-                currentSpreadIndex.value = loadSpreadIndex
             }
         }
 
         val completedPagesJob = currentSpreadJob.await()
         currentSpread.value = completedPagesJob.spread
-        currentSpreadIndex.value = loadSpreadIndex
 
         val newScale = completedPagesJob.scale
         screenScaleState.apply(newScale)
@@ -603,10 +607,30 @@ class PagedReaderState(
      * fork (23 Dec): the pages shown now, again, after the layout, the scale or the window's size changed. Between two
      * books there are none, and the next book comes with the new values anyway: this used to end in an error.
      */
-    private fun loadShownAgain() {
-        val shown = currentSpread.value.pages.firstOrNull()?.metadata ?: return
-        val index = spreadIndexOf(shown)
-        if (index >= 0) loadPage(index)
+    private fun loadShownAgain(page: PageMetadata? = pageBeingRead()) {
+        val index = page?.let { spreadIndexOf(it) } ?: return
+        if (index < 0) return
+        if (currentSpread.value.pages.isEmpty()) currentSpreadIndex.value = index else loadPage(index)
+    }
+
+    /**
+     * fork (24 Dec): the page being read stays the same one while the pages are paired in other ways, until it is
+     * turned. It was always the first one shown: from page 4 through all layouts (4 and 5, 3 and 4) back to one page
+     * was page 3.
+     */
+    private var pageRead: PageMetadata? = null
+
+    private fun pageBeingRead(): PageMetadata? {
+        val shown = pageSpreads.value.getOrNull(currentSpreadIndex.value).orEmpty()
+        val read = shown.find { it.bookId == pageRead?.bookId && it.pageNumber == pageRead?.pageNumber }
+        return (read ?: shown.firstOrNull()).also { pageRead = it }
+    }
+
+    private fun pairAnew(layout: PageDisplayLayout, offset: Boolean) {
+        val pages = readerState.booksState.value?.currentBookPages ?: return
+        val page = pageBeingRead()
+        pageSpreads.value = pairPages(pages, layout, offset)
+        loadShownAgain(page)
     }
 
     private fun spreadIndexOf(page: PageMetadata): SpreadIndex {
@@ -625,10 +649,7 @@ class PagedReaderState(
         this.layout.value = layout
         stateScope.launch { settingsRepository.putPagedReaderDisplayLayout(layout) }
 
-        val pages = readerState.booksState.value?.currentBookPages ?: return
-        pageSpreads.value = pairPages(pages, layout, layoutOffset.value)
-
-        loadShownAgain()
+        pairAnew(layout, layoutOffset.value)
     }
 
     fun onLayoutCycle() {
@@ -642,10 +663,7 @@ class PagedReaderState(
         if (currentLayout == SINGLE_PAGE) return
         this.layoutOffset.value = offset
 
-        val pages = readerState.booksState.value?.currentBookPages ?: return
-        pageSpreads.value = pairPages(pages, currentLayout, offset)
-
-        loadShownAgain()
+        pairAnew(currentLayout, offset)
     }
 
     fun onScaleTypeChange(scale: LayoutScaleType) {

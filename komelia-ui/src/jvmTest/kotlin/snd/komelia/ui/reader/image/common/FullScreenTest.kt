@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import snd.komelia.settings.model.ReaderType
 import snd.komelia.ui.platform.PlatformType
 
 /** Full screen in the comic reader on a computer. FullScreenKeysTest: F11, Alt+Enter and Escape, the window's keys. */
@@ -61,9 +62,10 @@ class FullScreenTest {
     }
 
     @Test
-    fun `Escape closes the explanation, then the controls, and then it is the window's, to leave full screen`() =
+    fun `Escape closes the explanation, then the controls, then leaves full screen, and then the reader`() =
         runComposeUiTest {
             reader.open(this, at = 0)
+            reader.window.setFullscreen(true)
             reader.hint.show()
             waitForIdle()
             press(Key.Escape)
@@ -72,11 +74,28 @@ class FullScreenTest {
             assertTrue(isShown("Full screen"))
             press(Key.Escape)
             assertFalse(isShown("Full screen"))
-            assertTrue(reader.unused.none { it.key == Key.Escape }, "neither pressed nor let go")
+            assertTrue(isFullScreen)
+            assertEquals(0, reader.exits)
 
             press(Key.Escape)
-            assertEquals(2, reader.unused.count { it.key == Key.Escape })
+            assertFalse(isFullScreen)
+            assertEquals(0, reader.exits, "the book stays open")
+            press(Key.Escape)
+            assertEquals(1, reader.exits)
         }
+
+    @Test
+    fun `Escape leaves the reader, however it shows the pages, with and without Gamer Mode`() {
+        for (type in listOf(ReaderType.PAGED, ReaderType.CONTINUOUS)) for (gamerMode in listOf(false, true)) {
+            ReaderInTest().use { reader ->
+                runComposeUiTest {
+                    reader.open(this, type = type, gamerMode = gamerMode)
+                    press(Key.Escape)
+                    assertEquals(1, reader.exits, "$type, Gamer Mode $gamerMode")
+                }
+            }
+        }
+    }
 
     @Test
     fun `the controls have a switch for it and name the keys`() = runComposeUiTest {

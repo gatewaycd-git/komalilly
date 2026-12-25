@@ -17,6 +17,15 @@ automated tests, they are named. These are the changes made leading up to versio
   the reader's controls), then full screen, and only then a book or the settings. There is a button in the
   top bar, which only had the way out, a switch in the comic reader's controls, and a button in the explanation the
   first comic opens with.
+- **Desktop: Escape leaves every reader** (24 Dec; new `EscapeHandler.kt`; `ReaderContent.kt`, `ImageReaderScreen.kt`,
+  `EpubScreen.kt`, `OpenFileScreen.kt`, `FullScreenKeys.kt`, and both EPUB readers' pages; tests `FullScreenTest`,
+  `FullScreenKeysTest`): the comic reader, both EPUB readers, and a book that is still loading or couldn't be opened.
+  Only Komga's EPUB reader knew it. One press does one of the steps above, however long it is held, and a book left
+  twice in a row no longer leaves the page behind it too.
+- **Changing the page layout keeps the page being read** (24 Dec; `PagedReaderState.kt`, tests `PageTurningTest`). D
+  (outside Gamer Mode), or the layout in the reader's controls, went on from the first of two pages shown: from page 4
+  once through all layouts ended at page 3. A layout changed at the very moment a page had loaded got the old place
+  back, which was another page then: the loading, which goes on beside the reader, no longer sets it.
 - **Gamer Mode's keys are explained once too** (24 Dec; `PageTurning.kt`, `ReaderHint.kt`, settings migration V55,
   `gamer_mode_hint_shown`; tests `PageTurningTest`, `DatabaseSetupTest`): the first time a comic is read with it, or at
   once in a book's own window that is open when it is switched on. Until now whoever had seen the usual explanation never

@@ -116,6 +116,7 @@ private fun PagedDialogContent(
         mapOf(
             listOf(keys.controls) to "Show/hide menu",
             listOf("H") to "Show/hide help",
+            listOf("Esc") to "Close the menu, then leave full screen, then the reader",
             listOf("ALT", "←") to "Return to series screen"
         ),
         elementsModifier
@@ -173,6 +174,7 @@ private fun ContinuousDialogContent(
         mapOf(
             listOf(keys.controls) to "Show/hide menu",
             listOf("H") to "Show/hide help",
+            listOf("Esc") to "Close the menu, then leave full screen, then the reader",
             listOf("ALT", "←") to "Return to series screen"
         ),
         elementsModifier

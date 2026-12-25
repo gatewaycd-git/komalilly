@@ -1,8 +1,11 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
@@ -25,7 +28,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import snd.komelia.settings.CommonSettingsRepository
+import snd.komelia.settings.model.PageDisplayLayout
 import snd.komelia.settings.model.PagedReadingDirection
+import snd.komelia.settings.model.ReaderType
 import snd.komelia.ui.fake
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.reader.image.paged.PagedReaderState
@@ -33,7 +38,7 @@ import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.Store
 
 /** Turning pages on a computer: the arrows at the sides, the explanation that comes once, and Gamer Mode's keys. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
 class PageTurningTest {
     private val reader = ReaderInTest()
 
@@ -200,6 +205,62 @@ class PageTurningTest {
         assertEquals(3, reader.page)
         press(Key.D)
         assertTrue(reader.paged.layout.value != layout)
+    }
+
+    /** The user, 24 Dec: "make sure d doesn't move forward when not in Gamer mode". */
+    @Test
+    fun `without Gamer Mode D stays at the page being read, wherever and however often`() {
+        for (at in 0..7) ReaderInTest().use { reader ->
+            runComposeUiTest {
+                reader.open(this, at = at)
+                reader.paged.onPageChange((at + 1) % 8)
+                reader.paged.onPageChange(at)
+                waitUntil { reader.paged.currentSpread.value.pages.singleOrNull()?.metadata?.pageNumber == at + 1 }
+                repeat(7) {
+                    onRoot().performKeyInput { pressKey(Key.D) }
+                    waitForIdle()
+                    val shown = reader.paged.pageSpreads.value[reader.paged.currentSpreadIndex.value]
+                    assertTrue(shown.any { it.pageNumber == at + 1 }, "page ${at + 1}, D ${it + 1} times: $shown")
+                }
+                while (reader.paged.layout.value != PageDisplayLayout.SINGLE_PAGE) {
+                    onRoot().performKeyInput { pressKey(Key.D) }
+                    waitForIdle()
+                }
+                assertEquals(at + 1, reader.page)
+            }
+        }
+    }
+
+    @Test
+    fun `Gamer Mode switched off while a book is open - D turns no more pages`() = runComposeUiTest {
+        reader.open(this, at = 2, gamerMode = true)
+        press(Key.D)
+        assertEquals(4, reader.page)
+        reader.gamerMode.value = false
+        waitForIdle()
+        press(Key.D)
+        assertTrue(4 in reader.paged.pageSpreads.value[reader.paged.currentSpreadIndex.value].map { it.pageNumber })
+        assertTrue(reader.paged.layout.value != PageDisplayLayout.SINGLE_PAGE, "it changed the layout")
+    }
+
+    @Test
+    fun `without Gamer Mode D and A don't scroll either`() = runComposeUiTest {
+        reader.open(this, at = 2, type = ReaderType.CONTINUOUS)
+        val list = reader.continuous.lazyListState
+        val place = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
+        repeat(3) { press(Key.D) }
+        repeat(3) { press(Key.A) }
+        assertEquals(place, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset)
+    }
+
+    /** All three ways of reading ask it (page by page, scrolling, by panels). */
+    @Test
+    fun `without Gamer Mode every key is only itself`() {
+        for (key in listOf(Key.A, Key.D, Key.F, Key.P, Key.Spacebar, Key.DirectionRight)) {
+            val event = KeyEvent(key = key, type = KeyEventType.KeyDown)
+            assertEquals(key, ReaderKeys(gamerMode = false).keyOf(event))
+            assertFalse(ReaderKeys(gamerMode = false).isFullScreen(event))
+        }
     }
 
     @Test

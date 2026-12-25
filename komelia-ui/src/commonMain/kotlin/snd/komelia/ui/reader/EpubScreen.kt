@@ -39,6 +39,7 @@ import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.common.components.ErrorContent
 import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.BackPressHandler
+import snd.komelia.ui.platform.EscapeHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
@@ -176,6 +177,8 @@ class EpubScreen(
         }
         // loading or failed: the reader itself, which handles Back, isn't there yet
         if (state !is LoadState.Success) BackPressHandler { backToBook() }
+        // while its page has the keyboard, the page does it
+        EscapeHandler { if (state is LoadState.Success) state.value.onBackButtonPress() else backToBook() }
         LaunchedEffect(state is LoadState.Success) { if (state is LoadState.Success) unavailableGuard.hide() }
         UnavailableBookDialog(unavailableGuard, onBack = { backToBook() })
     }

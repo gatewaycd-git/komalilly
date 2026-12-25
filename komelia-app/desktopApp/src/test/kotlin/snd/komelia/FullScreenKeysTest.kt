@@ -97,6 +97,22 @@ class FullScreenKeysTest {
     }
 
     @Test
+    fun `held down Escape closes what is open and does no more`() {
+        press(Key.F11)
+        send(event(Key.Escape, KeyDown), isUsed = true)
+        repeat(5) { send(event(Key.Escape, KeyDown)) }
+        send(event(Key.Escape, KeyUp))
+        assertTrue(isFullScreen)
+        assertTrue(others.none { it.type == KeyDown }, "the book stays open")
+        escape()
+        assertFalse(isFullScreen, "the next press counts")
+        send(event(Key.Escape, KeyDown))
+        time += 5.seconds
+        send(event(Key.Escape, KeyDown))
+        assertEquals(2, others.count { it.type == KeyDown }, "let go in another window")
+    }
+
+    @Test
     fun `the other keys are told to the whole window once`() {
         send(event(Key.F12, KeyDown))
         send(event(Key.F12, KeyUp))

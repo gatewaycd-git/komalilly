@@ -25,19 +25,27 @@ internal class FullScreenKeys(
     private val time: TimeSource = TimeSource.Monotonic,
 ) {
     private var held: Key? = null
+    private var isEscapeDown = false
     private var lastSeen = time.markNow()
 
     /** Before anything in the window gets the key. True: it was meant for this, and nothing else gets it. */
     fun before(event: KeyEvent): Boolean {
         val isTheirs = isToSwitch(event)
-        if (!isTheirs && event.key != Key.Escape) others(event)
+        if (event.key == Key.Escape) return isTheirs || isEscapeHeld(event)
+        if (!isTheirs) others(event)
         return isTheirs
+    }
+
+    /** One press does one thing, however long it is held: a menu, full screen and the book would all be gone. */
+    private fun isEscapeHeld(event: KeyEvent): Boolean {
+        val wasDown = isEscapeDown
+        isEscapeDown = event.type == KeyDown
+        return wasDown && isEscapeDown
     }
 
     /**
      * After it, when nothing in the window used the key. Escape first closes what is open (a menu, a dialog, the
-     * reader's controls), then leaves full screen, and only then does what it does for a whole page, as closing the
-     * settings.
+     * reader's controls), then leaves full screen, and only then leaves the reader or the settings.
      */
     fun after(event: KeyEvent): Boolean = when {
         event.key != Key.Escape -> false
@@ -55,12 +63,16 @@ internal class FullScreenKeys(
 
     private fun isToSwitch(event: KeyEvent): Boolean {
         // held down it comes again and again. After a pause it is a new one: letting go went to another window
-        if (lastSeen.elapsedNow() > LONGEST_PAUSE) held = null
+        if (lastSeen.elapsedNow() > LONGEST_PAUSE) {
+            held = null
+            isEscapeDown = false
+        }
         lastSeen = time.markNow()
         val isMeant = event.key == Key.F11 || event.isAltPressed && !event.isCtrlPressed && event.key in enter
         return when {
             event.key == held && event.type == KeyUp -> {
                 held = null
+                isEscapeDown = false
                 true
             }
 

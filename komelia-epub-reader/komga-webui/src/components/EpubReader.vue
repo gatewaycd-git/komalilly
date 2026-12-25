@@ -739,12 +739,12 @@ const navigationMode = computed({
 
 
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', fullscreenKeyPressed, true)
+  document.removeEventListener('keydown', windowKeyPressed, true)
   d2Reader.value.stop()
 })
 
 onMounted(async () => {
-  document.addEventListener('keydown', fullscreenKeyPressed, true)
+  document.addEventListener('keydown', windowKeyPressed, true)
   let bookId = await externalFunctions.getInitialBookId()
   let externalSettings = await externalFunctions.getReaderSettings()
   fullscreenIsAvailable.value = await externalFunctions.isFullscreenAvailable()
@@ -771,11 +771,18 @@ function nextBook() {
 }
 
 /**
- * fork (24 Dec): F11 and Alt+Enter, as in the app's other windows. The page has the keyboard for itself, so that they
- * are done here: before the reader's own keys, which don't work while text is selected or in a field.
+ * fork (24 Dec): F11, Alt+Enter and Escape, as in the app's other windows. The page has the keyboard for itself, so that
+ * they are done here: before the reader's own keys, which don't work while text is selected or in a field.
  */
-function fullscreenKeyPressed(e: KeyboardEvent) {
-  if (e.key === 'Escape' && !e.repeat && isTextSelected(e)) leaveFullscreen()
+function windowKeyPressed(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    // a list that is open in the settings closes by itself
+    if (document.querySelector('.v-menu.v-overlay--active')) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (!e.repeat) closeDialog()
+    return
+  }
   const isMeant = e.key === 'F11' || (e.key === 'Enter' && e.altKey && !e.ctrlKey)
   if (!fullscreenIsAvailable.value || !isMeant) return
   e.preventDefault()
@@ -786,14 +793,8 @@ function fullscreenKeyPressed(e: KeyboardEvent) {
 /** Each chapter is a page within the page, with keys of its own. Adding the same listener again does nothing. */
 function listenInChapters() {
   document.querySelectorAll('iframe').forEach((chapter) => {
-    chapter.contentDocument?.addEventListener('keydown', fullscreenKeyPressed, true)
+    chapter.contentDocument?.addEventListener('keydown', windowKeyPressed, true)
   })
-}
-
-/** With text selected the reader's own keys don't work, so that Escape doesn't get to closeDialog. */
-function isTextSelected(e: KeyboardEvent): boolean {
-  const selection = (e.target as Node | null)?.ownerDocument?.defaultView?.getSelection()
-  return selection != null && !selection.isCollapsed
 }
 
 /** Whether it was full screen. */
@@ -1049,6 +1050,10 @@ function goToEntry(tocEntry: TocEntry) {
 }
 
 async function closeDialog() {
+  if (showHelp.value) {
+    showHelp.value = false
+    return
+  }
   if (showToc.value) {
     showToc.value = false
     return

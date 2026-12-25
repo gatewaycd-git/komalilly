@@ -445,9 +445,10 @@
       if (!ev.repeat) onFullscreenClick();
       return;
     }
-    // Escape leaves it; the pictures' own view is closed by it first (book-reader-image-gallery)
-    if (fullscreenAvailable && ev.key === 'Escape' && !ev.repeat && !showReaderImageGallery) {
-      leaveFullscreen();
+    // the pictures' own view closes itself with it (book-reader-image-gallery)
+    if (ev.key === 'Escape' && !showReaderImageGallery) {
+      ev.preventDefault();
+      if (!ev.repeat) onEscape();
       return;
     }
     if (
@@ -550,8 +551,19 @@
     bookmarkManager.scrollToBookmark(data, customReadingPointScrollOffset);
   }
 
-  async function leaveFullscreen() {
-    if (await externalFunctions.isFullscreen()) await externalFunctions.exitFullscreen()
+  /** fork (24 Dec): closes what is open, then leaves full screen, then the reader. */
+  async function onEscape() {
+    if ($tocIsOpen$) {
+      tocIsOpen$.next(false);
+      return;
+    }
+    const dialogs = dialogManager.dialogs$.getValue();
+    if (dialogs.length > 0) {
+      if (!dialogs[0].disableCloseOnClick) dialogManager.dialogs$.next([]);
+      return;
+    }
+    if (fullscreenAvailable && await externalFunctions.isFullscreen()) await externalFunctions.exitFullscreen();
+    else await leaveReader();
   }
 
   async function onFullscreenClick() {

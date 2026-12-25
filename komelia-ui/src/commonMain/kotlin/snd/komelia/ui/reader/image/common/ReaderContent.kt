@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType.Companion.KeyDown
 import androidx.compose.ui.input.key.KeyEventType.Companion.KeyUp
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.key
@@ -60,6 +61,7 @@ import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.backKey
 import snd.komelia.ui.platform.BackPressHandler
+import snd.komelia.ui.platform.EscapeHandler
 import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.ScreenScaleState
@@ -128,6 +130,7 @@ fun ReaderContent(
 
     val onBack = { if (showSettingsMenu) showSettingsMenu = false else onExit() }
     BackPressHandler(onBack)
+    EscapeHandler(onBack)
     Box(
         Modifier
             .fillMaxSize()
@@ -142,15 +145,19 @@ fun ReaderContent(
             .focusRequester(topLevelFocus)
             .onFocusChanged { hasFocus = it.hasFocus }
             .onKeyEvent { event ->
-                // fork (24 Dec): with nothing to close, the window on a computer leaves full screen with it
-                if (event.key == Key.Escape && !showSettingsMenu && showsTurns) return@onKeyEvent false
-                if (event.type != KeyUp) return@onKeyEvent event.key == Key.Escape
+                // fork (24 Dec): first it closes the controls. With nothing to close it leaves full screen, and then
+                // the reader: EscapeHandler
+                if (event.key == Key.Escape) {
+                    val isUsed = showSettingsMenu
+                    if (event.type == KeyDown) showSettingsMenu = false
+                    return@onKeyEvent isUsed
+                }
+                if (event.type != KeyUp) return@onKeyEvent false
 
                 var consumed = true
                 if (keys.isFullScreen(event)) windowState.setFullscreen(!isFullScreen.value)
                 else when (keys.keyOf(event)) {
                     Key.M -> showSettingsMenu = !showSettingsMenu
-                    Key.Escape -> showSettingsMenu = false
                     Key.H -> showHelpDialog = true
                     Key.DirectionLeft -> if (event.isAltPressed) onExit() else consumed = false
                     Key.U -> commonReaderState.onStretchToFitCycle()

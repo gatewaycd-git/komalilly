@@ -139,7 +139,8 @@ class TtsuReaderState(
         webview.value?.close()
         if (platformType == PlatformType.MOBILE) windowState.setFullscreen(false)
 
-        navigator.value?.let { nav ->
+        // once: a key or button pressed twice would leave two screens
+        navigator.getAndUpdate { null }?.let { nav ->
             if (nav.canPop) nav.pop()
             else {
                 val screen = book.value?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
