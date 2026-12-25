@@ -35,8 +35,12 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_load(JNIEnv *env, jobject
 JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_updateSize(JNIEnv *env, jobject this, jint width, jint height) {
     komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
     if (webview_data == NULL) return;
+#ifdef _WIN32
     webview_t webview = komelia_webview_get_webview(webview_data);
     webview_set_size(webview, width, height, WEBVIEW_HINT_NONE);
+#else
+    komelia_webview_set_size(webview_data, width, height);
+#endif
 }
 
 void webview_dispatch_bind(webview_t webview, void *data) {
@@ -92,6 +96,9 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_runMainLoop(JNIEnv *env, 
     webview_t webview = komelia_webview_get_webview(komelia_webview);
     webview_dispatch(webview, komelia_main_started_callback, started_callback);
     webview_run(webview);
+#ifndef _WIN32
+    komelia_webview_loop_ended(komelia_webview);
+#endif
 }
 
 JNIEXPORT jlong JNICALL

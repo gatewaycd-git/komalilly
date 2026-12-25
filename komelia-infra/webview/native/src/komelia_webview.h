@@ -22,6 +22,12 @@ JavaVM *komelia_webview_get_jvm(komelia_webview_t);
 
 void komelia_webview_bind(komelia_webview_t webview, bind_callback_t *callback);
 
+#ifndef _WIN32
+void komelia_webview_set_size(komelia_webview_t webview, int width, int height);
+
+void komelia_webview_loop_ended(komelia_webview_t webview);
+#endif
+
 void komelia_register_request_interceptor(komelia_webview_t webview, request_interceptor *interceptor);
 
 

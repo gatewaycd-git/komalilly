@@ -41,6 +41,7 @@ actual class KomeliaWebview private constructor(
 
     private val isLoopAskedFor = AtomicBoolean(false)
     private val running = CompletableFuture<Unit>()
+    private var isClosing = false
 
     private class WebViewFinalizer(private var ptr: Long) : Runnable {
         override fun run() = destroy(ptr)
@@ -66,6 +67,7 @@ actual class KomeliaWebview private constructor(
      * app waited for it without end; so then the loop runs for that.
      */
     override fun close() {
+        synchronized(this) { isClosing = true }
         runLoop()
         running.whenComplete { _, _ -> synchronized(this) { super.close() } }
     }
@@ -130,8 +132,11 @@ actual class KomeliaWebview private constructor(
 
     actual fun navigate(uri: String) = ifOpen { load(uri) }
 
-    /** fork: not while it is being closed: a call to a web view that is gone ends the app. */
-    fun ifOpen(call: () -> Unit) = synchronized(this) { if (!isClosed) call() }
+    /**
+     * fork: not while it is being closed: a call to a web view that is gone ends the app, and so can one from here
+     * while its own thread takes it down.
+     */
+    fun ifOpen(call: () -> Unit) = synchronized(this) { if (!isClosing && !isClosed) call() }
 
     private external fun setRequestInterceptor(handler: RequestInterceptorCallback)
 

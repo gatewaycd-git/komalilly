@@ -28,6 +28,8 @@ typedef struct {
     GHashTable *bind_callbacks;
     request_interceptor *interceptor;
     GtkWidget *gtk_toplevel;
+    Window xwindow;
+    gboolean is_closing;
 } webkit2gtk_data;
 
 static char *extensions_dir = NULL;
@@ -178,9 +180,19 @@ void komelia_register_request_interceptor(komelia_webview_t webview, request_int
     g_mutex_unlock(&mutex);
 }
 
+// fork (24 Dec): the app's window can go while the page's still draws in it; GDK ends the whole app at an error of X
+static void ignore_x_errors(void) {
+    static gboolean is_done = FALSE;
+    GdkDisplay *display = gdk_display_get_default();
+    if (is_done || display == NULL || !GDK_IS_X11_DISPLAY(display)) return;
+    gdk_x11_display_error_trap_push(display);
+    is_done = TRUE;
+}
+
 komelia_webview_t komelia_webview_create(JNIEnv *env, jobject awt_window) {
     gtk_init_check(0, NULL);
     gdk_set_allowed_backends("x11");
+    ignore_x_errors();
     g_signal_connect(webkit_web_context_get_default (),
                      "initialize-web-extensions",
                      G_CALLBACK (initialize_web_extensions),
@@ -197,13 +209,19 @@ komelia_webview_t komelia_webview_create(JNIEnv *env, jobject awt_window) {
     webview_data->interceptor = NULL;
 
 
+    // fork (24 Dec): ours until the page is gone: taken out of the app's window it would end itself
+    g_object_ref(gtk_plug);
+    g_signal_connect(gtk_plug, "delete-event", G_CALLBACK(gtk_true), NULL);
     webview_data->gtk_toplevel = gtk_plug;
+    webview_data->is_closing = FALSE;
 
     gtk_widget_show(gtk_plug);
+    webview_data->xwindow = GDK_WINDOW_XID(gtk_widget_get_window(gtk_plug));
     webview_t webview = webview_create(0, gtk_plug);
     // fork (24 Dec): said, where the reader stayed empty
     if (webview == NULL) {
         gtk_widget_destroy(gtk_plug);
+        g_object_unref(gtk_plug);
         g_hash_table_destroy(webview_data->bind_callbacks);
         free(webview_data);
         komelia_throw_jvm_exception(env, "WebKitGTK didn't start");
@@ -235,20 +253,87 @@ void komelia_webview_bind(komelia_webview_t webview, bind_callback_t *callback) 
     webview_bind(webview_data->webview, callback->name_chars, komelia_bind_callback_run, callback);
 }
 
-void komelia_destroy_callback(webview_t webview, void *data) {
+typedef struct {
+    int width;
+    int height;
+} page_size;
+
+static void set_size_callback(webview_t webview, void *data) {
+    page_size *size = data;
+    webview_set_size(webview, size->width, size->height, WEBVIEW_HINT_NONE);
+    free(size);
+}
+
+// fork (24 Dec): by the page's own thread; GTK belongs to one thread, and the app says its size from another
+void komelia_webview_set_size(komelia_webview_t data, int width, int height) {
+    page_size *size = malloc(sizeof(page_size));
+    size->width = width;
+    size->height = height;
+    webview_dispatch(komelia_webview_get_webview(data), set_size_callback, size);
+}
+
+static void stop_loop_callback(webview_t webview, void *data) {
     webkit2gtk_data *webview_data = data;
+    webview_data->is_closing = TRUE;
+    webview_terminate(webview);
+}
+
+static gboolean set_true(gpointer data) {
+    *(gboolean *) data = TRUE;
+    return G_SOURCE_REMOVE;
+}
+
+static void forget_webview(gpointer name, gpointer callback, gpointer data) {
+    ((bind_callback_t *) callback)->webview = NULL;
+}
+
+// fork (24 Dec): once the loop has ended. It was in the loop: its end was written into the freed web view, so the loop
+// could go on for good (the next book stayed empty), and a message still on its way from the page ended the app.
+void komelia_webview_loop_ended(komelia_webview_t data) {
+    webkit2gtk_data *webview_data = data;
+    if (!webview_data->is_closing) return;
+
+    // nothing new comes from the page
+    WebKitWebView *page = webview_get_native_handle(
+        webview_data->webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER);
+    WebKitUserContentManager *manager = webkit_web_view_get_user_content_manager(page);
+    g_signal_handlers_disconnect_matched(
+        manager, G_SIGNAL_MATCH_ID,
+        g_signal_lookup("script-message-received", WEBKIT_TYPE_USER_CONTENT_MANAGER),
+        0, NULL, NULL, NULL);
+    g_mutex_lock(&mutex);
+    if (static_interceptor == webview_data->interceptor) static_interceptor = NULL;
+    g_mutex_unlock(&mutex);
+
+    // what came before still uses it
+    gboolean is_through = FALSE;
+    g_idle_add_full(G_PRIORITY_HIGH_IDLE, set_true, &is_through, NULL);
+    while (!is_through) g_main_context_iteration(NULL, TRUE);
+
+    webview_destroy(webview_data->webview);
+    gtk_widget_destroy(webview_data->gtk_toplevel);
+    g_object_unref(webview_data->gtk_toplevel);
+
+    g_hash_table_foreach(webview_data->bind_callbacks, forget_webview, NULL);
+    g_hash_table_destroy(webview_data->bind_callbacks);
     if (webview_data->interceptor != NULL) {
         komelia_interceptor_destroy(webview_data->interceptor);
     }
-    g_hash_table_destroy(webview_data->bind_callbacks);
-
-    webview_terminate(webview);
-    webview_destroy(webview);
-    gtk_window_close(GTK_WINDOW(webview_data->gtk_toplevel));
     free(webview_data);
+}
+
+// fork (24 Dec): out of the app's window, which may go right after this. Its own connection: this isn't GTK's thread.
+static void take_out(Window xwindow) {
+    Display *display = XOpenDisplay(NULL);
+    if (display == NULL) return;
+    XUnmapWindow(display, xwindow);
+    XReparentWindow(display, xwindow, DefaultRootWindow(display), 0, 0);
+    XSync(display, False);
+    XCloseDisplay(display);
 }
 
 void komelia_webview_destroy(komelia_webview_t data) {
     webkit2gtk_data *webview_data = data;
-    webview_dispatch(webview_data->webview, komelia_destroy_callback, data);
+    take_out(webview_data->xwindow);
+    webview_dispatch(webview_data->webview, stop_loop_callback, data);
 }

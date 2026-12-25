@@ -26,6 +26,11 @@ automated tests, they are named. These are the changes made leading up to versio
   for a second EPUB opened beside another one, which stayed black: there can be one at a time. A call to a page that is
   closed is dropped; it could end the app. A file that is open in a window already comes to the front (`main.kt`,
   `BookWindowContent.kt`): two windows of one book turned each other's pages.
+  On Linux the page was freed inside its own loop: a message still on its way from it ended the app, and the loop could
+  go on for good, after which the next EPUB stayed empty. It is freed once the loop has ended and what was queued is
+  through; its window leaves the app's before the app's goes, its size is set by its own thread, and an error of X no
+  longer ends the app (`komelia_webview_webkit2gtk.c`). Proven in the package: left 48 times within a second and a half
+  of opening, where the third time ended it before.
 - **Desktop: Escape leaves every reader** (24 Dec; new `EscapeHandler.kt`; `ReaderContent.kt`, `ImageReaderScreen.kt`,
   `EpubScreen.kt`, `OpenFileScreen.kt`, `FullScreenKeys.kt`, and both EPUB readers' pages; tests `FullScreenTest`,
   `FullScreenKeysTest`): the comic reader, both EPUB readers, and a book that is still loading or couldn't be opened.
