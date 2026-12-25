@@ -4,6 +4,10 @@ What is new in each version, the newest at the top.
 
 ## 1.1 (in progress)
 
+- **Jump to another issue without leaving the reader.** The covers of the series come up at the top together with the
+  reader's controls. Touch them and they grow; swipe along them, tap the one you want, and its Open button takes you
+  there. The issue you leave keeps its place. Read and downloaded ones are marked, a long series has a slider, and a
+  book opened from a read list shows that list. In all readers: comics, and both for EPUB books.
 - The app is in English on every device. Where a device is set to Chinese or Russian, it used to be a mix of that
   language and English, because less than half of the texts were translated. Those languages come back once they are
   complete.

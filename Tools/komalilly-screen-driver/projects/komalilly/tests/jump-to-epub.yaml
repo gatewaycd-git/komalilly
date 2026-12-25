@@ -1,0 +1,70 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: To another book with the covers at the top of both readers for EPUB books
+values:
+  folder: /sdcard/KomalillyEpub    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/EPUB Books"
+  - push: comics/epubs/Novels
+    to: ${folder}/EPUB Books/
+  - start point
+  - remove local library: EPUB Books    # left by a run that was cut off
+  - add local library: KomalillyEpub/EPUB Books
+  - settings page: Reading
+  - tap: Komga EPUB reader
+  - open series: Novels
+  - read: Novels 01
+  - wait for: ~Novel 1, chapter 1
+    within: 30
+  - text controls
+  - wait for: ~#1, Reading now
+    check: "Komga's reader: the covers come with the bar"
+  - picture: komga-small
+  - tap: ~#2,
+  - picture: komga-grown
+  - see: ~#1, Reading now
+    check: "Komga's reader: the first tap only makes them larger"
+  - tap: ~#2,
+  - picture: komga-picked
+  - tap: ~#2,
+  - wait for: ~Novel 2, chapter
+    within: 30
+    check: "Komga's reader: the other book is open"
+  - text controls
+  - wait for: ~#2, Reading now
+    check: "Komga's reader: the covers know it"
+  - picture: komga-opened
+  - leave reader
+  - see: ~Novels 01
+    check: "Komga's reader: leaving it leads back to where the reader was opened"
+  - settings page: Reading
+  - tap: ッツ Ebook Reader
+  - open series: Novels
+  - read: Novels 01
+  - wait for: ~Novel 1, chapter 1
+    within: 30
+  - text controls
+  - wait for: ~#1, Reading now
+    check: "ッツ: the covers come with the bar"
+  - picture: ttsu-small
+  - tap: ~#2,
+  - picture: ttsu-grown
+  - see: ~#1, Reading now
+    check: "ッツ: the first tap only makes them larger"
+  - tap: ~#2,
+  - picture: ttsu-picked
+  - tap: ~#2,
+  - wait for: ~Novel 2, chapter
+    within: 30
+    check: "ッツ: the other book is open"
+  - text controls
+  - wait for: ~#2, Reading now
+    check: "ッツ: the covers know it"
+  - picture: ttsu-opened
+  - leave reader
+  - see: ~Novels 01
+    check: "ッツ: leaving it leads back to where the reader was opened"
+afterwards:
+  - settings page: Reading
+  - tap: ッツ Ebook Reader    # the one the app comes with
+  - remove local library: EPUB Books
+  - shell: rm -rf ${folder}

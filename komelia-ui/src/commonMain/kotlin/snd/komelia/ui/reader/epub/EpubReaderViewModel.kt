@@ -207,6 +207,7 @@ class EpubReaderViewModel(
                     bookId = bookId,
                     book = book,
                     bookApi = bookApi,
+                    readListApi = readListApi,
                     notifications = notifications,
                     markReadProgress = markReadProgress,
                     serverUrl = serverUrl,

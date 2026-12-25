@@ -1,0 +1,47 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: To another issue with the covers at the top of the reader
+steps:
+  - run: parts/changed-files-library.yaml
+  - open series: Beta
+  - read: Beta 01
+  - reading mode: Paged
+  - turn to page: 3
+  - reader controls
+  - wait for: ~#1, Reading now
+    check: the covers come with the controls
+  - see: ~#2,
+  - picture: small
+  - tap: ~#2,
+  - picture: grown
+  - see: ~#1, Reading now    # not "page is": it taps the page, and the covers are small again
+    check: the first tap only makes them larger
+  - tap: ~#2,
+  - picture: picked
+  - see: ~#1, Reading now
+    check: the second one only picks an issue
+  - tap: ~#2,
+  - page is: / 8
+    within: 20
+    check: the third one opens it
+  - picture: opened
+  - reader controls
+  - wait for: ~#2, Reading now
+    check: the covers are there again, and the open issue is the other one
+  - see: ~#1, Page 3 of 16
+    check: the first one keeps its place
+  - tap: ~#1,
+  - back
+  - reader controls are: open
+    check: Back makes the covers small first
+  - back
+  - reader controls are: closed
+    check: and then closes the controls
+  - reader controls
+  - tap: ~#1,
+  - tap: ~#1,
+  - tap: ~#1,
+  - page is: 3 / 16
+    within: 20
+    check: back in the first one, on the page it was left on
+  - leave reader
+  - see: ~Page 3 of 16

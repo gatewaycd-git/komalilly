@@ -72,6 +72,8 @@ import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderContent
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
 import snd.komelia.ui.reader.image.settings.SettingsOverlay
+import snd.komelia.ui.reader.issues.ReaderIssues
+import snd.komelia.ui.reader.issues.rememberIssueStripState
 import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komelia.ui.strings.AppStrings
 
@@ -128,7 +130,17 @@ fun ReaderContent(
     val way = readingWay(readerType, pagedReaderState, continuousReaderState, panelsReaderState)
     val showsTurns = LocalPlatform.current == DESKTOP
 
-    val onBack = { if (showSettingsMenu) showSettingsMenu = false else onExit() }
+    // fork (25 Dec, 1.1): the covers of the other issues, with the controls. Back, Escape and a tap on the page make
+    // them small again first, and close the controls after
+    val issueStrip = rememberIssueStripState()
+    LaunchedEffect(showSettingsMenu) {
+        issueStrip.reset()
+        if (showSettingsMenu) commonReaderState.onControlsShown()
+    }
+    val closeControls = { if (issueStrip.isGrown) issueStrip.shrink() else showSettingsMenu = false }
+    val onShowControls = { show: Boolean -> if (show) showSettingsMenu = true else closeControls() }
+
+    val onBack = { if (showSettingsMenu) closeControls() else onExit() }
     BackPressHandler(onBack)
     EscapeHandler(onBack)
     Box(
@@ -140,7 +152,9 @@ fun ReaderContent(
                 screenScaleState.setAreaSize(it)
             }
             .backKey(onBack)
-            .onPreviewKeyEvent { hint.onKey(it, keys) }
+            .onPreviewKeyEvent {
+                hint.onKey(it, keys) || showSettingsMenu && issueStrip.onKey(it, way.direction == LayoutDirection.Rtl)
+            }
             .focusable()
             .focusRequester(topLevelFocus)
             .onFocusChanged { hasFocus = it.hasFocus }
@@ -149,7 +163,7 @@ fun ReaderContent(
                 // the reader: EscapeHandler
                 if (event.key == Key.Escape) {
                     val isUsed = showSettingsMenu
-                    if (event.type == KeyDown) showSettingsMenu = false
+                    if (event.type == KeyDown && isUsed) closeControls()
                     return@onKeyEvent isUsed
                 }
                 if (event.type != KeyUp) return@onKeyEvent false
@@ -185,7 +199,7 @@ fun ReaderContent(
                     showHelpDialog = showHelpDialog,
                     onShowHelpDialogChange = { showHelpDialog = it },
                     showSettingsMenu = showSettingsMenu,
-                    onShowSettingsMenuChange = { showSettingsMenu = it },
+                    onShowSettingsMenuChange = onShowControls,
                     screenScaleState = screenScaleState,
                     pagedReaderState = pagedReaderState,
                     volumeKeysNavigation = volumeKeysNavigation,
@@ -198,7 +212,7 @@ fun ReaderContent(
                     showHelpDialog = showHelpDialog,
                     onShowHelpDialogChange = { showHelpDialog = it },
                     showSettingsMenu = showSettingsMenu,
-                    onShowSettingsMenuChange = { showSettingsMenu = it },
+                    onShowSettingsMenuChange = onShowControls,
                     screenScaleState = screenScaleState,
                     continuousReaderState = continuousReaderState,
                     volumeKeysNavigation = volumeKeysNavigation,
@@ -212,7 +226,7 @@ fun ReaderContent(
                     showHelpDialog = showHelpDialog,
                     onShowHelpDialogChange = { showHelpDialog = it },
                     showSettingsMenu = showSettingsMenu,
-                    onShowSettingsMenuChange = { showSettingsMenu = it },
+                    onShowSettingsMenuChange = onShowControls,
                     screenScaleState = screenScaleState,
                     panelsReaderState = panelsReaderState,
                     volumeKeysNavigation = volumeKeysNavigation,
@@ -235,6 +249,16 @@ fun ReaderContent(
             onColorCorrectionClick = onColorCorrectionClick,
             onBackPress = onExit,
             ohShowHelpDialogChange = { showHelpDialog = it },
+            issues = { modifier, isWide ->
+                ReaderIssues(
+                    reader = commonReaderState,
+                    state = issueStrip,
+                    isRightToLeft = way.direction == LayoutDirection.Rtl,
+                    isWide = isWide,
+                    areaHeight = with(density) { areaSize.value.height.toDp() },
+                    modifier = modifier,
+                )
+            },
         )
 
         EInkFlashOverlay(
@@ -248,6 +272,10 @@ fun ReaderContent(
     }
     LaunchedEffect(hasFocus) {
         if (!hasFocus) topLevelFocus.requestFocus()
+    }
+    // a cover that was clicked has the keys: they are the page's again
+    LaunchedEffect(issueStrip.isGrown) {
+        if (!issueStrip.isGrown) topLevelFocus.requestFocus()
     }
 }
 

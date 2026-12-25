@@ -141,10 +141,13 @@ fun BottomSheetSettingsOverlay(
     continuousReaderState: ContinuousReaderState,
     panelsReaderState: PanelsReaderState?,
     onBackPress: () -> Unit,
+    /** fork (25 Dec, 1.1): the covers of the other issues, under the title */
+    issues: @Composable () -> Unit = {},
 ) {
 
     val windowWidth = LocalWindowWidth.current
     var showSettingsDialog by remember { mutableStateOf(false) }
+    Column {
     Row(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -196,6 +199,8 @@ fun BottomSheetSettingsOverlay(
         ) {
             Icon(Icons.Default.Settings, stringResource(Res.string.reader_settings))
         }
+    }
+    issues()
     }
 
     BoxWithConstraints {

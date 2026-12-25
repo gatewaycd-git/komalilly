@@ -73,18 +73,25 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
     /** The books of the series beyond those a test opens the reader with, in order, each with its number of pages. */
     val series = mutableListOf<Pair<KomeliaBook, Int>>()
 
+    /** For the strip of covers; null: they can't be had. */
+    var issues: List<KomeliaBook>? = emptyList()
+
     private fun beside(book: Any?, step: Int): KomeliaBook? {
         val index = series.indexOfFirst { it.first.id.value == "$book" }
         return if (index < 0) null else series.getOrNull(index + step)?.first
     }
 
     // the pages never arrive: which one it is is all that counts
-    val bookApi = fake<KomgaBookApi> { method, args ->
+    val bookApi: KomgaBookApi = fake<KomgaBookApi> { method, args ->
         when {
             method.name.startsWith("getPage") -> suspending(args) { awaitCancellation() }
             method.name.startsWith("isContentLocal") -> false
             method.name.startsWith("getBookSiblingNext") -> beside(args[0], 1)
             method.name.startsWith("getBookSiblingPrevious") -> beside(args[0], -1)
+            method.name.startsWith("getBookList") -> suspending(args) {
+                TestData.page(issues ?: throw java.io.IOException("the server is gone"))
+            }
+
             method.name.startsWith("getBookPages") -> series.first { it.first.id.value == "${args[0]}" }.second
                 .let { count -> (1..count).map { KomgaBookPage(it, "$it.jpg", "image/jpeg", 1000, 1500, 1, "1") } }
             method.name.startsWith("markReadProgress") -> {
@@ -176,6 +183,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
         nextBook: KomeliaBook = TestData.book("after"),
         previousBook: KomeliaBook = TestData.book("before"),
         book: KomeliaBook = TestData.book("book"),
+        windowWidth: WindowSizeClass = WindowSizeClass.FULL,
     ) {
         this.gamerMode.value = gamerMode
         reader.readerType.value = type
@@ -196,7 +204,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
                 LocalKeyEvents provides windowKeys,
                 LocalKomgaEvents provides MutableSharedFlow(),
                 LocalWindowState provides window,
-                LocalWindowWidth provides WindowSizeClass.FULL,
+                LocalWindowWidth provides windowWidth,
                 LocalWindowHeight provides WindowSizeClass.FULL,
                 LocalReaderKeys provides ReaderKeys(this.gamerMode.value),
             ) {

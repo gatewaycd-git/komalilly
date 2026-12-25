@@ -107,6 +107,8 @@ import snd.komelia.ui.strings.AppStrings
 import snd.komelia.ui.strings.stringLabels
 import kotlin.math.roundToInt
 
+internal val SIDE_MENU_WIDTH = 350.dp
+
 @Composable
 fun SettingsSideMenuOverlay(
     book: KomeliaBook?,
@@ -158,7 +160,7 @@ fun SettingsSideMenuOverlay(
         Column(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .width(350.dp)
+                .width(SIDE_MENU_WIDTH)
                 .padding(horizontal = 10.dp)
                 .imePadding()
                 .fillMaxHeight()

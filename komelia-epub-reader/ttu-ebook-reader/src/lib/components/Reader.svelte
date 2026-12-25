@@ -93,6 +93,7 @@
   import {clickOutside} from '$lib/functions/use-click-outside';
   import {dummyFn, isMobile, isMobile$} from '$lib/functions/utils';
   import {onKeydownReader} from '../../on-keydown-reader';
+  import {IssueStrip} from '../../../../issue-strip/issue-strip';
   import {onDestroy, onMount, tick} from 'svelte';
   import {
     clearRange,
@@ -459,6 +460,10 @@
       if (!ev.repeat) onEscape();
       return;
     }
+    if (issueStrip.onKey(ev)) {
+      ev.preventDefault();
+      return;
+    }
     if (
       $skipKeyDownListener$ ||
       ev.altKey ||
@@ -493,6 +498,15 @@
       document.activeElement.blur();
     }
     ev.preventDefault();
+  }
+
+  /** fork (1.1): the covers of the books before and after this one, under the bar. */
+  const issueStrip = new IssueStrip();
+
+  function placeIssueStrip(place: HTMLElement) {
+    place.append(issueStrip.element);
+    void issueStrip.show($verticalMode$);
+    return {destroy: () => void issueStrip.shrink()};
   }
 
   function getBookIdSync() {
@@ -593,6 +607,7 @@
       if (!dialogs[0].disableCloseOnClick) dialogManager.dialogs$.next([]);
       return;
     }
+    if (issueStrip.shrink()) return;
     if (showHeader) hideHeader();
     else if (fullscreenAvailable && await externalFunctions.isFullscreen()) await externalFunctions.exitFullscreen();
     else await leaveReader();
@@ -818,7 +833,7 @@
     <div
         class="elevation-4 writing-horizontal-tb fixed inset-x-0 top-0 z-10 w-full"
         transition:fly|local={{ y: -300, easing: quintInOut }}
-        use:clickOutside={(ev) => { clickThatClosed = ev; hideHeader(); }}
+        use:clickOutside={(ev) => { clickThatClosed = ev; if (!issueStrip.shrink()) hideHeader(); }}
     >
       <BookReaderHeader
           hasChapterData={!!$sectionData$?.length}
@@ -866,6 +881,7 @@
           closeBook={leaveReader}
           bind:isBookmarkScreen
       />
+      <div use:placeIssueStrip class="bg-app-bar text-app-on-bar"></div>
       {#if showHint}
         <div role="status" class="flex justify-center p-3">
           <p class="m-0 max-w-md rounded-lg bg-app-tooltip px-4 py-3 text-center text-base text-app-on-tooltip">

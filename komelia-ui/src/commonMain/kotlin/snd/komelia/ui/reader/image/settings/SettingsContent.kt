@@ -62,6 +62,8 @@ fun BoxScope.SettingsOverlay(
     onColorCorrectionClick: () -> Unit,
     onBackPress: () -> Unit,
     ohShowHelpDialogChange: (Boolean) -> Unit,
+    /** fork (25 Dec, 1.1): the covers of the other issues; [isWide]: beside the side menu, not under the title. */
+    issues: @Composable (modifier: Modifier, isWide: Boolean) -> Unit = { _, _ -> },
 ) {
     if (!show) return
     val windowWidth = LocalWindowWidth.current
@@ -120,6 +122,7 @@ fun BoxScope.SettingsOverlay(
             onFlashWithChange = commonReaderState::onFlashWithChange,
 
             onBackPress = onBackPress,
+            issues = { issues(Modifier, false) },
         )
     } else {
         SettingsSideMenuOverlay(
@@ -162,6 +165,7 @@ fun BoxScope.SettingsOverlay(
             onBackPress = onBackPress,
             onShowHelpMenu = { ohShowHelpDialogChange(true) },
         )
+        issues(Modifier.align(Alignment.TopStart).padding(end = SIDE_MENU_WIDTH), true)
     }
     when (readerType) {
         PAGED -> {

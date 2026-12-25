@@ -34,6 +34,7 @@ import snd.komelia.fonts.UserFont
 import snd.komelia.fonts.UserFontsRepository
 import snd.komelia.fonts.getSystemFontNames
 import snd.komelia.komga.api.KomgaBookApi
+import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.offline.local.LocalEpubMap
 import snd.komelia.resolve
@@ -46,6 +47,9 @@ import snd.komelia.ui.MainScreen
 import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.reader.issues.EpubIssues
+import snd.komelia.ui.reader.issues.IssueList
+import snd.komelia.ui.reader.readerScreen
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
@@ -71,6 +75,7 @@ class TtsuReaderState(
     bookId: KomgaBookId,
     book: KomeliaBook?,
     private val bookApi: KomgaBookApi,
+    private val readListApi: KomgaReadListApi,
     private val notifications: AppNotifications,
     private val markReadProgress: Boolean,
     /** fork (several servers): the address of the book's own server */
@@ -133,21 +138,36 @@ class TtsuReaderState(
         closeWebview()
     }
 
-    override fun closeWebview() {
+    private fun leave(goOn: (Navigator) -> Unit) {
         savePlaceOnLeaving()
         webview.value?.close()
         if (platformType == PlatformType.MOBILE) windowState.setFullscreen(false)
 
         // once: a key or button pressed twice would leave two screens
-        navigator.getAndUpdate { null }?.let { nav ->
-            if (nav.canPop) nav.pop()
-            else {
-                val screen = book.value?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
-                    ?: BookScreen(bookId = bookId.value, bookSiblingsContext = bookSiblingsContext)
-                nav.replaceAll(MainScreen(screen))
-            }
+        navigator.getAndUpdate { null }?.let(goOn)
+    }
+
+    override fun closeWebview() = leave { nav ->
+        if (nav.canPop) nav.pop()
+        else {
+            val screen = book.value?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
+                ?: BookScreen(bookId = bookId.value, bookSiblingsContext = bookSiblingsContext)
+            nav.replaceAll(MainScreen(screen))
         }
     }
+
+    /** fork (25 Dec, 1.1): to another issue, from the strip of covers; whichever reader it needs opens it. */
+    private fun jumpTo(issue: KomeliaBook) = leave { nav ->
+        nav.replace(readerScreen(issue, markReadProgress, bookSiblingsContext))
+    }
+
+    private val issues = EpubIssues(
+        issueList = IssueList(bookApi, readListApi, bookSiblingsContext, coroutineScope),
+        bookApi = bookApi,
+        book = this.book,
+        theme = { appTheme },
+        onOpen = ::jumpTo,
+    )
 
     /** fork: the page saves the place after some seconds of rest; a book left sooner opened at the old place again. */
     private fun savePlaceOnLeaving() {
@@ -163,6 +183,7 @@ class TtsuReaderState(
         bindBookCalls(webview)
         bindFontCalls(webview)
         bindWindowCalls(webview)
+        issues.bind(webview)
         interceptRequests(webview)
 
         webview.navigate("http://komelia/ttsu.html")
@@ -368,6 +389,20 @@ class TtsuReaderState(
         )
     }
 
+    /**
+     * The characters of the book before [place] in [section], or null when the place tells only the part of the book.
+     * fork: by the words saved with it, if they are found (another reader's may not be), or else by the part of the
+     * chapter. Komga's part of the book counts the page one is on as read: by it (until 25 Dec) a book just begun
+     * opened a page after its start, so its cover was never seen.
+     */
+    private fun placeInSection(data: TtuEpubData, section: TtuSection, place: R2Locator): Long? {
+        val part = place.locations?.progression
+        val expected = (section.charactersWeight * (part ?: 0f)).roundToLong()
+        val element = data.element.getElementById(section.reference)
+        val byWords = place.text?.let { words -> element?.let { placeOf(it, words, expected) } }
+        return (byWords ?: expected.takeIf { part != null })?.let { section.startCharacter + it }
+    }
+
     private suspend fun putBookmark(bookmark: TtuBookmarkData) {
         val epubData = epubLoadTask.await()
 
@@ -388,20 +423,6 @@ class TtsuReaderState(
             .mapNotNull { locator -> locator.locations?.let { ChapterPosition.of(it) } }
         val before = chapterPositions
             .filter { it.progression <= chapterProgressPercentage }
-    /**
-     * The characters of the book before [place] in [section], or null when the place tells only the part of the book.
-     * fork: by the words saved with it, if they are found (another reader's may not be), or else by the part of the
-     * chapter. Komga's part of the book counts the page one is on as read: by it (until 25 Dec) a book just begun
-     * opened a page after its start, so its cover was never seen.
-     */
-    private fun placeInSection(data: TtuEpubData, section: TtuSection, place: R2Locator): Long? {
-        val part = place.locations?.progression
-        val expected = (section.charactersWeight * (part ?: 0f)).roundToLong()
-        val element = data.element.getElementById(section.reference)
-        val byWords = place.text?.let { words -> element?.let { placeOf(it, words, expected) } }
-        return (byWords ?: expected.takeIf { part != null })?.let { section.startCharacter + it }
-    }
-
             .maxByOrNull { it.position }
         val after = chapterPositions
             .filter { it.progression > chapterProgressPercentage }

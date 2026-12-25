@@ -1539,6 +1539,14 @@
     <string name="reader_page_error_unsupported_scan">This page is a scan saved in a way that Komalilly can't read on a computer (JPEG 2000). The book's file isn't damaged: another PDF program can show it.</string>
     <string name="reader_page_error_damaged_scan">This page is a scan that can't be read: it's damaged in the book's file, or far too large. The other pages aren't affected.</string>
     <string name="reader_page_error_unknown">Something went wrong showing this page.</string>
+    <string name="issue_strip_now">Reading now</string>
+    <string name="issue_strip_read">Read</string>
+    <string name="issue_strip_number">#%1$s</string>
+    <string name="issue_strip_number_in">#%1$s %2$s</string>
+    <string name="issue_strip_described">%1$s, %2$s</string>
+    <string name="issue_strip_open">Open #%1$s</string>
+    <string name="issue_strip_slider">Go along the books</string>
+    <string name="issue_strip_failed">The other books couldn't be loaded.</string>
     <string name="reader_page_retry">Try again</string>
     <string name="unavailable_book_message_offline">This book isn't downloaded. Go online to open it.</string>
     <string name="unavailable_series_message_offline">Nothing in this series is downloaded. Go online to open it.</string>

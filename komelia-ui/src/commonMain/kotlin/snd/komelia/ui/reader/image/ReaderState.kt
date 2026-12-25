@@ -67,6 +67,7 @@ import snd.komga.client.common.KomgaReadingDirection
 import snd.komga.client.sse.KomgaEvent
 import snd.komelia.ui.reader.OpenBookChange
 import snd.komelia.ui.reader.OpenBookWatch
+import snd.komelia.ui.reader.issues.IssueList
 import snd.komelia.ui.reader.readerScreen
 
 typealias SpreadIndex = Int
@@ -287,6 +288,27 @@ class ReaderState(
             if (errorKind(e) in SERVER_IS_AWAY) throw e
             logger.warn(e) { "couldn't look up the pages of the neighbouring book" }
             emptyList()
+        }
+    }
+
+    /** fork (25 Dec, 1.1): the issues that can be jumped to, for the strip of covers. */
+    val issueList = IssueList(bookApi, readListApi, bookSiblingsContext, stateScope)
+
+    /** The reader's controls are on screen, and the strip with them. */
+    fun onControlsShown() {
+        val books = booksState.value ?: return
+        issueList.open(books.currentBook, listOfNotNull(books.previousBook, books.currentBook, books.nextBook))
+    }
+
+    /** The page [book] was turned to in this reader; null: it wasn't open here. */
+    fun turnedTo(book: KomgaBookId): Int? = shownLast.value[book]
+
+    /** To another issue, from the strip. This one keeps its place; the other one opens where it was left. */
+    fun jumpTo(book: KomeliaBook) {
+        if (book.id == booksState.value?.currentBook?.id) return
+        stateScope.launch {
+            if (isPageUnsaved) onProgressChange(readProgressPage.value)
+            openAnew(book)
         }
     }
 

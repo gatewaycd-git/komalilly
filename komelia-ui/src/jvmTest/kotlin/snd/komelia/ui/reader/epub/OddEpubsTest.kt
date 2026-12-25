@@ -92,6 +92,7 @@ class OddEpubsTest {
     }
 
     private fun reader() = TtsuReaderState(
+        readListApi = fake { method, _ -> error("unexpected ${method.name}") },
         bookId = KomgaBookId("b"), book = TestData.book("b"),
         bookApi = bookApi,
         notifications = AppNotifications(), markReadProgress = true, serverUrl = flowOf("http://server"),

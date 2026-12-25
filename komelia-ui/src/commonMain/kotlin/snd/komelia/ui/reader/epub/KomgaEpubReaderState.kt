@@ -30,6 +30,9 @@ import snd.komelia.ui.MainScreen
 import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.platform.PlatformType
+import snd.komelia.ui.reader.issues.EpubIssues
+import snd.komelia.ui.reader.issues.IssueList
+import snd.komelia.ui.reader.readerScreen
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.R2Progression
@@ -89,19 +92,34 @@ class KomgaEpubReaderState(
         closeWebview()
     }
 
-    override fun closeWebview() {
+    private fun leave(goOn: (Navigator) -> Unit) {
         webview.value?.close()
         if (platformType == PlatformType.MOBILE) windowState.setFullscreen(false)
         // once: a key or button pressed twice would leave two screens
-        navigator.getAndUpdate { null }?.let { nav ->
-            if (nav.canPop) nav.pop()
-            else {
-                val screen = book.value?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
-                    ?: BookScreen(bookId = bookId.value, bookSiblingsContext = bookSiblingsContext)
-                nav.replaceAll(MainScreen(screen))
-            }
+        navigator.getAndUpdate { null }?.let(goOn)
+    }
+
+    override fun closeWebview() = leave { nav ->
+        if (nav.canPop) nav.pop()
+        else {
+            val screen = book.value?.let { bookScreen(book = it, bookSiblingsContext = bookSiblingsContext) }
+                ?: BookScreen(bookId = bookId.value, bookSiblingsContext = bookSiblingsContext)
+            nav.replaceAll(MainScreen(screen))
         }
     }
+
+    /** fork (25 Dec, 1.1): to another issue, from the strip of covers; whichever reader it needs opens it. */
+    private fun jumpTo(issue: KomeliaBook) = leave { nav ->
+        nav.replace(readerScreen(issue, markReadProgress, bookSiblingsContext))
+    }
+
+    private val issues = EpubIssues(
+        issueList = IssueList(bookApi, readListApi, bookSiblingsContext, coroutineScope),
+        bookApi = bookApi,
+        book = this.book,
+        theme = { appTheme },
+        onOpen = ::jumpTo,
+    )
 
     override var appTheme: snd.komelia.ui.Theme? = null
 
@@ -109,6 +127,7 @@ class KomgaEpubReaderState(
     private suspend fun loadEpub(webview: KomeliaWebview) {
         bindBookCalls(webview, serverUrl)
         bindReaderCalls(webview)
+        issues.bind(webview)
         interceptRequests(webview, serverUrl)
 
         webview.navigate("http://komelia/komga.html")

@@ -4,6 +4,7 @@
     <v-slide-y-transition>
       <v-toolbar
           v-if="showToolbars"
+          ref="topBar"
           dense elevation="1"
           class="settings full-width"
           style="position: fixed; top: 0;z-index: 14"
@@ -130,6 +131,9 @@
 
     <header id="headerMenu"/>
 
+    <!-- fork: the covers of the books before and after this one -->
+    <div v-show="showToolbars" :ref="placeIssueStrip" style="position: fixed; left: 0; right: 0; z-index: 13"></div>
+
     <div id="D2Reader-Container" style="height: 100vh" :class="appearanceClass('bg')">
       <main tabindex=-1 id="iframe-wrapper" style="height: 100vh" @click="clickThrough">
         <div id="reader-loading"></div>
@@ -137,7 +141,7 @@
       </main>
       <a id="previous-chapter" rel="prev" role="button" aria-labelledby="previous-label"
          style="left: 50%;position: fixed;color: #000;height: 24px;background: #d3d3d33b; width: 150px;transform: translate(-50%, 0); display: block"
-         :style="`top: ${showToolbars ? 48 : 0}px`"
+         :style="`top: ${showToolbars ? topBarsHeight : 0}px`"
          :class="settings.navigationButtons ? '' : 'hidden'"
       >
         <v-icon :icon="mdiChevronUp" style="left: calc(50% - 12px); position: relative;"/>
@@ -334,7 +338,7 @@
 
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n'
-import {computed, ComputedRef, onBeforeUnmount, onMounted, reactive, Ref, ref} from 'vue'
+import {computed, ComputedRef, nextTick, onBeforeUnmount, onMounted, reactive, Ref, ref, watch} from 'vue'
 import D2Reader, {Locator, ReadingPosition} from '@d-i-t-a/reader'
 import {Locations} from "@d-i-t-a/reader/dist/types/model/Locator";
 import {BookDto} from '@/types/komga-books'
@@ -348,6 +352,7 @@ import {createR2Progression, r2ProgressionToReadingPosition} from '@/functions/r
 import {useDisplay, useRtl} from "vuetify";
 import {EpubReaderSettings} from "@/types/epub-reader-settings";
 import {externalFunctions} from "@/main";
+import {IssueStrip} from '../../../issue-strip/issue-strip'
 import IconFormatLineSpacingDown from "@/components/IconFormatLineSpacingDown.vue";
 import {
   mdiArrowLeft,
@@ -383,6 +388,31 @@ const siblingNext: Ref<undefined | BookDto> = ref(undefined)
 const incognito = ref(false)
 const showSettings = ref(false)
 const showToolbars = ref(false)
+
+// fork (1.1): the strip of covers under the bar
+const issueStrip = new IssueStrip()
+const topBar = ref<{ $el: HTMLElement } | null>(null)
+const topBarsHeight = ref(48)
+
+function placeIssueStrip(place: unknown) {
+  if (place instanceof HTMLElement && issueStrip.element.parentElement !== place) place.append(issueStrip.element)
+}
+
+watch(showToolbars, async (isShown) => {
+  if (!isShown) {
+    issueStrip.shrink()
+    return
+  }
+  await nextTick()
+  const bar = topBar.value?.$el
+  const place = issueStrip.element.parentElement
+  if (!bar || !place) return
+  const {backgroundColor, color, fontFamily} = getComputedStyle(bar)
+  Object.assign(place.style, {top: `${bar.offsetHeight}px`, backgroundColor, color, fontFamily})
+  topBarsHeight.value = bar.offsetHeight
+  await issueStrip.show(effectiveRtl.value)
+  topBarsHeight.value = bar.offsetHeight + place.offsetHeight
+})
 const showToc = ref(false)
 const showHelp = ref(false)
 const tab: Ref<string> = ref("hasToc")
@@ -781,6 +811,11 @@ function windowKeyPressed(e: KeyboardEvent) {
     if (!e.repeat) closeDialog()
     return
   }
+  if (issueStrip.onKey(e)) {
+    e.preventDefault()
+    e.stopPropagation()
+    return
+  }
   const isMeant = e.key === 'F11' || (e.key === 'Enter' && e.altKey && !e.ctrlKey)
   if (!fullscreenIsAvailable.value || !isMeant) return
   e.preventDefault()
@@ -851,6 +886,7 @@ function clickThrough(e: MouseEvent) {
 }
 
 function singleClick(x: number, y: number) {
+  if (issueStrip.shrink()) return
   if (verticalScroll.value) {
     if (settings.navigationClick) {
       if (y < height.value / 4) return d2Reader.value.previousPage()
@@ -1058,6 +1094,7 @@ async function closeDialog() {
     showSettings.value = false
     return
   }
+  if (issueStrip.shrink()) return
   if (showToolbars.value) {
     showToolbars.value = false
     return

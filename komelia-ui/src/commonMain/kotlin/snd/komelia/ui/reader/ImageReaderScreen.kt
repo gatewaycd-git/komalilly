@@ -37,6 +37,7 @@ import androidx.compose.ui.zIndex
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import androidx.compose.ui.platform.LocalWindowInfo
 import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.core.screen.ScreenKey
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -71,6 +72,7 @@ import snd.komelia.ui.reader.image.ReaderViewModel
 import snd.komelia.ui.reader.image.fileVersion
 import snd.komelia.ui.reader.image.common.ReaderContent
 import snd.komga.client.book.KomgaBookId
+import kotlin.random.Random
 
 fun readerScreen(
     book: KomeliaBook,
@@ -109,6 +111,11 @@ class ImageReaderScreen(
     private val bookSiblingsContext: BookSiblingsContext,
     private val markReadProgress: Boolean = true,
 ) : Screen {
+    /**
+     * fork (25 Dec): its own for every opening. One book in place of another ([ReaderState.openAnew]) had the same key:
+     * the new one took over what the old one had saved, and was closed along with it.
+     */
+    override val key: ScreenKey = "reader-${bookId.value}-${Random.nextLong()}"
 
     @Composable
     override fun Content() {

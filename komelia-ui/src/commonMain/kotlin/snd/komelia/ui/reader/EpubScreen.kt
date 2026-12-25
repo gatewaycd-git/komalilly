@@ -47,6 +47,7 @@ import snd.komelia.ui.reader.epub.EpubContent
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.MediaProfile
 import kotlin.jvm.Transient
+import kotlin.random.Random
 
 class EpubScreen(
     private val bookId: KomgaBookId,
@@ -56,7 +57,11 @@ class EpubScreen(
     private val book: KomeliaBook? = null,
 ) : Screen {
 
-    override val key: ScreenKey = bookId.value
+    /**
+     * fork (25 Dec): its own for every opening, as [ImageReaderScreen.key]: Komga's reader goes on to other books by
+     * itself, and one opened from there may be the one this was opened with.
+     */
+    override val key: ScreenKey = "epub-${bookId.value}-${Random.nextLong()}"
 
     @Composable
     override fun Content() {

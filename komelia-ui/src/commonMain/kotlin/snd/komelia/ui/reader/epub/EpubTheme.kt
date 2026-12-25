@@ -7,7 +7,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import snd.komelia.ui.Theme
 
-private fun Color.hex(): String {
+internal fun Color.hex(): String {
     fun ch(v: Float) = (v * 255f + 0.5f).toInt().coerceIn(0, 255).toString(16).padStart(2, '0')
     return "#" + ch(red) + ch(green) + ch(blue)
 }

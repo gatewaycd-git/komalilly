@@ -9,11 +9,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import snd.komelia.AppNotifications
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.ReduceKernel
@@ -43,7 +45,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 
 /** A book in the middle of a series, between one that can't be read and one whose pages can't be looked up. */
 class UnreadableNeighbourTest {
@@ -126,6 +130,20 @@ class UnreadableNeighbourTest {
         assertIs<UnreadableBookScreen>(navigator.lastItem)
         assertFalse(unreadable.canBeRead)
         assertEquals(UnreadableReason.KOMGA_PASSWORD, unreadable.unreadableReason())
+    }
+
+    /** The strip of covers (25 Dec): each opening is a screen of its own, or it takes over the old one's state. */
+    @Test
+    fun `jumping to another issue opens it in place of this one`() = runBlocking {
+        state.initialize(good.id)
+        val before = navigator.lastItem
+        state.jumpTo(good)
+        assertSame(before, navigator.lastItem, "it is open already")
+        state.jumpTo(withoutPages)
+        withTimeout(5_000) { while (navigator.lastItem === before) delay(10) }
+        assertIs<ImageReaderScreen>(navigator.lastItem)
+        assertNotEquals(before.key, navigator.lastItem.key)
+        assertEquals(1, navigator.items.size)
     }
 
     @Test
