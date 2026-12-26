@@ -21,13 +21,15 @@ steps:
   - open series: ${series}
   - remove downloads
   - read: Novels 01
-  - wait for: ~Novel 1, chapter 1    # Komga counts the page one is on as read, 11% of this short book: past it
+  # Komga counts the page one is on as read, 11% of this short book: past the heading. Android tells of a web page as it
+  # likes: Android 12 never of the counter, the tablet not of the text of a book opened again. Each shows the place
+  - wait for: "/Novel 1, chapter 1|^0 \\/ 4965/"
     within: 30
     check: its first chapter's heading is on the screen
   - picture: first-time
   - leave reader
   - read again
-  - wait for: ~Novel 1, chapter 1
+  - wait for: "/Novel 1, chapter 1|^0 \\/ 4965/"
     within: 30
     check: and it opens there again after it was closed at once
   - leave reader

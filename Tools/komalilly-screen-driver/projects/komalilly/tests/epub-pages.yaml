@@ -35,7 +35,7 @@ steps:
   - picture: page-by-page
   - leave reader
   - read again
-  - wait for: ~Novel 1, chapter 3
+  - wait for: "/Novel 1, chapter 3|^3310 \\/ 4965/"    # the tablet tells of the counter only (25 Dec); chapter 3 begins there
     within: 30
     check: the place is kept, also when the book is left at once
 afterwards:
