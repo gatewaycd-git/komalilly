@@ -449,6 +449,12 @@ afterwards:
 - **Check for what is there,** not for what isn't, where you can: "page 3 of 3 is shown" says more than "no error".
 - **Wait for something,** not for a number of seconds: a pass is then as quick as the app is.
 - **`one device at a time: true`** at the top is for a test that changes the server.
+- **`each step by itself: true`** at the top is for a long test whose steps don't need each other, such as a walk past
+  many pages. When it is cut off (new driver code, an emulator that hung, a device that was too slow) or did not pass and
+  has a fix now, it goes on with the steps it still owes, and what passed in it stays. A step under which
+  **`every time: true`** stands is done in any case, in its place: what brings the app to where the others need it, such as
+  a sign-in or a choice of language. It begins at its first step all the same when the app is another one since, or
+  crashed in it. Any other test always begins at its first step: what a device is like halfway through is anybody's guess.
 
 Three things can go under any step:
 
@@ -774,7 +780,7 @@ There are three results:
 In the folder `out`:
 
 - **`points.jsonl`**: the checks as they come, one JSON object per line. Its first line has `"event": "started"` with
-  the devices and tests, its last `"event": "done"` with the result; `begins` and `ends` are a test on a device. `watch-out.py` reads this. A check:
+  the devices and tests, its last `"event": "done"` with the result; `begins` and `ends` are a test on a device (`goes_on` in it: the steps that were done before it was cut off). `watch-out.py` reads this. A check:
   ```json
   {"at": "10:25:12", "device": "android12", "serial": "emulator-5558", "android": "12", "screen": "1080 x 1920", "app": "1.0.0 2026-12-12 09:56:59", "test": "replaced-file", "step": 8, "check": "says that the file was replaced", "result": "PASS", "why": "", "picture": "out/android12/replaced-file-08-says-that-the-file-was-replaced.png"}
   ```
@@ -849,7 +855,8 @@ run that is going on the code as it is now:
 ```sh
 python run.py --core        # each device ends the test it is in; then the run goes on in the new code
 python run.py --core now    # each device stops where it is, does what its test has under afterwards, and
-                            # does that test again from its first step in the new code
+                            # does that test again in the new code: from its first step, or from where it was when
+                            # its steps stand by themselves ("each step by itself")
 ```
 
 What passed is never done again; what a device was in the middle of is. Modules, `quirks.yaml` with `quirks/`, and
@@ -859,7 +866,8 @@ taken by themselves too, and at once: no device has to stop for it. The run copi
 on with it between two of its decisions. One that can't be used, or that breaks in use, leaves the run with those it had,
 and the run says so. And `watch-out.py` always runs as it is.
 
-**On some devices first.** `python run.py --core -d phone` gives the new code to the phone only, from its next test on:
+**On some devices first.** `python run.py --core -d phone` gives the new code to the phone only, from its next test on;
+with `--core now -d phone` it stops where it is, and the others don't notice:
 
 - The others keep the code they have, and so does the run itself. What the phone does meanwhile is counted apart: it says
   something about the new code, not yet about the app. A run that ends with a device still on trial isn't `PASSED`; its

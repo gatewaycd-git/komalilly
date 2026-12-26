@@ -8,10 +8,10 @@ from pathlib import Path
 
 import yaml
 
-from . import modules, steps
+from . import modules, onward, steps
 
-WORDS = ('check', 'save as', 'optional')    # what any step can have besides its own options
-TOP = ('name', 'needs', 'values', 'steps', 'afterwards', 'one device at a time', 'flags')    # flags: see gather_flags.py
+WORDS = ('check', 'save as', 'optional', onward.ALWAYS)    # what any step can have besides its own options
+TOP = ('name', 'needs', 'values', 'steps', 'afterwards', 'one device at a time', onward.ALONE, 'flags')    # flags: see gather_flags.py
 PATTERNS = ('text', 'texts', 'then', 'until', 'field')    # options that name something on screen
 NUMBERS = ('n', 'seconds', 'times', 'within', 'number')
 NAME = re.compile(r'\$\{([^}]+)\}')
@@ -96,6 +96,9 @@ class File:
             if key not in TOP: yield f'{self.path}: "{key}" means nothing here; there are {", ".join(TOP)}'
         if not test.get('name'): yield f'{self.path}: it has no name'
         if not test.get('steps'): yield f'{self.path}: it has no steps'
+        if not isinstance(test.get(onward.ALONE, False), bool): yield f'{self.path}: "{onward.ALONE}" is true or false'
+        elif not onward.stands(test) and any(onward.always(x) for x in several(test.get('steps'))):
+            yield f'{self.path}: "{onward.ALWAYS}" means something only with "{onward.ALONE}: true" at the top'
         for x in several(test.get('needs')):
             if x not in self.project.needs: yield f'{self.path}: needs: "{x}" is not explained in project.yaml under "needs"; there are {", ".join(self.project.needs) or "none"}'
         values = test.get('values') or {}

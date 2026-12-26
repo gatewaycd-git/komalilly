@@ -88,8 +88,8 @@ def go_back(a, points, now_in, flight, every):
 
 def swap_core(a):
     """--core: the run that is going on takes the driver's code as it is now. Each device ends the test it is in first;
-    with "now" they stop where they are and do that test again from its start. With -d only those devices take it, on
-    trial. A snapshot that can't run is refused, and the run goes on as it is."""
+    with "now" they stop where they are and do that test again, or go on in it when its steps stand by themselves. With
+    -d only those devices take it, on trial. A snapshot that can't run is refused, and the run goes on as it is."""
     points = cases.points(a.out)
     if a.fallback_after is not None:
         if not a.device or a.core == 'back': raise SystemExit('--fallback-after goes with --core and -d, for a core that some devices try first')
@@ -105,7 +105,6 @@ def swap_core(a):
     if a.core not in ('', 'now') and not (on_trial and a.core == flight['core']):
         raise SystemExit(f'--core takes nothing, "now", "back", or the ID of the core on trial; not {a.core}' + (f'. In flight: {in_words(flight)}' if flight else ''))
     if set(on) == set(every): on = []    # all of them: no trial
-    if on and a.core == 'now': raise SystemExit('a trial begins at each device\'s next test: --core -d without "now"')
     if flight and (on or not on_trial): raise SystemExit(f'one core swap at a time: {in_words(flight)}')
     if a.fallback_after and not on: raise SystemExit('--fallback-after is for a core that some of the devices try first, and these are all of them')
     if on and 'frame' not in points[0]: raise SystemExit('this run was started before a core could be tried on some devices first: --core gives it to all of them')
@@ -116,14 +115,14 @@ def swap_core(a):
             raise SystemExit(f"one core swap at a time: the driver's files are another core by now ({new}) than the one on trial. {in_words(flight)}")
     if new == now_in: print(f'the run has this core already ({new})'); return
     if on:
-        tell(a, points, {'core': new, 'from': now_in, 'kind': 'trial', 'devices': on}, {'on': on, 'fallback': a.fallback_after or 0})
-        print(f"core {new} is on trial on {', '.join(on)}, from the next test on; the others keep {now_in}. What it does there is counted apart"
+        tell(a, points, {'core': new, 'from': now_in, 'kind': 'trial', 'devices': on}, {'on': on, 'fallback': a.fallback_after or 0, 'now': a.core == 'now'})
+        print(f"core {new} is on trial on {', '.join(on)}, " + ('which stops where it is' if a.core == 'now' else 'from the next test on') + f"; the others keep {now_in}. What it does there is counted apart"
               + (f'. After trouble in {a.fallback_after} test{"s" if a.fallback_after > 1 else ""} a device goes back by itself' if a.fallback_after else '')
               + '. --core gives it to all, "--core back" takes it back')
         return
     trial = flight['devices'] if on_trial else []
     tell(a, points, {'core': new, 'from': now_in, 'kind': 'all', 'devices': every, 'trial': trial}, {'now': a.core == 'now'}, flight)
-    print(f'core {new} is taken: ' + ('every device stops where it is, puts back what its test took away, and does that test again from its start in the new core'
+    print(f'core {new} is taken: ' + ('every device stops where it is, puts back what its test took away, and does that test again in the new core (one whose steps stand by themselves goes on where it was)'
                                      if a.core == 'now' else 'each device ends the test it is in, then the run goes on in the new core'))
 
 

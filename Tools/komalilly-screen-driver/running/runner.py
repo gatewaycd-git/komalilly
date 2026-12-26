@@ -323,7 +323,11 @@ class Run:
         its = [w for w in self.workers if w.name in (fix.get('on') or [])]
         if fix.get('on') and not fix.get('back'):
             for w in its:
-                print(f"{w.name}: core {fix['core']} on trial from its next test on", flush=True)
+                stops = bool(fix.get('now')) and not w.over
+                if stops:    # it stops at its next move, and puts back what its test took away
+                    try: w.sign_to_stop().touch()
+                    except OSError as e: stops = False; print(f'{w.name} could not be told to stop where it is ({e}): it ends its test first', flush=True)
+                print(f"{w.name}: core {fix['core']} on trial from " + ('here on: it stops where it is' if stops else 'its next test on'), flush=True)
                 self.tell({'event': 'trial', 'at': now, 'device': w.name, 'core': fix['core'], 'trouble': 0, 'of': fix.get('fallback') or 0, 'in': '', 'why': ''})
             return
         if fix.get('back'):
@@ -338,7 +342,7 @@ class Run:
         # going back while every device is leaving for another core: they go on in this one instead, in the same way
         self.swap = {'core': fix['core'], 'now': bool(fix.get('now')) or bool(self.swap and self.swap['now']),
                 'cut': {**(self.swap['cut'] if self.swap else {}), **({w.name: w.at for w in self.workers if not w.over and w.at} if fix.get('now') else {})}}
-        print(f"core {self.swap['core']} from now on: " + ('every device stops where it is; what it was in is done again from its start' if self.swap['now']
+        print(f"core {self.swap['core']} from now on: " + ('every device stops where it is; what it was in is done again, or goes on where it was when its steps stand by themselves' if self.swap['now']
               else 'each device ends the test it is in first'), flush=True)
         if self.swap['now']: self.shared[2].set()    # each device stops at its next move, and puts back what its test took away
 

@@ -310,7 +310,7 @@ class Runs(unittest.TestCase):
     def test_what_is_refused_and_leaves_the_run_as_it_is(self):
         self.start()
         self.change()
-        for args, words in ((('back',), 'there is no core to go back to'), (('now', '-d', 'hang'), 'without "now"'), (('-d', 'tablet'), 'tablet is not in this run'),
+        for args, words in ((('back',), 'there is no core to go back to'), (('back', '-d', 'hang'), 'give it without -d'), (('-d', 'tablet'), 'tablet is not in this run'),
                             (('--fallback-after', '2'), '--fallback-after goes with --core and -d'), (('-d', 'hang', '--fallback-after', '0'), '1 or more'),
                             (('nonsense',), 'not nonsense')):
             with self.subTest(args): self.assertIn(words, self.core(*args, fine=False))

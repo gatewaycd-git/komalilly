@@ -69,7 +69,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--update` | with `--sanity -d` | what is there now becomes the map | `test_flags` (refusal only) |
 | `--map` | setup | opens a page, writes what is on it into `map.yaml`, says what can be tapped | on devices (section 14) |
 | `--to` | with `--map` | the steps that open a page not yet in the map | on devices (section 14) |
-| `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
+| `--core` | tell | the run takes the driver code as it is now, after each device's test; `--core now`: at once, the cut test again from its start, or from where it was (`each step by itself`); with `-d` for those devices alone | `test_core` (snapshot side), `test_flags` (no run), `test_pretend` (a swap mid-run) |
 | `--on` | tell | another name for `-d`, for `--core --on phone` | `test_trial` |
 | `--fallback-after` | tell | with `--core -d`: after the trial core's trouble in N tests a device goes back by itself | `test_trial` |
 | `--pause-after-stuck` | start | default 2, `0` never: a device stuck in N tests in a row for the same reason (numbers in it left out; a reason that is not the device's, `not_the_device`, never counts) is paused (`Worker.count_alike`, `Run.see_what_is_alike`), with one to-do line; not on a core on trial; with `--autopilot` the run ends without it. Also in a config or a test (`times` reads the number) | `test_alike` |
@@ -310,7 +310,7 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
 - The launcher (`run.py` in the driver's folder) starts the snapshot and stays; a run whose launcher is gone cuts
   itself off (`watch_launcher`; `test_core`).
 - `--core`: each device ends its test, then the run hands over (`hand_over`) and the launcher starts the new core with
-  `--carry-on`; `--core now`: devices stop, the cut test starts again from step 1. A new core that can't take over:
+  `--carry-on`; `--core now`: devices stop, the cut test starts again from step 1, or goes on (below). A new core that can't take over:
   back to the old one (`--carry-back`), said as `core failed` then `carried on` with back (the frame's `launch`,
   `took_over`, `still_alive` keeps the run "going on" meanwhile). Self-test: `test_core` (snapshot side), `test_pretend`
   (a swap in the middle of a run on pretend devices, and a new core that fails to take over going back).
@@ -324,6 +324,13 @@ Self-test: `test_watch_out`; `test_pretend` (every check told, `results.json`, t
   (`go_back`), `--fallback-after N` does that by itself; what was done on the trial core is then done again
   (`Worker.leave_core`), also a test that still ended there. With no swap in flight `--core back` goes to the core the
   run had before.
+- **A test that goes on (26 December):** `each step by itself: true` in a test (`driver/onward.py`: `stands`, `always`,
+  `marks`, `stays`). What it came to is kept from its end (`done`, `marks`, `of_steps`, `app` in `whole`) and, for a process
+  that is gone, step by step (`step done`, `Worker.keep`); `Job.so_far` hands it to the device, which decides with the app
+  that is there now and says so in `begins` (`goes_on`). For `--core now`, a hang, a slow device's second try, `--fixed`, a
+  changed module, and `--from failed`. Twice ended in the same test gives it up only when it got no further in between
+  (`Worker.count_end`). `--core now -d`: the file `stop` in the device's folder (`Halt`, `Worker.sign_to_stop`).
+  Self-test: `test_onward`.
 - **One swap at a time:** `out/core/swap.json` (`begin_swap`, `swap_now`, `end_swap`, `run_id`), refused with which is in
   flight and how it ends; one of a run that is gone, or that the run never heard of for 3 minutes, is taken over. The
   run takes it away once each device it was for began a test in the core, or has none left (`swap settled`).

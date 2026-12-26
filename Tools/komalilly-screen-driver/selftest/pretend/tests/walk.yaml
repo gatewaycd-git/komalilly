@@ -1,0 +1,17 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# steps that stand by themselves: cut off in the middle, it goes on where it was
+name: walk
+each step by itself: true
+steps:
+  - mark: sign in
+    every time: true
+  - mark: one
+  - mark: two
+  - slow: 2
+  - slow: 2
+  - slow: 2
+  - slow: 2
+  - mark: three
+  - mark: four
+afterwards:
+  - mark: put back

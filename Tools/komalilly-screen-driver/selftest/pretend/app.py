@@ -45,10 +45,14 @@ class App(Kit):
     def crashes(self): return []
     def sh(self, command):
         if command.startswith('getprop '): return TRAITS.get(self.serial, {}).get(command.split()[1], '')
+        if command.startswith('dumpsys package'): return 'versionName=1.0 lastUpdateTime=2026-01-01 10:00:00'
         return 'package:' if 'pm path' in command else ''
 
     @contextlib.contextmanager
-    def unstoppable(self): yield
+    def unstoppable(self):    # as a real one: what puts things back is done, also after the run was stopped
+        halt, self.halt = self.halt, None
+        try: yield
+        finally: self.halt = halt
 
     @contextlib.contextmanager
     def sideways(self, wide): yield
@@ -96,6 +100,14 @@ def slow(d, seconds):
     for _ in range(quarters):
         d.alive()
         time.sleep(.25)
+
+
+@step('mark')
+def mark(d, name):
+    """Writes down that it was done, in the device's folder: for what a run does again and what it doesn't."""
+    d.alive()
+    with open(Path(d.out, 'marks'), 'a', encoding='utf8') as f: f.write(f'{name}\n')
+    return True, ''
 
 
 @step('hang once')

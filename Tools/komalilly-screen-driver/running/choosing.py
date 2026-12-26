@@ -134,6 +134,7 @@ def plan(a):
     def on(device, job):
         was = before.get((device, job.name), {})
         first = int(was.get('step') or 1) if a.first == 'failed' else int(a.first)
+        if a.first == 'failed' and was.get('marks'): return replace(job, so_far=was)    # what it still owes, wherever that is in it
         return replace(job, first=first, kept=was.get('kept', {}) if first > 1 else {})
 
     def to_do(device, serial):

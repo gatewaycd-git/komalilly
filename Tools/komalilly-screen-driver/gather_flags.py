@@ -89,7 +89,7 @@ def parser():
     p.add_argument('--map', metavar='PAGE', help='open a page, write what is on it into the project\'s map.yaml, and say what can be tapped there')
     p.add_argument('--to', nargs='+', metavar='STEP', help='with --map: the steps that open the page, such as --to "open page: Home" "tap: Settings"; not needed for one that is in the map')
     p.add_argument('--core', nargs='?', const='', metavar='now|back|ID', help='the run that is going on takes the driver\'s code as it is now: each device ends the test it is in first. '
-                   '"--core now": they stop where they are, and do that test again from its start. Code that can not run is refused. With -d (or --on) DEVICE: only those try it, from their next test on, and count apart; '
+                   '"--core now": they stop where they are, and do that test again, or go on in it when its steps stand by themselves. Code that can not run is refused. With -d (or --on) DEVICE: only those try it, from their next test on (with now: at once), and count apart; '
                    '--core again gives it to all, "--core back" takes it back. One swap at a time')
     p.add_argument('--fallback-after', type=int, metavar='N', help='with --core -d: a device goes back to the others\' core by itself once the new one was in trouble in N tests there '
                    '(the driver\'s own trouble; a check that fails never counts), and does those tests again')

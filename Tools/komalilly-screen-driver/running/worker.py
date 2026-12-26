@@ -8,7 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import frame
-from driver import inventory, project
+from driver import inventory, onward, project
 from driver.home import CORE
 from driver.lists import Job
 from running import remedies
@@ -25,6 +25,8 @@ class Worker:
     alike = ()    # the tests it got stuck in one after the other for the same reason; and that reason (count_alike)
     alike_why = ''
     paused_itself = False    # paused by the run for that, not by a person
+    so_far = None    # {test: what it came to until it was cut off or did not pass}, of those that can go on from there (driver/onward.py)
+    got = None    # {test: how many of its steps were done when its process ended}
     process = None    # until its first start; and still none, whatever starts says, when a run taken over from another core found it through
 
     def __init__(self, serial, name, jobs, options, shared):
@@ -61,15 +63,53 @@ class Worker:
         self.at = None
         again = {job.name for job in jobs or self.jobs}
         its = {t['name']: t.get('modules', {}) for t in self.result['tests'] if not t['passed'] and not t['stopped']}
-        failed = [(job, its[job.name]) for job in self.jobs if job.name in its and job.name not in again]
+        failed = [(replace(job, so_far=self.came_to().get(job.name)), its[job.name]) for job in self.jobs if job.name in its and job.name not in again]
         options = {**self.options, 'failed': failed, 'jammed': jammed, 'given_up': self.given_up, 'read': self.read, 'install': install or (self.options['install'] and not self.result['app'])}
         start = self.serial, jobs or self.jobs, options, self.starts > 0, dict(self.fixed)
         # the frame starts it: with the device part in the version the run uses now, or in the core it tries (frame.py)
         self.starts += 1
         self.quiet, self.sign, self.seen = 0, None, time.monotonic()
         self.ran, self.on = self.core or CORE, ''
+        self.sign_to_stop().unlink(missing_ok=True)
         self.process = frame.start_device(self.name, self.core, start, self.shared, end, self.options['out'])
         end.close()    # ours: so that the pipe ends when the process does
+
+    def sign_to_stop(self):
+        """The file that stops this device alone where it is (parts/device.py, Halt)."""
+        return Path(self.options['out'], self.name, 'stop')
+
+    def came_to(self):
+        if self.so_far is None: self.so_far = {}    # also in a run that began before there was this
+        return self.so_far
+
+    def keep(self, point):
+        """What a test whose steps stand by themselves came to so far: with its end, or step by step until its process
+        is gone. One that passed begins at its first step when it is done again."""
+        event, name, had = point.get('event'), point.get('test'), self.came_to()
+        if event == 'begins':
+            before = had.pop(name, None) or {}
+            if not point.get('marks'): return
+            on = point.get('goes_on', [])
+            checks = before.get('checks', [])
+            had[name] = {'app': point.get('app', ''), 'marks': point['marks'], 'done': list(on), 'kept': before.get('kept', {}), 'took': before.get('took', {}),
+                         'checks': [c for c in checks[:before.get('of_steps', len(checks))] if c['step'] in on and c['result'] == 'PASS' and c['check'] != onward.CRASHED]}
+        elif event == 'ends':
+            had.pop(name, None)
+            if point['whole'].get('marks') and not point['whole']['passed']: had[name] = point['whole']
+        elif name not in had: return
+        elif event == 'step done': had[name].update(done=[*had[name]['done'], point['step']], kept=point['kept'], took={**had[name]['took'], **point['took']})
+        elif event is None: had[name]['checks'].append({k: point[k] for k in ('step', 'check', 'result', 'why', 'picture')})
+
+    def count_end(self, why):
+        """Its process ended in the test it is in. Twice in the same one: that one is left alone, unless it goes on where
+        it was and got further in between."""
+        done = len(self.came_to().get(self.at, {}).get('done', []))
+        self.got = self.got or {}
+        further = done > self.got.get(self.at, done)
+        self.got[self.at] = done
+        self.ended_in[self.at] = 1 if further else self.ended_in.get(self.at, 0) + 1
+        if self.ended_in[self.at] > 1: self.given_up[self.at] = why
+        return self.at in self.given_up
 
     def hangs(self):
         """Whether it gave no sign for long. Time counts only while this looks: a PC that slept isn't a process that hung."""
@@ -90,7 +130,7 @@ class Worker:
         once_more = [job for job in self.jobs if job.name in self.owed]
         next_up = [job for job in rest if job.name in self.next_up]
         rest = [job for job in rest if job.name not in self.next_up]
-        return [replace(job, first=1, kept={}) for job in next_up + double_back + rest + once_more]
+        return [replace(job, first=1, kept={}, so_far=self.came_to().get(job.name)) for job in next_up + double_back + rest + once_more]
 
     def again(self, why, jammed=False):
         """Starts it once more, with the test it was in and those after it; gives up the second time."""
@@ -103,8 +143,7 @@ class Worker:
             jobs = [job for job in jobs if job.name == self.at]
             if not jobs: self.over = self.through = True; return {'event': 'again', 'at': time.strftime('%H:%M:%S'), 'device': self.name, 'why': f'{why}, as it was paused', 'gave_up': False}
         if self.at:    # twice in the same test: that one is left alone, the device goes on with the others
-            self.ended_in[self.at] = self.ended_in.get(self.at, 0) + 1
-            if self.ended_in[self.at] > 1: self.given_up[self.at], jammed = why, False
+            if self.count_end(why): jammed = False
             jobs.sort(key=lambda job: job.name != self.at)
         else: self.hung += 1
         if self.hung > 1 or not jobs:
@@ -114,7 +153,8 @@ class Worker:
 
     def halted(self, why):
         """While the run waits to go on in a new core: a device that hangs, or whose process ended, isn't started again
-        here. It leaves; the new core starts it with what it has left, the test it was in from its first step."""
+        here. It leaves; the new core starts it with what it has left, the test it was in from its first step,
+        or from where it was when its steps stand by themselves."""
         self.process.kill()
         self.process.join(10)
         turn, holder, _ = self.shared
@@ -197,6 +237,7 @@ class Worker:
         for name in again:
             if name in self.owed: self.owed_after[name] = self.owed.pop(name)
         self.result['tests'] = [t for t in self.result['tests'] if t['name'] not in self.tried]
+        for name in [n for n in self.came_to() if n in self.tried or n == self.at and self.trying()]: del self.so_far[name]    # from its first step
         # what went wrong with that core says nothing of this one: it may start as often as at first
         self.hung, self.ended_in, self.given_up = 0, {}, {}
         self.result['why'], self.through = '', False
@@ -227,12 +268,18 @@ class Worker:
     def double_back(self):
         """A fix came (see --fixed): goes on in a new process, which reads the tests and the project afresh."""
         installs = self.counted()
-        jobs = self.left_to_do()
+        cut = {t['name'] for t in self.result['tests'] if t['stopped']}
+        jobs = self.left_to_do() if not cut else self.with_cut(cut)
         if not jobs: self.result['finished'] = self.through; return    # the news was for others: it stays as it left
         if self.process: self.process.join(30)
         self.over = False
         self.result['why'] = ''
         self.start(jobs, bool(installs))
+
+    def with_cut(self, cut):
+        """What is left, with the tests it was stopped in for a new core: they are not over."""
+        self.result['tests'] = [t for t in self.result['tests'] if t['name'] not in cut]
+        return self.left_to_do()
 
     def take(self, point):
         """Keeps what is for the results; the point as others should see it."""
@@ -240,7 +287,8 @@ class Worker:
         if point.get('event') == 'begins': self.at, self.on = point['test'], point.get('core') or ''
         if point.get('event') == 'ends': self.at = None
         # it ends the test it was in, or one more, before it hears that it goes back: that one is done again too
-        if point.get('event') == 'ends' and self.left_behind and self.on == self.left_behind: return point
+        if point.get('event') == 'ends' and self.left_behind and self.on == self.left_behind: self.came_to().pop(point['test'], None); return point
+        self.keep(point)
         if point.get('event') == 'ends':    # a test done once more counts as it went then
             whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])

@@ -7,7 +7,7 @@ import time
 import traceback
 from pathlib import Path
 
-from driver import health, modules
+from driver import health, modules, onward
 from driver.droid import Halted, Stuck
 from running.history import usual
 from driver.home import HOME
@@ -26,9 +26,11 @@ class Test:
     def __init__(self, job, device, given):
         self.path, self.d, self.test = Path(job.file), device, job.test()
         self.name = job.name
-        self.kept = dict(job.kept)    # by "save as"
+        self.had = getattr(job, 'so_far', None) or {}    # of a test that goes on where it was cut off (driver/onward.py)
+        self.kept = {**(self.had.get('kept') or {}), **job.kept}    # by "save as"
+        self.done = set(self.had.get('done', []))    # the steps it is through with
         # the nearest counts: this variation's, the command line's (--set), the test file's, then the environment
-        self.values = {**(self.test.get('values') or {}), **given, **job.values, **job.kept}
+        self.values = {**(self.test.get('values') or {}), **given, **job.values, **self.kept}
         self.at = 0    # the number of the step it is at, counted in the test file itself
         self.told = []    # its steps as they were begun
         self.took = {}    # the seconds of each
@@ -52,13 +54,17 @@ class Test:
         return re.sub(r'\$\{([^}]+)\}', put, x)
 
     def run_from(self, first):
-        """Its steps from number first on; of those before it only the values are taken."""
+        """Its steps from number first on, but for those that were done already; of the ones left out only the values are
+        taken. In a test whose steps stand by themselves those marked "every time" are done in any case."""
+        alone, tell = onward.stands(self.test), getattr(self.d, 'on_step', None)
         for self.at, line in enumerate(self.test['steps'], 1):
-            if self.at >= first:
+            if self.at >= first and self.at not in self.done or alone and onward.always(line):
                 began, step = time.time(), f'{self.at}. {line if isinstance(line, str) else next(iter(line))}'
                 self.d.expect(self.usual.get(step), longest_wait(line))
                 self.one(line)
                 self.took[step] = round(time.time() - began)
+                self.done.add(self.at)
+                if alone and tell: tell(self)
             elif isinstance(line, dict) and 'run' in line: self.include(line['run'], only_values=True)
 
     def include(self, name, only_values=False):
@@ -118,12 +124,12 @@ def whether_it_crashed(device):
     crashes = device.crashes()
     lost = device.lost() or ('' if getattr(device, 'boot', True) else 'the device went before the test began')
     if not lost:
-        device.check('the app did not crash', not crashes, crashes[:3])
+        device.check(onward.CRASHED, not crashes, crashes[:3])
         return crashes
     if crashes: print(f'    before the device went its log said: {crashes[0]}')
     # said once: a test that got no further has the same reason already
     if any(c['result'] == 'STUCK' for c in device.checks): print(f'    whether the app crashed can not be told: {lost}')
-    else: device.add('the app did not crash', 'STUCK', lost)
+    else: device.add(onward.CRASHED, 'STUCK', lost)
     return []
 
 
@@ -153,6 +159,7 @@ def steps_of(job, device, given, trouble):
         if trouble: raise trouble
         t.run_from(job.first)
     part(all_steps)
+    of_steps = len(result['checks'])
     device.due, device.in_steps = None, False    # the rest isn't measured, and done in any case
     # where to start it again: the first check that didn't pass, or how far it came
     result['step'] = next((c['step'] for c in result['checks'] if c['result'] != 'PASS'), t.at)
@@ -168,6 +175,10 @@ def steps_of(job, device, given, trouble):
     with device.unstoppable():
         modules.around('after', device)
         device.end()
+    if onward.stands(t.test):    # what it needs to go on from here, and what it brought before
+        had = t.had.get('checks', [])
+        result.update(checks=[*had, *result['checks']], of_steps=len(had) + of_steps, done=sorted(t.done), marks=onward.marks(t.test['steps']),
+                      took={**(t.had.get('took') or {}), **t.took})
     result['passed'] = not result['stopped'] and all(c['result'] == 'PASS' for c in result['checks'])
     result['seconds'] = round(time.time() - started)
     print(f"== {'passed' if result['passed'] else 'did not pass'}: {t.test['name']}, {result['seconds']} s")

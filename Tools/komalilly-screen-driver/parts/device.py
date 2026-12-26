@@ -13,7 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import frame
-from driver import cases, health, inventory, modules, project
+from driver import cases, health, inventory, modules, onward, project
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.home import CORE, renewed
 from driver.valid import mistakes, needs
@@ -43,6 +43,25 @@ def run_test(job, device, given, trouble=None):
 
 
 REST = 1200    # seconds after an emulator's restart in which it isn't restarted again for being worn out
+
+
+class Halt:
+    """Whether this device is to stop where it is: with the whole run (the event all devices share), or by itself
+    (run.py --core now -d phone: the file the run puts into its folder)."""
+    def __init__(self, stop, out): self.stop, self.sign = stop, Path(out, STOP)
+    def is_set(self): return self.stop.is_set() or self.sign.exists()
+    def set(self): self.stop.set()    # --fast, or the run is gone: that is for all of them
+
+    def wait(self, secs):
+        end = time.monotonic() + secs
+        while not self.sign.exists():
+            left = end - time.monotonic()
+            if left <= 0: return self.stop.is_set()
+            if self.stop.wait(min(.5, left)): return True
+        return True
+
+
+STOP = 'stop'    # running/worker.py puts it there and takes it away
 
 
 def stop_with_run(stop):
@@ -170,6 +189,7 @@ def work(name, start, shared, to_run):
     turn, holder, stop = shared
     out = Path(options['out'], name)
     out.mkdir(parents=True, exist_ok=True)
+    stop = Halt(stop, out)
     if options['cut_off']: left_alone(out)
     if not again:
         for old in out.glob('*.png'): old.unlink()    # the last run's pictures
@@ -212,7 +232,12 @@ def work(name, start, shared, to_run):
             if check['result'] != 'PASS': cases.keep(device, check)
             if options['fast'] and check['result'] != 'PASS': stop.set()
             send({'at': time.strftime('%H:%M:%S'), **about, 'test': device.test.name, 'fix': fixed.get(device.test.name, 0), **check})
-        device.on_check = point
+
+        def got_to(t):    # so that a test that can go on does so, also when this process is gone in the middle of it
+            tell('step done', test=t.name, step=t.at, kept=t.kept, took=t.took)
+
+        def listen(): device.on_check, device.on_step = point, got_to
+        listen()
 
         def turned(job):
             """Does the test, with the device on its side if that is wanted. A test's own flags (gather_flags.py) count
@@ -238,16 +263,20 @@ def work(name, start, shared, to_run):
                 tell('again', why=worn, gave_up=False)
                 device = now_at(get_ready(its, serial, out, stop, options, restart=True))
                 for said in modules.join(device): tell('module', why=said)    # started again: what a module set may be gone
-                device.on_check = point
+                listen()
                 rested = time.monotonic()
             frame.part('tests')    # the version this test is done with: taken now, and told with its beginning
             # what comes before a test takes a moment (quirks, modules, its flags): one that was stopped meanwhile begins none (23 Dec)
             if stop.is_set(): raise Halted()
-            tell('begins', test=job.name, steps=len(job.test()['steps']), core=CORE, modules={file.stem: version for file, version in modules.ids.items()},
+            its_steps, alone = job.test()['steps'], onward.stands(job.test())
+            job.so_far = onward.stays(job.so_far, its_steps, about['app']) if alone else None
+            if job.so_far: print(f"\n{job.name} goes on: {len(job.so_far['done'])} of its {len(its_steps)} steps are done")
+            more = {'marks': onward.marks(its_steps), 'goes_on': (job.so_far or {}).get('done', [])} if alone else {}
+            tell('begins', test=job.name, steps=len(its_steps), **more, core=CORE, modules={file.stem: version for file, version in modules.ids.items()},
                  parts=frame.in_use(), quirks=dict(getattr(device.quirks, 'versions', {})))
             given_up = options.get('given_up', {})    # see Worker.again()
             if job.name in given_up: wrong = [f'the tool itself hung or ended twice in this test: {given_up[job.name]}']
-            else: wrong = mistakes(job.file, its, {*options['given'], *job.values, *job.kept})
+            else: wrong = mistakes(job.file, its, {*options['given'], *job.values, *job.kept, *(job.so_far or {}).get('kept', {})})
             # it can't be done, which is nobody else's business
             result = run_test(job, device, options['given'], Stuck('; '.join(wrong))) if wrong else turned(job)
             if wrong: result['modules'] = modules.wanted(needs(job.file, its).steps)
@@ -256,14 +285,17 @@ def work(name, start, shared, to_run):
                 tell('again', why=trouble, gave_up=False)
                 device = now_at(get_ready(its, serial, out, stop, options, restart='slow' in trouble))
                 for said in modules.join(device): tell('module', why=said)
-                device.on_check = point
+                listen()
                 job.first, job.kept = 1, {}
+                # its restart is no reason to lose what passed before it
+                job.so_far = onward.stays({**result, 'app': about['app']}, its_steps, about['app']) if alone else None
                 device.patient = True
                 result = turned(job)
                 device.patient = False
+            if alone: result['app'] = about['app']
             cut_off = result['stopped'] and all(c['result'] == 'PASS' for c in result['checks'])
             if result['passed'] or cut_off: failed.pop(job.name, None)
-            else: failed[job.name] = job, result['modules']
+            else: failed[job.name] = replace(job, so_far=result if alone else None), result['modules']
             tell('ends', test=job.name, result='passed' if result['passed'] else 'stopped' if cut_off else 'did not pass', whole=result)
             if result.get('app_gone'): raise Stuck(result['app_gone'])    # every test after it would fail, and say nothing new
 

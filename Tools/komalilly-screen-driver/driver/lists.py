@@ -20,6 +20,7 @@ class Job:
     sideways: bool = False
     first: int = 1    # the step to start at
     kept: dict = field(default_factory=dict)    # what "save as" kept, when it starts further on
+    so_far: dict = None    # what it came to before it was cut off or did not pass, for one that can go on from there (onward.py)
 
     @property
     def name(self):

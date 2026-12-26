@@ -1,0 +1,12 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# hangs once in the middle on the device called hang, and one of its checks fails the first time
+name: walk-hang
+each step by itself: true
+steps:
+  - mark: sign in
+    every time: true
+  - mark: one
+  - flaky
+  - mark: two
+  - hang once
+  - mark: three

@@ -62,7 +62,8 @@ def made_of(out, name):
         if event == 'check':
             on(p)['checks'].append({k: p[k] for k in ('step', 'check', 'result', 'why', 'picture')})
         elif event == 'begins':    # once more: only the last try counts
-            on(p).update(result='not finished', tries=on(p)['tries'] + 1, checks=[])
+            on(p).update(result='not finished', tries=on(p)['tries'] + 1,
+                         checks=[c for c in on(p)['checks'] if c['step'] in p.get('goes_on', []) and c['result'] == 'PASS'])    # of one that goes on where it was
             since[p['device'], p['test']] = ended
         elif event == 'ends':
             on(p).update(result=result_of(on(p)['checks'], p['result']), seconds=round((ended - since.get((p['device'], p['test']), ended)).total_seconds()))

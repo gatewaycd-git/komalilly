@@ -16,7 +16,8 @@ def carry_on(a):
     """--carry-on (the launcher gives it, never a person): the run that is going on, in this core from here on. All it
     knows is read back from what it wrote down, in order; then each device goes on with what it has left. A test that
     was cut off in the middle by --core now is done again from its first step: what a device is like halfway through a
-    test is anybody's guess. What passed is never done again."""
+    test is anybody's guess; one whose steps stand by themselves goes on where it was (driver/onward.py). What passed is
+    never done again."""
     out = Path(a.out)
     points = cases.points(out)
     if not points or points[0].get('event') != 'started': raise SystemExit('there is no run to go on with in ' + str(out))
@@ -56,16 +57,15 @@ def carry_on(a):
                 for x in made.values(): x.run_is_in(p['core'])
             elif not w: continue
             elif event == 'ends' and 'whole' not in p: w.at = None    # written by an older driver: counts as not done
-            elif event in ('begins', 'ends', 'left'): w.take(dict(p))    # with the core it was in: a trial is read back too
+            elif event in ('begins', 'ends', 'left', 'step done', None): w.take(dict(p))    # with the core it was in: a trial is read back too
             elif event == 'owes': w.owed = dict(p['tests']); w.told_owed = dict(p['tests'])
             elif event == 'moved': w.serial = w.result['serial'] = p['serial']
             elif event == 'again':
-                if w.at: w.ended_in[w.at] = w.ended_in.get(w.at, 0) + 1
-                if w.at and w.ended_in[w.at] > 1: w.given_up[w.at] = p['why']
+                if w.at: w.count_end(p['why'])
                 if p.get('gave_up'): w.hung = 2    # given up: it stays out, as it was
         for w in made.values():
             w.run_is_in(CORE)    # a trial of this core is over: all are in it. Of another one (it could not take over): dropped
-            # cut off by the core change: done again from its first step. A test the device was in when its process was
+            # cut off by the core change: still to do. A test the device was in when its process was
             # ended has no end in what was written down, and comes again by itself
             w.result['tests'] = [t for t in w.result['tests'] if not t['stopped']]
             w.at, w.over = None, True

@@ -246,7 +246,7 @@ class Run:
             self.switch = line
             if line.get('now'):
                 cut = ', '.join(f'{t} on {d}' for d, t in (line.get('cut') or {}).items())
-                how = 'every device was stopped where it was' + (f' ({cut} to be done again from the start)' if cut else '')
+                how = 'every device was stopped where it was' + (f' ({cut} still to do)' if cut else '')
             else: how = 'each device ended the test it was in first'
             self.say(line, 'NOTE', f"new driver code {line['to']} asked for", f"{how}; handing over from {line['from']}", about='driver')
         elif line.get('event') == 'carried on':
@@ -254,7 +254,7 @@ class Run:
             if not line.get('back'): self.trouble = ''
             for d, tests in (line.get('again') or {}).items():
                 for t in tests: self.ends.pop((t, d), None)    # cut off by the switch: to do again, not a result
-            again = '; '.join(f"{', '.join(t)} on {d} from the start" for d, t in (line.get('again') or {}).items())
+            again = '; '.join(f"{', '.join(t)} on {d}" for d, t in (line.get('again') or {}).items())
             if line.get('back'): self.say(line, 'WARN', f"back on the driver code it had ({line['core']})", 'the new code could not go on with the run', about='driver')
             else: self.say(line, 'NOTE', f"driver code {line['core']} has taken over", (f'done again: {again}' if again else 'nothing to do again'), about='driver')
         elif line.get('event') == 'trial':    # a core on some devices first; each trouble counted as it goes
