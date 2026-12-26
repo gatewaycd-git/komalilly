@@ -10,6 +10,10 @@ What is new in each version, the newest at the top.
   book opened from a read list shows that list. In all readers: comics, and both for EPUB books.
 - **CB7 and CBT comics open**, in folders on the device and from other apps, like CBZ and CBR. A CB7 with a password asks
   for it. One packed so tightly that this device hasn't the memory to unpack it says so.
+- With a mouse, the rows on Home and on the pages of books and series move easily. Point at a row and an arrow shows at
+  each side that has more; or hold the mouse button down and drag the row. Only Shift and the wheel moved them.
+- Going to full screen from Home or a library holds the window up only half as long on a wide monitor, or less. All
+  the covers that came into view were made in one go; now a few are made at a time.
 - The app is in English on every device. Where a device is set to Chinese or Russian, it used to be a mix of that
   language and English, because less than half of the texts were translated. Those languages come back once they are
   complete.

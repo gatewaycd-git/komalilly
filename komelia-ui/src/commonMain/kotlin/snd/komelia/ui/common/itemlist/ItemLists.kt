@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import snd.komelia.ui.common.components.MouseRow
 import snd.komelia.ui.common.cards.coverGridCells
 import snd.komelia.ui.theme.LocalPageLayout
 import androidx.compose.foundation.clickable
@@ -86,11 +87,13 @@ fun ItemCardsSlider(
                 Icon(Icons.Default.ChevronRight, null)
             }
             HorizontalDivider()
-            LazyRow(
-                state = scrollState,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                content()
+            MouseRow(scrollState) {
+                LazyRow(
+                    state = scrollState,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    content()
+                }
             }
             HorizontalScrollbar(scrollState, Modifier.align(Alignment.End).height(10.dp))
         }

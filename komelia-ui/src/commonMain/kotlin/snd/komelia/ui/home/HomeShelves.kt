@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.common.components.MouseRow
 import androidx.compose.foundation.background
 import snd.komelia.ui.common.cards.isUnavailableOffline
 import snd.komelia.ui.common.cards.unavailableCaption
@@ -277,11 +278,15 @@ private fun Shelf(
             )
             TextButton(onClick = onRetry) { Text(stringResource(Res.string.home_shelf_try_again)) }
         }
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(15.dp),
-            contentPadding = PaddingValues(horizontal = margin),
-            content = content,
-        )
+        val row = rememberLazyListState()
+        MouseRow(row) {
+            LazyRow(
+                state = row,
+                horizontalArrangement = Arrangement.spacedBy(15.dp),
+                contentPadding = PaddingValues(horizontal = margin),
+                content = content,
+            )
+        }
     }
 }
 

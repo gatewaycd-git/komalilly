@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import snd.komelia.ui.common.components.draggedByMouse
 import snd.komelia.ui.LocalSeriesCountTotal
 import snd.komelia.settings.model.BadgeKind
 import androidx.compose.runtime.collectAsState
@@ -70,6 +72,27 @@ fun SeriesImageCard(
     onSeriesSelect: (() -> Unit)? = null,
     seriesMenuActions: SeriesMenuActions? = null,
     modifier: Modifier = Modifier,
+) {
+    InTurn(modifier) {
+        SeriesImageNow(
+            series = series,
+            onSeriesClick = onSeriesClick,
+            isSelected = isSelected,
+            onSeriesSelect = onSeriesSelect,
+            seriesMenuActions = seriesMenuActions,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SeriesImageNow(
+    series: KomeliaSeries,
+    onSeriesClick: (() -> Unit)?,
+    isSelected: Boolean,
+    onSeriesSelect: (() -> Unit)?,
+    seriesMenuActions: SeriesMenuActions?,
+    modifier: Modifier,
 ) {
     val libraries = LocalLibraries.current
     val libraryIsDeleted = remember {
@@ -285,8 +308,10 @@ private fun SeriesDetails(series: KomeliaSeries) {
         Row {
             Text(series.metadata.title, fontWeight = FontWeight.Bold)
         }
+        val row = rememberLazyListState()
         LazyRow(
-            modifier = Modifier.padding(vertical = 10.dp),
+            state = row,
+            modifier = Modifier.padding(vertical = 10.dp).draggedByMouse(row),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(series.metadata.genres) {

@@ -45,6 +45,9 @@ import snd.komelia.ui.platform.cursorForHand
 
 const val DEFAULT_CARD_WIDTH = 240
 
+/** The width of a cover for a height of 1. */
+internal const val COVER_SHAPE = 0.703f
+
 /** fork: covers are rounded on all four corners (10dp) and sit a little above the page, like books on a shelf */
 val CoverShape: RoundedCornerShape
     @Composable @ReadOnlyComposable get() = coverShape(10.dp)
@@ -68,7 +71,7 @@ fun ItemCard(
             .then(if (onClick != null || onLongClick != null) Modifier.cursorForHand() else Modifier),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
-        Box(modifier = Modifier.aspectRatio(0.703f)) { image() }
+        Box(modifier = Modifier.aspectRatio(COVER_SHAPE)) { image() }
         content()
     }
 }
@@ -84,7 +87,7 @@ fun ItemCardWithContent(
         elevation = CardDefaults.cardElevation(defaultElevation = CoverElevation),
         modifier = modifier
     ) {
-        Box(modifier = Modifier.aspectRatio(0.703f)) { image() }
+        Box(modifier = Modifier.aspectRatio(COVER_SHAPE)) { image() }
         content()
     }
 }

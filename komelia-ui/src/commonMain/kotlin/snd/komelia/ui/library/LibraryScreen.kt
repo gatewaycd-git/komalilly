@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import snd.komelia.ui.common.components.draggedByMouse
 import snd.komelia.ui.common.components.BudTitleRow
 import androidx.compose.foundation.layout.RowScope
 import snd.komelia.ui.common.cards.coverGridCells
@@ -792,10 +794,12 @@ private fun LibraryTabChips(
     modifier: Modifier,
 ) {
     val chipColors = AppFilterChipDefaults.filterChipColors()
+    val row = rememberLazyListState()
     LazyRow(
+        state = row,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier,
+        modifier = modifier.draggedByMouse(row),
     ) {
 
         // fixed Series | Books switch, then collections and read lists when the library has any

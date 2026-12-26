@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.ui.common.cards.LocalCardTurns
+import snd.komelia.ui.common.cards.rememberCardTurns
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_local_library
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_unnamed_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_internal_storage
@@ -234,6 +236,7 @@ fun MainView(
             BackPressHandler {}
             CompositionLocalProvider(
                 LocalViewModelFactory provides viewModelFactory,
+                LocalCardTurns provides rememberCardTurns(platformType),
                 LocalNotifications provides dependencies.appNotifications,
                 LocalKomgaEvents provides dependencies.komgaEvents.events,
                 LocalKomfIntegration provides dependencies.appRepositories.komfSettingsRepository.getKomfEnabled(),

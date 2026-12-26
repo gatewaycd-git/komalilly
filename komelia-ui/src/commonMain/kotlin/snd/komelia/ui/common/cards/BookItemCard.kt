@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.cards
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import snd.komelia.ui.common.components.draggedByMouse
 import snd.komelia.settings.model.BadgeKind
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_new
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.card_status_read
@@ -92,6 +94,31 @@ fun BookImageCard(
     onSelect: (() -> Unit)? = null,
     showSeriesTitle: Boolean = false,
     modifier: Modifier = Modifier,
+) {
+    InTurn(modifier) {
+        BookImageNow(
+            book = book,
+            bookMenuActions = bookMenuActions,
+            onBookClick = onBookClick,
+            onBookReadClick = onBookReadClick,
+            isSelected = isSelected,
+            onSelect = onSelect,
+            showSeriesTitle = showSeriesTitle,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun BookImageNow(
+    book: KomeliaBook,
+    bookMenuActions: BookMenuActions?,
+    onBookClick: (() -> Unit)?,
+    onBookReadClick: ((markProgress: Boolean) -> Unit)?,
+    isSelected: Boolean,
+    onSelect: (() -> Unit)?,
+    showSeriesTitle: Boolean,
+    modifier: Modifier,
 ) {
     val libraries = LocalLibraries.current
     val libraryIsDeleted = remember {
@@ -464,8 +491,10 @@ private fun BookDetailedListDetails(
             )
         }
 
+        val row = rememberLazyListState()
         LazyRow(
-            modifier = Modifier.padding(vertical = 5.dp),
+            state = row,
+            modifier = Modifier.padding(vertical = 5.dp).draggedByMouse(row),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

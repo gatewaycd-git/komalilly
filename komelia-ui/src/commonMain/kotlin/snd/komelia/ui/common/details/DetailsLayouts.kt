@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.details
 
+import snd.komelia.ui.common.components.MouseRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
@@ -204,19 +205,19 @@ private fun Headed(title: String, content: @Composable () -> Unit) {
 /** A row wider than the screen scrolls sideways. */
 @Composable
 private fun SwipeRow(content: @Composable () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        // as tall as its tallest tile (a two-line name), every tile that tall
-        modifier = Modifier.height(IntrinsicSize.Max).horizontalScroll(rememberScrollState()),
-    ) { content() }
+    val state = rememberScrollState()
+    MouseRow(state) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // as tall as its tallest tile (a two-line name), every tile that tall
+            modifier = Modifier.height(IntrinsicSize.Max).horizontalScroll(state),
+        ) { content() }
+    }
 }
 
 @Composable
 private fun FactTilesRow(facts: List<DetailFact>) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.height(IntrinsicSize.Max).horizontalScroll(rememberScrollState()),
-    ) { facts.forEach { FactTile(it) } }
+    SwipeRow { facts.forEach { FactTile(it) } }
 }
 
 /** A tile's background, border and tap. */

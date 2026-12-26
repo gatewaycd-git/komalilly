@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.common.components.MouseRow
 import snd.komelia.ui.common.components.ChipText
 import snd.komelia.ui.common.components.SteadyItem
 import snd.komelia.ui.common.components.SteadyRow
@@ -376,12 +377,16 @@ private fun BookFilterEditContent(state: BookFilterEditState) {
 
         val books = state.books.collectAsState().value
         val cardWidth = screenCardWidth(state.cardWidth.collectAsState().value)
-        LazyRow(
-            contentPadding = PaddingValues(15.dp),
-            horizontalArrangement = Arrangement.spacedBy(15.dp)
-        ) {
-            items(books) {
-                BookImageCard(book = it, modifier = Modifier.width(cardWidth))
+        val row = rememberLazyListState()
+        MouseRow(row) {
+            LazyRow(
+                state = row,
+                contentPadding = PaddingValues(15.dp),
+                horizontalArrangement = Arrangement.spacedBy(15.dp)
+            ) {
+                items(books) {
+                    BookImageCard(book = it, modifier = Modifier.width(cardWidth))
+                }
             }
         }
     }
@@ -413,12 +418,16 @@ private fun SeriesFilterEditContent(state: SeriesFilterEditState) {
 
         val books = state.series.collectAsState().value
         val cardWidth = screenCardWidth(state.cardWidth.collectAsState().value)
-        LazyRow(
-            contentPadding = PaddingValues(15.dp),
-            horizontalArrangement = Arrangement.spacedBy(15.dp)
-        ) {
-            items(books) {
-                SeriesImageCard(series = it, modifier = Modifier.width(cardWidth))
+        val row = rememberLazyListState()
+        MouseRow(row) {
+            LazyRow(
+                state = row,
+                contentPadding = PaddingValues(15.dp),
+                horizontalArrangement = Arrangement.spacedBy(15.dp)
+            ) {
+                items(books) {
+                    SeriesImageCard(series = it, modifier = Modifier.width(cardWidth))
+                }
             }
         }
     }

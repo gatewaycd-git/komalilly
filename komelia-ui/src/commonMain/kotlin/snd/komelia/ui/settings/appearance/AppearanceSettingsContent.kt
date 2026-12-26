@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.common.components.draggedByMouse
 import snd.komelia.ui.common.components.CARD_ROW
 import snd.komelia.ui.common.components.SteadyRow
 import snd.komelia.ui.common.components.SteadyItem
@@ -947,9 +948,10 @@ private fun BadgeExamples(preview: ThemePreviewContent) {
             mapOf(BadgeKind.DOWNLOADING to { DownloadingBadge(null) }),
         ),
     )
+    val row = rememberScrollState()
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        modifier = Modifier.draggedByMouse(row).horizontalScroll(row),
     ) {
         examples.forEachIndexed { i, example ->
             Column(Modifier.width(96.dp)) {
