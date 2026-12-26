@@ -25,6 +25,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.komeliaInfra.jni)
             implementation(libs.commons.compress)
+            implementation(libs.xz) // commons-compress needs it for 7z
         }
         jvmTest.dependencies {
             implementation(libs.kotlin.test)

@@ -1900,6 +1900,15 @@
             ]
         },
         {
+            "uniqueId": "org.tukaani:xz",
+            "artifactVersion": "1.10",
+            "name": "XZ for Java",
+            "website": "https://tukaani.org/xz/java.html",
+            "licenses": [
+                "0BSD"
+            ]
+        },
+        {
             "uniqueId": "org.xerial:sqlite-jdbc",
             "artifactVersion": "3.51.3.0",
             "name": "SQLite JDBC",
@@ -1919,6 +1928,14 @@
         }
     ],
     "licenses": {
+        "0BSD": {
+            "name": "BSD Zero Clause License",
+            "url": "https://spdx.org/licenses/0BSD.html",
+            "content": "Copyright (C) 2006 by Rob Landley <rob@landley.net>\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.",
+            "internalHash": "0BSD",
+            "spdxId": "0BSD",
+            "hash": "0BSD"
+        },
         "Apache-2.0": {
             "name": "Apache License 2.0",
             "url": "https://spdx.org/licenses/Apache-2.0.html",

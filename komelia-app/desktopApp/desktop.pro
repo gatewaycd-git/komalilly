@@ -8,3 +8,5 @@
 -keep class org.apache.pdfbox.** { *; }
 -keep class org.apache.fontbox.** { *; }
 -keep class org.apache.commons.logging.** { *; }
+# fork (26 Dec): CB7 books. The ways of packing are found through the enum's list of them, which was taken for unused
+-keepclassmembers enum org.apache.commons.compress.** { public static **[] values(); }

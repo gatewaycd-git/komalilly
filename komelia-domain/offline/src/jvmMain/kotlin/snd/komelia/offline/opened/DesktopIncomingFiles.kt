@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import snd.komelia.offline.local.LocalBookKind
 import snd.komelia.offline.local.LocalEntry
+import snd.komelia.offline.local.LocalNames
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -25,7 +26,6 @@ import kotlin.coroutines.cancellation.CancellationException
 object DesktopIncomingFiles {
     private const val SAMPLE = 64 * 1024
     private const val FINGERPRINT_LETTERS = 32
-    private val KNOWN_ENDINGS = setOf("cbz", "zip", "cbr", "rar", "pdf", "epub")
 
     /** Throws [IncomingFileException], with what is wrong in plain words. */
     suspend fun read(pathText: String): IncomingFile = withContext(Dispatchers.IO) {
@@ -74,7 +74,7 @@ object DesktopIncomingFiles {
     /** A title is the name less what is behind its last dot: a name without its kind would lose more than that. */
     private fun named(name: String, kind: LocalBookKind): String {
         val ending = name.substringAfterLast('.', "").lowercase()
-        return if (ending in KNOWN_ENDINGS) name else "$name.${kind.name.lowercase()}"
+        return if (ending in LocalNames.bookEndings) name else "$name.${kind.name.lowercase()}"
     }
 
     private fun FileChannel.sample(from: Long): ByteArray {

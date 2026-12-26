@@ -40,6 +40,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_komga_other_kind
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_komga_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_komga_solid
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_needs_memory
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_needs_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_no_pages
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.unreadable_book_open
@@ -200,6 +201,7 @@ private fun wordsFor(reason: UnreadableReason) = when (reason) {
     UnreadableReason.IS_A_PART -> Res.string.unreadable_book_is_a_part
     UnreadableReason.NO_PAGES -> Res.string.unreadable_book_no_pages
     UnreadableReason.OTHER_PACKING -> Res.string.unreadable_book_other_packing
+    UnreadableReason.NEEDS_MEMORY -> Res.string.unreadable_book_needs_memory
     UnreadableReason.PDF_PASSWORD -> Res.string.unreadable_book_pdf_password
     UnreadableReason.COPY_PROTECTED -> Res.string.unreadable_book_copy_protected
     UnreadableReason.KOMGA_NO_FILE -> Res.string.unreadable_book_komga_no_file

@@ -1434,11 +1434,11 @@
     <string name="local_help_unreach_heading">When a folder can't be reached</string>
     <string name="local_help_unreach">If the memory card or USB drive is taken out, or Android takes back Komalilly's access, the library turns red in Settings. Its books stay listed but can't be opened until the folder is back: put it back and press Rescan. If the folder has moved, press "Choose folder again" and pick its new place. Your libraries keep their names and switches.</string>
     <string name="local_help_files_heading">Supported files</string>
-    <string name="local_help_files_archives">Comics and manga: CBZ, ZIP, CBR and RAR</string>
+    <string name="local_help_files_archives">Comics and manga: CBZ, ZIP, CBR, RAR, CB7, 7Z, CBT and TAR</string>
     <string name="local_help_files_pdf">PDF</string>
     <string name="local_help_files_epub">Books: EPUB</string>
     <string name="local_help_files_images">A folder of pictures read as one book: JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF and BMP</string>
-    <string name="local_help_files_other">Other files, including 7Z, are skipped.</string>
+    <string name="local_help_files_other">Other files are skipped.</string>
     <string name="local_help_limits_heading">A few things that won't work</string>
     <string name="local_help_limits_downloads">The folder Komalilly keeps its Komga downloads in can't be a local library, because its books would be listed twice.</string>
     <string name="local_help_limits_overlap">A folder that's already part of a local library, or holds one, can't be added again.</string>
@@ -2053,7 +2053,8 @@
     <string name="unreadable_book_no_pages">There are no pictures in this file.</string>
     <string name="unreadable_book_no_leave">This computer doesn’t let Komalilly read this book’s file: its permissions shut it out. The file isn’t damaged. Once its permissions let you read it, the next look through the library opens it.</string>
     <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged, or only partly copied.</string>
-    <string name="unreadable_book_other_packing">This file is packed in a way Komalilly can’t open, such as 7z or TAR. Saved again as an ordinary CBZ, it can be read.</string>
+    <string name="unreadable_book_other_packing">This file is packed in a way Komalilly can’t open. Saved again as an ordinary CBZ, it can be read.</string>
+    <string name="unreadable_book_needs_memory">This CB7 is packed so tightly that opening it takes more memory than there is on this device. Saved again as an ordinary CBZ, it can be read.</string>
     <string name="unreadable_book_pdf_password">This PDF is protected with a password. Those can only be opened on Android 15 or newer.</string>
     <string name="unreadable_book_copy_protected">This book has copy protection (DRM). Only the app of the store it came from can open it.</string>
     <string name="unreadable_book_komga_no_file">Komga couldn’t open this book’s file. It may have been moved, or Komga may not be allowed to read it.</string>
@@ -2068,7 +2069,7 @@
     <string name="open_file_gone">The file isn’t there anymore, or the app it came from didn’t pass it on.</string>
     <string name="open_file_no_access">Komalilly no longer has access to this file. Go back to the app it’s in and open it from there again.</string>
     <string name="open_file_no_space">There isn’t enough room on this device to open this file. Make some room, then try again.</string>
-    <string name="open_file_not_a_book">Komalilly opens comics (CBZ and CBR), PDFs and EPUBs. This file is none of these.</string>
+    <string name="open_file_not_a_book">Komalilly opens comics (CBZ, CBR, CB7 and CBT), PDFs and EPUBs. This file is none of these.</string>
     <string name="open_file_cant_read">The file couldn’t be read. Try again, or go back to the app it’s in and open it from there again.</string>
     <string name="open_file_close">Close</string>
     <!-- fork: shown instead of the app when it had to stop -->
@@ -2318,7 +2319,7 @@
     <string name="operator_after">Is after</string>
     <string name="operator_in_last">Is in the last</string>
     <string name="operator_not_in_last">Is not in the last</string>
-    <string name="media_profile_pictures">Comic (CBZ, CBR)</string>
+    <string name="media_profile_pictures">Comic (CBZ, CBR, CB7, CBT)</string>
     <string name="media_profile_pdf">PDF</string>
     <string name="media_profile_epub">EPUB</string>
     <string name="media_status_ready">Ready</string>

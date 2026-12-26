@@ -19,6 +19,7 @@ tests:
   - epub-readers
   - pdf-books
   - cbr-books
+  - cb7-books
   - broken-download
   - broken-file
   - cancelled-download

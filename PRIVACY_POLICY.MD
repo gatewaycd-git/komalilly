@@ -88,7 +88,7 @@ Whoever can open the folder can read these files. Komalilly sends them nowhere.
 - **A Komga API key**, if you sign in with one instead of a password, is sent to that server with every request. The key
   itself is kept on the device only if you tick "Keep me signed in on this device", and is removed when you sign out of
   that server. If you don't tick it, it is forgotten when the app is closed.
-- **The password of a protected book** (CBR, CBZ or PDF) is used until the app is closed. If you tick "Remember this
+- **The password of a protected book** (CBR, CBZ, CB7 or PDF) is used until the app is closed. If you tick "Remember this
   password", it is kept on the device and tried on your other protected books too. You can have all of them forgotten in
   Settings › Accounts & libraries.
 - **Your ComicVine key** is kept when you save it in Settings, and removed when you remove it there.

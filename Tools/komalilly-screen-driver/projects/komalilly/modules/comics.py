@@ -13,12 +13,13 @@ PROJECT = Path(__file__).resolve().parent.parent
 
 @step('protected comic')
 def protected_comic(d, file, to, password=None, old=False):
-    """Puts the comic at file (a CBZ) on the device with a password, as a CBR or a CBZ, and gives that password, to keep
+    """Puts the comic at file (a CBZ) on the device with a password, as a CBR, a CB7 or a CBZ, and gives that password, to keep
     with "save as". It is another one each time: the app remembers those it was given, and wouldn't ask again. With
     password it gets that one; old: a CBZ gets it in the old way."""
     password = str(password or secrets.token_hex(4))
     with zipfile.ZipFile(d.test.file(file)) as plain: pages = [(name, plain.read(name)) for name in plain.namelist()]
     if to.endswith('.cbr'): data = maker('make_rar').rar5(pages, password=password)
+    elif to.endswith('.cb7'): data = maker('make_7z').seven_zip(pages, password)
     else: data = (maker('make_zip').zip_old if old else maker('make_zip').zip_aes)(pages, password)
     return put(d, data, to, password)
 

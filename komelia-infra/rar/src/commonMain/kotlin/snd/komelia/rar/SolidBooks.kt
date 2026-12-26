@@ -3,44 +3,43 @@ package snd.komelia.rar
 
 import java.io.File
 import java.io.IOException
-import java.nio.channels.SeekableByteChannel
 import java.security.MessageDigest
 import kotlin.concurrent.thread
 
+/** Goes from an archive's first file to its last, as long as the function it is given says to go on. */
+internal typealias GoThrough = (each: (index: Int, contents: () -> ByteArray) -> Boolean) -> Unit
+
 /**
- * The pages of solid RAR files, where one can only be unpacked after all before it. The first page that is asked for
- * starts going through the whole book, which puts each page in the app's cache as it comes; a page is there as soon as
- * it is its turn. The last few books stay. The system may clear the cache at any time: what is missing is made again.
+ * The pages of solid RAR files and of 7z files, where one can only be unpacked after all before it. The first page that
+ * is asked for starts going through the whole book, which puts each page in the app's cache as it comes; one is there
+ * as soon as it is its turn. The last few books stay. The system may clear the cache at any time: what is missing is
+ * made again.
  */
-internal object SolidRars {
+internal object SolidBooks {
     /** java.io.tmpdir is the app's own cache folder on Android. */
     private val folder by lazy { File(System.getProperty("java.io.tmpdir"), "komalilly-solid-cbr") }
-    private val books = mutableMapOf<String, SolidRar>()
+    private val books = mutableMapOf<String, SolidBook>()
 
-    /** [isProtected]: its pages aren't put on disk as they are, see [CacheSeal]. */
-    fun read(headers: RarHeaders, entry: RarEntry, isProtected: Boolean, open: () -> SeekableByteChannel): ByteArray {
-        val name = nameOf(headers) + if (isProtected) "$SEALED${CacheSeal.session}" else ""
-        return book(name, headers, isProtected, open).read(entry)
+    /**
+     * The file at [index], one of [indexes]. [about]: what tells this book from any other, so that a copy that was
+     * replaced is another book. [isProtected]: its pages aren't put on disk as they are, see [CacheSeal].
+     */
+    fun read(about: String, indexes: Set<Int>, index: Int, isProtected: Boolean, goThrough: GoThrough): ByteArray {
+        val name = nameOf(about) + if (isProtected) "$SEALED${CacheSeal.session}" else ""
+        return book(name, indexes, isProtected, goThrough).read(index)
     }
 
     @Synchronized
-    private fun book(
-        name: String,
-        headers: RarHeaders,
-        isProtected: Boolean,
-        open: () -> SeekableByteChannel,
-    ): SolidRar {
+    private fun book(name: String, indexes: Set<Int>, isProtected: Boolean, goThrough: GoThrough): SolidBook {
         val known = books[name]
         if (known == null) makeRoom()
-        val book = known ?: SolidRar(File(folder, name), headers.entries, isProtected).also { books[name] = it }
+        val book = known ?: SolidBook(File(folder, name), indexes, isProtected).also { books[name] = it }
         // the same file may be at another place now: this one is certainly there
-        book.open = open
+        book.goThrough = goThrough
         return book
     }
 
-    /** Goes by what is in the file, so a copy that was replaced is another book. */
-    private fun nameOf(headers: RarHeaders): String {
-        val about = headers.entries.joinToString("\n") { "${it.name} ${it.size} ${it.checksum} ${it.place}" }
+    private fun nameOf(about: String): String {
         val hash = MessageDigest.getInstance("SHA-256").digest(about.encodeToByteArray())
         return hash.take(16).joinToString("") { "%02x".format(it) }
     }
@@ -66,9 +65,9 @@ internal object SolidRars {
     private const val MOST_BYTES = 500L * 1024 * 1024
 }
 
-internal class SolidRar(
+internal class SolidBook(
     private val folder: File,
-    private val entries: List<RarEntry>,
+    private val indexes: Set<Int>,
     private val isProtected: Boolean = false,
 ) {
     private val lock = Object()
@@ -76,25 +75,23 @@ internal class SolidRar(
     private var isFull = false
 
     @Volatile
-    var open: () -> SeekableByteChannel = { throw IOException("No file") }
+    var goThrough: GoThrough = { throw IOException("No file") }
 
     @Volatile
     var isUnpacking = false
         private set
 
-    fun read(entry: RarEntry): ByteArray {
-        val page = fileOf(entry.index)
+    fun read(index: Int): ByteArray {
+        val page = fileOf(index)
         synchronized(lock) {
             if (!page.exists() && !isUnpacking && !isFull) start()
             while (!page.exists() && isUnpacking) lock.wait(1000)
-            if (!page.exists() && !isFull) throw trouble ?: IOException("The RAR file is damaged")
+            if (!page.exists() && !isFull) throw trouble ?: IOException("The file is damaged")
         }
-        return try {
-            page.readBytes().let { if (isProtected) CacheSeal.open(it) else it }
-        } catch (e: IOException) {
-            // no room to keep it, or the system cleared the cache just now
-            unpackOnly(entry) ?: throw e
-        }
+        // null: no room to keep it, or the system cleared the cache just now
+        val bytes = patiently { if (page.exists()) page.readBytes() else null }
+            ?: return unpackOnly(index) ?: throw IOException("The file is damaged")
+        return if (isProtected) CacheSeal.open(bytes) else bytes
     }
 
     private fun fileOf(index: Int) = File(folder, "$index")
@@ -102,14 +99,14 @@ internal class SolidRar(
     private fun start() {
         isUnpacking = true
         trouble = null
-        thread(name = "solid CBR", isDaemon = true) {
+        thread(name = "solid book", isDaemon = true) {
             var failed: IOException? = null
             try {
                 unpack()
             } catch (e: IOException) {
                 failed = e
             } catch (e: OutOfMemoryError) {
-                failed = IOException("Not enough memory to unpack this CBR", e)
+                failed = IOException("Not enough memory to unpack this book", e)
             } finally {
                 synchronized(lock) {
                     trouble = failed
@@ -122,9 +119,8 @@ internal class SolidRar(
 
     private fun unpack() {
         folder.mkdirs()
-        val wanted = entries.map { it.index }.toSet()
-        goThrough(open) { index, contents ->
-            if (index in wanted) {
+        goThrough { index, contents ->
+            if (index in indexes) {
                 // also one that is there already: the next can only be unpacked after it
                 val bytes = contents()
                 isFull = isFull || !keep(index, bytes)
@@ -141,19 +137,40 @@ internal class SolidRar(
         val part = File(folder, "$index.part")
         return try {
             part.writeBytes(if (isProtected) CacheSeal.seal(bytes) else bytes)
-            part.renameTo(file)
+            patiently { true.takeIf { part.renameTo(file) } } ?: false
         } catch (_: IOException) {
             part.delete()
             false
         }
     }
 
-    private fun unpackOnly(entry: RarEntry): ByteArray? {
+    /**
+     * On Windows a virus scanner holds a new file for a moment. Giving up at once would mean to go through the whole
+     * book again for each page.
+     */
+    private fun <T : Any> patiently(attempt: () -> T?): T? {
+        repeat(TRIES) { count ->
+            if (count > 0) Thread.sleep(WAIT_MS)
+            try {
+                attempt()?.let { return it }
+            } catch (_: IOException) {
+                // held just now, or gone: the next look tells
+            }
+        }
+        return null
+    }
+
+    private fun unpackOnly(wanted: Int): ByteArray? {
         var found: ByteArray? = null
-        goThrough(open) { index, contents ->
-            if (index == entry.index) found = contents()
+        goThrough { index, contents ->
+            if (index == wanted) found = contents()
             found == null
         }
         return found
+    }
+
+    private companion object {
+        const val TRIES = 5
+        const val WAIT_MS = 20L
     }
 }

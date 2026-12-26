@@ -4,6 +4,7 @@ package snd.komelia.rar
 import org.junit.Assume.assumeTrue
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -78,13 +79,14 @@ class RarBookTest {
         val open = { unlockRar(BytesChannel(bytes), "password") }
         val entries = RarHeaders.read(open()).entries
         val folder = folder()
-        val solid = SolidRar(folder, entries, isProtected = true).apply { this.open = open }
-        assertEquals("This is from a.txt", solid.read(entries[0]).decodeToString())
+        val solid = SolidBook(folder, indexes(entries), isProtected = true)
+        solid.goThrough = { goThrough(open, it) }
+        assertEquals("This is from a.txt", solid.read(entries[0].index).decodeToString())
         while (solid.isUnpacking) Thread.sleep(5)
         val kept = folder.listFiles().orEmpty()
         assertEquals(entries.size, kept.size)
         assertTrue(kept.none { "This is" in it.readText(Charsets.ISO_8859_1) })
-        assertEquals("This is from d.txt", solid.read(entries[3]).decodeToString())
+        assertEquals("This is from d.txt", solid.read(entries[3].index).decodeToString())
     }
 
     @Test
@@ -103,9 +105,25 @@ class RarBookTest {
     fun aSolidOneIsGoneThroughOnlyOnce() {
         val opened = AtomicInteger()
         val (solid, entries) = solid(opened)
-        val readers = entries.reversed().map { entry -> thread { solid.read(entry) } }
+        val readers = entries.reversed().map { entry -> thread { solid.read(entry.index) } }
         readers.forEach { it.join() }
-        entries.forEach { assertEquals(it.size, solid.read(it).size.toLong()) }
+        entries.forEach { assertEquals(it.size, solid.read(it.index).size.toLong()) }
+        assertEquals(1, opened.get())
+    }
+
+    /** As a virus scanner on Windows does it with each new file; elsewhere holding a file keeps nobody from it. */
+    @Test
+    fun aPageThatIsHeldForAMomentIsWaitedFor() {
+        val opened = AtomicInteger()
+        val folder = folder()
+        val (solid, entries) = solid(opened, folder)
+        val page = solid.read(entries[0].index)
+        while (solid.isUnpacking) Thread.sleep(5)
+        RandomAccessFile(File(folder, "${entries[0].index}"), "rw").use { file ->
+            val lock = file.channel.lock()
+            thread { Thread.sleep(40); lock.release() }
+            assertContentEquals(page, solid.read(entries[0].index))
+        }
         assertEquals(1, opened.get())
     }
 
@@ -114,10 +132,10 @@ class RarBookTest {
         val opened = AtomicInteger()
         val folder = folder()
         val (solid, entries) = solid(opened, folder)
-        val before = solid.read(entries.last())
+        val before = solid.read(entries.last().index)
         while (solid.isUnpacking) Thread.sleep(5)
         folder.deleteRecursively()
-        assertContentEquals(before, solid.read(entries.last()))
+        assertContentEquals(before, solid.read(entries.last().index))
         assertEquals(2, opened.get())
     }
 
@@ -125,7 +143,7 @@ class RarBookTest {
     fun itIsReadWithNoRoomToKeepIt() {
         val inTheWay = folder().resolve("file").apply { writeText("no folder can be made here") }
         val (solid, entries) = solid(AtomicInteger(), inTheWay)
-        entries.forEach { assertEquals(it.size, solid.read(it).size.toLong()) }
+        entries.forEach { assertEquals(it.size, solid.read(it.index).size.toLong()) }
     }
 
     @Test
@@ -133,24 +151,25 @@ class RarBookTest {
         val good = bytes(SOLID)
         val entries = RarHeaders.read(BytesChannel(good)).entries
         val cut = good.copyOf((entries[2].place.first + 60).toInt())
-        val solid = SolidRar(folder(), entries).apply { open = { BytesChannel(cut) } }
-        assertEquals(entries[0].size, solid.read(entries[0]).size.toLong())
-        assertFailsWith<IOException> { solid.read(entries[3]) }
-        assertEquals(entries[1].size, solid.read(entries[1]).size.toLong())
+        val solid = SolidBook(folder(), indexes(entries)).apply { goThrough = { goThrough({ BytesChannel(cut) }, it) } }
+        assertEquals(entries[0].size, solid.read(entries[0].index).size.toLong())
+        assertFailsWith<IOException> { solid.read(entries[3].index) }
+        assertEquals(entries[1].size, solid.read(entries[1].index).size.toLong())
     }
 
-    private fun solid(opened: AtomicInteger, folder: File = folder()): Pair<SolidRar, List<RarEntry>> {
+    private fun solid(opened: AtomicInteger, folder: File = folder()): Pair<SolidBook, List<RarEntry>> {
         val bytes = bytes(SOLID)
         val entries = RarHeaders.read(BytesChannel(bytes)).entries
-        val solid = SolidRar(folder, entries).apply {
-            open = {
+        val solid = SolidBook(folder, indexes(entries)).apply {
+            goThrough = {
                 opened.incrementAndGet()
-                BytesChannel(bytes)
+                goThrough({ BytesChannel(bytes) }, it)
             }
         }
         return solid to entries
     }
 
+    private fun indexes(entries: List<RarEntry>) = entries.map { it.index }.toSet()
     private fun folder(): File = Files.createTempDirectory("solid").toFile().apply { deleteOnExit() }
     private fun book(name: String) = bytes(name).let { bytes -> RarBook { BytesChannel(bytes) } }
     private fun bytes(name: String) =

@@ -7,6 +7,8 @@ import snd.komelia.offline.mediacontainer.RAR_MEDIA_TYPE
 enum class LocalBookKind(val mediaType: String) {
     ZIP("application/zip"),
     RAR(RAR_MEDIA_TYPE),
+    SEVEN_ZIP("application/x-7z-compressed"),
+    TAR("application/x-tar"),
     PDF("application/pdf"),
     EPUB("application/epub+zip"),
 
@@ -45,10 +47,15 @@ object LocalNames {
     fun bookKind(fileName: String): LocalBookKind? = when (extension(fileName)) {
         "cbz", "zip" -> LocalBookKind.ZIP
         "cbr", "rar" -> LocalBookKind.RAR
+        "cb7", "7z" -> LocalBookKind.SEVEN_ZIP
+        "cbt", "tar" -> LocalBookKind.TAR
         "pdf" -> LocalBookKind.PDF
         "epub" -> LocalBookKind.EPUB
         else -> null
     }
+
+    /** What the name of a book's file can end in. */
+    val bookEndings = setOf("cbz", "zip", "cbr", "rar", "cb7", "7z", "cbt", "tar", "pdf", "epub")
 
     /** The media type of a page image, or null when the file isn't an image a reader can show. */
     fun imageMediaType(fileName: String): String? = imageTypes[extension(fileName)]

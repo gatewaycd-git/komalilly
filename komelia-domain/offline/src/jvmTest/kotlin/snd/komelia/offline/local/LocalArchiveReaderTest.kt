@@ -2,6 +2,7 @@
 package snd.komelia.offline.local
 
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.runBlocking
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import snd.komelia.offline.mediacontainer.PdfBoxExtractor
@@ -62,6 +63,18 @@ class LocalArchiveReaderTest {
             assertTrue(ArchiveEntry("pages/2.png", 7) in reader.entries(file))
             assertContentEquals("image 2".toByteArray(), reader.read(file, "pages/2.png"))
             assertEquals(setOf("pages/2.png"), reader.readAll(file, setOf("pages/2.png", "missing.png")).keys)
+        }
+    }
+
+    /** Also run on the release build's jars: what unpacks a 7z is found there only if the shrinker left it in. */
+    @Test
+    fun cb7AndCbtAreReadAsWell() {
+        val reader = LocalArchiveReader(ArchivePasswords().also { runBlocking { it.remember("lily", keep = false) } })
+        for (name in listOf("comic.cb7", "comic.cbt", "comic-password.cb7")) {
+            val file = temp.resolve(name)
+            file.writeBytes(assertNotNull(javaClass.getResourceAsStream("/archive/$name"), name).readBytes())
+            assertTrue(ArchiveEntry("pages/10.png", 8) in reader.entries(PlatformFile(file)), name)
+            assertContentEquals("image 10".toByteArray(), reader.read(PlatformFile(file), "pages/10.png"), name)
         }
     }
 

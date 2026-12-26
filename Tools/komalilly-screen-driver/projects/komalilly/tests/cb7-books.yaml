@@ -1,0 +1,69 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: CB7 and CBT books are read like CBZ, also a CB7 with a password
+values:
+  folder: /sdcard/KomalillySevens    # the test's own: no server, and nothing else on the device is touched
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/CB7 Comics"
+  - push: comics/sevens/Sevens
+    to: ${folder}/CB7 Comics/
+  - protected comic: comics/sevens/Sevens 04.cbz
+    to: ${folder}/CB7 Comics/Sevens/Sevens 04.cb7
+    save as: password
+  - start point
+  - remove local library: CB7 Comics    # left by a run that was cut off
+  - add local library: KomalillySevens/CB7 Comics
+  - open series: Sevens
+  - read: Sevens 01
+  - reading mode: Paged
+  - turn to page: 4
+  - page is: 4 / 4
+  - mostly: "#aa1e1e"
+    check: the last page of a CB7 is shown
+  - leave reader
+  - open series: Sevens
+  - read: Sevens 02
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#145a3c"
+    check: a CBT is shown
+  - leave reader
+  - open series: Sevens
+  - read: Sevens 03
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#1e3c82"
+    check: a CB7 named .cbz is shown
+  - leave reader
+  - open series: Sevens
+  - tap: Sevens 04
+  - tap: /^(Start|Read|Start reading)$/
+    then: This book is protected with a password.
+    check: one with a password asks for it
+  - fill: Password
+    value: rose
+    secret: true    # it shows dots
+  - tap: Open
+    then: That isn’t this book’s password.
+    check: and says when it is another one's
+  - fill: Password
+    value: ${password}
+    secret: true
+  - tap: Open
+  - turn to page: 3
+  - page is: 3 / 4
+  - mostly: "#965a14"
+    check: one with a password is shown
+  - leave reader
+  - end app    # opened from another app, with Komalilly not running
+  - open with app: KomalillySevens/CB7 Comics/Sevens/Sevens 01.cb7
+  - turn to page: 2
+    check: a CB7 opens from another app
+  - back in files
+  - open with app: KomalillySevens/CB7 Comics/Sevens/Sevens 02.cbt
+  - turn to page: 2
+    check: a CBT opens from another app
+  - back in files
+  - start point
+afterwards:
+  - remove local library: CB7 Comics
+  - shell: rm -rf ${folder}

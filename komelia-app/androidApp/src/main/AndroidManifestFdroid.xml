@@ -49,6 +49,8 @@
                 <data android:mimeType="application/vnd.comicbook-rar"/>
                 <data android:mimeType="application/x-cbz"/>
                 <data android:mimeType="application/x-cbr"/>
+                <data android:mimeType="application/x-cb7"/>
+                <data android:mimeType="application/x-cbt"/>
             </intent-filter>
             <!-- many apps know no type for comics: then the name must say it (one pattern for each dot in it) -->
             <intent-filter>
@@ -61,6 +63,8 @@
                 <data android:mimeType="application/rar"/>
                 <data android:mimeType="application/vnd.rar"/>
                 <data android:mimeType="application/x-rar-compressed"/>
+                <data android:mimeType="application/x-7z-compressed"/>
+                <data android:mimeType="application/x-tar"/>
                 <data android:pathPattern=".*\\.cbz"/>
                 <data android:pathPattern=".*\\..*\\.cbz"/>
                 <data android:pathPattern=".*\\..*\\..*\\.cbz"/>
@@ -69,6 +73,14 @@
                 <data android:pathPattern=".*\\..*\\.cbr"/>
                 <data android:pathPattern=".*\\..*\\..*\\.cbr"/>
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.cbr"/>
+                <data android:pathPattern=".*\\.cb7"/>
+                <data android:pathPattern=".*\\..*\\.cb7"/>
+                <data android:pathPattern=".*\\..*\\..*\\.cb7"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cb7"/>
+                <data android:pathPattern=".*\\.cbt"/>
+                <data android:pathPattern=".*\\..*\\.cbt"/>
+                <data android:pathPattern=".*\\..*\\..*\\.cbt"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cbt"/>
                 <data android:pathPattern=".*\\.epub"/>
                 <data android:pathPattern=".*\\..*\\.epub"/>
                 <data android:pathPattern=".*\\..*\\..*\\.epub"/>
@@ -79,6 +91,8 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.pdf"/>
                 <data android:pathPattern=".*\\.CBZ"/>
                 <data android:pathPattern=".*\\.CBR"/>
+                <data android:pathPattern=".*\\.CB7"/>
+                <data android:pathPattern=".*\\.CBT"/>
                 <data android:pathPattern=".*\\.EPUB"/>
                 <data android:pathPattern=".*\\.PDF"/>
             </intent-filter>

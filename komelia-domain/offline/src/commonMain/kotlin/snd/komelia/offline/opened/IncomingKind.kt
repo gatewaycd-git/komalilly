@@ -21,6 +21,8 @@ fun incomingKind(name: String, mediaType: String?, head: ByteArray): LocalBookKi
         // some have a line or two of something else before it
         "%PDF-" in start -> LocalBookKind.PDF
         start.startsWith("Rar!") -> LocalBookKind.RAR
+        start.startsWith("7z\u00BC\u00AF\u0027\u001C") -> LocalBookKind.SEVEN_ZIP
+        start.startsWith("ustar", TAR_MARK_AT) -> LocalBookKind.TAR
         start.startsWith("PK") -> {
             val isEpub = "application/epub+zip" in start || named == LocalBookKind.EPUB
             if (isEpub) LocalBookKind.EPUB else LocalBookKind.ZIP
@@ -31,6 +33,7 @@ fun incomingKind(name: String, mediaType: String?, head: ByteArray): LocalBookKi
     }
 }
 
+private const val TAR_MARK_AT = 257
 private val OTHER_ENDING = Regex("""\.[A-Za-z][A-Za-z0-9]{1,4}$""")
 
 private val KINDS = mapOf(
@@ -40,4 +43,6 @@ private val KINDS = mapOf(
     "application/x-cbz" to LocalBookKind.ZIP,
     "application/vnd.comicbook-rar" to LocalBookKind.RAR,
     "application/x-cbr" to LocalBookKind.RAR,
+    "application/x-cb7" to LocalBookKind.SEVEN_ZIP,
+    "application/x-cbt" to LocalBookKind.TAR,
 )

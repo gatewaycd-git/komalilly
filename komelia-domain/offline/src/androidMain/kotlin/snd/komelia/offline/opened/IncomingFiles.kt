@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import snd.komelia.offline.local.LocalBookKind
 import snd.komelia.offline.local.LocalEntry
+import snd.komelia.offline.local.LocalNames
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
@@ -146,7 +147,7 @@ class IncomingFiles(private val context: Context) {
     /** A title is the name less what is behind its last dot: a name without its kind would lose more than that. */
     private fun named(name: String, kind: LocalBookKind): String {
         val ending = name.substringAfterLast('.', "").lowercase()
-        return if (ending in KNOWN_ENDINGS) name else "$name.${kind.name.lowercase()}"
+        return if (ending in LocalNames.bookEndings) name else "$name.${kind.name.lowercase()}"
     }
 
     /** A sample of what is there at [from]. */
@@ -209,7 +210,6 @@ class IncomingFiles(private val context: Context) {
         const val FINGERPRINT_LETTERS = 32
         const val SPACE_LEFT = 50L * 1024 * 1024
         const val MOST_CAUSES = 10
-        val KNOWN_ENDINGS = setOf("cbz", "zip", "cbr", "rar", "pdf", "epub")
 
         val lock = Mutex()
         val inUse: MutableSet<String> = ConcurrentHashMap.newKeySet()

@@ -17,6 +17,10 @@ class IncomingKindTest {
         assertEquals(LocalBookKind.RAR, incomingKind("Saga.cbz", "application/x-cbz", "Rar!\u001A".toByteArray()))
         assertEquals(LocalBookKind.ZIP, incomingKind("Saga.cbr", anything, zip))
         assertEquals(LocalBookKind.PDF, incomingKind("1234", null, "\r\n%PDF-1.7".toByteArray()))
+        val sevenZip = "7z\u00BC\u00AF\u0027\u001C".toByteArray(Charsets.ISO_8859_1)
+        assertEquals(LocalBookKind.SEVEN_ZIP, incomingKind("Saga.cbz", anything, sevenZip))
+        assertEquals(LocalBookKind.TAR, incomingKind("1234", anything, ByteArray(257) + "ustar".toByteArray()))
+        assertEquals(LocalBookKind.TAR, incomingKind("1234", "application/x-cbt", ByteArray(300)))
         assertEquals(LocalBookKind.EPUB, incomingKind("1234", anything, epub))
     }
 

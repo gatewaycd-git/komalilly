@@ -551,7 +551,9 @@ class LocalLibraryScanner(
         return try {
             val file = access.fileOf(candidate.entry.key)
             when (candidate.kind) {
-                LocalBookKind.ZIP, LocalBookKind.RAR -> pagesIn(archives.entries(file)).size != known
+                LocalBookKind.ZIP, LocalBookKind.RAR, LocalBookKind.SEVEN_ZIP, LocalBookKind.TAR ->
+                    pagesIn(archives.entries(file)).size != known
+
                 LocalBookKind.EPUB -> LocalEpubMap.isCopyProtected { archives.read(file, it) }
                 LocalBookKind.PDF -> pdf != null && pdf.pageCount(file) != known
                 else -> false
@@ -595,7 +597,9 @@ class LocalLibraryScanner(
 
     private suspend fun analyze(bookId: KomgaBookId, candidate: Candidate): Analysis =
         when (candidate.kind) {
-            LocalBookKind.ZIP, LocalBookKind.RAR -> analyzeComic(bookId, candidate.entry, candidate.kind)
+            LocalBookKind.ZIP, LocalBookKind.RAR, LocalBookKind.SEVEN_ZIP, LocalBookKind.TAR ->
+                analyzeComic(bookId, candidate.entry, candidate.kind)
+
             LocalBookKind.PDF -> analyzePdf(bookId, candidate.entry)
             LocalBookKind.EPUB -> analyzeEpub(bookId, candidate.entry)
             LocalBookKind.IMAGE_FOLDER -> analyzeFolder(bookId, candidate.images)

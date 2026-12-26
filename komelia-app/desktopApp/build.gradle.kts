@@ -91,6 +91,8 @@ compose.desktop {
                 // Windows keeps a default app the user chose; Komalilly is added to "Open with"
                 fileAssociation("application/vnd.comicbook+zip", "cbz", "Comic book (CBZ)")
                 fileAssociation("application/vnd.comicbook-rar", "cbr", "Comic book (CBR)")
+                fileAssociation("application/x-cb7", "cb7", "Comic book (CB7)")
+                fileAssociation("application/x-cbt", "cbt", "Comic book (CBT)")
                 fileAssociation("application/epub+zip", "epub", "EPUB book")
             }
 

@@ -19,15 +19,20 @@ class UnreadableRarException(val trouble: RarTrouble) : IOException(
  * the password of it that is among [passwords]; without it, it says so as it is read.
  */
 fun rarBookOrNull(passwords: List<String> = emptyList(), open: () -> SeekableByteChannel): RarBook? {
-    val start = ByteBuffer.allocate(8)
-    open().use { file ->
-        while (start.hasRemaining() && file.read(start) >= 0) Unit
-    }
-    if (RarHeaders.versionOf(start.array()) == null) return null
+    if (RarHeaders.versionOf(startOf(8, open)) == null) return null
     val book = RarBook(open)
     if (passwords.isEmpty() || book.headers.trouble != RarTrouble.NEEDS_PASSWORD) return book
     val unlocked = ProtectedRars.unlocked(book.headers, passwords, open) ?: return book
     return RarBook(isProtected = true, unlocked)
+}
+
+/** The file's first [size] bytes, with zeros behind them where it is shorter. */
+internal fun startOf(size: Int, open: () -> SeekableByteChannel): ByteArray {
+    val start = ByteBuffer.allocate(size)
+    open().use { file ->
+        while (start.hasRemaining() && file.read(start) >= 0) Unit
+    }
+    return start.array()
 }
 
 /** Whether [password] opens it; also when it has none. Throws an [IOException] when the file can't be read. */
@@ -51,7 +56,11 @@ class RarBook internal constructor(private val isProtected: Boolean, private val
     /** Null when there is no such file. For a page of a solid one: that is unpacked once, and kept for a while. */
     fun read(name: String): ByteArray? {
         val entry = entries().firstOrNull { it.name == name } ?: return null
-        return if (headers.isSolid) SolidRars.read(headers, entry, isProtected, ::openWhole) else readAlone(entry)
+        if (!headers.isSolid) return readAlone(entry)
+        val all = headers.entries
+        val about = all.joinToString("\n") { "${it.name} ${it.size} ${it.checksum} ${it.place}" }
+        val indexes = all.map { it.index }.toSet()
+        return SolidBooks.read(about, indexes, entry.index, isProtected) { goThrough(::openWhole, it) }
     }
 
     /** Several at once; those that don't exist are left out. A solid one is gone through once, with nothing kept. */

@@ -3,7 +3,7 @@ package snd.komelia.offline.local
 
 import io.github.vinceglb.filekit.PlatformFile
 
-/** A file inside a zip-based book (CBZ, ZIP, EPUB), or one in a RAR file (CBR). */
+/** A file inside a zip-based book (CBZ, ZIP, EPUB), or one in a RAR, 7z or TAR file (CBR, CB7, CBT). */
 data class ArchiveEntry(val name: String, val size: Long)
 
 /**
@@ -27,8 +27,8 @@ expect class LocalArchiveReader(passwords: ArchivePasswords = ArchivePasswords()
     fun read(file: PlatformFile, entryName: String): ByteArray?
 
     /**
-     * Several at once, without those that don't exist: a solid CBR can only be unpacked from its beginning, so that
-     * is done once for all of them.
+     * Several at once, without those that don't exist: a solid CBR or a CB7 can only be unpacked from its beginning,
+     * so that is done once for all of them.
      */
     fun readAll(file: PlatformFile, entryNames: Set<String>): Map<String, ByteArray>
 }

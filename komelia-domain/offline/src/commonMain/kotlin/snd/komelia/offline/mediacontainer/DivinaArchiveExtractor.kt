@@ -3,10 +3,12 @@ package snd.komelia.offline.mediacontainer
 
 import io.github.vinceglb.filekit.PlatformFile
 import snd.komelia.offline.local.LocalArchiveReader
+import snd.komelia.offline.local.LocalBookKind
 
-/** Pages of comics in one file: CBZ and CBR. */
+/** Pages of comics in one file: CBZ, CBR, CB7 and CBT. */
 class DivinaArchiveExtractor(private val archives: LocalArchiveReader) : DivinaExtractor {
-    override fun mediaTypes(): List<String> = listOf("application/zip", RAR_MEDIA_TYPE)
+    override fun mediaTypes(): List<String> =
+        listOf(LocalBookKind.ZIP, LocalBookKind.RAR, LocalBookKind.SEVEN_ZIP, LocalBookKind.TAR).map { it.mediaType }
 
     override fun getEntryBytes(file: PlatformFile, entryName: String): ByteArray =
         archives.read(file, entryName) ?: error("The file has no page named $entryName")

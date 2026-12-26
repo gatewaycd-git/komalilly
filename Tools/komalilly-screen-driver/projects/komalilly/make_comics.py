@@ -1,16 +1,18 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """Makes the comics the tests use, in the folder comics: two series of three books, each page with its own words, and a
 shorter, red one to replace a book with; a large one, whose download can be interrupted; an EPUB in two versions; and a
-series each of RAR, ZIP and PDF files of every kind. Needs Pillow."""
+series each of RAR, 7z and TAR, ZIP and PDF files of every kind. Needs Pillow."""
 import io
 import random
 import struct
+import tarfile
 import zipfile
 import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from make_7z import seven_zip
 from make_pdf import pdf, scanned_pdf
 from make_rar import rar4, rar5
 from make_zip import zip_of
@@ -91,6 +93,19 @@ def rars(folder):
         if make is None: book(path, words, 4, colour); continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(make(list(pictures(words, 4, colour)), **how))
+
+
+def sevens(folder):
+    """A CB7, a CBT, and a 7z called .cbz. The one with a password is made by the test, from the CBZ beside the folder."""
+    folder.mkdir(parents=True, exist_ok=True)
+    book(folder.parent / 'Sevens 04.cbz', 'Sevens 04', 4, (150, 90, 20))
+    (folder / 'Sevens 01.cb7').write_bytes(seven_zip(pictures('Sevens 01', 4, (170, 30, 30))))
+    with tarfile.open(folder / 'Sevens 02.cbt', 'w') as comic:
+        for name, data in pictures('Sevens 02', 4, (20, 90, 60)):
+            page = tarfile.TarInfo(name)
+            page.size = len(data)
+            comic.addfile(page, io.BytesIO(data))
+    (folder / 'Sevens 03.cbz').write_bytes(seven_zip(pictures('Sevens 03', 4, (30, 60, 130))))
 
 
 def zips(folder):
@@ -183,6 +198,7 @@ for n in (1, 2):
 for name in ('Akira', 'Yotsuba', 'Lilies of Nowhere Qx'):
     book(HERE / 'finder' / 'Finder Shelf' / name / f'{name} 01.cbz', f'Not {name}', 2, (90, 100, 90))
 rars(HERE / 'rars' / 'Rars')
+sevens(HERE / 'sevens' / 'Sevens')
 zips(HERE / 'zips' / 'Zips')
 book(HERE / 'sent' / 'Sent 01.cbz', 'Sent 01', 4, (60, 30, 120))
 (HERE / 'sent' / 'Photo.jpg').write_bytes(next(iter(pictures('A photo', 1, (90, 90, 90))))[1])

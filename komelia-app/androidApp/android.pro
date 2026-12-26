@@ -8,7 +8,6 @@
 -dontwarn com.codahale.metrics.**
 -dontwarn java.lang.management.**
 -dontwarn javax.management.**
--dontwarn org.tukaani.xz.**
 
 -keep class org.flywaydb.core.internal.logging.slf4j.** { *; }
 -keep class org.sqlite.** { *; }

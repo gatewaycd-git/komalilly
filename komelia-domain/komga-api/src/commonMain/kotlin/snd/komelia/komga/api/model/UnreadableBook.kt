@@ -25,6 +25,9 @@ object LocalBookTrouble {
     const val NO_PAGES = "LOCAL_NO_PAGES"
     const val OTHER_PACKING = "LOCAL_OTHER_PACKING"
 
+    /** A CB7 packed so that unpacking it takes more memory than the app gets on this device. */
+    const val NEEDS_MEMORY = "LOCAL_NEEDS_MEMORY"
+
     /** A PDF with a password, on an Android before 15, which can't open those. */
     const val PDF_PASSWORD = "LOCAL_PDF_PASSWORD"
 
@@ -40,6 +43,7 @@ enum class UnreadableReason {
     IS_A_PART,
     NO_PAGES,
     OTHER_PACKING,
+    NEEDS_MEMORY,
     PDF_PASSWORD,
     COPY_PROTECTED,
     KOMGA_NO_FILE,
@@ -57,6 +61,7 @@ fun KomeliaBook.unreadableReason(): UnreadableReason = when (media.comment) {
     LocalBookTrouble.IS_A_PART, "ERR_1004" -> UnreadableReason.IS_A_PART
     LocalBookTrouble.NO_PAGES, "ERR_1006" -> UnreadableReason.NO_PAGES
     LocalBookTrouble.OTHER_PACKING -> UnreadableReason.OTHER_PACKING
+    LocalBookTrouble.NEEDS_MEMORY -> UnreadableReason.NEEDS_MEMORY
     LocalBookTrouble.PDF_PASSWORD -> UnreadableReason.PDF_PASSWORD
     LocalBookTrouble.COPY_PROTECTED -> UnreadableReason.COPY_PROTECTED
     LocalBookTrouble.NO_LEAVE -> UnreadableReason.NO_LEAVE

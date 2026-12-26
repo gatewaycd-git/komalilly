@@ -8,5 +8,5 @@ Icon=app.komalilly.Komalilly
 Terminal=false
 Categories=Graphics;Viewer;
 # fork (20 Dec): comics and EPUBs open in Komalilly from the file manager (not PDF: owner's choice)
-MimeType=application/vnd.comicbook+zip;application/x-cbz;application/vnd.comicbook-rar;application/x-cbr;application/epub+zip;
+MimeType=application/vnd.comicbook+zip;application/x-cbz;application/vnd.comicbook-rar;application/x-cbr;application/x-cb7;application/x-cbt;application/epub+zip;
 StartupWMClass=snd-komelia-MainKt
