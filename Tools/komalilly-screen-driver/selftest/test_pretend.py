@@ -101,6 +101,19 @@ class Runs(unittest.TestCase):
         run.wait(120)
         self.assertEqual([p['test'] for p in events(points(self.root), 'begins')][:4], ['slow', 'short', 'flaky', 'walk'])
 
+    def test_another_app_in_the_middle_of_a_run(self):
+        run = self.run_py('short', 'slow', 'walk', '-d', 'fast', '-s', 'X=1', wait=False)
+        until(self.root, lambda told: [p for p in events(told, 'begins') if p['test'] == 'slow'])
+        self.assertFalse(Path(self.root, 'installed').exists())
+        code, said = self.run_py('--add', 'short', '--next', '--install', '--recheck-failed')
+        self.assertIn('each device gets the new app after the test it is in', said)
+        self.assertIn('comes next: short', said)
+        run.wait(120)
+        told = points(self.root)
+        self.assertEqual([p['test'] for p in events(told, 'begins')], ['short', 'slow', 'short', 'walk'])    # slow wasn't cut off
+        self.assertEqual(len(Path(self.root, 'installed').read_text(encoding='utf8').split()), 1, 'put on once')
+        self.assertEqual(told[-1]['result'], 'PASSED')
+
     def test_a_device_that_hangs_is_started_again_and_goes_on(self):
         code, said = self.run_py('hang', '-d', 'hang', 'fast')
         told = points(self.root)

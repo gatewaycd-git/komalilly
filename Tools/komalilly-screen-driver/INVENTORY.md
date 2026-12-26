@@ -52,7 +52,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | `test_events` |
 | `--brief` | look | one page on how to work with it, made from what is there | `test_setup` |
 | `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
-| `--install` | start, with `--fixed` | puts the newest app on each device first, with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
+| `--install` | start, with `--fixed`, with `--add` | puts the newest app on each device first (in a run: after the test it is in; with `--add` the tests named are done with it, also those that are over), with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
 | `--recheck` | start, with `--fixed` | what passes after a fix passes once more, or TIMES (at most 6) | `test_order`, `test_flags` |
 | `--recheck-failed` | start, with `--fixed` | after `--install`, recheck only what had failed (kept by the run as `only_failed`) | `test_again`, `test_order`, `test_instructions` |
 | `--build` | start, with `--fixed` | builds the app with `build` from `devices.yaml`, then `--install`; nothing told when the build fails | `test_pretend` (a build that fails) |

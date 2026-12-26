@@ -438,6 +438,7 @@ def take_fix(fix, workers, options, todo, fixes, tell=None):
         w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
         if fix['install']: w.new_app(fix['only_failed'])
         w.more(fix['add'], fix['next'])
+        if fix['install']: w.with_new_app(fix)
         if not fix['devices'] or w.name in fix['devices']: w.pull(fix.get('remove', []))
         if not tell: w.counted()    # as if it had gone on with it: what --fixed said counts once
     if not tell: return

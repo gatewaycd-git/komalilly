@@ -180,6 +180,39 @@ class AddAndRemove(unittest.TestCase):
         ended(w, 'a', True)
         self.assertEqual(names(w.left_to_do())[:1], ['x'])
 
+    def swap(self, w, *tests, next=1, only_failed=True):
+        """--add TESTS --next --install, as the run takes it in; the device then ends the test it is in and leaves."""
+        fix = {'tests': [], 'install': True, 'only_failed': only_failed, 'add': self.told(*tests), 'next': next}
+        w.fixes.append(fix)
+        w.new_app(only_failed); w.more(fix['add'], next); w.with_new_app(fix)
+
+    def test_with_another_app_tests_that_are_over_are_done_again_and_come_next(self):
+        w = worker('a', 'b', 'c', 'd')
+        ended(w, 'a', True)
+        ended(w, 'b', False)
+        self.swap(w, 'b', 'a', 'x')
+        self.assertTrue(w.counted())    # what start() is told: the app is put on
+        self.assertEqual(names(w.left_to_do()), ['b', 'a', 'x', 'c', 'd'])
+        for name in ('b', 'a', 'x'): w.take({'event': 'ends', 'whole': {'name': name, 'passed': True, 'stopped': False}})
+        self.assertEqual(names(w.left_to_do()), ['c', 'd'])
+
+    def test_with_another_app_the_test_it_was_in_is_done_again_too(self):
+        w = worker('a', 'b', 'c')
+        w.take({'event': 'begins', 'test': 'a'})
+        self.swap(w, 'a')
+        w.take({'event': 'ends', 'whole': {'name': 'a', 'passed': True, 'stopped': False}})    # still with the old one
+        w.counted()
+        self.assertEqual(names(w.left_to_do()), ['a', 'b', 'c'])
+
+    def test_with_another_app_the_rest_that_passed_comes_last_unless_only_failures_are_checked(self):
+        for only_failed, last in ((False, ['c', 'a']), (True, ['c'])):
+            w = worker('a', 'b', 'c')
+            ended(w, 'a', True)
+            ended(w, 'b', True)
+            self.swap(w, 'b', only_failed=only_failed)
+            w.counted()
+            self.assertEqual(names(w.left_to_do()), ['b', *last])
+
     def test_a_device_never_gets_a_test_meant_for_others(self):
         w = worker('a')
         w.more([{**self.told('x')[0], 'devices': ['tablet']}], place=0)

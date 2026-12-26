@@ -174,7 +174,7 @@ the repository or printed.
 | `--place N` | they come at this place in each device's line: `--place 1` is `--next`, `--place 2` comes after one other, and so on. The test a device is in doesn't count; a place past the end is the end. One that is waiting already moves there: `--add moved-files --place 3` |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
-| `--install` | puts the newest version of the app on each device first, with the command under `install` in `devices.yaml` |
+| `--install` | puts the newest version of the app on each device first (with `--add` or `--fixed`: after the test it is in), with the command under `install` in `devices.yaml` |
 | `--recheck [TIMES]` | what passes after a fix has to pass once more at the end, or so many times, 6 at most. For the whole run, or with `--fixed`. `--install` with `--fixed` always does this, once at least, and also for what had passed with the app before |
 | `--recheck-failed` | after a fix with `--install`, only what had failed is checked again, not all that had passed. Sooner done, but the run then doesn't say whether the new app broke something else. For the whole run, or with `--fixed` |
 | `--build` | builds the app before that, with the command under `build` in `devices.yaml`. `--fixed TEST --build` does it all after a fix; when the build fails, its errors are printed and the run is told nothing. It runs with a low priority; a build tool that works in a process of its own has to be told too (Gradle: `--priority=low`) |
@@ -214,7 +214,7 @@ python run.py reading                               # for all its devices: what 
 
 Each device gets the tests it doesn't have already, and those it can do; free devices begin at once, the others after
 the test they are in (`--next`), at a place further on in their line (`--place 3`, as the viewer counts them), or at their
-end. What a device has had in this run is only done again with `--fixed`.
+end. What a device has had in this run is only done again with `--fixed`, or with `--add` and `--install` (another app).
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
 it: devices and tests appear and go as they do here, within a second or so, without starting it again. A test that hasn't
@@ -250,6 +250,18 @@ No device waits for the others: one that is through with its tests goes straight
 that has nothing left takes whatever is added to the run. Tests that only one device may do at a time are left for later while
 another device is at one.
 When the run is over, `--again` does the same.
+
+**Another app in the middle of a run.** `--install` (or `--build`) with `--add` swaps the app without a test having failed:
+
+```
+python run.py --add swiped-two-pages reader --next --install                     # these next, with the new app
+python run.py --add swiped-two-pages --next --install --recheck-failed -d phone  # and what passed before isn't done again
+```
+
+Each device finishes the test it is in, gets the new app, and does these tests, also when they had passed or failed in this
+run already; then it goes on with what it has left. No test is cut off or begun again for it. All devices of the run get the
+app, with `-d` too, which only says who does the tests: a run has one app. As after a fix, what had passed with the app before
+is checked once more at the end, unless `--recheck-failed` is given.
 
 **Worn-out devices.** After some hours an emulator's own services can take its whole processor: everything takes ten times
 as long, and what should pass fails. Before each test the driver closes the app and looks whether the emulator is at rest; if

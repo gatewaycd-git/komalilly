@@ -180,6 +180,16 @@ class Worker:
             self.next_up = [*first, *(name for name in self.next_up if name not in first)]
         else: self.jobs = self.jobs + [job for job in new if job.name not in known]
 
+    def with_new_app(self, fix):
+        """--add with --install: the tests named are done with the new app, also when they are over already (or are being
+        done just now, with the old one: so this is looked at again when the device has left for the new app)."""
+        names = [Job(**{k: t[k] for k in ('file', 'values', 'sideways')}).name for t in fix.get('add', []) if self.name in t.get('devices', [self.name])]
+        over = {t['name']: t['passed'] for t in self.result['tests'] if t['name'] in names and not t['stopped']}
+        for name, passed in over.items():
+            if passed: self.owed[name] = max(self.owed.get(name, 0), 1)
+            else: self.due.add(name)
+        if fix.get('next') and any(name not in self.next_up for name in over): self.more(fix['add'], fix['next'])
+
     def pull(self, names):
         """Tests were taken out (see --remove): those it didn't begin yet. What was done already stays, with its result."""
         stays = {t['name'] for t in self.result['tests']} | {self.at}
@@ -270,6 +280,7 @@ class Worker:
             self.fixed[name] = self.fixed.get(name, 0) + 1
             for of in (self.ended_in, self.given_up): of.pop(name, None)    # another try
         if installs: self.new_app(all(fix['only_failed'] for fix in installs))    # with the test it was in as that came
+        for fix in installs: self.with_new_app(fix)
         self.due |= self.named(fixed)    # with those of earlier fixes it didn't come to yet
         return installs
 

@@ -40,8 +40,8 @@ def add(a, asked):
 
     has = next((p['of'] for p in reversed(points) if 'of' in p), {})
     begun = {(p['device'], p['test']) for p in points if p.get('event') in ('begins', 'ends')}
-    # with --next or --place one that still waits is moved there
-    had = lambda name, job: (name, job.name) in begun or not place and job.name in has.get(name, [])
+    # with --next or --place one that still waits is moved there; with another app, one that is over is done again
+    had = lambda name, job: not a.install and ((name, job.name) in begun or not place and job.name in has.get(name, []))
     its, devices = project.Project(folder), inventory.Devices(folder)
     its.app    # reads the project's own steps, which say what they need
     for name, serial in use.items():
@@ -60,6 +60,7 @@ def add(a, asked):
     if lacks: raise SystemExit(f"nothing was added: {', '.join(lacks)} needs {', '.join(sorted(n for n in new if any(n in m for wrong in lacks.values() for m in wrong)))}, set since the run was started. Start it when the run is over")
     # a run whose core knew only true and false here takes any place for the next one
     what = {'next': place, 'joins': joins, 'add': [{**job.told(), 'name': job.name, 'title': job.title(), 'devices': gets[job.name]} for job in jobs]}
+    if a.install: print(f"each device gets the new app after the test it is in{'' if a.recheck_failed else '; what passed before is done again at the end'}")
     return tell_run(a, 'comes next' if place == 1 else f'at place {place} in the line' if place else 'added to the run that is going on', jobs, what)
 
 

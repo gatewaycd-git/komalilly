@@ -68,7 +68,8 @@ def parser():
     p.add_argument('--wait', action='store_true', help='say nothing until something new did not pass or the run is over; then tell all about it')
     p.add_argument('--brief', action='store_true', help='start here: how to work with this on one page, with the tests, steps and devices there are')
     p.add_argument('--why', nargs='*', metavar='TEST', help='all about what did not pass: what was done, the screen, the log')
-    p.add_argument('--install', action='store_true', help='first put the newest version of the app on each device, with the command under "install" in devices.yaml')
+    p.add_argument('--install', action='store_true', help='first put the newest version of the app on each device, with the command under "install" in devices.yaml. '
+                   'In a run that is going on, with --add or --fixed: each device after the test it is in')
     p.add_argument('--recheck', nargs='?', type=int, const=1, metavar='TIMES', help='what passes after a fix has to pass once more at the end, or so many '
                    'times; with --install also all that passed with the app before (that always has to once)')
     p.add_argument('--recheck-failed', action='store_true', help='after a fix with --install, check again only what had failed, not all that had passed: '
