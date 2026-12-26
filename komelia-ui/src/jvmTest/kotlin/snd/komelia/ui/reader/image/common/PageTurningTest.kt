@@ -235,8 +235,8 @@ class PageTurningTest {
     }
 
     /**
-     * The user, 26 Dec: D "seems to move forward" without Gamer Mode. From two pages back to one the first of the two was
-     * shown until the page being read was there: 3, then 4.
+     * The user, 26 Dec: D "seems to move forward" without Gamer Mode. From two pages back to one the first of the two
+     * was shown until the page being read was there: 3, then 4.
      */
     @Test
     fun `without Gamer Mode D never shows another page on the way to the next layout`() = runComposeUiTest {

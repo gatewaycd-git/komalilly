@@ -10,7 +10,7 @@ private const val PINNED_SHARE_WHEN_SHRUNK = 0.5f
 /** Drawn smaller than this its text is hard to read: before that it takes more of the height, up to the most. */
 private const val PINNED_SCALE_READABLE = 0.6f
 
-/** Below this only colors are left to see: it scrolls away instead. That is a phone on its side, never an upright one. */
+/** Below this only colors are left to see: it scrolls away instead. That is a phone on its side, never upright. */
 private const val PINNED_SCALE_MIN = 0.4f
 
 /**

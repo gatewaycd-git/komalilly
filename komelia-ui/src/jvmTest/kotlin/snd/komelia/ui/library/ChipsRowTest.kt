@@ -6,9 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -40,12 +43,18 @@ class ChipsRowTest {
             width = w.dp
             split = false
             waitForIdle()
-            val off = onNodeWithText("Split by letter").getUnclippedBoundsInRoot()
-            onNodeWithText("Split by letter").performClick()
+            val off = splitChip().getUnclippedBoundsInRoot()
+            splitChip().performClick()
             waitForIdle()
-            assertTrue(split)
-            assertEquals(off, onNodeWithText("Split by letter").getUnclippedBoundsInRoot(), "$w dp wide")
+            assertTrue(split, "$w dp wide: it switches it on")
+            assertEquals(off, splitChip().getUnclippedBoundsInRoot(), "$w dp wide")
         }
+    }
+
+    /** With its words, or where there is no room for them its icon alone: the one of the two that is shown. */
+    private fun ComposeUiTest.splitChip(): SemanticsNodeInteraction {
+        val both = onAllNodes(isToggleable())
+        return both[both.fetchSemanticsNodes().indices.first { both[it].isDisplayed() }]
     }
 
     @Test
