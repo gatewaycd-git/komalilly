@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync.model
 
 import kotlinx.serialization.SerialName
@@ -21,47 +22,13 @@ data class OfflineLogEntry(
     val timestamp: Instant = Clock.System.now(),
 ) {
     companion object {
-        internal suspend fun LogJournalRepository.logInfo(message: () -> String) {
-            val entry = OfflineLogEntry(
-                message = message(),
-                type = Type.INFO
-            )
-            this.save(entry)
+        internal suspend fun LogJournalRepository.logInfo(event: LoggedEvent, name: String = "") {
+            save(OfflineLogEntry(message = LoggedEvent.words(event, name), type = Type.INFO))
         }
 
-        internal suspend fun LogJournalRepository.logError(error: Throwable?, message: () -> String) {
-            val entry = OfflineLogEntry(
-                message = buildString {
-                    append(message())
-                    error?.let {
-                        append("\n")
-                        append("$it")
-                    }
-                },
-                type = Type.ERROR
-            )
-
-            this.save(entry)
-        }
-
-        internal fun infoLogEntry(message: () -> String): OfflineLogEntry {
-            return OfflineLogEntry(
-                message = message(),
-                type = Type.INFO
-            )
-        }
-
-        internal fun errorLogEntry(e: Throwable, message: () -> String?): OfflineLogEntry {
-            return OfflineLogEntry(
-                message = buildString {
-                    message()?.let {
-                        append(it)
-                        append("\n")
-                    }
-                    append("${e::class.simpleName}: ${e.message}")
-                },
-                type = Type.ERROR
-            )
+        /** The words are the entry's first line; the error's own text, below them, is for "Details". */
+        internal suspend fun LogJournalRepository.logError(error: Throwable, event: LoggedEvent, name: String = "") {
+            save(OfflineLogEntry(message = "${LoggedEvent.words(event, name)}\n$error", type = Type.ERROR))
         }
     }
 

@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_just_now
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_minutes_ago
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_hours_ago
@@ -303,7 +304,9 @@ private fun LibraryCard(
                 scan != null || library.status == LocalLibraryStatus.SCANNING -> {
                     Text(
                         if (scan == null || scan.total == 0) stringResource(Res.string.local_libraries_scanning_start)
-                        else stringResource(Res.string.local_libraries_scanning, scan.done, scan.total),
+                        else pluralStringResource(
+                            Res.plurals.local_libraries_scanning, scan.total, scan.done, scan.total,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -325,7 +328,7 @@ private fun LibraryCard(
                     )
                     val counts = stringResource(
                         Res.string.local_libraries_counts,
-                        library.series,
+                        pluralStringResource(Res.plurals.series_count, library.series, library.series),
                         pluralStringResource(Res.plurals.local_libraries_book_count, library.books, library.books),
                     )
                     Text(

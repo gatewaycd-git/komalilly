@@ -86,7 +86,7 @@ class ReadProgressSyncTest {
 
     private suspend fun progressErrorsLogged() =
         env.repositories.logJournalRepository.findAllByType(OfflineLogEntry.Type.ERROR, 50, 0)
-            .content.count { it.message.startsWith("Read progress sync error") }
+            .content.count { it.message.startsWith("PROGRESS_NOT_SENT") }
 
     @Test
     fun pageReachedOfflineGoesUpAtSignIn() = runBlocking {

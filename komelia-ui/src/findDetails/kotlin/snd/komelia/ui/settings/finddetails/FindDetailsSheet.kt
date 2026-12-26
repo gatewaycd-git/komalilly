@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_reason_too_few
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_issue_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_volume_count
 import org.jetbrains.compose.resources.pluralStringResource
@@ -327,7 +329,8 @@ private fun UndoLine(vm: FindDetailsSheetViewModel) {
         ) {
             Text(
                 if (undo != null && booksSaved > 0) stringResource(
-                    Res.string.find_details_undo_card_books, copy.source, dateText(copy.savedAt), booksSaved,
+                    Res.string.find_details_undo_card_books, copy.source, dateText(copy.savedAt),
+                    pluralStringResource(Res.plurals.local_libraries_book_count, booksSaved, booksSaved),
                 )
                 else if (undo != null) {
                     stringResource(Res.string.find_details_undo_card, copy.source, dateText(copy.savedAt))
@@ -753,14 +756,17 @@ private fun reasonsText(match: Match): String {
             is MatchReason.SameYear -> r.year.toString()
             is MatchReason.CloseYear -> stringResource(Res.string.find_details_reason_close_year, r.year)
             is MatchReason.OtherYear -> stringResource(Res.string.find_details_reason_other_year, r.year)
-            is MatchReason.Count -> stringResource(
-                if (issues) Res.string.find_details_reason_issues else Res.string.find_details_reason_volumes,
-                r.have, r.total,
+            is MatchReason.Count -> pluralStringResource(
+                if (issues) Res.plurals.find_details_reason_issues else Res.plurals.find_details_reason_volumes,
+                r.total, r.have, r.total,
             )
             is MatchReason.TooFew -> stringResource(
-                if (issues) Res.string.find_details_reason_too_few_issues
-                else Res.string.find_details_reason_too_few_volumes,
-                r.have, r.total,
+                Res.string.find_details_reason_too_few,
+                pluralStringResource(
+                    if (issues) Res.plurals.find_details_issue_count else Res.plurals.find_details_volume_count,
+                    r.total, r.total,
+                ),
+                pluralStringResource(Res.plurals.local_libraries_book_count, r.have, r.have),
             )
             MatchReason.SamePublisher -> stringResource(Res.string.find_details_reason_publisher)
             MatchReason.SameWriter -> stringResource(Res.string.find_details_reason_writer)

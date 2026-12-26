@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.about
 
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
@@ -109,7 +110,7 @@ private fun FaultEntry(fault: Fault) {
             listOfNotNull(
                 time,
                 version,
-                if (fault.times > 1) stringResource(Res.string.faults_times, fault.times) else null,
+                if (fault.times > 1) pluralStringResource(Res.plurals.faults_times, fault.times, fault.times) else null,
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

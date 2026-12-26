@@ -127,6 +127,8 @@ class SavedColoursAndFontsTest {
             colours.setCurrentType(book, ColorCorrectionType.COLOR_LEVELS)
             colours.saveCurve(ColorCurveBookPoints(book, curves(0f)))
             colours.saveLevels(BookColorLevels(book, levels(0f)))
+            // each is told before the next: of two at once, a busy computer only sees the last
+            while (types.size < 2 || curve.size < 2 || level.size < 2) delay(10)
             colours.deleteSettings(book)
             while (types.size < 3 || curve.size < 3 || level.size < 3) delay(10)
             assertEquals(listOf(null, ColorCorrectionType.COLOR_LEVELS, null), types.toList())

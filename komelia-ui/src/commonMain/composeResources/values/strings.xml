@@ -32,8 +32,11 @@
     <string name="settings_offline_move_downloads">Move downloads when the location changes</string>
     <string name="settings_offline_move_downloads_description">Your downloaded books move to the new folder so they stay readable offline. Off: they stay where they are and only new downloads go to the new folder.</string>
     <string name="settings_offline_moving_downloads">Moving downloads: %1$d of %2$d</string>
-    <string name="settings_offline_moved_downloads">Moved %1$d downloads to the new location</string>
-    <string name="settings_offline_moved_downloads_failed">Moved %1$d downloads; %2$d couldn't be moved and stay in the old location</string>
+    <string name="settings_offline_moved_downloads">Moved %1$s to the new location</string>
+    <plurals name="settings_offline_moved_downloads_failed">
+        <item quantity="one">Moved %1$s; %2$d couldn't be moved and stays in the old location</item>
+        <item quantity="other">Moved %1$s; %2$d couldn't be moved and stay in the old location</item>
+    </plurals>
     <string name="home_customize_title">Customize Home</string>
     <string name="home_customize_hint">Turn shelves on or off and drag them into the order you like. Continue reading always comes first.</string>
     <string name="home_customize_always_on">Your current book and what comes next · always on</string>
@@ -113,7 +116,10 @@
     <string name="library_reset_metadata">Reset metadata (Komf)</string>
 
     <string name="library_all_libraries">All libraries</string>
-    <string name="library_several">%1$d libraries</string>
+    <plurals name="library_several">
+        <item quantity="one">%1$d library</item>
+        <item quantity="other">%1$d libraries</item>
+    </plurals>
     <string name="library_choose_several">Choose several libraries</string>
     <string name="library_tick">Show %1$s too</string>
     <string name="library_on_this_device">Folder on this device</string>
@@ -162,12 +168,21 @@
     <string name="missing_downloads_again">Download again</string>
     <string name="missing_downloads_off_the_list">Take off the list</string>
     <string name="status_folder_settings">Settings</string>
-    <string name="status_toast_folders">Can't find %1$d folders</string>
-    <string name="status_toast_problems">%1$d things need a look</string>
+    <plurals name="status_toast_folders">
+        <item quantity="one">Can't find %1$d folder</item>
+        <item quantity="other">Can't find %1$d folders</item>
+    </plurals>
+    <plurals name="status_toast_problems">
+        <item quantity="one">%1$d thing needs a look</item>
+        <item quantity="other">%1$d things need a look</item>
+    </plurals>
     <string name="status_sign_in_action">Sign in</string>
     <string name="status_go_offline">Go offline…</string>
     <string name="status_details">Details</string>
-    <string name="status_toast_several">Can't reach %1$d servers</string>
+    <plurals name="status_toast_several">
+        <item quantity="one">Can't reach %1$d server</item>
+        <item quantity="other">Can't reach %1$d servers</item>
+    </plurals>
     <string name="status_more">+%1$d</string>
     <string name="status_all_well_1">All's well</string>
     <string name="status_all_well_2">Everything's running smoothly</string>
@@ -1438,7 +1453,10 @@
     <string name="settings_offline_mode_wifi_only_description">Downloads wait for Wi-Fi instead of using mobile data</string>
     <string name="downloads_title">Downloads</string>
     <string name="downloads_failed_named">“%1$s” couldn’t be downloaded. %2$s</string>
-    <string name="downloads_failed_several">%1$d books couldn’t be downloaded. %2$s</string>
+    <plurals name="downloads_failed_several">
+        <item quantity="one">%1$d book couldn’t be downloaded. %2$s</item>
+        <item quantity="other">%1$d books couldn’t be downloaded. %2$s</item>
+    </plurals>
     <string name="downloads_failed_unnamed">A book couldn’t be downloaded. %1$s</string>
     <string name="downloads_empty">No downloads yet this session.</string>
     <string name="downloads_section_active">Downloading and waiting</string>
@@ -1588,14 +1606,25 @@
 
     <!-- fork: local libraries -->
     <string name="local_libraries_title">Local libraries</string>
-    <string name="local_libraries_counts">%1$d series · %2$s</string>
+    <string name="local_libraries_counts">%1$s · %2$s</string>
+    <plurals name="series_count">
+        <item quantity="one">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+    <plurals name="download_count">
+        <item quantity="one">%1$d download</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
     <plurals name="local_libraries_book_count">
         <item quantity="one">1 book</item>
         <item quantity="other">%1$d books</item>
     </plurals>
     <string name="local_libraries_scanned">%1$s · scanned %2$s</string>
     <string name="local_libraries_never_scanned">%1$s · not scanned yet</string>
-    <string name="local_libraries_scanning">Scanning… %1$d of %2$d series</string>
+    <plurals name="local_libraries_scanning">
+        <item quantity="one">Scanning… %1$d of %2$d series</item>
+        <item quantity="other">Scanning… %1$d of %2$d series</item>
+    </plurals>
     <string name="local_libraries_scanning_start">Scanning…</string>
     <string name="local_libraries_unreachable">Can't reach this folder. The drive may be unplugged, or access was removed. Its books stay listed, but can't be opened until it's back.</string>
     <string name="local_libraries_choose_again">Choose folder again</string>
@@ -1609,7 +1638,10 @@
     <string name="local_libraries_name">Library name</string>
     <string name="local_libraries_add_title">Add local library</string>
     <string name="local_libraries_change_folder">Change</string>
-    <string name="local_libraries_found">%1$d series found.</string>
+    <plurals name="local_libraries_found">
+        <item quantity="one">%1$d series found.</item>
+        <item quantity="other">%1$d series found.</item>
+    </plurals>
     <string name="local_libraries_found_desc">Each folder directly inside %1$s becomes a series, and books lying in it directly make one more, named after the library.</string>
     <string name="local_libraries_none_found">No books found. Books go in folders inside the library folder (one folder per series) or directly in it.</string>
     <string name="local_libraries_never_changed">Komalilly reads your books where they are and never changes, moves or deletes your books or folders. It keeps a hidden .komalilly folder here and in each series folder, with the name and colour you give this folder, your edits and your reading progress, so they come back if you add the folder again. For a series you edit, it also writes a series.json beside the books, which other comic apps can read.</string>
@@ -1695,8 +1727,14 @@
     <string name="login_no_server_desc">Read comics and books from a folder on this device.</string>
     <string name="settings_offline_komga_copy">Keep a copy of the Komga library list</string>
     <string name="settings_offline_komga_copy_progress">Copying the Komga library list: %1$s</string>
-    <string name="settings_offline_komga_copy_series">%1$d of %2$d series</string>
-    <string name="settings_offline_komga_copy_books">%1$d of %2$d books</string>
+    <plurals name="settings_offline_komga_copy_series">
+        <item quantity="one">%1$d of %2$d series</item>
+        <item quantity="other">%1$d of %2$d series</item>
+    </plurals>
+    <plurals name="settings_offline_komga_copy_books">
+        <item quantity="one">%1$d of %2$d book</item>
+        <item quantity="other">%1$d of %2$d books</item>
+    </plurals>
     <!-- fork: Find details (looking up series details online) -->
     <string name="find_details_title">Find details</string>
     <string name="find_details_sum_off">Off</string>
@@ -1800,10 +1838,15 @@
     <string name="find_details_reason_similar_title">similar title</string>
     <string name="find_details_reason_close_year">%1$d (a year off)</string>
     <string name="find_details_reason_other_year">from %1$d</string>
-    <string name="find_details_reason_issues">%1$d of %2$d issues</string>
-    <string name="find_details_reason_volumes">%1$d of %2$d volumes</string>
-    <string name="find_details_reason_too_few_issues">only %2$d issues, you have %1$d books</string>
-    <string name="find_details_reason_too_few_volumes">only %2$d volumes, you have %1$d books</string>
+    <plurals name="find_details_reason_issues">
+        <item quantity="one">%1$d of %2$d issue</item>
+        <item quantity="other">%1$d of %2$d issues</item>
+    </plurals>
+    <plurals name="find_details_reason_volumes">
+        <item quantity="one">%1$d of %2$d volume</item>
+        <item quantity="other">%1$d of %2$d volumes</item>
+    </plurals>
+    <string name="find_details_reason_too_few">only %1$s, you have %2$s</string>
     <string name="find_details_reason_publisher">same publisher</string>
     <string name="find_details_reason_writer">same writer</string>
     <string name="find_details_reason_edition">probably another edition</string>
@@ -1827,7 +1870,7 @@
     <string name="find_details_undo">Undo</string>
     <string name="find_details_done">Done</string>
     <string name="find_details_undo_card">Last saved from %1$s on %2$s.</string>
-    <string name="find_details_undo_card_books">Last saved from %1$s on %2$s, with %3$d books.</string>
+    <string name="find_details_undo_card_books">Last saved from %1$s on %2$s, with %3$s.</string>
     <string name="find_details_undone">Put back as it was before that save.</string>
     <string name="find_details_restored">Put back as it was before Find details.</string>
     <string name="find_details_restore">Restore default</string>
@@ -1903,10 +1946,16 @@
     <string name="find_details_run_save">Save series (%1$d)</string>
     <string name="find_details_run_save_note">Saves the ticked series’ empty fields (no covers), and their well-matched books if you asked for books. One Undo puts them all back.</string>
     <string name="find_details_run_saving">Saving %1$d of %2$d…</string>
-    <string name="find_details_run_saved">Saved %1$d series and %2$d books.</string>
-    <string name="find_details_run_saved_skipped">Saved %1$d series and %2$d books. %3$d couldn’t be saved and kept what they had.</string>
-    <string name="find_details_run_undone">Put back %1$d series.</string>
-    <string name="find_details_run_undone_skipped">Put back %1$d series; %2$d couldn’t be put back now (the server or an admin is needed).</string>
+    <string name="find_details_run_saved">Saved %1$s and %2$s.</string>
+    <plurals name="find_details_run_skipped">
+        <item quantity="one">%1$d couldn’t be saved and kept what it had.</item>
+        <item quantity="other">%1$d couldn’t be saved and kept what they had.</item>
+    </plurals>
+    <string name="find_details_run_undone">Put back %1$s.</string>
+    <plurals name="find_details_run_undone_skipped">
+        <item quantity="one">Put back %1$s; %2$d couldn’t be put back now (the server or an admin is needed).</item>
+        <item quantity="other">Put back %1$s; %2$d couldn’t be put back now (the server or an admin is needed).</item>
+    </plurals>
     <string name="find_details_run_start_over">Start over</string>
     <string name="find_details_tab_series">Series</string>
     <string name="find_details_tab_books">Books · %1$d</string>
@@ -1923,7 +1972,10 @@
     <string name="find_details_books_fields">Take for the ticked books</string>
     <string name="find_details_books_fields_note">Only empty fields are filled in, unless you open a book and tick more. Numbers and file names are never changed.</string>
     <string name="find_details_books_save">Save books (%1$d)</string>
-    <string name="find_details_books_saved">Saved %1$d books from %2$s</string>
+    <plurals name="find_details_books_saved">
+        <item quantity="one">Saved %1$d book from %2$s</item>
+        <item quantity="other">Saved %1$d books from %2$s</item>
+    </plurals>
     <string name="find_details_books_saved_body">What the books had before is kept, so Undo puts all of them back at once, now or later from here.</string>
     <string name="find_details_book_save">Save</string>
     <string name="find_details_book_saved">Saved this book from %1$s</string>
@@ -1998,10 +2050,8 @@
     <string name="accounts_add_local_desc">Pick a folder on this device</string>
     <string name="accounts_tag_komga">Komga</string>
     <string name="accounts_tag_device">This device</string>
-    <string name="accounts_library_counts">%1$d series, %2$d books</string>
-    <string name="accounts_library_counts_one_book">%1$d series, 1 book</string>
-    <string name="accounts_library_counts_downloaded">%1$d series, %2$d books downloaded</string>
-    <string name="accounts_library_counts_one_book_downloaded">%1$d series, 1 book downloaded</string>
+    <string name="accounts_library_counts">%1$s, %2$s</string>
+    <string name="accounts_library_counts_downloaded">%1$s, %2$s downloaded</string>
     <string name="accounts_library_hidden">Hidden in this app</string>
     <string name="accounts_hidden_note">Switched off: hidden in this app only, and downloads from it stay. Nothing changes on the server.</string>
     <string name="accounts_account">Account</string>
@@ -2027,7 +2077,10 @@
     <string name="error_unreadable_answer">The answer wasn't one from a Komga server. Check the address, and that the Wi-Fi doesn't ask you to sign in.</string>
     <string name="error_bad_address">That doesn't look like a server address. It should look like https://komga.example.com or http://192.168.1.20:25600.</string>
     <string name="error_plain_unknown">That didn't work. Please try again.</string>
-    <string name="accounts_sum_servers">%1$d servers</string>
+    <plurals name="accounts_sum_servers">
+        <item quantity="one">%1$d server</item>
+        <item quantity="other">%1$d servers</item>
+    </plurals>
     <string name="accounts_connected">Connected</string>
     <string name="accounts_signed_out">Signed out</string>
     <string name="accounts_signed_out_note">Its downloads stay on this device and can be read. Sign in to see the rest of it again.</string>
@@ -2087,8 +2140,10 @@
     <string name="login_switch_account_title">Switch account?</string>
     <string name="login_switch_account_body">You're signed in to %1$s as %2$s. Switch to %3$s instead? Downloads and reading progress of the other account stay on this device.</string>
     <string name="login_switch_account_confirm">Switch account</string>
-    <string name="accounts_sum_local_one">1 local library</string>
-    <string name="accounts_sum_local">%1$d local libraries</string>
+    <plurals name="accounts_sum_local">
+        <item quantity="one">%1$d local library</item>
+        <item quantity="other">%1$d local libraries</item>
+    </plurals>
     <string name="accounts_libraries_intro_short">Komga and folders on this device</string>
     <string name="accounts_footer">Folders you add are read where they are: never copied, moved or deleted. Downloads you kept move with your downloads.</string>
     <string name="appearance_series_count_total">Count shows total books</string>
@@ -2179,8 +2234,10 @@
     <string name="details_status">status</string>
     <string name="details_out_of">%1$d of %2$d out</string>
     <string name="details_released">released</string>
-    <string name="details_books">books</string>
-    <string name="details_book">book</string>
+    <plurals name="details_books">
+        <item quantity="one">book</item>
+        <item quantity="other">books</item>
+    </plurals>
     <string name="details_language">language</string>
     <string name="details_reading">reading</string>
     <string name="details_age">age</string>
@@ -2311,7 +2368,10 @@
     <string name="faults_started_again">Something failed, and Komalilly started again</string>
     <string name="faults_closed">Something failed, and Komalilly closed</string>
     <string name="faults_version">Komalilly %1$s</string>
-    <string name="faults_times">%1$d times in a row</string>
+    <plurals name="faults_times">
+        <item quantity="one">%1$d time in a row</item>
+        <item quantity="other">%1$d times in a row</item>
+    </plurals>
     <string name="faults_clear">Clear the list</string>
     <string name="faults_clear_ask">Clear the list of problems? Nothing else changes.</string>
     <string name="faults_clear_failed">The list couldn’t be cleared. Try again.</string>
@@ -2436,4 +2496,45 @@
     <string name="place_internal_storage">Internal storage</string>
     <string name="place_removable">SD card or USB drive</string>
     <string name="place_app_storage">App storage</string>
+
+    <!-- Offline log -->
+    <string name="offline_log_downloaded">%1$s downloaded</string>
+    <string name="offline_log_not_downloaded">%1$s couldn’t be downloaded</string>
+    <string name="offline_log_book_updated">Book updated “%1$s”</string>
+    <string name="offline_log_book_not_updated">%1$s couldn’t be brought up to date</string>
+    <string name="offline_log_library_updated">Library updated “%1$s”</string>
+    <string name="offline_log_library_not_updated">The library %1$s couldn’t be brought up to date</string>
+    <string name="offline_log_series_updated">Series updated “%1$s”</string>
+    <string name="offline_log_series_not_updated">The series %1$s couldn’t be brought up to date</string>
+    <string name="offline_log_progress_sent">Read progress sync %1$s</string>
+    <string name="offline_log_progress_not_sent">Read progress sync error for book %1$s</string>
+    <string name="offline_log_sync_failed">Sync failed</string>
+    <string name="offline_log_series_import_failed">Series import error “%1$s”</string>
+    <string name="offline_log_book_import_failed">Book import error “%1$s”</string>
+    <string name="offline_log_series_books_import_failed">Series books import error “%1$s”</string>
+    <string name="offline_log_task_failed">Task processing error</string>
+
+    <!-- The computer’s own windows and start-up -->
+    <string name="window_logs">Komalilly Logs</string>
+    <string name="window_error">Komalilly Error</string>
+    <string name="place_local_library">Local library</string>
+    <string name="place_unnamed_book">Book</string>
+    <string name="start_no_answer">Komalilly is running already, but it doesn’t answer.\nClose it, or end it in the Task Manager (on Linux: the System Monitor), and start Komalilly again.</string>
+
+    <!-- Offline log: a library -->
+    <string name="offline_log_library_import_failed">Library import error “%1$s”</string>
+
+    <!-- Keys, as they are printed on the keyboards of the language -->
+    <string name="key_home">Home</string>
+    <string name="key_end">End</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_alt">Alt</string>
+    <string name="key_esc">Esc</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_space">Space</string>
+
+    <!-- Shown where there is no value, and what is gone meanwhile -->
+    <string name="series_filter_age_rating_none">None</string>
+    <string name="preset_gone">This preset is no longer there.</string>
 </resources>

@@ -151,7 +151,7 @@ private fun PagedDialogContent(
             listOf(keys.controls) to Res.string.reader_help_menu,
             listOf("H") to Res.string.reader_help_help,
             listOf("Esc") to Res.string.reader_help_escape,
-            listOf("ALT", "←") to Res.string.reader_help_to_series
+            listOf("Alt", "←") to Res.string.reader_help_to_series
         ),
         elementsModifier
     )
@@ -210,7 +210,7 @@ private fun ContinuousDialogContent(
             listOf(keys.controls) to Res.string.reader_help_menu,
             listOf("H") to Res.string.reader_help_help,
             listOf("Esc") to Res.string.reader_help_escape,
-            listOf("ALT", "←") to Res.string.reader_help_to_series
+            listOf("Alt", "←") to Res.string.reader_help_to_series
         ),
         elementsModifier
     )
@@ -273,7 +273,7 @@ private fun ShortcutKey(label: String) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Text(
-            text = label,
+            text = keyName(label),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             fontWeight = FontWeight.Bold
         )

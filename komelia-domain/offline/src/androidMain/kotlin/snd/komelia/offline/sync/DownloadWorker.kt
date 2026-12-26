@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -109,16 +110,15 @@ class DownloadWorker(
                         }
 
                         is BookDownloadCompleted -> {
-                            logsJournalRepository.logInfo { "${it.book.metadata.title} downloaded" }
+                            logsJournalRepository.logInfo(LoggedEvent.DOWNLOADED, it.book.metadata.title)
                             isSuccess.set(true)
                         }
 
                         is BookDownloadError -> {
                             lastError = it.error
                             setErrorNotification(it, willRetry = shouldRetry(it.error))
-                            logsJournalRepository.logError(it.error) {
-                                "${it.book?.metadata?.title ?: it.bookId} couldn't be downloaded"
-                            }
+                            val name = it.book?.metadata?.title ?: it.bookId.value
+                            logsJournalRepository.logError(it.error, LoggedEvent.NOT_DOWNLOADED, name)
                             isSuccess.set(false)
                         }
                     }

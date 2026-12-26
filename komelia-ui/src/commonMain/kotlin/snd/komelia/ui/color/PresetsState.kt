@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.preset_gone
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.preset_name_taken
 import org.jetbrains.compose.resources.getString
@@ -30,10 +31,14 @@ sealed class PresetsState<T : Preset>(
         presets.value = getPresets()
     }
 
+    private fun tellGone() {
+        coroutineScope.launch { appNotifications.add(AppNotification.Error(getString(Res.string.preset_gone))) }
+    }
+
     fun onPresetSelect(preset: T) {
         val selectedPreset = presets.value.firstOrNull { it.name == preset.name }
         if (selectedPreset == null) {
-            appNotifications.add(AppNotification.Error("preset with $selectedPreset does not exist"))
+            tellGone()
             return
         }
         this.selectedPreset.value = selectedPreset
@@ -43,7 +48,7 @@ sealed class PresetsState<T : Preset>(
     fun onPresetDelete(preset: T) {
         val deletePreset = presets.value.firstOrNull { it.name == preset.name }
         if (deletePreset == null) {
-            appNotifications.add(AppNotification.Error("preset with $preset does not exist"))
+            tellGone()
             return
         }
         // fork (24 Dec): deleted first, then taken off the list: the other way round it was looked up in the list to be

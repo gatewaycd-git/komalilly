@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,10 +47,10 @@ fun KomgaCopySwitch(enabled: Boolean, onChange: (Boolean) -> Unit, progress: Kom
 @Composable
 private fun CopyProgress(progress: KomgaCopySync.Progress) {
     val unit = when (progress.step) {
-        KomgaCopySync.Step.SERIES -> Res.string.settings_offline_komga_copy_series
-        KomgaCopySync.Step.BOOKS -> Res.string.settings_offline_komga_copy_books
+        KomgaCopySync.Step.SERIES -> Res.plurals.settings_offline_komga_copy_series
+        KomgaCopySync.Step.BOOKS -> Res.plurals.settings_offline_komga_copy_books
     }
-    val what = stringResource(unit, progress.done, progress.total)
+    val what = pluralStringResource(unit, progress.total, progress.done, progress.total)
     Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             stringResource(Res.string.settings_offline_komga_copy_progress, what),

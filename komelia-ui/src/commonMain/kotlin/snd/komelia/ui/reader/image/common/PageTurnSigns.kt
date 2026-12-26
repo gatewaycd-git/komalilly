@@ -223,7 +223,7 @@ private fun SideWords(words: String, key: String) {
 @Composable
 internal fun KeyCap(label: String, color: Color = Color.White) {
     Text(
-        label,
+        keyName(label),
         color = color,
         fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.bodySmall,

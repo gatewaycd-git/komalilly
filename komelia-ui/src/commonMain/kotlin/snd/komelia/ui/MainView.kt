@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_local_library
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_unnamed_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_internal_storage
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_removable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_app_storage
@@ -274,6 +276,8 @@ fun MainView(
                     internalStorage = stringResource(Res.string.place_internal_storage),
                     removable = stringResource(Res.string.place_removable),
                     appStorage = stringResource(Res.string.place_app_storage),
+                    library = stringResource(Res.string.place_local_library),
+                    book = stringResource(Res.string.place_unnamed_book),
                 )
                 if (fileToOpen != null) OpenFileContent(fileToOpen)
                 else MainContent(platformType, dependencies.komgaSharedState)

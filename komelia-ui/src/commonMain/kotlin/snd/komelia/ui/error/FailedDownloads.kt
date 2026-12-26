@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
+import org.jetbrains.compose.resources.getPluralString
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_failed_named
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_failed_several
@@ -70,7 +71,9 @@ internal suspend fun AppNotifications.tellOf(failed: FailedDownloads) {
     val why = plainErrorText(failed.error)
     val title = failed.titles.singleOrNull()
     val words = when {
-        failed.titles.size > 1 -> getString(Res.string.downloads_failed_several, failed.titles.size, why)
+        failed.titles.size > 1 -> failed.titles.size.let {
+            getPluralString(Res.plurals.downloads_failed_several, it, it, why)
+        }
         title != null -> getString(Res.string.downloads_failed_named, title, why)
         else -> getString(Res.string.downloads_failed_unnamed, why)
     }

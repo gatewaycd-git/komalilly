@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.opened
 
+import snd.komelia.offline.local.PlaceNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import snd.komelia.offline.local.LocalBookKind
@@ -53,7 +54,7 @@ object DesktopIncomingFiles {
     }
 
     private fun incoming(path: Path, channel: FileChannel): IncomingFile {
-        val name = path.fileName?.toString().orEmpty().ifBlank { "Book" }
+        val name = path.fileName?.toString().orEmpty().ifBlank { PlaceNames.current.book }
         val size = channel.size()
         val head = channel.sample(0)
         val kind = incomingKind(name, null, head) ?: throw IncomingFileException(IncomingTrouble.NOT_A_BOOK)

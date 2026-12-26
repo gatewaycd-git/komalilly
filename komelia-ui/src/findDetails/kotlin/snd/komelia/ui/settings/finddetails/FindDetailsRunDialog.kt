@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_skipped
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_hours_minutes
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_minutes
 import kotlinx.coroutines.launch
@@ -384,14 +387,13 @@ private fun WaitLine(wait: Duration) {
 private fun SavingNote(saving: FindDetailsRunViewModel.Saving) {
     when (saving) {
         is FindDetailsRunViewModel.Saving.Saved -> {
+            val series = pluralStringResource(Res.plurals.series_count, saving.saved, saving.saved)
+            val books = pluralStringResource(Res.plurals.local_libraries_book_count, saving.books, saving.books)
+            val saved = stringResource(Res.string.find_details_run_saved, series, books)
             InfoNote(
-                if (saving.skipped == 0) {
-                    stringResource(Res.string.find_details_run_saved, saving.saved, saving.books)
-                } else {
-                    stringResource(
-                        Res.string.find_details_run_saved_skipped, saving.saved, saving.books, saving.skipped,
-                    )
-                },
+                if (saving.skipped == 0) saved
+                else "$saved " +
+                    pluralStringResource(Res.plurals.find_details_run_skipped, saving.skipped, saving.skipped),
             )
             if (saving.coversMissed > 0) {
                 Text(
@@ -410,10 +412,15 @@ private fun SavingNote(saving: FindDetailsRunViewModel.Saving) {
                 )
             }
         }
-        is FindDetailsRunViewModel.Saving.Undone -> InfoNote(
-            if (saving.skipped == 0) stringResource(Res.string.find_details_run_undone, saving.count)
-            else stringResource(Res.string.find_details_run_undone_skipped, saving.count, saving.skipped),
-        )
+        is FindDetailsRunViewModel.Saving.Undone -> {
+            val series = pluralStringResource(Res.plurals.series_count, saving.count, saving.count)
+            InfoNote(
+                if (saving.skipped == 0) stringResource(Res.string.find_details_run_undone, series)
+                else pluralStringResource(
+                    Res.plurals.find_details_run_undone_skipped, saving.skipped, series, saving.skipped,
+                ),
+            )
+        }
         else -> {}
     }
 }

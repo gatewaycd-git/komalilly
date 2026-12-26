@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_running
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_cancelled
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_retrying
@@ -165,6 +166,7 @@ private fun notDeleted(e: DownloadNotDeletedException): OwnWords {
  * The app's notices, with their words from the start: a server may answer, or not, before the first page is shown.
  */
 fun notificationsWithWords() = AppNotifications().also {
+    LoggedEvent.words = ::loggedText
     it.plainText = ::plainErrorText
     it.noticeText = ::noticeText
 }

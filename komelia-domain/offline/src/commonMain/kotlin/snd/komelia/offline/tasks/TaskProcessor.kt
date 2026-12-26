@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.tasks
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -120,7 +121,7 @@ class TaskProcessor(
 
     private suspend fun onFailure(task: TaskEntry, error: Throwable) {
         logger.catching(error)
-        attempt { logJournalRepository.logError(error) { "Task processing error" } }
+        attempt { logJournalRepository.logError(error, LoggedEvent.TASK_FAILED) }
         attempt { tasksRepository.delete(task.uniqueName) }
     }
 

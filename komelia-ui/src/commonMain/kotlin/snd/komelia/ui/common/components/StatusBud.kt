@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark_bold
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_certificate
 import snd.komelia.ui.error.certificateWords
 import snd.komelia.http.CertificateChecks
@@ -80,7 +81,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark_bold
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.servers_and
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_all_well_1
@@ -851,8 +851,9 @@ private fun messageText(named: List<ServerMark>, showingDownloads: Boolean): Str
     // folders, alone or with servers at the same moment
     named.size == 1 && named.single().folder != null -> folderMissingText(named.single())
     named.all { it.folder != null && it.folder != FolderKind.DOWNLOADED_BOOKS } ->
-        stringResource(Res.string.status_toast_folders, named.size)
-    named.any { it.folder != null } -> stringResource(Res.string.status_toast_problems, named.size)
+        pluralStringResource(Res.plurals.status_toast_folders, named.size, named.size)
+    named.any { it.folder != null } -> 
+        pluralStringResource(Res.plurals.status_toast_problems, named.size, named.size)
     named.size == 1 && named.single().shown && showingDownloads ->
         stringResource(Res.string.status_unreachable_downloads, named.single().name)
 
@@ -862,7 +863,7 @@ private fun messageText(named: List<ServerMark>, showingDownloads: Boolean): Str
         stringResource(Res.string.servers_and, named[0].name, named[1].name),
     )
 
-    else -> stringResource(Res.string.status_toast_several, named.size)
+    else -> pluralStringResource(Res.plurals.status_toast_several, named.size, named.size)
 }
 
 /** The message for the screens opened over the main screen, while one of them shows a bud (see [RootBudStatus]). */

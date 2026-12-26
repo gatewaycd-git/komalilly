@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.details
 
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -25,7 +26,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_local_down
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_remote_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.book_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_age
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_books
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_file
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.details_folder
@@ -103,7 +103,7 @@ fun seriesDetails(
         if (series.booksCount > 0) add(
             DetailFact(
                 Icons.AutoMirrored.Outlined.LibraryBooks, series.booksCount.toString(),
-                stringResource(if (series.booksCount == 1) Res.string.details_book else Res.string.details_books),
+                pluralStringResource(Res.plurals.details_books, series.booksCount),
             )
         )
         addAll(languageFacts(metadata, onFilterClick))

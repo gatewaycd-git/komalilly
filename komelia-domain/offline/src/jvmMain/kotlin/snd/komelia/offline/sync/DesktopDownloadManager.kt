@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -56,10 +57,10 @@ class DesktopDownloadManager(
                         is DownloadEvent.BookDownloadProgress -> {}
                         is DownloadEvent.BookDownloadQueued -> {}
                         is DownloadEvent.BookDownloadCompleted ->
-                            logsJournalRepository.logInfo { "${it.book.metadata.title} downloaded" }
-                        is DownloadEvent.BookDownloadError -> logsJournalRepository.logError(it.error) {
-                            "${it.book?.metadata?.title ?: it.bookId} couldn't be downloaded"
-                        }
+                            logsJournalRepository.logInfo(LoggedEvent.DOWNLOADED, it.book.metadata.title)
+                        is DownloadEvent.BookDownloadError -> logsJournalRepository.logError(
+                            it.error, LoggedEvent.NOT_DOWNLOADED, it.book?.metadata?.title ?: it.bookId.value,
+                        )
                     }
                 }
             }

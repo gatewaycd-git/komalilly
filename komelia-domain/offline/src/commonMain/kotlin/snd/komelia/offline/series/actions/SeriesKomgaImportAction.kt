@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.series.actions
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
 import snd.komelia.offline.book.repository.OfflineBookMetadataAggregationRepository
@@ -38,7 +39,7 @@ class SeriesKomgaImportAction(
             val thumbnail = if (withThumbnail) fetchThumbnail(series) else null
             save(series, thumbnail)
         } catch (e: Exception) {
-            logJournalRepository.logError(e) { "The series ${series.metadata.title} couldn't be brought up to date" }
+            logJournalRepository.logError(e, LoggedEvent.SERIES_NOT_UPDATED, series.metadata.title)
             throw e
         }
 
@@ -57,7 +58,7 @@ class SeriesKomgaImportAction(
         seriesMetadataRepository.save(series.metadata.toOfflineMetadata(series.id))
         bookMetadataAggregationRepository.save(OfflineBookMetadataAggregation(seriesId = offlineSeries.id))
         thumbnail?.let { thumbnailSeriesRepository.save(it) }
-        logJournalRepository.logInfo { "Series updated '${series.metadata.title}'" }
+        logJournalRepository.logInfo(LoggedEvent.SERIES_UPDATED, series.metadata.title)
     }
 
     private fun KomgaSeries.toOfflineSeries() =

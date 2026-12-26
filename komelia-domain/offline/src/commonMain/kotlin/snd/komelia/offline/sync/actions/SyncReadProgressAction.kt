@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync.actions
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import snd.komelia.db.TransactionTemplate
@@ -10,8 +11,8 @@ import snd.komelia.offline.readprogress.placeForServer
 import snd.komelia.offline.readprogress.OfflineReadProgress
 import snd.komelia.offline.readprogress.OfflineReadProgressRepository
 import snd.komelia.offline.server.repository.OfflineMediaServerRepository
-import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.errorLogEntry
-import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.infoLogEntry
+import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.logError
+import snd.komelia.offline.sync.model.OfflineLogEntry.Companion.logInfo
 import snd.komelia.offline.sync.repository.LogJournalRepository
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komga.client.book.KomgaBookClient
@@ -94,9 +95,7 @@ class SyncReadProgressAction(
 
                 if (isSent) {
                     noteSent(localProgress)
-                    logJournalRepository.save(
-                        infoLogEntry { "Read progress sync ${remoteBook.metadata.title}" }
-                    )
+                    logJournalRepository.logInfo(LoggedEvent.PROGRESS_SENT, remoteBook.metadata.title)
                 }
             } else {
                 // fork (23 Dec): Komga's is as new or newer: nothing from here is left to send
@@ -106,9 +105,8 @@ class SyncReadProgressAction(
 
         } catch (e: Exception) {
             val localMetadata = bookMetadataRepository.get(localProgress.bookId)
-            logJournalRepository.save(errorLogEntry(e) {
-                "Read progress sync error for book ${localMetadata.title} id:${localProgress.bookId}"
-            })
+            val name = "${localMetadata.title} id:${localProgress.bookId}"
+            logJournalRepository.logError(e, LoggedEvent.PROGRESS_NOT_SENT, name)
 
             currentCoroutineContext().ensureActive()
             return false

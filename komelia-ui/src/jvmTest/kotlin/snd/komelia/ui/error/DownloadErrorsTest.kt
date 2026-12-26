@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
+import snd.komelia.offline.sync.model.LoggedEvent
+import kotlin.test.assertFalse
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import snd.komelia.AppNotifications
@@ -66,5 +68,18 @@ class DownloadErrorsTest {
         notifications.tell(AppNotifications.Notice.OldServer("Cornflower"))
         val said = notifications.getNotifications().first().single().message
         assertEquals("Cornflower is older than Komga 1.26.0, so its older lookups are used. All filters work.", said)
+    }
+
+    @Test
+    fun `each entry of the offline log has words, and says what it is about`() = runBlocking {
+        val aboutTheApp = setOf(LoggedEvent.SYNC_FAILED, LoggedEvent.TASK_FAILED)
+        val said = LoggedEvent.entries.associateWith { loggedText(it, "Web of Mystery") }
+        assertEquals(LoggedEvent.entries.size, said.values.distinct().size)
+        said.forEach { (event, words) ->
+            assertEquals(event !in aboutTheApp, "Web of Mystery" in words, words)
+            assertFalse("%1" in words, words)
+        }
+        assertEquals("Web of Mystery couldn’t be downloaded", said[LoggedEvent.NOT_DOWNLOADED])
+        assertEquals("Sync failed", said[LoggedEvent.SYNC_FAILED])
     }
 }

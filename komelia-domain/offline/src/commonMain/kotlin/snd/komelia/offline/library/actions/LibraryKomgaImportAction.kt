@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.library.actions
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import snd.komelia.offline.user.repository.OfflineUserRepository
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.offline.action.OfflineAction
@@ -30,10 +31,10 @@ class LibraryKomgaImportAction(
 
             transactionTemplate.execute {
                 doImport(library, mediaServerId)
-                logJournalRepository.logInfo { "Library updated '${library.name}'" }
+                logJournalRepository.logInfo(LoggedEvent.LIBRARY_UPDATED, library.name)
             }
         } catch (e: Exception) {
-            logJournalRepository.logError(e) { "The library ${library.name} couldn't be brought up to date" }
+            logJournalRepository.logError(e, LoggedEvent.LIBRARY_NOT_UPDATED, library.name)
             throw e
         }
     }

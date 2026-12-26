@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.downloads
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_count
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
@@ -259,15 +260,15 @@ fun OfflineDownloadsContent(
                     modifier = Modifier.fillMaxWidth()
                 )
             } else if (moveProgress.total > 0) {
+                val moved = pluralStringResource(Res.plurals.download_count, moveProgress.done, moveProgress.done)
                 Text(
-                    if (moveProgress.failed == 0) stringResource(
-                        Res.string.settings_offline_moved_downloads,
-                        moveProgress.done
-                    )
-                    else stringResource(
-                        Res.string.settings_offline_moved_downloads_failed,
-                        moveProgress.done,
-                        moveProgress.failed
+                    if (moveProgress.failed == 0) {
+                        stringResource(Res.string.settings_offline_moved_downloads, moved)
+                    } else pluralStringResource(
+                        Res.plurals.settings_offline_moved_downloads_failed,
+                        moveProgress.failed,
+                        moved,
+                        moveProgress.failed,
                     ),
                     color = if (moveProgress.failed == 0) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.error,

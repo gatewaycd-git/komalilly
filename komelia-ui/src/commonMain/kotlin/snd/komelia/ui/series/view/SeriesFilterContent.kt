@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series.view
 
+import snd.komelia.ui.series.NO_AGE_RATING
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_filter_age_rating_none
 import snd.komelia.ui.common.components.filterFieldPadding
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
@@ -279,9 +281,10 @@ fun SeriesFilterContent(
                 modifier = Modifier.width(width),
             )
 
+            val noRating = stringResource(Res.string.series_filter_age_rating_none)
             FilterDropdownMultiChoice(
-                selectedOptions = currentFilter.ageRatings.map { stringEntry(it) },
-                options = filterState.ageRatingsOptions.map { stringEntry(it) },
+                selectedOptions = currentFilter.ageRatings.map { ageRatingEntry(it, noRating) },
+                options = filterState.ageRatingsOptions.map { ageRatingEntry(it, noRating) },
                 onOptionSelect = { changed -> filterState.onAgeRatingSelect(changed.value) },
                 label = stringResource(Res.string.series_filter_age_rating),
                 modifier = Modifier.width(width),
@@ -350,3 +353,7 @@ fun SeriesFilterContent(
 
     }
 }
+
+/** "None" is what the filter keeps for a series without an age rating: only its label is a text. */
+private fun ageRatingEntry(rating: String, noRating: String) =
+    LabeledEntry(rating, if (rating == NO_AGE_RATING) noRating else rating)

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.sync
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import snd.komelia.offline.isUnreadableAnswer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
@@ -110,7 +111,7 @@ class SyncManager(
     } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
         logger.warn(e) { "Sync failed" }
-        logJournalRepository.logError(e) { "Sync failed" }
+        logJournalRepository.logError(e, LoggedEvent.SYNC_FAILED)
         false
     }
 
@@ -184,7 +185,7 @@ class SyncManager(
                 if (e.response.status == HttpStatusCode.NotFound) {
                     bookRepository.findAllIdsByLibraryId(library.id).forEach { bookMarkDeletedAction.execute(it) }
                 }
-                logJournalRepository.logError(e) { "Library import error '${library.name}'" }
+                logJournalRepository.logError(e, LoggedEvent.LIBRARY_IMPORT_FAILED, library.name)
             }
         }
 
@@ -206,14 +207,12 @@ class SyncManager(
                 if (e.response.status == HttpStatusCode.NotFound) {
                     bookRepository.findAllIdsBySeriesId(offlineSeries.id).forEach { bookMarkDeletedAction.execute(it) }
                 }
-                logJournalRepository.logError(e) {
-                    "Series import error '${offlineSeries.name}'"
-                }
+                logJournalRepository.logError(e, LoggedEvent.SERIES_IMPORT_FAILED, offlineSeries.name)
             } catch (e: Exception) {
                 // fork: one series this app can't read leaves the rest of the sync to go on; anything else ends it
                 currentCoroutineContext().ensureActive()
                 if (!isUnreadableAnswer(e)) throw e
-                logJournalRepository.logError(e) { "Series import error '${offlineSeries.name}'" }
+                logJournalRepository.logError(e, LoggedEvent.SERIES_IMPORT_FAILED, offlineSeries.name)
             }
         }
     }
@@ -231,9 +230,8 @@ class SyncManager(
             val remoteBook = remoteById[localBook.id]
             if (remoteBook == null) {
                 // gone from Komga (asking for it alone answered 404): keep it, marked gone
-                logJournalRepository.logError(IllegalStateException("not on the server")) {
-                    "Book import error '${localBook.name}'"
-                }
+                val gone = IllegalStateException("not on the server")
+                logJournalRepository.logError(gone, LoggedEvent.BOOK_IMPORT_FAILED, localBook.name)
                 bookMarkDeletedAction.execute(localBook.id)
                 continue
             }
@@ -250,7 +248,7 @@ class SyncManager(
                 }
             } catch (e: ClientRequestException) {
                 logger.catching(e)
-                logJournalRepository.logError(e) { "Book import error '${localBook.name}'" }
+                logJournalRepository.logError(e, LoggedEvent.BOOK_IMPORT_FAILED, localBook.name)
                 if (e.response.status == HttpStatusCode.NotFound) {
                     bookMarkDeletedAction.execute(localBook.id)
                 }
@@ -263,7 +261,7 @@ class SyncManager(
                 bookImportAction.importSeriesSiblings(remoteBooks, userId)
             } catch (e: ClientRequestException) {
                 logger.catching(e)
-                logJournalRepository.logError(e) { "Series books import error '${series.name}'" }
+                logJournalRepository.logError(e, LoggedEvent.SERIES_BOOKS_IMPORT_FAILED, series.name)
             }
         }
     }

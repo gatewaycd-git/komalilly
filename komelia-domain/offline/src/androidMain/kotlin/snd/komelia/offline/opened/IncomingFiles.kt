@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.opened
 
+import snd.komelia.offline.local.PlaceNames
 import android.content.Context
 import android.database.Cursor
 import android.net.Uri
@@ -82,7 +83,7 @@ class IncomingFiles(private val context: Context) {
             logger.warn(e) { "The other app doesn't say what the file is called" }
             null
         }
-        val name = told?.name?.ifBlank { null } ?: fallback.ifBlank { "Book" }
+        val name = told?.name?.ifBlank { null } ?: fallback.ifBlank { PlaceNames.current.book }
         // some give a whole path for a name
         return About(name.substringAfterLast('/'), told?.size, told?.modified ?: 0)
     }

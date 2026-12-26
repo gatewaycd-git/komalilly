@@ -524,7 +524,7 @@ class LocalLibraries(
         member == null -> addMember(
             group,
             group.folder,
-            access.displayName(group.folder) ?: "Local library",
+            access.displayName(group.folder) ?: PlaceNames.current.library,
             rootOnly = true,
         )
 
@@ -584,7 +584,8 @@ class LocalLibraries(
     }
 
     private suspend fun addFolder(key: String, name: String): AddResult {
-        val library = LocalDevice.newLibrary(name.trim().ifBlank { access.displayName(key) ?: "Local library" }, key)
+        val named = name.trim().ifBlank { access.displayName(key) ?: PlaceNames.current.library }
+        val library = LocalDevice.newLibrary(named, key)
         libraries.save(library)
         localLibraries.save(LocalLibrary(library.id, key, clock.now()))
         refreshIds()

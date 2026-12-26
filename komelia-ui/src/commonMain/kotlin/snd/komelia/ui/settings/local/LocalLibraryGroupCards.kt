@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -315,12 +316,12 @@ private fun MemberLine(
                 when {
                     unreachable -> stringResource(Res.string.local_libraries_member_unreachable)
                     scan != null && scan.total > 0 ->
-                        stringResource(Res.string.local_libraries_scanning, scan.done, scan.total)
+                        pluralStringResource(Res.plurals.local_libraries_scanning, scan.total, scan.done, scan.total)
                     scan != null || library.status == LocalLibraryStatus.SCANNING ->
                         stringResource(Res.string.local_libraries_scanning_start)
                     else -> stringResource(
                         Res.string.local_libraries_counts,
-                        library.series,
+                        pluralStringResource(Res.plurals.series_count, library.series, library.series),
                         pluralStringResource(Res.plurals.local_libraries_book_count, library.books, library.books),
                     )
                 },

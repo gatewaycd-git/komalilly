@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import kotlinx.coroutines.runBlocking
+import snd.komelia.ui.error.runningButSilentText
+import snd.komelia.ui.error.logsWindowTitle
+import snd.komelia.ui.error.errorWindowTitle
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -345,7 +349,7 @@ private fun ApplicationScope.MainAppContent(
         }
 
         Window(
-            title = "Komalilly Logs",
+            title = logsWindowTitle(),
             onCloseRequest = { showLogWindow = false },
             state = logWindowState,
             icon = BitmapPainter(useResource("ic_launcher.png", ::loadImageBitmap)),
@@ -371,7 +375,7 @@ private fun errorApp(
         )
 
         Window(
-            title = "Komalilly Error",
+            title = errorWindowTitle(),
             onCloseRequest = {
                 onExit()
                 exitApplication()
@@ -526,8 +530,7 @@ private fun leadOrHandOver(books: List<String>): Boolean {
     }
     JOptionPane.showMessageDialog(
         null,
-        "Komalilly is running already, but it doesn't answer.\n" +
-            "Close it, or end it in the Task Manager (on Linux: the System Monitor), and start Komalilly again.",
+        runBlocking { runningButSilentText() },
         "Komalilly",
         JOptionPane.WARNING_MESSAGE,
     )

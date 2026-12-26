@@ -1,11 +1,13 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.accounts
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
+import org.jetbrains.compose.resources.pluralStringResource
 import snd.komelia.ui.library.LocalLibraryKinds
 import snd.komelia.ui.library.LibraryKinds
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_downloaded
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_one_book_downloaded
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -78,7 +80,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_hidden
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_intro
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_counts_one_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_hidden
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_library_more
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_log_out
@@ -687,15 +688,15 @@ private fun LibraryLine(
             )
             // fork: from the device's data (offline or server down) the series are the whole library's copy but
             // the books only the downloaded ones: "306 series, 0 books" read as an empty library
+            val series = counts?.let { pluralStringResource(Res.plurals.series_count, it.first, it.first) }
+            val books = counts?.let {
+                pluralStringResource(Res.plurals.local_libraries_book_count, it.second, it.second)
+            }
             val caption = when {
                 !shown -> stringResource(Res.string.accounts_library_hidden)
-                counts == null -> null
-                downloadsOnly && counts.second == 1 ->
-                    stringResource(Res.string.accounts_library_counts_one_book_downloaded, counts.first)
-                downloadsOnly ->
-                    stringResource(Res.string.accounts_library_counts_downloaded, counts.first, counts.second)
-                counts.second == 1 -> stringResource(Res.string.accounts_library_counts_one_book, counts.first)
-                else -> stringResource(Res.string.accounts_library_counts, counts.first, counts.second)
+                series == null || books == null -> null
+                downloadsOnly -> stringResource(Res.string.accounts_library_counts_downloaded, series, books)
+                else -> stringResource(Res.string.accounts_library_counts, series, books)
             }
             if (caption != null) Text(
                 caption,

@@ -153,7 +153,7 @@ class SyncIntegrationTest {
         signIn()
         env.eventually("the failed sync is in the offline log") {
             env.repositories.logJournalRepository.findAllByType(OfflineLogEntry.Type.ERROR, 20, 0)
-                .content.any { it.message.startsWith("Sync failed") }
+                .content.any { it.message.startsWith("SYNC_FAILED") }
         }
 
         assertFalse(assertNotNull(books.find(b1)).remoteUnavailable, "a server error is not a deleted book")

@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -520,7 +521,9 @@ private fun SavedBooks(saved: FindDetailsBooksViewModel.Saving.Saved, vm: FindDe
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             if (vm.single) stringResource(Res.string.find_details_book_saved, vm.source.displayName)
-            else stringResource(Res.string.find_details_books_saved, saved.count, vm.source.displayName),
+            else pluralStringResource(
+                Res.plurals.find_details_books_saved, saved.count, saved.count, vm.source.displayName,
+            ),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(

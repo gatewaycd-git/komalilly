@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.series
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -29,6 +30,9 @@ import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.search.KomgaSearchCondition
 import snd.komga.client.search.SeriesConditionBuilder
 import snd.komga.client.series.KomgaSeriesStatus
+
+/** What the servers and the offline copy give for a series without an age rating. */
+const val NO_AGE_RATING = "None"
 
 data class SeriesFilter(
     val isChanged: Boolean = false,
@@ -101,7 +105,7 @@ data class SeriesFilter(
             builder.anyOf {
                 ageRatings.forEach {
                     ageRating {
-                        if (it == "None") isNull()
+                        if (it == NO_AGE_RATING) isNull()
                         else isEqualTo(it.toInt())
                     }
                 }

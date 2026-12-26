@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.runtime.remember
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode
 import snd.komelia.ui.LocalPlatform
@@ -16,9 +18,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_librar
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_libraries_intro_short
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_servers
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_sum_local_one
 import snd.komelia.offline.user.model.OfflineUser
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -152,17 +152,15 @@ fun sectionSummary(section: SettingsSection, vm: SettingsNavigationViewModel): S
                     val url = vm.serverUrl.collectAsState().value
                     val servers = vm.savedServers?.all?.collectAsState()?.value.orEmpty()
                     val signedIn = servers.count { it.signedIn }
-                    if (signedIn > 1) stringResource(Res.string.accounts_sum_servers, signedIn)
+                    if (signedIn > 1) pluralStringResource(Res.plurals.accounts_sum_servers, signedIn, signedIn)
                     else servers.firstOrNull { it.url == url }?.name
                         ?: url.substringAfter("://").substringBefore("/").ifBlank { null }
                 }
             }
             val localCount = vm.localLibraryCounts.collectAsState().value?.first ?: 0
-            val local = when (localCount) {
-                0 -> null
-                1 -> stringResource(Res.string.accounts_sum_local_one)
-                else -> stringResource(Res.string.accounts_sum_local, localCount)
-            }
+            val local =
+                if (localCount == 0) null
+                else pluralStringResource(Res.plurals.accounts_sum_local, localCount, localCount)
             val fallback = stringResource(Res.string.accounts_libraries_intro_short)
             listOfNotNull(komga, local).joinToString(" · ").ifEmpty { fallback }
         }

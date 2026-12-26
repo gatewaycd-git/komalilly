@@ -241,7 +241,7 @@ private fun AddLocalLibrarySheet(
                 if (count > 0) {
                     Note(
                         Icons.Default.CheckCircle,
-                        stringResource(Res.string.local_libraries_found, count) + " " +
+                        pluralStringResource(Res.plurals.local_libraries_found, count, count) + " " +
                             stringResource(Res.string.local_libraries_found_desc, folderName),
                     )
                 } else {

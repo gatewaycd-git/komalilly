@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import org.jetbrains.compose.resources.pluralStringResource
 import snd.komga.client.readlist.KomgaReadListId
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komelia.ui.settings.server.LocalAdminServer
@@ -280,7 +281,7 @@ private fun LibraryPillButton(
     val label = when {
         library != null -> library.name
         whole != null -> whole.name
-        chosen.isNotEmpty() -> stringResource(Res.string.library_several, chosen.size)
+        chosen.isNotEmpty() -> pluralStringResource(Res.plurals.library_several, chosen.size, chosen.size)
         else -> stringResource(Res.string.library_all_libraries)
     }
     OutlinedButton(

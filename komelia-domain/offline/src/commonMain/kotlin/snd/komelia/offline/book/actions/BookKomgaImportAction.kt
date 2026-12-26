@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.offline.book.actions
 
+import snd.komelia.offline.sync.model.LoggedEvent
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableSharedFlow
 import snd.komelia.offline.chosenCover
@@ -82,7 +83,7 @@ class BookKomgaImportAction(
                     offlinePath = offlinePath,
                     fileModifiedDate = localFileModifiedDate
                 )
-                logJournalRepository.logInfo { "Book updated '${book.metadata.title}'" }
+                logJournalRepository.logInfo(LoggedEvent.BOOK_UPDATED, book.metadata.title)
 
                 if (existing != null) KomgaEvent.BookChanged(
                     bookId = offlineBook.id,
@@ -95,7 +96,7 @@ class BookKomgaImportAction(
                 )
             }
         } catch (e: Exception) {
-            logJournalRepository.logError(e) { "${book.metadata.title} couldn't be brought up to date" }
+            logJournalRepository.logError(e, LoggedEvent.BOOK_NOT_UPDATED, book.metadata.title)
             throw e
         }
 
