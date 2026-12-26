@@ -96,7 +96,7 @@ class Test:
         self.d.step_ends = time.time() + max(STEP, *(2 * x for x in waits), 0) if name not in ('run', 'repeat') else None
         result = modules.find(name)(self.d, self.value(given), **options)
         if isinstance(result, tuple):
-            if not words['optional']: self.d.check(words['check'] or f'{name} {self.value(given)}', *result)
+            if not words['optional']: self.d.check(words['check'] or (name if given in (None, True) else f'{name} {self.value(given)}'), *result)
         elif words['save as']: self.kept[words['save as']] = self.values[words['save as']] = result
 
 

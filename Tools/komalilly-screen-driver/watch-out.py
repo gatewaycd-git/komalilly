@@ -136,7 +136,21 @@ def box(title, rows, wide, high, right='', more=None):
             *(edge('│') + ' ' + fit(r, wide - 4) + ' ' + edge('│') for r in rows), edge('╰' + '─' * (wide - 3)) + down + edge('╯')]
 
 
-def lasted(secs): return f'{int(secs) // 60} min {int(secs) % 60} s' if secs >= 60 else f'{int(secs)} s'
+def lasted(secs):
+    secs = int(secs)
+    if secs >= 3600: return f'{secs // 3600} h {secs % 3600 // 60} min'
+    return f'{secs // 60} min {secs % 60} s' if secs >= 60 else f'{secs} s'
+
+
+def clock(secs):
+    """The same for a narrow column: 5, 1:05, 1:02:05."""
+    hours, mins, secs = int(secs) // 3600, int(secs) % 3600 // 60, int(secs) % 60
+    return f'{hours}:{mins:02}:{secs:02}' if hours else f'{mins}:{secs:02}' if mins else str(secs)
+
+
+def percent(share):
+    """100% only when nothing is left: 73 of 74 and most of the last one is 99%."""
+    return f'{int(share * 100 + 1e-6)}%'
 
 
 class Run:
@@ -183,7 +197,11 @@ class Run:
         return True
 
     def items(self):
-        """The to-do list, with what an older run doesn't write in it: what has to pass again."""
+        """The to-do list. elsewhere: still open from a run before, in a test that this one doesn't do."""
+        return [{**x, 'elsewhere': bool(self.began and x['open'] and x['test'] not in self.tests)} for x in self.with_owed()]
+
+    def with_owed(self):
+        """The list with what an older run doesn't write in it: what has to pass again."""
         if not self.second: return [{**x, 'over': True} for x in self.todo] if self.result else self.todo
         # a check that passed in a test that did not has to pass again with it
         of = lambda test, d: self.owed.get(d, {}).get(test) or bool(self.open.get((test, d))) * 1
@@ -428,7 +446,7 @@ class Run:
 def meter(share, wide, *parts, again=0):
     """[||||||      52%], as htop draws it. parts: (share, colour), from the left; a small one still gets a bar."""
     inner = max(4, wide - 2)
-    said = f'{share:.0%}' + (f' ↻ {again} left' if again and inner > 24 else f' ↻ {again}' if again else '')
+    said = percent(share) + (f' ↻ {again} left' if again and inner > 24 else f' ↻ {again}' if again else '')
     long = [max(round(part * inner), part > 0) for part, _ in parts]
     long[0] = max(0, min(long[0], inner - sum(long[1:])))    # the first makes room for the small ones
     bar = ('|' * sum(long)).ljust(inner)[:inner - len(said)] + said
@@ -480,8 +498,8 @@ class View:
         d = self.chosen()
         them = self.run.items()
         if d: them = [{**x, 'open': [y for y in x['open'] if y == d], 'done': [y for y in x['done'] if y == d],
-                       'owed': {y: n for y, n in (x.get('owed') or {}).items() if y == d}} for x in them if d in (*x['open'], *x['done'])]
-        return sorted(them, key=lambda x: (not x['open'], remedies.through(x)))
+                       'owed': {y: n for y, n in (x.get('owed') or {}).items() if y == d}, 'elsewhere': x['elsewhere'] and d in x['open']} for x in them if d in (*x['open'], *x['done'])]
+        return sorted(them, key=lambda x: (not x['open'], x['elsewhere'], remedies.through(x)))
 
     def selected(self):
         if self.within == 'todo' and self.items():
@@ -597,7 +615,7 @@ class View:
             else:
                 a = run.about.get(name, {})
                 test, now, since, share = run.doing(name)
-                since = '' if since is None else lasted(since).replace(' min ', ':').replace(' s', '')
+                since = '' if since is None else clock(since)
                 row = f'{name:<12}' + ('' if small else f"{a.get('android', ''):<9}{a.get('screen', ''):<13}") + f'{run.tests_done(name)}/{len(run.of(name))}'.ljust(7) + self.bar_of(name, share) + ' '
             for r in ('PASS', 'FAIL', 'STUCK'):    # the checks' own counts; what the run said is in the list
                 colour, n = MARKS[r][0], run.count(r, name)
@@ -649,14 +667,18 @@ class View:
         each = max(5, min(12, (wide - 4 - first_wide) // max(1, len(devices))))
         rows = [paint(fit(f"{'TEST':<{first_wide}}" + ''.join(fit(d.upper(), each - 1) + ' ' for d in devices), wide - 4), 'heads')]
         through = [t for t in run.tests if all(run.through(t, d) and not run.open.get((t, d)) for d in devices if t in run.of(d))]
+        # what a device does now or still has to do again is not over yet, also when it passed before
+        going = {t for t in run.tests if run.running() and any(run.ends.get((t, d)) == 'running' for d in devices)}
+        over = [t for t in through if t not in going and not any(run.again(t, d) for d in devices)]
         shown, room, here = list(run.tests), high - 3, self.within == 'tests'
         self.test = max(0, min(self.test, len(shown) - 1))
         more = max(0, len(shown) - room)
         if more and here:
             first = max(0, min(self.test - room // 2, more))
             shown = shown[first:first + room]
-        elif more:    # those that are through make room for the others
-            hidden = through[:more]
+        elif more:    # those that are over make room for the others, and those being done now stay longest
+            hidden = over[:more]
+            hidden += [t for t in reversed(shown) if t not in hidden and t not in going][:more - len(hidden)]
             hidden += [t for t in reversed(shown) if t not in hidden][:more - len(hidden)]
             shown = [t for t in shown if t not in hidden]
         # only the mark where there is no room for its word
@@ -733,15 +755,17 @@ class View:
         colours = {'PASS': 'green', 'FAIL': 'red', 'STUCK': 'orange', 'next': 'blue', 'later': 'grey'}
         most = max(len(remedies.boxes(x)) for x in items)
         boxes = lambda x: fit(''.join(paint(box, colours[what]) for box, what in remedies.boxes(x)), 3 * most)
-        rows = [f'{boxes(x)} {paint(remedies.words(x), colours[remedies.state(x)])}' for x in items]
+        before = lambda x: f"{', '.join(x['open'])}: {x['check']} ({x['test']} {x['step']}) → open since a run before; not in this one"
+        rows = [paint(fit(ANSI.sub('', boxes(x)), 3 * most) + ' ' + before(x), 'grey') if x['elsewhere'] else
+                f'{boxes(x)} {paint(remedies.words(x), colours[remedies.state(x)])}' for x in items]
         self.item = max(0, min(self.item, len(items) - 1))
         first = 0
         if self.within == 'todo':
             rows[self.item] = paint(fit(ANSI.sub('', rows[self.item]), wide - 4), 'chosen')
             first = max(0, min(self.item - room // 2, max(0, len(items) - room)))
-        done = sum(map(remedies.through, items))
+        done, mine = sum(map(remedies.through, items)), sum(not x['elsewhere'] for x in items)
         more = f'{self.item + 1}/{len(items)} · ' if self.within == 'todo' else f'Tab: {len(items) - room} more · ' if len(items) > room else ''
-        return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{len(items)} done', 'green' if done == len(items) else 'yellow'),
+        return box('⁵to do' + (' · ↑↓' if self.within == 'todo' else ''), rows[first:], wide, high, more + paint(f'{done}/{mine} done', 'green' if done == mine else 'yellow'),
                    more=(first > 0, first + room < len(items)))
 
     def box_log(self, wide, high):

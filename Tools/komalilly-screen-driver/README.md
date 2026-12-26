@@ -490,6 +490,11 @@ there is more above or below; `△` and `▽`, an outline, where that is the end
 The bar at the top shows how much of all tests passed (green), failed (red) and is stuck (orange); whatever there is of one
 gets a bar at least. A device's bar is red while something that failed is open on it, orange while only stuck tests are, and green again once
 they passed after a fix. `✗` and `?` count what is still open, `✓` every check that passed.
+`100%` stands there only when nothing is left; `↻ 31` beside it is how many that passed are still to be done again.
+
+Where the tests don't all fit, those that are over make room for the others: what runs now, waits, didn't pass or has to be
+done again stays in view. In the to-do list, what a run before left open in a test that this run doesn't do is grey, below this
+run's own, and isn't counted.
 
 | Key | |
 | --- | --- |
