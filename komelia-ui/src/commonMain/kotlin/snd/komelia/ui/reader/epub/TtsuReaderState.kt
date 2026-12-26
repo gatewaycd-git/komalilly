@@ -41,6 +41,7 @@ import snd.komelia.resolve
 import snd.komelia.settings.EpubReaderSettingsRepository
 import snd.komelia.settings.model.TtsuReaderSettings
 import snd.komelia.settings.model.TtsuUserFont
+import snd.komelia.ui.appLanguage
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.MainScreen
@@ -195,6 +196,7 @@ class TtsuReaderState(
     private suspend fun bindBookCalls(webview: KomeliaWebview) {
         // fork: the reader's header, menus, settings and dialogs follow the app theme (light/dark, accent, surfaces)
         webview.bind<Unit, JsonObject?>("getAppTheme") { appTheme?.let { epubThemeJson(it) } }
+        webview.bind<Unit, String>("getLanguage") { appLanguage() }
         webview.bind<Unit, String>("getCurrentBookId") { bookId.value.value }
         webview.bind<Unit, TtuBookData>("getBookData") {
             val data = needed { epubLoadTask.await() }

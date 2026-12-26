@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import {faChevronLeft, faChevronRight, faXmark} from '@fortawesome/free-solid-svg-icons';
   import {
     getChapterData,
@@ -106,11 +107,11 @@
 </script>
 
 <div class="flex justify-between p-4">
-  <div>Chapter Progress: {currentChapterCharacterProgress} ({currentChapterProgress}%)</div>
+  <div>{tr('chapter_progress', {characters: currentChapterCharacterProgress, percent: currentChapterProgress})}</div>
   <div
       tabindex="0"
       role="button"
-      title="Close Table of Contents"
+      title={tr('close_toc')}
       class="flex items-end md:items-center"
       on:click={closeTocMenu}
       on:keyup={dummyFn}
@@ -124,7 +125,7 @@
       <div
           tabindex="0"
           role="button"
-          title={`Go to ${chapter.label}`}
+          title={tr('go_to_chapter', {chapter: chapter.label ?? ''})}
           id={`for${chapter.reference}`}
           class="mr-4"
           class:opacity-30={chapter.progress === 100 && chapter !== currentChapter}
@@ -145,7 +146,7 @@
   <div
       tabindex="0"
       role="button"
-      title={prevChapterAvailable ? `${verticalMode ? 'Next' : 'Previous'} Chapter` : ''}
+      title={prevChapterAvailable ? tr(verticalMode ? 'next_chapter' : 'previous_chapter') : ''}
       class:opacity-30={!prevChapterAvailable}
       on:click={() => changeChapter(prevChapterAvailable, verticalMode ? 1 : -1)}
       on:keyup={dummyFn}
@@ -155,7 +156,7 @@
   <div
       tabindex="0"
       role="button"
-      title={nextChapterAvailable ? `${verticalMode ? 'Previous' : 'Next'} Chapter` : ''}
+      title={nextChapterAvailable ? tr(verticalMode ? 'previous_chapter' : 'next_chapter') : ''}
       class:opacity-30={!nextChapterAvailable}
       on:click={() => changeChapter(nextChapterAvailable, verticalMode ? -1 : 1)}
       on:keyup={dummyFn}

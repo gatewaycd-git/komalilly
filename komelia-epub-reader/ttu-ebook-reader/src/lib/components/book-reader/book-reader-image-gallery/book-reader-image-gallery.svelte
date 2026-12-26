@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the spoiler label is in English. -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import { faChevronLeft, faChevronRight, faXmark } from '@fortawesome/free-solid-svg-icons';
   import { readerImageGalleryPictures$ } from '$lib/components/book-reader/book-reader-image-gallery/book-reader-image-gallery';
   import {
@@ -138,7 +139,7 @@
       style:background-color={backgroundColor}
     >
       <button
-        title="Close Image Gallery"
+        title={tr('close_gallery')}
         class="flex items-end md:items-center"
         on:click={closeReaderImageGallery}
       >
@@ -165,12 +166,12 @@
           />
           {#if showSpoiler}
             <button
-              title="Show Image"
+              title={tr('show_image')}
               class="spoiler-label"
               aria-hidden="true"
               on:click={() => toggleGalleryPictureSpoiler(readerImageGalleryPicture.url)}
             >
-              Spoiler
+              {tr('spoiler')}
             </button>
           {/if}
         </button>
@@ -186,7 +187,7 @@
       {@const showSpoiler = $hideSpoilerImage$ && !selectedImage.unspoilered}
       <div class="flex flex-1">
         <button
-          title="Previous Image"
+          title={tr('previous_image')}
           class="mx-4 text-5xl hover:text-red-500"
           class:invisible={!selectedImageIndex}
           on:click={previousImage}
@@ -197,17 +198,17 @@
           <img class="max-h-[94vh]" src={selectedImage.url} alt="currentImage" />
           {#if showSpoiler}
             <button
-              title="Show Image"
+              title={tr('show_image')}
               class="spoiler-label"
               aria-hidden="true"
               on:click={() => toggleGalleryPictureSpoiler(selectedImage.url)}
             >
-              Spoiler
+              {tr('spoiler')}
             </button>
           {/if}
         </div>
         <button
-          title="Next Image"
+          title={tr('next_image')}
           class="mx-4 text-5xl hover:text-red-500"
           class:invisible={selectedImageIndex === $readerImageGalleryPictures$.length - 1}
           on:click={nextImage}

@@ -49,6 +49,9 @@ export interface ExternalFunctionsWindow extends Window {
 
   // fork: the app's colours for the reader's controls (absent in older app versions)
   getAppTheme?(): Promise<CallbackResponse<AppTheme | null>>
+
+  // fork: the language the app is shown in ("pt-BR")
+  getLanguage?(): Promise<CallbackResponse<string>>
 }
 
 /** fork: the app's colours (hex), as the app sends them; see applyAppTheme in main.ts. */
@@ -141,6 +144,11 @@ export class ExternalFunctions {
 
   async isFullscreenAvailable(): Promise<boolean> {
     return this.windowFunctions.isFullscreenAvailable().then((result) => result.result)
+  }
+
+  async getLanguage(): Promise<string | null> {
+    if (!this.windowFunctions.getLanguage) return null
+    return this.windowFunctions.getLanguage().then((result) => result.result).catch(() => null)
   }
 
   async getAppTheme(): Promise<AppTheme | null> {

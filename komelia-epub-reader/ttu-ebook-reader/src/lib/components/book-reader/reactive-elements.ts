@@ -5,6 +5,7 @@
  * All rights reserved.
  */
 
+import {tr} from '$lib/words';
 import {filter, fromEvent, merge, NEVER, race, switchMap, take, takeUntil, tap, throttleTime, timer} from 'rxjs';
 
 import {FuriganaStyle} from '../../data/furigana-style';
@@ -75,10 +76,10 @@ function spoilerImageListener(document: Document) {
     const elements = Array.from(contentEl.querySelectorAll('[data-ttu-spoiler-img]'));
     const obs$ = elements.map((el) => {
       const spoilerLabelEl = document.createElement('span');
-      spoilerLabelEl.title = 'Show Image';
+      spoilerLabelEl.title = tr('show_image');
       spoilerLabelEl.classList.add('spoiler-label');
       spoilerLabelEl.setAttribute('aria-hidden', 'true');
-      spoilerLabelEl.innerText = 'Spoiler';
+      spoilerLabelEl.innerText = tr('spoiler');
       el.appendChild(spoilerLabelEl);
 
       const imageElement = el.querySelector('img,image');

@@ -1,4 +1,6 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import {inputClasses} from '$lib/css-classes';
   import {userFonts$} from '$lib/data/store';
   import {dummyFn} from '$lib/functions/utils';
@@ -43,7 +45,7 @@
 </script>
 
 <div class="flex flex-col min-w-[15rem] md:min-w-[20rem]">
-  <span>Font Name</span>
+  <span>{tr('font_name')}</span>
   <input
       class="mt-2"
       type="text"
@@ -67,7 +69,7 @@
         onclick={() => openFileDialog()}
         onkeyup={dummyFn}
     >
-      Choose File (and click Save)
+      {tr('font_choose_file')}
     </div>
     <div
         tabindex="0"

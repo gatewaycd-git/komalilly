@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import {faBookmark as farBookmark} from '@fortawesome/free-regular-svg-icons';
   import {
     faBookmark as fasBookmark, faCog,
@@ -67,9 +68,9 @@
     label: string;
     action: any;
   }[] = [
-    ...(hasCustomReadingPoint ? [{label: 'Show Point', action: showCustomReadingPoint}] : []),
-    {label: 'Set Point', action: setCustomReadingPoint},
-    ...(hasCustomReadingPoint ? [{label: 'Reset Point', action: resetCustomReadingPoint}] : [])
+    ...(hasCustomReadingPoint ? [{label: tr('show_point'), action: showCustomReadingPoint}] : []),
+    {label: tr('set_point'), action: setCustomReadingPoint},
+    ...(hasCustomReadingPoint ? [{label: tr('reset_point'), action: resetCustomReadingPoint}] : [])
   ];
 
   let customReadingPointMenuElm: Popover | undefined = $state();
@@ -89,7 +90,7 @@
       <div
           tabindex="0"
           role="button"
-          title="Open Table of Contents"
+          title={tr('open_toc')}
           class={baseIconClasses}
           onclick={tocClick}
           onkeyup={dummyFn}
@@ -100,7 +101,7 @@
     <div
         tabindex="0"
         role="button"
-        title="Create Bookmark"
+        title={tr('create_bookmark')}
         class={baseIconClasses}
         onclick={bookmarkClick}
         onkeyup={dummyFn}
@@ -111,7 +112,7 @@
       <div
           tabindex="0"
           role="button"
-          title="Return to Bookmark"
+          title={tr('return_to_bookmark')}
           class={baseIconClasses}
           onclick={scrollToBookmarkClick}
           onkeyup={dummyFn}
@@ -122,7 +123,7 @@
     {#if $viewMode$ === ViewMode.Continuous && !$isMobile$}
       <div
           class="flex items-center px-4 text-xl xl:px-3 xl:text-lg"
-          title="Current Autoscroll Speed"
+          title={tr('autoscroll_speed')}
       >
         {autoScrollMultiplier}x
       </div>
@@ -133,7 +134,7 @@
     <div
         tabindex="0"
         role="button"
-        title="Complete Book"
+        title={tr('complete_book')}
         class={baseIconClasses}
         onclick={completeBook}
         onkeyup={dummyFn}
@@ -148,7 +149,7 @@
             yOffset={0}
             bind:this={customReadingPointMenuElm}
         >
-          <div slot="icon" title="Open Custom Point Actions" class={baseIconClasses}>
+          <div slot="icon" title={tr('open_point_actions')} class={baseIconClasses}>
             <Fa icon={faCrosshairs}/>
           </div>
           <div class="w-40 bg-app-bar text-app-on-bar md:w-32" slot="content">
@@ -171,7 +172,7 @@
       <div
           tabindex="0"
           role="button"
-          title="Toggle Fullscreen"
+          title={tr('toggle_fullscreen')}
           class={baseIconClasses}
           onclick={fullscreenClick}
           onkeyup={dummyFn}
@@ -182,7 +183,7 @@
     <div
         tabindex="0"
         role="button"
-        title="Images"
+        title={tr('images')}
         class={baseIconClasses}
         onclick={readerImageGalleryClick}
         onkeyup={dummyFn}
@@ -192,7 +193,7 @@
     <div
         tabindex="0"
         role="button"
-        title="Settings"
+        title={tr('settings')}
         class={baseIconClasses}
         onclick={settingsClick}
         onkeyup={dummyFn}
@@ -203,7 +204,7 @@
     <div
         tabindex="0"
         role="button"
-        title="Close Book"
+        title={tr('close_book')}
         class={baseIconClasses}
         onclick={closeBook}
         onkeyup={dummyFn}

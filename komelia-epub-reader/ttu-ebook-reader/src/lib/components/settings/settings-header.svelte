@@ -1,4 +1,6 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import {faArrowLeft} from '@fortawesome/free-solid-svg-icons';
   import Fa from 'svelte-fa';
   import {baseHeaderClasses, baseIconClasses} from '$lib/css-classes';
@@ -18,7 +20,7 @@
     <div
         tabindex="0"
         role="button"
-        title="Return"
+        title={tr('return')}
         class={baseIconClasses}
         onclick={onExit}
         onkeyup={dummyFn}

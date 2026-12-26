@@ -10,6 +10,8 @@ declare global {
         resourceBaseUrl: string,
         /** fork: the Komelia app's colours, so the reader's controls follow its theme */
         getAppTheme?: () => Promise<CallbackResponse<AppTheme | null>>
+        // fork: the language the app is shown in ("pt-BR")
+        getLanguage?: () => Promise<CallbackResponse<string>>
 
         bookId: () => Promise<CallbackResponse<string>>
         incognito: () => Promise<CallbackResponse<boolean>>

@@ -23,6 +23,7 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.EpubReaderSettingsRepository
+import snd.komelia.ui.appLanguage
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Uninitialized
@@ -139,6 +140,7 @@ class KomgaEpubReaderState(
     private suspend fun bindBookCalls(webview: KomeliaWebview, serverUrl: Flow<String>) {
         // fork: the reader's toolbars and menus follow the app theme (light/dark, accent, surfaces)
         webview.bind<Unit, JsonObject?>("getAppTheme") { appTheme?.let { epubThemeJson(it) } }
+        webview.bind<Unit, String>("getLanguage") { appLanguage() }
         webview.bind<Unit, String>("bookId") {
             bookId.value.value
         }

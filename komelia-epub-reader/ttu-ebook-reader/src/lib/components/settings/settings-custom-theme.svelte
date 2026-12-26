@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import type { ToggleOption } from '$lib/components/button-toggle-group/toggle-option';
   import DialogTemplate from '$lib/components/dialog-template.svelte';
   import Ripple from '$lib/components/ripple.svelte';
@@ -133,13 +134,13 @@
     themeNameElm.setCustomValidity('');
 
     if (!themeName) {
-      themeNameElm.setCustomValidity('You have to enter a Name!');
+      themeNameElm.setCustomValidity(tr('theme_name_needed'));
       themeNameElm.reportValidity();
       return;
     }
 
     if (availableThemes.has(themeName)) {
-      themeNameElm.setCustomValidity('This Name is reserved!');
+      themeNameElm.setCustomValidity(tr('theme_name_reserved'));
       themeNameElm.reportValidity();
       return;
     }
@@ -202,42 +203,42 @@
         {/each}
       </select>
       <button class={buttonClasses} on:click={handleCopyTheme}
-        >Copy
+        >{tr('copy')}
         <Ripple />
       </button>
-      <span class="hidden sm:block">Attribute</span>
-      <span class="hidden sm:block">Color</span>
-      <span class="hidden sm:block">Alpha</span>
+      <span class="hidden sm:block">{tr('attribute')}</span>
+      <span class="hidden sm:block">{tr('color')}</span>
+      <span class="hidden sm:block">{tr('alpha')}</span>
       <SettingsCustomThemeInput
-        label="Font"
+        label={tr('theme_font')}
         attribute="fontColor"
         values={customTheme.fontColor}
         on:color={handleColorValueChange}
         on:alpha={handleAlphaValueChange}
       />
       <SettingsCustomThemeInput
-        label="Background"
+        label={tr('theme_background')}
         attribute="backgroundColor"
         values={customTheme.backgroundColor}
         on:color={handleColorValueChange}
         on:alpha={handleAlphaValueChange}
       />
       <SettingsCustomThemeInput
-        label="Furigana Partial Hide Font"
+        label={tr('theme_furigana_font')}
         attribute="hintFuriganaFontColor"
         values={customTheme.hintFuriganaFontColor}
         on:color={handleColorValueChange}
         on:alpha={handleAlphaValueChange}
       />
       <SettingsCustomThemeInput
-        label="Furigana Partial/Full Hide Shadow"
+        label={tr('theme_furigana_shadow')}
         attribute="hintFuriganaShadowColor"
         values={customTheme.hintFuriganaShadowColor}
         on:color={handleColorValueChange}
         on:alpha={handleAlphaValueChange}
       />
       <SettingsCustomThemeInput
-        label="Footer Font"
+        label={tr('theme_footer_font')}
         attribute="tooltipTextFontColor"
         values={customTheme.tooltipTextFontColor}
         on:color={handleColorValueChange}
@@ -246,7 +247,7 @@
       <input
         class="sm:col-span-2"
         type="text"
-        placeholder="Theme Name"
+        placeholder={tr('theme_name')}
         bind:value={themeName}
         bind:this={themeNameElm}
       />
@@ -262,11 +263,11 @@
   </div>
   <div class="mt-2 flex grow justify-between" slot="footer">
     <button class={buttonClasses} on:click={() => dispatch('close')}>
-      Cancel
+      {tr('cancel')}
       <Ripple />
     </button>
     <button class={buttonClasses} on:click={handleSave}>
-      Save
+      {tr('save')}
       <Ripple />
     </button>
   </div>

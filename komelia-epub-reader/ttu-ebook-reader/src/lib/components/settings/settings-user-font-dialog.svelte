@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import DialogTemplate from '$lib/components/dialog-template.svelte';
   import SvelteUserFontAdd from '$lib/components/settings/settings-user-font-add.svelte';
   import {dialogManager} from '$lib/data/dialog-manager';
@@ -19,10 +20,11 @@
 
   let {currentFont, defaultFont}: Props = $props();
 
-  const tabs = ['Stored', 'Add'];
+  // fork: a tab is known by its name here, not by its text
+  const tabs = [{id: 'stored', text: tr('fonts_stored')}, {id: 'add', text: tr('fonts_add')}];
 
   let isLoading = $state(false);
-  let currentTab = $state('Stored');
+  let currentTab = $state('stored');
 
   let userFonts = $derived($userFonts$.toSorted((a, b) => a.fileName.localeCompare(b.fileName)))
 
@@ -46,7 +48,7 @@
 
       await externalFunctions.removeStoredFont(font)
     } catch (error: any) {
-      logger.error(`Error deleting Font: ${error.message}`);
+      logger.error(tr('error_deleting_font', {why: error.message}));
     }
 
     isLoading = false;
@@ -57,28 +59,28 @@
   <div slot="content">
     <div class="border-b border-b-gray-200">
       <ul class="-mb-px flex items-center gap-4 text-sm font-medium">
-        {#each tabs as tab (tab)}
+        {#each tabs as {id, text} (id)}
           <li class="flex-1">
             <button
                 class="relative flex items-center justify-center gap-2 px-1 py-3 hover:text-app-primary"
-                class:text-app-primary={currentTab === tab}
-                class:after:absolute={currentTab === tab}
-                class:after:left-0={currentTab === tab}
-                class:after:bottom-0={currentTab === tab}
-                class:after:h-0.5={currentTab === tab}
-                class:after:w-full={currentTab === tab}
-                class:after:bg-app-primary={currentTab === tab}
-                class:text-gray-500={currentTab !== tab}
-                onclick={() => (currentTab = tab)}
+                class:text-app-primary={currentTab === id}
+                class:after:absolute={currentTab === id}
+                class:after:left-0={currentTab === id}
+                class:after:bottom-0={currentTab === id}
+                class:after:h-0.5={currentTab === id}
+                class:after:w-full={currentTab === id}
+                class:after:bg-app-primary={currentTab === id}
+                class:text-gray-500={currentTab !== id}
+                onclick={() => (currentTab = id)}
             >
-              {tab}
+              {text}
             </button>
           </li>
         {/each}
       </ul>
     </div>
     <div class="mt-5">
-      {#if currentTab === 'Stored'}
+      {#if currentTab === 'stored'}
         {#if $userFonts$.length}
           <div
               class="grid grid-cols-[repeat(2,auto)] items-center gap-y-4 gap-x-4 max-h-[50vh] overflow-auto break-all md:gap-x-14"
@@ -87,7 +89,7 @@
               <div
                   tabindex="0"
                   role="button"
-                  title="Click to select Font"
+                  title={tr('font_select')}
                   class="hover:text-app-primary"
                   onclick={() => selectFont(userFont)}
                   onkeyup={dummyFn}
@@ -97,7 +99,7 @@
               <div
                   tabindex="0"
                   role="button"
-                  title="Remove Font"
+                  title={tr('font_remove')}
                   class="hover:text-app-primary"
                   onclick={() => removeFont(userFont)}
                   onkeyup={dummyFn}
@@ -107,7 +109,7 @@
             {/each}
           </div>
         {:else}
-          <div>You have currently no stored Fonts</div>
+          <div>{tr('fonts_none')}</div>
         {/if}
       {:else}
         <SvelteUserFontAdd bind:isLoading/>

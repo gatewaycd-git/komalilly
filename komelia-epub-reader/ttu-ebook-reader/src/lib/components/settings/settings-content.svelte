@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia): the reader's controls follow the app theme. -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import { faPlus, faSpinner} from '@fortawesome/free-solid-svg-icons';
   import ButtonToggleGroup from '$lib/components/button-toggle-group/button-toggle-group.svelte';
   import {optionsForToggle, type ToggleOption} from '$lib/components/button-toggle-group/toggle-option';
@@ -52,6 +53,16 @@
   import Fa from "svelte-fa";
   import {faFolderOpen} from "@fortawesome/free-regular-svg-icons";
 
+  // a theme of the user's own has the name they gave it
+  const themeNames: Record<string, string> = {
+    'light-theme': tr('theme_light'),
+    'ecru-theme': tr('theme_ecru'),
+    'water-theme': tr('theme_water'),
+    'gray-theme': tr('theme_gray'),
+    'dark-theme': tr('theme_dark'),
+    'black-theme': tr('theme_black'),
+  };
+
   let optionsForTheme = $derived.by(() => {
     let availableThemes = [...Array.from(availableThemesMap.entries()), ...Object.entries($customThemes$)]
       .map(([theme, option]) => ({theme, option}))
@@ -59,6 +70,7 @@
     return availableThemes.map(({theme, option}) => ({
       id: theme,
       text: 'ぁあ',
+      name: themeNames[theme] ?? theme,
       style: {
         color: option.fontColor,
         'background-color': option.backgroundColor
@@ -71,79 +83,79 @@
   const optionsForFuriganaStyle: ToggleOption<FuriganaStyle>[] = [
     {
       id: FuriganaStyle.Hide,
-      text: 'Hide'
+      text: tr('furigana_hide')
     },
     {
       id: FuriganaStyle.Partial,
-      text: 'Partial'
+      text: tr('furigana_partial')
     },
     {
       id: FuriganaStyle.Toggle,
-      text: 'Toggle'
+      text: tr('furigana_toggle')
     },
     {
       id: FuriganaStyle.Full,
-      text: 'Full'
+      text: tr('furigana_full')
     }
   ];
 
   const optionsForWritingMode: ToggleOption<WritingMode>[] = [
     {
       id: 'horizontal-tb',
-      text: 'Horizontal'
+      text: tr('horizontal')
     },
     {
       id: 'vertical-rl',
-      text: 'Vertical'
+      text: tr('vertical')
     }
   ];
 
   const optionsForViewMode: ToggleOption<ViewMode>[] = [
     {
       id: ViewMode.Continuous,
-      text: 'Continuous'
+      text: tr('continuous')
     },
     {
       id: ViewMode.Paginated,
-      text: 'Paginated'
+      text: tr('paginated')
     }
   ];
 
   const optionsForBlurMode: ToggleOption<BlurMode>[] = [
     {
       id: BlurMode.ALL,
-      text: 'All'
+      text: tr('blur_all')
     },
     {
       id: BlurMode.AFTER_TOC,
-      text: 'After ToC'
+      text: tr('blur_after_toc')
     }
   ];
 
   let showSpinner = false;
   let furiganaStyleTooltip = $state('');
 
-  let autoBookmarkTooltip = $derived(`If enabled sets a bookmark after ${$autoBookmarkTime$} seconds without scrolling/page change`);
+  let autoBookmarkTooltip = $derived(tr('auto_bookmark_hint', {seconds: $autoBookmarkTime$}));
   let wakeLockSupported = $derived('wakeLock' in navigator);
   let verticalMode = $derived($writingMode$ === 'vertical-rl');
   let avoidPageBreakTooltip = $derived(
     $avoidPageBreak$
-      ? 'Avoids breaking words/sentences into different pages'
-      : 'Allow words/sentences to break into different pages'
+      ? tr('page_break_avoided')
+      : tr('page_break_allowed')
   );
   $effect(() => {
     switch ($furiganaStyle$) {
       case FuriganaStyle.Hide:
-        furiganaStyleTooltip = 'Always hidden';
+        furiganaStyleTooltip = tr('furigana_hide_hint');
         break;
       case FuriganaStyle.Toggle:
-        furiganaStyleTooltip = 'Hidden by default, can be toggled on click';
+        furiganaStyleTooltip = tr('furigana_toggle_hint');
         break;
       case FuriganaStyle.Full:
-        furiganaStyleTooltip = 'Hidden by default, show on hover or click';
+        furiganaStyleTooltip = tr('furigana_full_hint');
         break;
       default:
-        furiganaStyleTooltip = 'Display furigana as grayed out text';
+        furiganaStyleTooltip = tr('furigana_partial_hint');
         break;
     }
   })
@@ -151,7 +163,7 @@
 
 <div class="grid grid-cols-1 items-center sm:grid-cols-2 sm:gap-6 lg:md:gap-8 lg:grid-cols-3">
   <div class="lg:col-span-2">
-    <SettingsItemGroup title="Theme">
+    <SettingsItemGroup title={tr('theme')}>
       <ButtonToggleGroup
           options={optionsForTheme}
           bind:selectedOptionId={$theme$}
@@ -185,16 +197,16 @@
     </SettingsItemGroup>
   </div>
   <div class="h-full">
-    <SettingsItemGroup title="View mode">
+    <SettingsItemGroup title={tr('view_mode')}>
       <ButtonToggleGroup options={optionsForViewMode} bind:selectedOptionId={$viewMode$}/>
     </SettingsItemGroup>
   </div>
-  <SettingsItemGroup title="Serif Font family">
+  <SettingsItemGroup title={tr('serif_font')}>
     <div slot="header" class="flex items-center mx-2">
       <div
           tabindex="0"
           role="button"
-          title="Open Custom Font Dialog"
+          title={tr('font_dialog')}
           onclick={() =>
               dialogManager.dialogs$.next([
                 {
@@ -212,12 +224,12 @@
     </div>
     <SettingsFontSelector bind:fontValue={$serifFontFamily$} defaultFont={defaultSerifFont} family="Serif"/>
   </SettingsItemGroup>
-  <SettingsItemGroup title="Sans Font family">
+  <SettingsItemGroup title={tr('sans_font')}>
     <div slot="header" class="flex items-center mx-2">
       <div
           tabindex="0"
           role="button"
-          title="Open Custom Font Dialog"
+          title={tr('font_dialog')}
           onclick={() =>
               dialogManager.dialogs$.next([
                 {
@@ -235,14 +247,14 @@
     </div>
     <SettingsFontSelector bind:fontValue={$sansFontFamily$} defaultFont={defaultSansFont} family="Sans-Serif"/>
   </SettingsItemGroup>
-  <SettingsItemGroup title="Font size">
+  <SettingsItemGroup title={tr('font_size')}>
     <input type="number"
            class={inputClasses}
            step="1"
            min="1"
            bind:value={$fontSize$}/>
   </SettingsItemGroup>
-  <SettingsItemGroup title="Line Height">
+  <SettingsItemGroup title={tr('line_height')}>
     <input
         type="number"
         class={inputClasses}
@@ -257,7 +269,7 @@
     />
   </SettingsItemGroup>
   <SettingsItemGroup
-      title={verticalMode ? 'Reader Left/right margin' : 'Reader Top/bottom margin'}
+      title={verticalMode ? tr('margin_sides') : tr('margin_ends')}
   >
     <SettingsDimensionPopover
         slot="header"
@@ -273,7 +285,7 @@
         bind:value={$firstDimensionMargin$}
     />
   </SettingsItemGroup>
-  <SettingsItemGroup title={verticalMode ? 'Reader Max height' : 'Reader Max width'}>
+  <SettingsItemGroup title={verticalMode ? tr('max_height') : tr('max_width')}>
     <SettingsDimensionPopover
         slot="header"
         isVertical={verticalMode}
@@ -288,8 +300,8 @@
     />
   </SettingsItemGroup>
   <SettingsItemGroup
-      title="Swipe Threshold"
-      tooltip={'Distance which you need to swipe in order trigger a navigation'}
+      title={tr('swipe_threshold')}
+      tooltip={tr('swipe_threshold_hint')}
   >
     <input
         type="number"
@@ -305,7 +317,7 @@
     />
   </SettingsItemGroup>
   {#if $autoBookmark$}
-    <SettingsItemGroup title="Auto Bookmark Time" tooltip={'Time in s for Auto Bookmark'}>
+    <SettingsItemGroup title={tr('auto_bookmark_time')} tooltip={tr('auto_bookmark_time_hint')}>
       <input
           type="number"
           step="1"
@@ -320,13 +332,13 @@
       />
     </SettingsItemGroup>
   {/if}
-  <SettingsItemGroup title="Writing mode">
+  <SettingsItemGroup title={tr('writing_mode')}>
     <ButtonToggleGroup options={optionsForWritingMode} bind:selectedOptionId={$writingMode$}/>
   </SettingsItemGroup>
   {#if wakeLockSupported}
     <SettingsItemGroup
-        title="Enable Screen Lock"
-        tooltip={'When enabled the reader site attempts to request a WakeLock that prevents device screens from dimming or locking'}
+        title={tr('screen_lock')}
+        tooltip={tr('screen_lock_hint')}
     >
       <ButtonToggleGroup
           options={optionsForToggle}
@@ -334,46 +346,46 @@
       />
     </SettingsItemGroup>
   {/if}
-  <SettingsItemGroup title="Show Character Counter">
+  <SettingsItemGroup title={tr('character_counter')}>
     <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$showCharacterCounter$}/>
   </SettingsItemGroup>
-  <SettingsItemGroup title="Disable Wheel Navigation">
+  <SettingsItemGroup title={tr('no_wheel')}>
     <ButtonToggleGroup
         options={optionsForToggle}
         bind:selectedOptionId={$disableWheelNavigation$}
     />
   </SettingsItemGroup>
   <SettingsItemGroup
-      title="Close Confirmation"
-      tooltip={`When enabled asks for confirmation on closing/reloading a reader tab and unsaved changes were detected`}
+      title={tr('close_confirmation')}
+      tooltip={tr('close_confirmation_hint')}
   >
     <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$confirmClose$}/>
   </SettingsItemGroup>
   <SettingsItemGroup
-      title="Manual Bookmark"
-      tooltip={'If enabled current position will not be bookmarked when leaving the reader via menu elements'}
+      title={tr('manual_bookmark')}
+      tooltip={tr('manual_bookmark_hint')}
   >
     <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$manualBookmark$}/>
   </SettingsItemGroup>
-  <SettingsItemGroup title="Auto Bookmark" tooltip={autoBookmarkTooltip}>
+  <SettingsItemGroup title={tr('auto_bookmark')} tooltip={autoBookmarkTooltip}>
     <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$autoBookmark$}/>
   </SettingsItemGroup>
-  <SettingsItemGroup title="Blur image">
+  <SettingsItemGroup title={tr('blur_image')}>
     <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$hideSpoilerImage$}/>
   </SettingsItemGroup>
   {#if $hideSpoilerImage$}
     <SettingsItemGroup
-        title="Blur Mode"
-        tooltip="Determines if all or only images after the table of contents will be blurred"
+        title={tr('blur_mode')}
+        tooltip={tr('blur_mode_hint')}
     >
       <ButtonToggleGroup options={optionsForBlurMode} bind:selectedOptionId={$hideSpoilerImageMode$}/>
     </SettingsItemGroup>
   {/if}
-  <SettingsItemGroup title="Hide furigana">
+  <SettingsItemGroup title={tr('hide_furigana')}>
     <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$hideFurigana$}/>
   </SettingsItemGroup>
   {#if $hideFurigana$}
-    <SettingsItemGroup title="Hide furigana style" tooltip={furiganaStyleTooltip}>
+    <SettingsItemGroup title={tr('hide_furigana_style')} tooltip={furiganaStyleTooltip}>
       <ButtonToggleGroup
           options={optionsForFuriganaStyle}
           bind:selectedOptionId={$furiganaStyle$}
@@ -382,8 +394,8 @@
   {/if}
   {#if $viewMode$ === ViewMode.Continuous}
     <SettingsItemGroup
-        title="Custom Reading Point"
-        tooltip={'Allows to set a persistent custom point in the reader from which the current progress and bookmark is calculated when enabled'}
+        title={tr('custom_point')}
+        tooltip={tr('custom_point_hint')}
     >
       <div class="flex items-center">
         <ButtonToggleGroup
@@ -401,24 +413,24 @@
                   }}
               onkeyup={dummyFn}
           >
-            Reset Points
+            {tr('reset_points')}
           </div>
         {/if}
       </div>
     </SettingsItemGroup>
-    <SettingsItemGroup title="Auto position on resize">
+    <SettingsItemGroup title={tr('auto_position')}>
       <ButtonToggleGroup
           options={optionsForToggle}
           bind:selectedOptionId={$autoPositionOnResize$}
       />
     </SettingsItemGroup>
   {:else}
-    <SettingsItemGroup title="Avoid Page Break" tooltip={avoidPageBreakTooltip}>
+    <SettingsItemGroup title={tr('avoid_page_break')} tooltip={avoidPageBreakTooltip}>
       <ButtonToggleGroup options={optionsForToggle} bind:selectedOptionId={$avoidPageBreak$}/>
     </SettingsItemGroup>
     <SettingsItemGroup
-        title="Selection to Bookmark"
-        tooltip={'When enabled bookmarks will be placed to a near paragraph of current/previous selected text instead of page start'}
+        title={tr('selection_to_bookmark')}
+        tooltip={tr('selection_to_bookmark_hint')}
     >
       <ButtonToggleGroup
           options={optionsForToggle}
@@ -426,7 +438,7 @@
       />
     </SettingsItemGroup>
     {#if !verticalMode}
-      <SettingsItemGroup title="Page Columns">
+      <SettingsItemGroup title={tr('page_columns')}>
         <input type="number"
                class={inputClasses}
                step="1" min="0"

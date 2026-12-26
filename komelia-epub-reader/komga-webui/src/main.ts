@@ -4,22 +4,29 @@ import App from './App.vue'
 import vuetify from '@/plugins/vuetify'
 import {createApp} from 'vue'
 import {createI18n} from "vue-i18n";
-import en from './locales/en.json'
+import {pickLanguage} from '../../shared/language'
 import './external'
 import ExternalFunctions from "@/external";
 
 export const externalFunctions = new ExternalFunctions()
 
-const i18n = createI18n({
-  locale: 'en',
-  fallbackLocale: 'en',
-  messages: {
-    en: en
-  },
-})
+// fork: every language there is a file for (locales/de.json, say); a text one doesn't have yet is in English
+const files = import.meta.glob<Record<string, any>>('./locales/*.json', {eager: true, import: 'default'})
+const messages = Object.fromEntries(
+  Object.entries(files).map(([path, texts]) => [path.split('/').pop()!.slice(0, -5), texts])
+)
+
+async function appLanguage() {
+  try {
+    return window.getLanguage ? (await window.getLanguage()).result : null
+  } catch (e) {
+    console.warn('app language not known', e)
+    return null
+  }
+}
+
 const app = createApp(App)
 registerPlugins(app)
-app.use(i18n)
 // fork: take the Komelia app's theme (light/dark, accent, surfaces) before showing anything
 async function applyAppTheme() {
   try {
@@ -44,5 +51,12 @@ async function applyAppTheme() {
   }
 }
 
-applyAppTheme().finally(() => app.mount('#app'))
+async function start() {
+  const [language] = await Promise.all([appLanguage(), applyAppTheme()])
+  const locale = pickLanguage(language, Object.keys(messages))
+  app.use(createI18n({locale, fallbackLocale: 'en', messages}))
+  app.mount('#app')
+}
+
+start()
 

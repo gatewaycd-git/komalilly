@@ -3,6 +3,7 @@ import {mount} from 'svelte'
 import './app.scss'
 import App from './App.svelte'
 import {externalFunctions, type AppTheme} from '$lib/external'
+import {useLanguage} from '$lib/words'
 
 // fork: the reader's controls (header, menus, settings, dialogs) take the app's colours; the reading
 // page keeps the reader's own reading themes
@@ -24,9 +25,12 @@ function applyAppTheme(theme: AppTheme | null) {
   root.setProperty('color-scheme', theme.dark ? 'dark' : 'light')
 }
 
-// ask before mounting so the controls don't flash in the default colours; never wait more than half a second
+// ask before mounting so the controls don't flash in the default colours, or in English; never wait more than half a second
 const app = Promise.race([
-  externalFunctions.getAppTheme().then(applyAppTheme),
+  Promise.all([
+    externalFunctions.getAppTheme().then(applyAppTheme),
+    externalFunctions.getLanguage().then(useLanguage),
+  ]),
   new Promise((resolve) => setTimeout(resolve, 500)),
 ]).then(() => mount(App, {
   target: document.getElementById('app')!,

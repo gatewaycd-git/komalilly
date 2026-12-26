@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import {
     animationFrameScheduler,
     combineLatest,
@@ -253,7 +254,7 @@
       style:background-color={backgroundColor}
       style:border-color={fontColor}
   >
-    The reader is currently blurred due to an external application (e. g. exstatic)
+    {tr('blurred')}
   </div>
 {/if}
 <div bind:this={$containerEl$} class="{pxReader} py-8">

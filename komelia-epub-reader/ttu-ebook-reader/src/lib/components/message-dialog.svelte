@@ -1,4 +1,6 @@
+<!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import { createEventDispatcher } from 'svelte';
   import { buttonClasses } from '$lib/css-classes';
   import DialogTemplate from '$lib/components/dialog-template.svelte';
@@ -20,7 +22,7 @@
   </svelte:fragment>
   <svelte:fragment slot="footer">
     <button class={buttonClasses} on:click={() => dispatch('close')}>
-      Close
+      {tr('close')}
       <Ripple />
     </button>
   </svelte:fragment>

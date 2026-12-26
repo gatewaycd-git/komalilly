@@ -28,7 +28,7 @@
   {#each options as option}
     <div class="flex">
       <button
-          title={option.id}
+          title={option.name ?? option.text}
           class="m-1 rounded-md border-2 p-2 text-lg"
           class:border-4={option.thickBorders && option.id === selectedOptionId}
           class:border-app-primary={option.id === selectedOptionId}

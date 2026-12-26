@@ -1,5 +1,6 @@
 <!-- Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork". -->
 <script lang="ts">
+  import {tr} from '$lib/words';
   import {
     debounceTime,
     EMPTY,
@@ -156,7 +157,7 @@
       fullscreenAvailable = await externalFunctions.isFullscreenAvailable()
 
     } catch (error: any) {
-      const message = `Error loading book: ${error.message}`;
+      const message = tr('error_loading', {why: error.message});
 
       logger.warn(message);
 
@@ -164,7 +165,7 @@
         {
           component: MessageDialog,
           props: {
-            title: 'Load Error',
+            title: tr('load_error'),
             message
           }
         }
@@ -393,10 +394,10 @@
         {
           component: ConfirmDialog,
           props: {
-            dialogHeader: 'Complete Book',
-            dialogMessage: `Would you like to complete this Book${
-              diffToComplete ? ` and capture ${diffToComplete} characters read` : ''
-            }?`,
+            dialogHeader: tr('complete_book'),
+            dialogMessage: diffToComplete
+              ? tr('complete_book_and_count', {characters: diffToComplete})
+              : tr('complete_book_question'),
             resolver
           }
         }
@@ -431,8 +432,8 @@
         {
           component: MessageDialog,
           props: {
-            title: 'Error',
-            message: `Error completing Book: ${message}`
+            title: tr('error'),
+            message: tr('error_completing', {why: message})
           }
         }
       ]);
@@ -443,7 +444,7 @@
     try {
       navigator.clipboard.writeText(currentProgress);
     } catch (error: any) {
-      logger.error(`Error writing Progress to Clipboard: ${error.message}`);
+      logger.error(tr('error_copying', {why: error.message}));
     }
   }
 
@@ -670,8 +671,8 @@
             {
               component: ConfirmDialog,
               props: {
-                dialogHeader: 'Confirm Exit',
-                dialogMessage: 'Your current location was not bookmarked. Continue leaving?',
+                dialogHeader: tr('confirm_exit'),
+                dialogMessage: tr('not_bookmarked'),
                 resolver
               },
 
@@ -710,7 +711,7 @@
         {
           component: MessageDialog,
           props: {
-            title: 'Error',
+            title: tr('error'),
             message
           },
           disableCloseOnClick: true
@@ -829,7 +830,7 @@
 {:then _}
   {$collectReaderImageGallerySpoilerToggles$ ?? ''}
   {$handleUpdateImageGalleryPictureSpoilers$ ?? ''}
-  <button aria-label="Show the controls" class="fixed inset-x-0 top-0 z-10 h-8 w-full" onclick={() => (showHeader = true)}></button>
+  <button aria-label={tr('show_controls')} class="fixed inset-x-0 top-0 z-10 h-8 w-full" onclick={() => (showHeader = true)}></button>
   {#if showHeader}
     <div
         class="elevation-4 writing-horizontal-tb fixed inset-x-0 top-0 z-10 w-full"
@@ -886,7 +887,7 @@
       {#if showHint}
         <div role="status" class="flex justify-center p-3">
           <p class="m-0 max-w-md rounded-lg bg-app-tooltip px-4 py-3 text-center text-base text-app-on-tooltip">
-            Tap or click the middle of the page to show and hide these controls.
+            {tr('hint_controls')}
           </p>
         </div>
       {/if}
@@ -993,7 +994,7 @@
       <div
           tabindex="0"
           role="button"
-          title="Click to copy Progress"
+          title={tr('copy_progress')}
           class="writing-horizontal-tb fixed bottom-2 right-2 z-10 text-xs leading-none select-none"
           class:invisible={!$showCharacterCounter$}
           style:color={$themeOption$?.tooltipTextFontColor}
