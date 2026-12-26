@@ -1,7 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
 # (or on demand). Work happens on short-lived branches that go into main.
-# The job runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
+# It is done in five parts side by side, so the runner has to take five jobs at once (capacity: 5 in its config.yaml);
+# with less, some wait for others. When one part fails, the others stop. More parts wouldn't be quicker: the UI tests are
+# the longest, and each part has the same four minutes of setting up.
+# Each runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
 # komelia-jnilibs generic package (they are not in git).
 name: Android debug APK
 
@@ -17,6 +20,10 @@ concurrency:
 
 jobs:
   build:
+    name: ${{ matrix.part }}
+    strategy:
+      matrix:
+        part: [lint, tests, web and desktop, debug apps, release app]
     runs-on: ubuntu-latest
     container:
       # the CI image (built from .gitea/ci/Dockerfile and pushed to your Gitea registry), set as the repository
@@ -67,15 +74,15 @@ jobs:
           mkdir -p komelia-infra/rar/build/native
           cp build/rar/host/libkomelia_rar.so komelia-infra/rar/build/native/
 
-      # 48 GB, 12 core runner: 12 GB for Gradle (the Kotlin compiler runs inside it), the rest is headroom for test JVMs
-      # and, later, an emulator.
-      - name: Gradle settings for a 48 GB runner
+      # A runner with 96 GB and 24 cores, for all parts at once: up to 12 GB for each Gradle (the Kotlin compiler runs
+      # inside it), the rest is for the test JVMs. The tests get the most workers: they take the longest.
+      - name: Gradle settings for this part
         run: |
           mkdir -p ~/.gradle
           cat > ~/.gradle/gradle.properties <<'PROPS'
           org.gradle.jvmargs=-Xmx12g -XX:MaxMetaspaceSize=2g
           org.gradle.daemon=false
-          org.gradle.workers.max=10
+          org.gradle.workers.max=${{ matrix.part == 'tests' && 12 || 6 }}
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
@@ -94,10 +101,11 @@ jobs:
       # The linter (detekt; rules in config/detekt/detekt.yml). Findings that predate it are in
       # config/detekt/baseline.xml; a new finding stops the job.
       - name: Lint
+        if: matrix.part == 'lint'
         run: ./gradlew --no-configuration-cache detekt
 
       - name: Keep the lint report when the linter fails
-        if: failure()
+        if: failure() && matrix.part == 'lint'
         uses: actions/upload-artifact@v4
         with:
           name: lint-report
@@ -107,10 +115,11 @@ jobs:
       # Android lint on the library modules (./gradlew libraryLint; rules switched off are in komelia-ui/lint.xml).
       # Clean on 5 December; an error stops the job.
       - name: Android lint
+        if: matrix.part == 'lint'
         run: ./gradlew --no-configuration-cache libraryLint
 
       - name: Keep the Android lint reports when lint fails
-        if: failure()
+        if: failure() && matrix.part == 'lint'
         uses: actions/upload-artifact@v4
         with:
           name: android-lint-reports
@@ -120,20 +129,22 @@ jobs:
       # The UI tests draw with Skia, whose native library needs libGL and fontconfig even off screen; the CI image
       # gets them on its next rebuild (.gitea/ci/Dockerfile), until then they're installed here (quick if present).
       - name: Graphics libraries for the UI tests
+        if: matrix.part == 'tests'
         run: |
           if ! ldconfig -p | grep -q libGL.so.1; then
             apt-get update -qq && apt-get install -y -qq --no-install-recommends libgl1 libfontconfig1
           fi
 
-      # A failing test stops the job before the APK is built. Add a module here when it gets its first test.
+      # Add a module here when it gets its first test.
       - name: Unit tests
+        if: matrix.part == 'tests'
         run: >-
-          ./gradlew --no-configuration-cache
+          ./gradlew --no-configuration-cache -Pkomalilly.testForks=10
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-domain:finder:jvmTest :komelia-ui:jvmTest
           :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-app:desktopApp:test
 
       - name: Keep the test reports when a test fails
-        if: failure()
+        if: failure() && matrix.part == 'tests'
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
@@ -144,32 +155,39 @@ jobs:
 
       # Compiled only: running or packaging it needs native libraries the CI image doesn't have.
       - name: Web app compiles
+        if: matrix.part == 'web and desktop'
         run: ./gradlew --no-configuration-cache :komelia-app:webApp:compileKotlinWasmJs
 
       # its release jars too: what a library finds by name only is missing there unless desktop.pro keeps it
       - name: Desktop app compiles, and its release build opens PDFs and archives
+        if: matrix.part == 'web and desktop'
         run: ./gradlew --no-configuration-cache :komelia-app:desktopApp:releaseJarsTest
 
       - name: Build debug APK
+        if: matrix.part == 'debug apps'
         run: |
           ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug
           mkdir -p build/apks && cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-debug.apk
 
       # F-Droid's build leaves Find details out; the check fails the job if anything of it got in.
       - name: Build the F-Droid debug APK
+        if: matrix.part == 'debug apps'
         run: |
           ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug -Psnd.android.variant=fdroid
           cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-fdroid-debug.apk
 
       - name: Find details is not in the F-Droid build
+        if: matrix.part == 'debug apps'
         run: bash .gitea/ci/check-builds.sh build/apks/komalilly-debug.apk build/apks/komalilly-fdroid-debug.apk
 
       # The version people get is shrunk and obfuscated (R8), which can fail where the debug build doesn't. Google Play's,
       # as it has the most taken out and renamed. Not signed: the key never comes here. Built only, nothing is kept.
       - name: The release version builds
+        if: matrix.part == 'release app'
         run: ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleRelease -Psnd.android.variant=play
 
       - uses: actions/upload-artifact@v4
+        if: matrix.part == 'debug apps'
         with:
           name: komalilly-debug-apk
           path: build/apks/*.apk
