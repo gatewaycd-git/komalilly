@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_palette_custom
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
@@ -328,7 +329,10 @@ private fun MainPage(
         RowDivider()
 
         // the palette: every preset as a swatch; the rainbow one is your own colours (opens Custom colours)
-        PickHeader(stringResource(Res.string.appearance_palette), palette.name)
+        PickHeader(
+            stringResource(Res.string.appearance_palette),
+            if (isCustom) stringResource(Res.string.appearance_palette_custom) else palette.name,
+        )
         Swatches {
             Palettes.presets.forEach { preset ->
                 Swatch(

@@ -29,8 +29,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_alternative_titles
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_release_year
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_summary_from_book
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_unavailable
 import kotlinx.datetime.LocalDate
@@ -48,7 +46,6 @@ import snd.komga.client.series.KomgaSeriesStatus.HIATUS
 import snd.komga.client.series.KomgaSeriesStatus.ONGOING
 import snd.komelia.ui.common.looks.LibrarySourcePills
 import snd.komelia.ui.common.looks.librarySource
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.looks_from
 
 @Composable
 fun SeriesSummary(

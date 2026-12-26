@@ -81,7 +81,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_media_type
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_name_matching_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_age_rating
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_authors
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_book_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_cover
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komf_providers_series_genres

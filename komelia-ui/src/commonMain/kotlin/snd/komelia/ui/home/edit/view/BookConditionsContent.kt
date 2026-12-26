@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.strings.text
+import snd.komelia.ui.strings.namedEntry
+import snd.komelia.ui.strings.namedEntries
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -72,8 +75,8 @@ fun BookConditionContent(
         PageSettingsContent(
             pageSize = state.pageSize.collectAsState().value,
             onPageSizeChange = state::onPagSizeChange,
-            sort = remember(sort) { LabeledEntry(sort, sort.name) },
-            sortOptions = remember { BookSort.entries.map { LabeledEntry(it, it.name) } },
+            sort = sort.namedEntry { it.text },
+            sortOptions = BookSort.entries.namedEntries { it.text },
             onSortChange = state::onSortChange,
             sortDirection = state.sortDirection.collectAsState().value,
             onSortDirectionChange = state::onSortDirectionChange
@@ -107,8 +110,8 @@ fun BookMatchConditionContent(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val type = state.matchType.collectAsState().value
                 DropdownChoiceMenu(
-                    selectedOption = LabeledEntry(type, type.name),
-                    options = MatchType.entries.map { LabeledEntry(it, it.name) },
+                    selectedOption = type.namedEntry { it.text },
+                    options = MatchType.entries.namedEntries { it.text },
                     onOptionChange = { state.setMatchType(it.value) }
                 )
                 IconButton(onClick = onConditionRemove) {
@@ -121,7 +124,7 @@ fun BookMatchConditionContent(
         }
 
         ConditionAddButton(
-            conditions = remember { BookConditionType.entries.map { LabeledEntry(it, it.name) } },
+            conditions = BookConditionType.entries.namedEntries { it.text },
             onConditionAdd = state::addCondition,
         )
     }
@@ -255,7 +258,7 @@ private fun ConditionContent(
 
         null -> {
             ConditionAddButton(
-                conditions = remember { BookConditionType.entries.map { LabeledEntry(it, it.name) } },
+                conditions = BookConditionType.entries.namedEntries { it.text },
                 onConditionAdd = onConditionAdd,
             )
         }
@@ -271,8 +274,8 @@ private fun BookConditionLayout(
     content: @Composable RowScope.() -> Unit
 ) {
     SimpleConditionLayout(
-        conditionType = remember { LabeledEntry(type, type.name) },
-        options = remember { BookConditionType.entries.map { LabeledEntry(it, it.name) } },
+        conditionType = type.namedEntry { it.text },
+        options = BookConditionType.entries.namedEntries { it.text },
         onConditionTypeChange = onTypeChange,
         onConditionRemove = onConditionRemove
     ) {
@@ -347,8 +350,8 @@ fun SeriesIdConditionContent(
         val options = state.seriesSuggestions.collectAsState(emptyList()).value
         val operator = state.operator.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(operator, operator.name),
-            options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+            selectedOption = operator.namedEntry { it.text },
+            options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -391,8 +394,8 @@ fun MediaProfileConditionContent(
         EqualityOpDropDownContent(
             operator = state.operator.collectAsState().value,
             onOpChange = state::setOp,
-            selectedValue = remember(value) { value?.let { LabeledEntry(it, it.name) } },
-            valueOptions = remember { MediaProfile.entries.map { LabeledEntry(it, it.name) } },
+            selectedValue = value?.namedEntry { it.text },
+            valueOptions = MediaProfile.entries.namedEntries { it.text },
             onValueChange = state::setValue
         )
     }
@@ -413,8 +416,8 @@ fun MediaStatusConditionContent(
         EqualityOpDropDownContent(
             operator = state.operator.collectAsState().value,
             onOpChange = state::setOp,
-            selectedValue = remember(value) { value?.let { LabeledEntry(it, it.name) } },
-            valueOptions = remember { KomgaMediaStatus.entries.map { LabeledEntry(it, it.name) } },
+            selectedValue = value?.namedEntry { it.text },
+            valueOptions = KomgaMediaStatus.entries.namedEntries { it.text },
             onValueChange = state::setValue
         )
     }
@@ -433,8 +436,8 @@ fun NumberSortConditionContent(
     ) {
         val operator = state.operator.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(operator, operator.name),
-            options = NumericOpState.Op.entries.map { LabeledEntry(it, it.name) },
+            selectedOption = operator.namedEntry { it.text },
+            options = NumericOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -461,8 +464,8 @@ fun PosterConditionContent(
         val operator = state.operator.collectAsState().value
         val currentValue = state.value.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(operator, operator.name),
-            options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+            selectedOption = operator.namedEntry { it.text },
+            options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -472,21 +475,12 @@ fun PosterConditionContent(
         val stringTrue = stringResource(Res.string.home_filter_true)
         val stringFalse = stringResource(Res.string.home_filter_false)
         DropdownChoiceMenu(
-            selectedOption = remember(currentValue) {
-                LabeledEntry(
-                    currentValue?.type,
-                    currentValue?.type?.name ?: stringAny
-                )
-            },
-            options = remember {
-                listOf(
-                    LabeledEntry<PosterMatch.Type?>(
-                        null,
-                        stringAny
-                    )
-                ).plus(PosterMatch.Type.entries.map { LabeledEntry(it, it.name) }
-                )
-            },
+            selectedOption = LabeledEntry(
+                currentValue?.type,
+                currentValue?.type?.let { stringResource(it.text) } ?: stringAny,
+            ),
+            options = listOf(LabeledEntry<PosterMatch.Type?>(null, stringAny)) +
+                PosterMatch.Type.entries.map { LabeledEntry<PosterMatch.Type?>(it, stringResource(it.text)) },
             onOptionChange = { state.setType(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_type)) }
@@ -496,7 +490,11 @@ fun PosterConditionContent(
             selectedOption = remember(currentValue) {
                 LabeledEntry(
                     currentValue?.selected,
-                    currentValue?.selected?.toString() ?: stringAny
+                    when (currentValue?.selected) {
+                        true -> stringTrue
+                        false -> stringFalse
+                        null -> stringAny
+                    }
                 )
             },
             options = remember {
@@ -528,8 +526,8 @@ fun ReadListConditionContent(
         val options = state.readListSuggestions.collectAsState(emptyList()).value
         val operator = state.operator.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(operator, operator.name),
-            options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+            selectedOption = operator.namedEntry { it.text },
+            options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }

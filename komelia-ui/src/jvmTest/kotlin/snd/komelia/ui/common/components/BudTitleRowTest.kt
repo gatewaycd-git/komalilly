@@ -109,6 +109,25 @@ class BudTitleRowTest {
     }
 
     @Test
+    fun `a second row's end that does not fit beside its start is on a row of its own`() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalBudStatus provides status) {
+                BudTitleRow(
+                    Modifier.width(400.dp),
+                    endInset = 16.dp,
+                    end = { Text("Menu", Modifier.testTag("end")) },
+                    secondStart = { Text("chips", Modifier.width(300.dp).testTag("chips")) },
+                    secondEnd = { Text("Customize", Modifier.width(150.dp).testTag("second")) },
+                ) { Text("Home") }
+            }
+        }
+        val chips = bounds("chips")
+        assertEquals(300f, (chips.right - chips.left).value, 0.5f, "the chips keep their width")
+        assertTrue(bounds("second").top >= chips.bottom, "one below the other")
+        assertEquals(bud().right.value, bounds("second").right.value, 0.5f, "right edges line up")
+    }
+
+    @Test
     fun `a second row's end spans the first row's end and the bud`() = runComposeUiTest {
         row("Home", withEnd = true, second = true)
         val second = bounds("second")

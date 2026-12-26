@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.strings.text
+import snd.komelia.ui.strings.namedEntry
+import snd.komelia.ui.strings.namedEntries
+import snd.komelia.ui.home.shelfName
 import snd.komelia.ui.common.cards.screenCardWidth
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.animation.AnimatedVisibility
@@ -221,7 +225,7 @@ fun AddConditionButton(
         ) {
             FilterEditViewModel.FilterType.entries.forEach {
                 DropdownMenuItem(
-                    text = { Text(it.name) },
+                    text = { Text(stringResource(it.text)) },
                     onClick = {
                         dropDownExpanded = false
                         onConditionAdd(it)
@@ -241,7 +245,7 @@ private fun ReorderableCollectionItemScope.FilterContent(
 ) {
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showEdit by remember { mutableStateOf(false) }
-    val label = filterState.label.collectAsState().value
+    val label = shelfName(filterState.label.collectAsState().value)
     var labelText by remember { mutableStateOf(label) }
     Column(
         modifier = Modifier
@@ -354,8 +358,8 @@ private fun BookFilterEditContent(state: BookFilterEditState) {
         val filter = state.filter.collectAsState().value
         val type = state.type.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(type, type.name),
-            options = remember { BookFilterEditState.FilterType.entries.map { LabeledEntry(it, it.name) } },
+            selectedOption = type.namedEntry { it.text },
+            options = BookFilterEditState.FilterType.entries.namedEntries { it.text },
             onOptionChange = { state.onTypeChange(it.value) },
         )
 
@@ -386,8 +390,8 @@ private fun SeriesFilterEditContent(state: SeriesFilterEditState) {
         val filter = state.filter.collectAsState().value
         val type = state.type.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(type, type.name),
-            options = remember { SeriesFilterEditState.FilterType.entries.map { LabeledEntry(it, it.name) } },
+            selectedOption = type.namedEntry { it.text },
+            options = SeriesFilterEditState.FilterType.entries.namedEntries { it.text },
             onOptionChange = { state.onTypeChange(it.value) },
         )
 

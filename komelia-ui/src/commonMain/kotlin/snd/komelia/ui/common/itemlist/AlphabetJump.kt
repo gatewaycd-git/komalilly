@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.itemlist
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_a_to_z
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -176,9 +179,10 @@ fun BoxScope.AlphabetStrip(
         jumped = null
     }
 
+    val description = stringResource(Res.string.browse_a_to_z)
     Box(
         Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(AlphabetStripWidth)
-            .semantics { contentDescription = "A to Z" }
+            .semantics { contentDescription = description }
     ) {
         when (style) {
             AlphabetStripStyle.PILL -> PillStrip(letters, touching, ::go, ::release)

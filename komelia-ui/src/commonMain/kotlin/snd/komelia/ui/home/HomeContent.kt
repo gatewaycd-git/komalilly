@@ -128,7 +128,7 @@ fun HomeContent(
     }
     Column {
         HomeTopBar(
-            title = filters.firstOrNull { it.filter.order == activeFilterNumber }?.filter?.label,
+            title = filters.firstOrNull { it.filter.order == activeFilterNumber }?.let { shelfName(it.filter.label) },
             onBack = { onFilterChange(0) },
             onEditStart = onEditStart,
             localOnly = if (canShowLocalOnly) local else null,
@@ -232,7 +232,7 @@ private fun Toolbar(
                     FilterChip(
                         onClick = { onFilterChange(data.filter.order) },
                         selected = currentFilterNumber == data.filter.order || filters.size == 1,
-                        label = { Text(data.filter.label) },
+                        label = { Text(shelfName(data.filter.label)) },
                         colors = chipColors,
                         border = null,
                     )
@@ -336,7 +336,7 @@ private fun LazyGridScope.bookFilterEntry(
     // the header above already names the shelf
     if (showLabel) item(span = { GridItemSpan(maxLineSpan) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.titleLarge)
+            Text(shelfName(label), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(10.dp))
             HorizontalDivider()
         }
@@ -365,7 +365,7 @@ private fun LazyGridScope.seriesFilterEntries(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, style = MaterialTheme.typography.titleLarge)
+            Text(shelfName(label), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(10.dp))
             HorizontalDivider()
         }
@@ -432,14 +432,14 @@ private fun HomeTopBar(
                 FilterChip(
                     selected = !localOnly,
                     onClick = { onLocalOnlyChange(false) },
-                    label = { Text(stringResource(Res.string.home_show_everything)) },
+                    label = { Text(stringResource(Res.string.home_show_everything), maxLines = 1) },
                     colors = chipColors,
                     border = null,
                 )
                 FilterChip(
                     selected = localOnly,
                     onClick = { onLocalOnlyChange(true) },
-                    label = { Text(stringResource(Res.string.home_on_device)) },
+                    label = { Text(stringResource(Res.string.home_on_device), maxLines = 1) },
                     leadingIcon = { Icon(Icons.Filled.TabletAndroid, null, Modifier.size(16.dp)) },
                     colors = chipColors,
                     border = null,

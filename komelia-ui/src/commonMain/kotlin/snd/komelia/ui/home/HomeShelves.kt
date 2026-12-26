@@ -167,7 +167,7 @@ fun HomeShelves(
                     if (books.isEmpty() && !data.failed) continue
                     item(key = "shelf-${data.filter.order}") {
                         Shelf(
-                            data.filter.label,
+                            shelfName(data.filter.label),
                             onSeeAll = { onSeeAll(data.filter.order) }.takeIf { books.isNotEmpty() },
                             problem = shelfProblem(data.failed, books.isEmpty()),
                             onRetry = onRetry,
@@ -190,7 +190,7 @@ fun HomeShelves(
                     if (data.series.isEmpty() && !data.failed) continue
                     item(key = "shelf-${data.filter.order}") {
                         Shelf(
-                            data.filter.label,
+                            shelfName(data.filter.label),
                             onSeeAll = { onSeeAll(data.filter.order) }.takeIf { data.series.isNotEmpty() },
                             problem = shelfProblem(data.failed, data.series.isEmpty()),
                             onRetry = onRetry,

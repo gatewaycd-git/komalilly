@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
+import snd.komelia.ui.strings.text
+import snd.komelia.ui.strings.namedEntry
+import snd.komelia.ui.strings.namedEntries
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -393,8 +396,8 @@ fun ChannelSelection(
         modifier = modifier
     ) {
         DropdownChoiceMenu(
-            selectedOption = remember(selectedChannel) { LabeledEntry(selectedChannel, selectedChannel.name) },
-            options = remember { ColorChannel.entries.map { LabeledEntry(it, it.name) } },
+            selectedOption = selectedChannel.namedEntry { it.text },
+            options = ColorChannel.entries.namedEntries { it.text },
             label = { Text(stringResource(Res.string.color_correction_channel)) },
             onOptionChange = { onChannelChange(it.value) },
             inputFieldModifier = Modifier.widthIn(min = 150.dp)

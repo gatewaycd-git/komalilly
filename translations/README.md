@@ -5,7 +5,7 @@ completely: a mix of two languages helps nobody. Until then it waits in [unfinis
 
 | File | What it holds |
 | --- | --- |
-| [strings.xml](../komelia-ui/src/commonMain/composeResources/values/strings.xml) | The app itself, about 2,250 texts |
+| [strings.xml](../komelia-ui/src/commonMain/composeResources/values/strings.xml) | The app itself, about 2,000 texts |
 | [en.json of the ッツ reader](../komelia-epub-reader/ttu-ebook-reader/src/locales/en.json) | The ッツ EPUB reader, about 120 |
 | [en.json of Komga's reader](../komelia-epub-reader/komga-webui/src/locales/en.json) | Komga's EPUB reader, about 60 |
 
@@ -16,6 +16,8 @@ completely: a mix of two languages helps nobody. Until then it waits in [unfinis
 2. Send them in a pull request on [GitHub](https://github.com/gatewaycd-git/komalilly), or attach them to an issue if you
    don't use Git. An unfinished translation is welcome too: it goes into `translations/unfinished`, and others can
    go on from there.
+
+The file `later.xml` next to `strings.xml` can be left out: its texts are on pages that can't be opened now.
 
 You don't need to build the app for this. If a text is unclear, ask in an issue: a clearer English text helps
 everyone.

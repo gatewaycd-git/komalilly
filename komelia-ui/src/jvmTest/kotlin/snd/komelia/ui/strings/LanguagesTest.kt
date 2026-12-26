@@ -11,7 +11,8 @@ import kotlin.test.assertTrue
 
 /**
  * A language is in the app once it is complete: every text of the strings file and of both EPUB readers, with the
- * same places for names and numbers as the English one. What is missing or different is listed here by its name.
+ * same places for names and numbers as the English one. What is missing or different is listed here by its name. The
+ * texts in later.xml, of pages that can't be opened now, may be left out.
  */
 class LanguagesTest {
 
@@ -99,7 +100,7 @@ class LanguagesTest {
             "komelia-epub-reader/ttu-ebook-reader/src/locales",
             "komelia-epub-reader/komga-webui/src/locales",
         )
-        const val ENOUGH = 2000
+        const val ENOUGH = 1500
         val PLACE = Regex("""%\d+\$[sd]|\{\w+}""")
         val JSON_TEXT = Regex("""^\s*"([^"]+)":\s*"((?:[^"\\]|\\.)*)"""")
     }

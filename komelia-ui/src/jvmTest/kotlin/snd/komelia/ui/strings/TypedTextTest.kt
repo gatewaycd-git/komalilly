@@ -24,6 +24,14 @@ class TypedTextTest {
     }
 
     @Test
+    fun `no list to pick from shows names from the code`() {
+        val found = sources().filterNot { "komf" in it.path }.flatMap { file ->
+            file.readLines().filter { NAMES_FROM_CODE.containsMatchIn(it) }.map { "${file.name}: ${it.trim()}" }
+        }
+        assertEquals(emptyList(), found.toList())
+    }
+
+    @Test
     fun `text for people is told from names in code`() {
         assertEquals(listOf("Can't open §"), typedInLine("""Text("Can't open ${'$'}{book.name}")"""))
         assertEquals(listOf("Cancel"), typedInLine("""Text("Cancel")"""))
@@ -71,13 +79,15 @@ class TypedTextTest {
         val VALUE = Regex("""\$\{[^}]*}|\$\w+""")
         val WORD = Regex("""[A-Za-z][a-z’']+""")
         val LONE_WORD = Regex("""(^|§ ?)[A-Za-z]{3,}""")
+        /** `Kind.entries.map { LabeledEntry(it, it.name) }`: "IsInLast" instead of "Is in the last". */
+        val NAMES_FROM_CODE = Regex("""\.(entries|offered)\b.*\.name\)""")
         val LABEL = Regex("""[A-Z][a-z]{2,}[:…!?.]?""")
         val ADDRESS = Regex("""https?:|^(snd|io|com|org|app|androidx)\.""")
 
         /** Lines for the log, checks, annotations, comments and names in code. */
         val NOT_SHOWN = Regex(
             """logger\.|\bLog\.|^\s*(//|\*|/\*)|@\w+\(|require\w*\(|check\w*\(|error\(|Illegal\w+Exception|""" +
-                """Exception\("|const val|testTag|Regex\(|\.replace\(|label = "|\bname = "|getProperty"""
+                """Exception\("|const val|testTag|Regex\(|\.replace\(|\bname = "|getProperty"""
         )
 
         /** Not reachable in the app now (grayed out in Settings), the desktop's log window, and the web app. */
@@ -120,7 +130,10 @@ class TypedTextTest {
                 .toTypedArray(),
             *listOf("Home", "End", "Shift", "Ctrl", "Alt", "Esc", "Enter", "Space").map { "KeyName.kt: $it" }
                 .toTypedArray(),
-            // Komf's menu, not reachable now
+            // a place that is never named on screen
+            "OfflineDownloadsState.android.kt: Internal",
+            // Komf's menus, not reachable now
+            "SettingsNavigationMenu.kt: MangaBaka (Beta)",
             *listOf(
                 "Komf actions", "Identify", "Link MangaBaka series", "Reset metadata", "Unlink MangaBaka Series",
             ).map { "SeriesContent.kt: $it" }.toTypedArray(),

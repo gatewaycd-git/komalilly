@@ -43,17 +43,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offlin
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_server_data_confirm
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_user_data
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_delete_user_data_confirm
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_go_offline
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_go_online
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_login_as
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_none_value
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_root
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_root_desc
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_server
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_status
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_status_offline
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_status_online
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_users_user
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.server.model.OfflineMediaServerId

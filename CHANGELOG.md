@@ -35,6 +35,10 @@ What is new in each version, the newest at the top.
 - The open-source licenses page links to Komalilly's own source code.
 - Every text of the app can be translated now, those of the EPUB readers too. Whoever would like to help finds out how in
   [translations/README.md](translations/README.md). New languages come in once they are complete.
+- Editing the shelves on Home: the menus say what they mean ("Number of books", "Is in the last") instead of names from
+  the app's code ("BookCount", "IsInLast").
+- With large text or a long word in another language, Home's Customize button moves to a row of its own instead of
+  squeezing "On device" into a column one letter wide.
 - All texts are in US English. Some said "colour" or "cancelled" where others said "color". A few are clearer too: the app
   "no longer has access" to a folder, where it said it "may no longer read" it.
 

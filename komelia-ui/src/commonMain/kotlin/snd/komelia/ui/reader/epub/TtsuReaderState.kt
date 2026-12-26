@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.epub
 
+import org.jetbrains.compose.resources.getString
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.epub_preface
 import kotlinx.serialization.json.JsonObject
 import cafe.adriel.voyager.navigator.Navigator
 import com.fleeksoft.ksoup.Ksoup
@@ -498,6 +500,7 @@ class TtsuReaderState(
         val images = mutableListOf<Url>()
 
         val tocEntries: Map<String, String> = flattenToc(manifest.toc)
+        val preface = getString(Res.string.epub_preface)
         // every chapter is fetched at once, then read in order
         val chapters = manifest.readingOrder
             .mapNotNull { it.href }
@@ -517,6 +520,7 @@ class TtsuReaderState(
                 sections = sections,
                 chapter = chapter,
                 tocTitle = tocEntries[chapter.href],
+                preface = preface,
                 chapterCharCount = chapterCharCount,
                 currentCharCount = currentCharCount,
                 currentMainChapterIndex = currentMainChapterIndex,
@@ -571,13 +575,14 @@ class TtsuReaderState(
 
     /**
      * Adds [chapter] to the reader's chapter list: a chapter named in the table of contents starts a main chapter;
-     * one that isn't counts toward the main chapter before it (or, before any, makes a "Preface"). Returns the
+     * one that isn't counts toward the main chapter before it (or, before any, makes one called [preface]). Returns the
      * index of the main chapter now current.
      */
     private fun addSection(
         sections: MutableList<TtuSection>,
         chapter: Chapter,
         tocTitle: String?,
+        preface: String,
         chapterCharCount: Long,
         currentCharCount: Long,
         currentMainChapterIndex: Int?,
@@ -607,7 +612,7 @@ class TtsuReaderState(
                     startCharacter = currentCharCount,
                     characters = chapterCharCount,
                     parentChapter = null,
-                    label = "Preface",
+                    label = preface,
                 )
             )
             return sections.size - 1

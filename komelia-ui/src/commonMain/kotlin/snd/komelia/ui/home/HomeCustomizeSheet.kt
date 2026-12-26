@@ -95,7 +95,7 @@ fun HomeCustomizeSheet(
                     ReorderableItem(reorderState, key = filter.order) { isDragging ->
                         Surface(tonalElevation = if (isDragging) 4.dp else 0.dp) {
                             ShelfRow(
-                                title = filter.label,
+                                title = shelfName(filter.label),
                                 caption = stringResource(
                                     if (filter is BooksHomeScreenFilter) Res.string.home_customize_books
                                     else Res.string.home_customize_series

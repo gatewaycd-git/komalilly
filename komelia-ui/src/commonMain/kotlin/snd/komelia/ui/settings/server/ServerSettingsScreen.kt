@@ -9,7 +9,6 @@ import androidx.compose.runtime.collectAsState
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.screen_error
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_server
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.stringResource

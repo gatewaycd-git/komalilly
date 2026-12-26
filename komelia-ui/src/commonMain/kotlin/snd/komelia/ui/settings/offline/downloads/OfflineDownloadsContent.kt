@@ -58,8 +58,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offlin
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_check_outdated_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_auto_offline_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_unreachable_timeout
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_download_canceled
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_download_complete
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_prefer_local_content
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_prefer_local_content_description
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_offline_mode_storage_location

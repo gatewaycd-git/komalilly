@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import snd.komelia.DefaultDateTimeFormats.localDateFormat
+import kotlinx.datetime.format
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_reason_too_few
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_issue_count
@@ -470,11 +472,9 @@ internal fun saveBlockText(block: FindDetailsSheetViewModel.SaveBlock): StringRe
     FindDetailsSheetViewModel.SaveBlock.NOT_ADMIN -> Res.string.find_details_block_not_admin
 }
 
-/** "26 Nov 2026" in this device's time zone; the text as it is if it can't be read. */
+/** "2026-11-26" in this device's time zone; the text as it is if it can't be read. */
 internal fun dateText(iso: String): String = runCatching {
-    val date = Instant.parse(iso).toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val month = date.month.name.lowercase().replaceFirstChar { it.uppercase() }.take(3)
-    "${date.day} $month ${date.year}"
+    Instant.parse(iso).toLocalDateTime(TimeZone.currentSystemDefault()).format(localDateFormat)
 }.getOrDefault(iso.take(10))
 
 @Composable

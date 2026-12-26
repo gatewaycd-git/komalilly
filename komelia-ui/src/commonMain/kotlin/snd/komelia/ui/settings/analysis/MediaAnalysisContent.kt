@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.analysis
 
+import snd.komelia.ui.strings.text
 import snd.komelia.ui.LocalTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,8 +85,9 @@ private fun BookAnalysisRow(
         )
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val status = stringResource(book.media.status.text)
                 Text(
-                    "${book.media.status.name}: ${AppStrings.getMessageStringForCode(book.media.comment)}",
+                    "$status: ${AppStrings.getMessageStringForCode(book.media.comment)}",
                     color = LocalTheme.current.colors.warning,
                     style = MaterialTheme.typography.bodyMedium,
                 )

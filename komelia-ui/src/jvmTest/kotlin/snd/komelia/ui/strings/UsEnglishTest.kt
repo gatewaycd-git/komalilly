@@ -43,6 +43,7 @@ class UsEnglishTest {
 
         val FILES = listOf(
             "komelia-ui/src/commonMain/composeResources/values/strings.xml",
+            "komelia-ui/src/commonMain/composeResources/values/later.xml",
             "komelia-epub-reader/ttu-ebook-reader/src/locales/en.json",
             "komelia-epub-reader/komga-webui/src/locales/en.json",
         )

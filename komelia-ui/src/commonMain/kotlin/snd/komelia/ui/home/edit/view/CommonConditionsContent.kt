@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import kotlinx.datetime.format
+import snd.komelia.DefaultDateTimeFormats.localDateFormat
+import snd.komelia.ui.strings.text
+import snd.komelia.ui.strings.namedEntry
+import snd.komelia.ui.strings.namedEntries
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -129,8 +134,8 @@ fun RowScope.ReadStatusConditionContent(state: ReadStatusConditionState) {
     EqualityOpDropDownContent(
         operator = state.operator.collectAsState().value,
         onOpChange = state::setOp,
-        selectedValue = remember(value) { value?.let { LabeledEntry(it, it.name) } },
-        valueOptions = remember { KomgaReadStatus.entries.map { LabeledEntry(it, it.name) } },
+        selectedValue = value?.namedEntry { it.text },
+        valueOptions = KomgaReadStatus.entries.namedEntries { it.text },
         onValueChange = state::setValue
     )
 }
@@ -176,8 +181,8 @@ fun RowScope.AuthorConditionContent(
     val nameOptions = state.nameOptions.collectAsState(emptyList()).value
     val currentValue = state.value.collectAsState().value
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = EqualityOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -248,8 +253,8 @@ fun RowScope.EqualityNullableOpContent(
     val operator = state.operator.collectAsState().value
     var value by remember { mutableStateOf(state.value.value ?: "") }
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = EqualityNullableOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = EqualityNullableOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -272,8 +277,8 @@ fun RowScope.BooleanOpContent(
     onOperatorChange: (BooleanOpState.Op) -> Unit,
 ) {
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = BooleanOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = BooleanOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { onOperatorChange(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -289,8 +294,8 @@ fun <T> RowScope.EqualityOpDropDownContent(
     onValueChange: (T) -> Unit,
 ) {
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = EqualityOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { onOpChange(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -424,8 +429,8 @@ fun RowScope.StringOpContent(
     onValueChange: (String) -> Unit,
 ) {
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = StringOpState.Op.offered.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = StringOpState.Op.offered.namedEntries { it.text },
         onOptionChange = { onOperatorChange(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -454,8 +459,8 @@ private fun RowScope.DateOpContent(
     onDurationChange: (Duration?) -> Unit,
 ) {
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = DateOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = DateOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { onOperatorChange(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -532,7 +537,7 @@ private fun DatePickerField(
 
 
     TextField(
-        value = currentDate?.toLocalDateTime(TimeZone.currentSystemDefault())?.toString() ?: "",
+        value = currentDate?.toLocalDateTime(TimeZone.currentSystemDefault())?.format(localDateFormat) ?: "",
         onValueChange = { },
         placeholder = { Text("MM/DD/YYYY") },
         trailingIcon = {
@@ -657,8 +662,8 @@ fun EqualityNullableOpDropdownSearchContent(
     val operator = state.operator.collectAsState().value
     val value = state.value.collectAsState().value
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = EqualityNullableOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = EqualityNullableOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -689,8 +694,8 @@ fun EqualityOpDropdownSearchContent(
     val operator = state.operator.collectAsState().value
     val value = state.value.collectAsState().value
     DropdownChoiceMenu(
-        selectedOption = LabeledEntry(operator, operator.name),
-        options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+        selectedOption = operator.namedEntry { it.text },
+        options = EqualityOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
         inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -731,8 +736,8 @@ fun <T> PageSettingsContent(
             inputFieldModifier = Modifier.widthIn(min = 150.dp)
         )
         DropdownChoiceMenu(
-            selectedOption = remember(sortDirection) { LabeledEntry(sortDirection, sortDirection.name) },
-            options = remember { KomgaSort.Direction.entries.map { LabeledEntry(it, it.name) } },
+            selectedOption = sortDirection.namedEntry { it.text },
+            options = KomgaSort.Direction.entries.namedEntries { it.text },
             onOptionChange = { onSortDirectionChange(it.value) },
             label = { Text(stringResource(Res.string.home_filter_sort_direction)) },
             inputFieldModifier = Modifier.widthIn(min = 60.dp)

@@ -62,7 +62,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove_body
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_remove_title
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_rename
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_rename_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_rescan
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_scanned

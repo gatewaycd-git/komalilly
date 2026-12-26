@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.strings.text
+import snd.komelia.ui.strings.namedEntry
+import snd.komelia.ui.strings.namedEntries
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -71,8 +74,8 @@ fun SeriesConditionContent(
         PageSettingsContent(
             pageSize = state.pageSize.collectAsState().value,
             onPageSizeChange = state::onPagSizeChange,
-            sort = remember(sort) { LabeledEntry(sort, sort.name) },
-            sortOptions = remember { SeriesSort.entries.map { LabeledEntry(it, it.name) } },
+            sort = sort.namedEntry { it.text },
+            sortOptions = SeriesSort.entries.namedEntries { it.text },
             onSortChange = state::onSortChange,
             sortDirection = state.sortDirection.collectAsState().value,
             onSortDirectionChange = state::onSortDirectionChange
@@ -105,8 +108,8 @@ fun SeriesMatchConditionContent(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val type = state.matchType.collectAsState().value
                 DropdownChoiceMenu(
-                    selectedOption = LabeledEntry(type, type.name),
-                    options = MatchType.entries.map { LabeledEntry(it, it.name) },
+                    selectedOption = type.namedEntry { it.text },
+                    options = MatchType.entries.namedEntries { it.text },
                     onOptionChange = { state.setMatchType(it.value) }
                 )
                 IconButton(onClick = onConditionRemove) {
@@ -119,7 +122,7 @@ fun SeriesMatchConditionContent(
 
         }
         ConditionAddButton(
-            conditions = remember { SeriesConditionType.entries.map { LabeledEntry(it, it.name) } },
+            conditions = SeriesConditionType.entries.namedEntries { it.text },
             onConditionAdd = state::addCondition,
         )
     }
@@ -164,7 +167,7 @@ private fun ConditionContent(
     when (condition) {
         is SeriesMatchConditionState -> SeriesMatchConditionContent(condition, onConditionRemove)
         null -> ConditionAddButton(
-            conditions = remember { SeriesConditionType.entries.map { LabeledEntry(it, it.name) } },
+            conditions = SeriesConditionType.entries.namedEntries { it.text },
             onConditionAdd = onConditionAdd,
         )
 
@@ -281,8 +284,8 @@ private fun SeriesConditionLayout(
     content: @Composable RowScope.() -> Unit
 ) {
     SimpleConditionLayout(
-        conditionType = remember { LabeledEntry(type, type.name) },
-        options = remember { SeriesConditionType.entries.map { LabeledEntry(it, it.name) } },
+        conditionType = type.namedEntry { it.text },
+        options = SeriesConditionType.entries.namedEntries { it.text },
         onConditionTypeChange = onTypeChange,
         onConditionRemove = onConditionRemove
     ) {
@@ -523,8 +526,8 @@ fun SeriesStatusConditionContent(
         EqualityOpDropDownContent(
             operator = state.operator.collectAsState().value,
             onOpChange = state::setOp,
-            selectedValue = remember(value) { value?.let { LabeledEntry(it, it.name) } },
-            valueOptions = remember { KomgaSeriesStatus.entries.map { LabeledEntry(it, it.name) } },
+            selectedValue = value?.namedEntry { it.text },
+            valueOptions = KomgaSeriesStatus.entries.namedEntries { it.text },
             onValueChange = state::setValue
         )
     }
@@ -544,8 +547,8 @@ fun SeriesAgeRatingConditionContent(
     ) {
         val operator = state.operator.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(operator, operator.name),
-            options = NumericNullableOpState.Op.entries.map { LabeledEntry(it, it.name) },
+            selectedOption = operator.namedEntry { it.text },
+            options = NumericNullableOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
@@ -573,8 +576,8 @@ fun CollectionIdConditionContent(
         val options = state.collectionsSuggestions.collectAsState(emptyList()).value
         val operator = state.operator.collectAsState().value
         DropdownChoiceMenu(
-            selectedOption = LabeledEntry(operator, operator.name),
-            options = EqualityOpState.Op.entries.map { LabeledEntry(it, it.name) },
+            selectedOption = operator.namedEntry { it.text },
+            options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
             inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }

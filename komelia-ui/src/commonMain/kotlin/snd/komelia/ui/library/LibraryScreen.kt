@@ -36,7 +36,6 @@ import snd.komelia.ui.platform.WindowSizeClass.MEDIUM
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LocalDataSourceKey
 import androidx.compose.foundation.layout.Arrangement
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_label
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.LocalWindowWidth
 import androidx.compose.foundation.layout.fillMaxWidth

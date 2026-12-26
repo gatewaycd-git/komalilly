@@ -43,11 +43,16 @@ class App : Application() {
         registerActivityLifecycleCallbacks(AppVisibility)
         faults = faultLog(this)
         GlobalExceptionHandler.initialize(applicationContext)
-        AndroidLanguageChoice.useWithoutAScreen(this)
+        AndroidLanguageChoice.use(this)
         // at once, as nothing is shown without its channel; then named in the app's language
         setupNotificationChannels("Downloads")
         startUpScope.launch { setupNotificationChannels(downloadsChannelName()) }
         initWorkManager()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AndroidLanguageChoice.use(this)
     }
 
     private fun setupNotificationChannels(downloads: String) {

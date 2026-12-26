@@ -33,7 +33,11 @@ object AppVisibility : Application.ActivityLifecycleCallbacks {
 
     override fun onActivityStarted(activity: Activity) = startedActivities.update { it + 1 }
     override fun onActivityStopped(activity: Activity) = startedActivities.update { it - 1 }
-    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+
+    /** Before the screen shows anything. */
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
+        AndroidLanguageChoice.use(activity)
+
     override fun onActivityResumed(activity: Activity) = Unit
     override fun onActivityPaused(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit

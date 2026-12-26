@@ -96,7 +96,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_details
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_go_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_greyed_out
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_local_only
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_more
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_offline_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_retrying
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.status_sign_in
