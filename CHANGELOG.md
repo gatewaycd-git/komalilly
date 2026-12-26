@@ -2,7 +2,7 @@
 
 What is new in each version, the newest at the top.
 
-## 1.1 (in progress)
+## 1.1.55 (26 December 2026)
 
 - **Jump to another issue without leaving the reader.** The covers of the series come up at the top together with the
   reader's controls. Touch them and they grow; swipe along them, tap the one you want, and its Open button takes you

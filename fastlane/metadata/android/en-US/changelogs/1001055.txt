@@ -1,0 +1,7 @@
+Jump to another issue without leaving the reader: the covers of the series come up with the controls. CB7 and CBT comics open. With two pages side by side, every way of turning goes on by one page.
+
+EPUB books: the place is kept better, a hanging server no longer holds you up, and Back closes what is open first. Signing in works again after reading offline.
+
+The app is in US English for now; other languages come back once they are complete.
+
+All of it is in CHANGELOG.md in the source.
