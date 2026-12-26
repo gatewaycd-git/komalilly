@@ -200,20 +200,28 @@ def news(told, known):
     return {k: p for k, p in found.items() if k not in known}
 
 
+def remembered(known, new, run, most=2000):
+    """What is kept of all that was told, the newest last: everything of this run, and the newest of those before it.
+    (26 Dec: the list was cut in the order of the alphabet, so in a long run the same old news came back every time.)"""
+    every = list(dict.fromkeys([*known, *new]))
+    before = [k for k in every if not k.startswith(run)]
+    return [*before[-most:], *(k for k in every if k.startswith(run))]
+
+
 def wait(out, for_start=600):
     """Says nothing until there is news, then tells it and ends: 1 when something needs a fix, 0 when the run passed."""
     path, began = Path(out, 'told.json'), time.time()
     while True:
-        known = set(disk.read_json(path, []))
+        known = disk.read_json(path, [])
         told = points(out) or []
-        new = news(told, known)
+        new = news(told, set(known))
         if new: break
         if resting(told) and running(out, told): print('the run is paused: --resume goes on with it'); return 0
         if told and told[-1].get('event') != 'done' and not running(out, told):
             if time.time() - began > CUT_OFF: print('the run was cut off: --resume goes on with it'); return 1
         elif not running(out, told) and time.time() - began > for_start: print('no run was started'); return 1
         time.sleep(2)
-    try: disk.write_json(path, sorted(known | set(new))[-2000:])
+    try: disk.write_json(path, remembered(known, new, f"{told[0]['at']} {told[0].get('run', '')} "))
     except OSError as e: print(f'(what was told is not remembered, so it may be told once more: {e})')
     end, cases, trouble = None, set(), False
     for p in new.values():

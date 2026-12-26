@@ -293,7 +293,7 @@ Self-test: `test_screen` (covers and uncovered only); the rest on devices (secti
 - A first guess at the cause from `history.jsonl`; tests failing on two devices are put last (`history.py`, `put_off`).
 - Slow steps are told (`slow` event).
 - `--wait`: each failure once per device and cause, and again when it comes back; modules, devices that leave and
-  their results are told too (`cases.news`, 19 Dec). Self-test: `test_events` (`news` and how `wait` ends). Note: `news` counts
+  their results are told too (`cases.news`, 19 Dec). What was told is in `told.json`: all of this run's, and the newest 2,000 of those before it (`cases.remembered`, 26 Dec). Self-test: `test_events` (`news` and how `wait` ends). Note: `news` counts
   fixes per test into a variable it never uses; a failure after a fix is new because the fix number is in its key.
 - `--why`: each open case with steps, screen and log (`cases.case`).
 - `watch-out.py`: the live view, a pure reader (`test_watch_out`).

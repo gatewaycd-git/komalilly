@@ -159,6 +159,18 @@ class Wait(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn('the run is over: PASSED; not connected, so not tested: tcl', said)
 
+    def test_in_a_long_run_nothing_is_told_twice(self):
+        # "android10 again" comes first in the alphabet: it was forgotten each time the list was full
+        again = {'event': 'again', 'at': '10:01:30', 'device': 'android10', 'gave_up': False, 'why': 'adb no longer finds it'}
+        many = [ends('tablet', f'test {i}') for i in range(2100)]
+        self.assertIn('android10 is started again', self.wait(START, again, *many)[1])
+        code, said = self.wait(START, again, *many, ends('tablet', 'the last'))
+        self.assertEqual((code, said.strip()), (0, 'tablet: the last passed at 10:02:00'))
+
+    def test_of_runs_before_only_the_newest_are_kept(self):
+        kept = cases.remembered([f'09:00:00 a {i}' for i in range(5)], ['10:00:00 a new'], '10:00:00 a ', most=2)
+        self.assertEqual(kept, ['09:00:00 a 3', '09:00:00 a 4', '10:00:00 a new'])
+
     def test_a_failure_ends_with_1_and_the_whole_case_once(self):
         code, said = self.wait(START, check('phone', 'a', 'FAIL', 'gone'), check('tablet', 'a', 'FAIL', 'gone'))
         self.assertEqual(code, 1)
