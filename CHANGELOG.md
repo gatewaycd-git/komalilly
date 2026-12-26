@@ -43,6 +43,8 @@ What is new in each version, the newest at the top.
   shows its icon alone in the same spot or a long word is cut; nothing moves to a row of its own.
 - The buttons under the list of shelves (Customize, on Home) are always in view. On a low screen or with large text they
   were below its edge and could not be reached.
+- With two pages side by side, keys, clicks and taps go on by one page, as swipes do: the cover, page 2 on the right,
+  2 and 3, 3 and 4. They went on by both, so a picture over two pages could be missed.
 - Changing the page layout in the comic reader (D on a computer) goes straight from two pages to the one being read. For a
   moment it showed the other one of the two first, as if it had turned the page.
 - The preview in Settings > Appearance stays in view on shorter phones too, while the settings scroll under it. It had

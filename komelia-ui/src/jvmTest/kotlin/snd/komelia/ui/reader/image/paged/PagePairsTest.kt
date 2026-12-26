@@ -72,14 +72,14 @@ class PagePairsTest {
     }
 
     @Test
-    fun `the pages after it follow in pairs from there, for a tap`() {
+    fun `the pages after it follow in pairs from there`() {
         val once = onByOne(pairPages(book(8), DOUBLE_PAGES, offset = false), 1, forward = true, withCover = true)!!
         assertEquals(listOf(listOf(1), listOf(2, 3), listOf(4, 5), listOf(6, 7), listOf(8)), once.all())
         assertEquals(1, once.index)
     }
 
     @Test
-    fun `taps go through it as it is printed, or the other way with Offset pages`() {
+    fun `opened at a page, it is paired as it is printed, or the other way with Offset pages`() {
         fun pairs(offset: Boolean) =
             pairPages(book(6), DOUBLE_PAGES, offset).map { spread -> spread.map { it.pageNumber } }
         assertEquals(listOf(listOf(1), listOf(2), listOf(3, 4), listOf(5, 6)), pairs(offset = false))

@@ -239,6 +239,7 @@ class PagedReaderState(
     }
 
     fun nextPage() {
+        if (goOnByOne(forward = true)) return
         val currentSpreadIndex = currentSpreadIndex.value
         val currentTransitionPage = transitionPage.value
         when {
@@ -263,6 +264,7 @@ class PagedReaderState(
     }
 
     fun previousPage() {
+        if (goOnByOne(forward = false)) return
         val currentSpreadIndex = currentSpreadIndex.value
         val currentTransitionPage = transitionPage.value
         when {
@@ -400,16 +402,13 @@ class PagedReaderState(
     }
 
     /**
-     * fork (23 Dec, the owner: "the pages move one at a time so that splash pages don't get missed"): what a swipe
-     * does. Of two pages side by side one stays, so a picture over two pages comes together at some point however they
-     * are paired. A tap or a key goes on by both, from there.
+     * fork (23 Dec, the owner: "the pages move one at a time so that splash pages don't get missed"): of two pages side
+     * by side one stays, so a picture over two pages comes together at some point however they are paired. Every way of
+     * turning does it, keys, clicks and taps too (26 Dec; until then only a swipe). False: one page at a time, or none
+     * left that way.
      */
-    fun onSwipe(forward: Boolean) {
-        val next = pagedOnByOne(forward)
-        if (next == null) {
-            if (forward) nextPage() else previousPage()
-            return
-        }
+    private fun goOnByOne(forward: Boolean): Boolean {
+        val next = pagedOnByOne(forward) ?: return false
         pageChangeFlow.tryEmit(Unit)
         // before the pages are paired anew: what is still being shown goes by the old numbers
         pageLoadScope.coroutineContext.cancelChildren()
@@ -418,6 +417,7 @@ class PagedReaderState(
         val pageNumber = next.spreads[next.index].last().pageNumber
         stateScope.launch { readerState.onProgressChange(pageNumber) }
         loadPage(next.index)
+        return true
     }
 
     /**

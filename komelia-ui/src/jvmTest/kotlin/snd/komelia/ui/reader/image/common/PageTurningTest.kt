@@ -276,6 +276,29 @@ class PageTurningTest {
         assertTrue(reader.paged.layout.value != PageDisplayLayout.SINGLE_PAGE, "it changed the layout")
     }
 
+    /** The user, 26 Dec, of the Windows app: cover, blank-1, 1-2, 2-3. The keys went on by both, so 2-3 never came. */
+    @Test
+    fun `two pages side by side - keys and clicks go on by one, there and back`() = runComposeUiTest {
+        fun ReaderInTest.shown() = paged.run { pageSpreads.value[currentSpreadIndex.value] }.map { it.pageNumber }
+        val there = listOf(listOf(1), listOf(2), listOf(2, 3), listOf(3, 4), listOf(4, 5), listOf(5, 6), listOf(6, 7)) +
+            listOf(listOf(7, 8))
+        reader.open(this, at = 0)
+        reader.paged.onLayoutChange(PageDisplayLayout.DOUBLE_PAGES)
+        waitForIdle()
+        fun turns(turn: () -> Unit) = listOf(reader.shown()) + List(there.size - 1) { turn(); reader.shown() }
+        assertEquals(there, turns { press(Key.DirectionRight) })
+        assertEquals(there.reversed(), turns { press(Key.DirectionLeft) })
+        val clicked = turns {
+            onRoot().performMouseInput { click(Offset(width * .9f, height / 2f)) }
+            waitForIdle()
+        }
+        assertEquals(there, clicked)
+        press(Key.DirectionRight)
+        assertTrue(reader.paged.transitionPage.value != null, "after the last two comes the end of the book")
+        press(Key.DirectionLeft)
+        assertEquals(listOf(7, 8), reader.shown())
+    }
+
     @Test
     fun `without Gamer Mode D and A don't scroll either`() = runComposeUiTest {
         reader.open(this, at = 2, type = ReaderType.CONTINUOUS)

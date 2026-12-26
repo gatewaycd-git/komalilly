@@ -104,7 +104,7 @@ fun BoxScope.PagedReaderContent(
                 here = { picture(pagedReaderState.inView()) },
                 beside = { forward -> pagedReaderState.beside(forward)?.let(picture) },
             ),
-            onTurn = pagedReaderState::onSwipe,
+            onTurn = { forward -> if (forward) pagedReaderState.nextPage() else pagedReaderState.previousPage() },
         ),
         movesUpwards = { screenScaleState.canPanVertically(fingerMovesUp = true) },
         turns = turns,

@@ -408,16 +408,16 @@ class PageSwipeTest {
         assertEquals(listOf(2), shown(), "a tap opens it the same way")
         touch { click(Offset(width * .9f, height / 2f)) }
         waitForIdle()
-        assertEquals(listOf(3, 4), shown())
+        assertEquals(listOf(2, 3), shown())
     }
 
     @Test
-    fun `two pages side by side - a tap goes on by both, from where the swipe came to`() = runComposeUiTest {
+    fun `two pages side by side - a tap goes on by one too, from where the swipe came to`() = runComposeUiTest {
         openTwoPages(3)
         swipe(-200f)
         touch { click(Offset(width * .9f, height / 2f)) }
         waitForIdle()
-        assertEquals(listOf(6, 7), shown())
+        assertEquals(listOf(5, 6), shown())
         touch { click(Offset(width * .1f, height / 2f)) }
         waitForIdle()
         assertEquals(listOf(4, 5), shown())
