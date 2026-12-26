@@ -2410,4 +2410,30 @@
         <item quantity="one">%1$d volume</item>
         <item quantity="other">%1$d volumes</item>
     </plurals>
+
+    <!-- Errors of the app’s own -->
+    <string name="error_download_not_saved">It couldn’t be saved in the download folder. If you had a copy before, it is still there.</string>
+    <string name="error_download_folder">The download folder can’t be used right now. If it’s on a memory card or a drive, connect it again. You can also choose another folder in Settings › Downloads &amp; offline.</string>
+    <plurals name="error_download_not_deleted">
+        <item quantity="one">%2$s couldn’t be deleted and is still in your download folder.</item>
+        <item quantity="other">%1$d files couldn’t be deleted and are still in your download folder. %2$s</item>
+    </plurals>
+    <plurals name="error_download_not_deleted_away">
+        <item quantity="one">%2$s couldn’t be deleted, as the download folder can’t be reached right now.</item>
+        <item quantity="other">%1$d files couldn’t be deleted, as the download folder can’t be reached right now. %2$s</item>
+    </plurals>
+    <string name="error_keep_not_in_one_folder">Its downloads aren’t all in its own folder, so they can’t be kept as local libraries. Nothing was changed.</string>
+    <string name="error_keep_cant_rename">Its download folder couldn’t be renamed, so its downloads can’t be kept as local libraries. Nothing was changed.</string>
+    <string name="error_keep_not_added">The server was removed, but %1$s couldn’t be made a local library. The books are in %2$s: add that folder as a local library to read them.</string>
+    <string name="error_collection_one_server">These are on different servers. A collection holds one server’s series.</string>
+    <string name="error_readlist_one_server">These are on different servers. A read list holds one server’s books.</string>
+    <string name="error_password_not_deleted">This computer’s password store wouldn’t delete it, so it may be back when Komalilly is opened again. Try once more.</string>
+    <string name="notice_devices_place">The server isn’t answering. The book opens at the place this device has.</string>
+    <string name="notice_old_server">%1$s is older than Komga 1.26.0, so its older lookups are used. All filters work.</string>
+    <string name="download_notification_running">Downloading</string>
+    <string name="download_notification_cancelled">Cancelled</string>
+    <string name="download_notification_retrying">Retrying: %1$s</string>
+    <string name="place_internal_storage">Internal storage</string>
+    <string name="place_removable">SD card or USB drive</string>
+    <string name="place_app_storage">App storage</string>
 </resources>

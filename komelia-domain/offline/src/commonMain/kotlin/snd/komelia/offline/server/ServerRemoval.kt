@@ -82,7 +82,7 @@ class ServerRemoval(
         val serverFolders = libraryFolders.values.flatten().map { it?.let(access::parentOf) }.distinct()
         val serverFolder = serverFolders.singleOrNull()
         if (serverFolder == null || libraryFolders.values.any { it.size != 1 || it.single() == null }) {
-            throw KeepingDownloadsException(NOT_IN_ONE_FOLDER)
+            throw KeepingDownloadsException(KeepingProblem.NotInOneFolder)
         }
         val folderNames = libraryFolders.mapValues { (_, folders) -> access.displayName(folders.single()!!) }
         val renamed = rename(serverFolder, keptName(serverFolder, server.name ?: hostOf(server.url)))
@@ -102,7 +102,7 @@ class ServerRemoval(
         val where = access.displayPath(renamed)
         if (result.getOrNull() !is LocalLibraries.AddResult.GroupAdded) {
             logger.warn(result.exceptionOrNull()) { "Couldn't keep $renamed as a folder of libraries: $result" }
-            throw KeepingDownloadsException(notAdded(downloads.keys.map { it.name }, where))
+            throw KeepingDownloadsException(KeepingProblem.NotAdded(downloads.keys.map { it.name }, where))
         }
         return Kept(downloads.size, where)
     }
@@ -180,22 +180,21 @@ class ServerRemoval(
         throw e
     } catch (e: Exception) {
         logger.warn(e) { "Couldn't rename $folder to $name" }
-        throw KeepingDownloadsException(CANT_RENAME, e)
+        throw KeepingDownloadsException(KeepingProblem.CantRename, e)
     }
 
     private fun hostOf(url: String) = url.substringAfter("://").substringBefore('/').substringBefore(':')
-
-    private companion object {
-        const val NOT_IN_ONE_FOLDER = "Its downloads aren't all in its own folder, so they can't be kept as local " +
-            "libraries. Nothing was changed."
-        const val CANT_RENAME = "Its download folder couldn't be renamed, so its downloads can't be kept as local " +
-            "libraries. Nothing was changed."
-
-        fun notAdded(libraries: List<String>, where: String) =
-            "The server was removed, but ${libraries.joinToString()} couldn't be made a local library. " +
-                "The books are in $where: add that folder as a local library to read them."
-    }
 }
 
-/** fork: keeping a removed server's downloads didn't work; its message says what happened, in plain words. */
-class KeepingDownloadsException(message: String, cause: Throwable? = null) : Exception(message, cause)
+/** Why a removed server's downloads couldn't be kept. Nothing was changed, except for [NotAdded]. */
+sealed interface KeepingProblem {
+    data object NotInOneFolder : KeepingProblem
+    data object CantRename : KeepingProblem
+
+    /** The server is gone and its books are in the folder [where], but they aren't local libraries. */
+    data class NotAdded(val libraries: List<String>, val where: String) : KeepingProblem
+}
+
+/** fork: keeping a removed server's downloads didn't work; the screen has the words (PlainErrors.kt). */
+class KeepingDownloadsException(val problem: KeepingProblem, cause: Throwable? = null) :
+    Exception("Couldn't keep the downloads: $problem", cause)

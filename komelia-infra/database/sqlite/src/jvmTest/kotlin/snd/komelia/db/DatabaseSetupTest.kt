@@ -166,6 +166,7 @@ class DatabaseSetupTest {
                 SettingsStateWrapper(repository.get() ?: AppSettings(), repository::save)
             )
             val messages = AppNotifications()
+            messages.noticeText = { (it as AppNotifications.Notice.OldServer).name }
             val notice = OldServerNotice(settings, messages, { if ("one" in it) "Poppy" else null }, scope)
             old.forEach { notice.onOldServer(it) }
             kotlinx.coroutines.delay(1_500)
@@ -174,7 +175,7 @@ class DatabaseSetupTest {
 
         val first = start("http://one:25600", "http://one:25600", "http://two:25600")
         assertEquals(2, first.size, first.toString())
-        assertTrue(first.any { it.startsWith("Poppy ") } && first.any { it.startsWith("two:25600 ") }, first.toString())
+        assertTrue("Poppy" in first && "two:25600" in first, first.toString())
         assertEquals(emptyList(), start("http://one:25600", "http://two:25600"))
         assertEquals(1, start("http://one:25600", "http://three:25600").size)
         scope.cancel()

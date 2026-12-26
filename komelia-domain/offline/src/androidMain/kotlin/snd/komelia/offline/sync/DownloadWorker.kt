@@ -55,6 +55,7 @@ class DownloadWorker(
     private val sharedEvents: MutableSharedFlow<DownloadEvent>,
     /** fork (23 Dec): an error in plain words; the notification used to show its raw text ("content://…"). */
     private val plainText: suspend (Throwable) -> String,
+    private val texts: DownloadTexts,
 ) : CoroutineWorker(context, workerParams) {
     // one notification per book, shared by all retry attempts: a retry replaces the "Retrying: ..." notice of the
     // previous attempt, and success clears it (a per-attempt id left stale "Retrying" notices behind)
@@ -155,8 +156,8 @@ class DownloadWorker(
     private suspend fun setErrorNotification(event: BookDownloadError, willRetry: Boolean) {
         val notification = createBaseNotification()
         notification.setContentTitle(event.book?.metadata?.title ?: event.bookId.value)
-        val errorMessage = if (event.error is CancellationException) "Cancelled" else plainText(event.error)
-        val words = if (willRetry) "Retrying: $errorMessage" else errorMessage
+        val errorMessage = if (event.error is CancellationException) texts.cancelled else plainText(event.error)
+        val words = if (willRetry) texts.retrying(errorMessage) else errorMessage
         // all of it can be read by opening the notification: one line holds only the start
         notification.setContentText(words).setStyle(NotificationCompat.BigTextStyle().bigText(words))
         applicationContext.notify(notificationId, notification.build())
@@ -210,7 +211,7 @@ class DownloadWorker(
 
     private fun createBaseNotification(): NotificationCompat.Builder {
         return NotificationCompat.Builder(applicationContext, DOWNLOAD_CHANNEL_ID)
-            .setContentTitle("Downloading")
+            .setContentTitle(texts.downloading)
             .setSmallIcon(android.R.drawable.stat_sys_download)
     }
 }

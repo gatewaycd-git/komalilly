@@ -129,12 +129,6 @@ class AppKeyring(
 /** A password store whose deletePassword only throws when the password may still be there, not when there was none. */
 interface KnowsWhatIsStored
 
-/** Said as it is to whoever wanted something forgotten. */
-class PasswordNotDeletedException : Exception(
-    "This computer's password store wouldn't delete it, so it may be back when Komalilly is opened again. " +
-        "Try once more."
-)
-
 /** Stored and deleted again, to see whether the store works. */
 private const val WORKS = "works"
 

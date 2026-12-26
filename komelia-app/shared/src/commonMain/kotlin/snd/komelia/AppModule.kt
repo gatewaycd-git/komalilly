@@ -110,6 +110,7 @@ import snd.komelia.offline.opened.OpenedFilesSource
 import snd.komelia.offline.user.model.accountOf
 import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
+import snd.komelia.ui.error.notificationsWithWords
 import snd.komelia.ui.DependencyContainer
 import snd.komelia.ui.error.tellFailuresIn
 import snd.komelia.updates.OnnxModelDownloader
@@ -126,7 +127,7 @@ private val logger = KotlinLogging.logger("snd.komelia.AppModule")
 
 abstract class AppModule {
     protected val initScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    protected val appNotifications = AppNotifications()
+    protected val appNotifications = notificationsWithWords()
     private var onOldServer: (url: String) -> Unit = {}
 
     /** fork: the app is on screen; Android says when it isn't, and servers aren't asked how they are then. */

@@ -27,4 +27,5 @@ class ListOwners {
 }
 
 /** A collection or read list holds one server's series or books; its message is shown as it is. */
-class SeveralServersInOneListException(message: String) : RuntimeException(message)
+class SeveralServersInOneListException(val isCollection: Boolean) :
+    RuntimeException("Several servers in one ${if (isCollection) "collection" else "read list"}")

@@ -195,7 +195,7 @@ actual class LocalFolderAccess actual constructor() {
         val id = plainDocumentId(documentIdOf(Uri.parse(key)))
         val volume = id.substringBefore(':')
         val parts = id.substringAfter(':', "").split('/').filter { it.isNotEmpty() }
-        val place = if (volume == "primary") "Internal storage" else "SD card or USB drive"
+        val place = PlaceNames.current.let { if (volume == "primary") it.internalStorage else it.removable }
         return (listOf(place) + parts).joinToString(" › ")
     }
 
@@ -273,7 +273,7 @@ actual class LocalFolderAccess actual constructor() {
         val path = canonical(File(key)) ?: return null
         if (path != files && !path.startsWith(files + File.separator)) return null
         val parts = path.removePrefix(files).split(File.separatorChar).filter { it.isNotEmpty() }
-        return (listOf("App storage") + parts).joinToString(" › ")
+        return (listOf(PlaceNames.current.appStorage) + parts).joinToString(" › ")
     }
 
     private fun canonical(file: File): String? = runCatching { file.canonicalPath }.getOrNull()

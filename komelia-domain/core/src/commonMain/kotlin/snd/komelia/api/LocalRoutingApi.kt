@@ -175,7 +175,7 @@ internal class Router(
     suspend fun oneServerOfSeries(ids: List<KomgaSeriesId>, current: KomgaApi): Pair<String, KomgaApi> {
         val others = others ?: return shownUrl to current
         val urls = ids.map { others.urlOfSeries(it) ?: others.shownUrl }.distinct()
-        if (urls.size > 1) throw SeveralServersInOneListException(COLLECTION_HOLDS_ONE_SERVERS)
+        if (urls.size > 1) throw SeveralServersInOneListException(isCollection = true)
         val url = urls.singleOrNull() ?: others.shownUrl
         return url to (others.byUrl(url) ?: current)
     }
@@ -183,7 +183,7 @@ internal class Router(
     suspend fun oneServerOfBooks(ids: List<KomgaBookId>, current: KomgaApi): Pair<String, KomgaApi> {
         val others = others ?: return shownUrl to current
         val urls = ids.map { others.urlOfBook(it) ?: others.shownUrl }.distinct()
-        if (urls.size > 1) throw SeveralServersInOneListException(READ_LIST_HOLDS_ONE_SERVERS)
+        if (urls.size > 1) throw SeveralServersInOneListException(isCollection = false)
         val url = urls.singleOrNull() ?: others.shownUrl
         return url to (others.byUrl(url) ?: current)
     }
@@ -191,13 +191,13 @@ internal class Router(
     /** Series of another server than the collection's [server] can't go into it. */
     suspend fun refuseOthersSeries(ids: List<KomgaSeriesId>, server: KomgaApi, current: KomgaApi) {
         if (ids.any { (otherOf(it) ?: current) !== server }) {
-            throw SeveralServersInOneListException(COLLECTION_HOLDS_ONE_SERVERS)
+            throw SeveralServersInOneListException(isCollection = true)
         }
     }
 
     suspend fun refuseOthersBooks(ids: List<KomgaBookId>, server: KomgaApi, current: KomgaApi) {
         if (ids.any { (otherOf(it) ?: current) !== server }) {
-            throw SeveralServersInOneListException(READ_LIST_HOLDS_ONE_SERVERS)
+            throw SeveralServersInOneListException(isCollection = false)
         }
     }
 
@@ -207,13 +207,6 @@ internal class Router(
 
     suspend fun sawReadListsOf(book: KomgaBookId, ids: List<KomgaReadListId>) {
         if (ids.isNotEmpty()) owners?.sawReadLists(ids, others?.urlOfBook(book) ?: shownUrl)
-    }
-
-    private companion object {
-        const val COLLECTION_HOLDS_ONE_SERVERS =
-            "These are on different servers. A collection holds one server's series."
-        const val READ_LIST_HOLDS_ONE_SERVERS =
-            "These are on different servers. A read list holds one server's books."
     }
 
     suspend fun library(id: KomgaLibraryId) = id in lookup.localLibraryIds()

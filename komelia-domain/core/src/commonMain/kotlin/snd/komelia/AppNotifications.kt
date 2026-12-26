@@ -34,6 +34,21 @@ class AppNotifications {
 
     /** fork: an error in plain words; set by the app, which has the texts. */
     var plainText: suspend (Throwable) -> String = { it.message ?: "Something went wrong" }
+
+    /** fork (1.1): the words for a [Notice]; set by the app, which has the texts. */
+    var noticeText: suspend (Notice) -> String = { it.toString() }
+
+    /** What the parts of the app without texts of their own have to say. */
+    sealed interface Notice {
+        /** The server is silent, so a book opens where this device was. */
+        data object DevicesPlace : Notice
+
+        /** The server [name] is older than Komga 1.26.0. */
+        data class OldServer(val name: String) : Notice
+    }
+
+    suspend fun tell(notice: Notice) = add(AppNotification.Normal(noticeText(notice)))
+
     private val notifications: MutableStateFlow<Map<Long, AppNotification>> = MutableStateFlow(emptyMap())
 
     fun getNotifications(): Flow<Collection<AppNotification>> {

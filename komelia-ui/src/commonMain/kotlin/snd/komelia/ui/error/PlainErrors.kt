@@ -1,6 +1,33 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_running
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_cancelled
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_retrying
+import snd.komelia.offline.sync.DownloadTexts
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_download_not_saved
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_download_folder
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_download_not_deleted
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_download_not_deleted_away
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_keep_not_in_one_folder
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_keep_cant_rename
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_keep_not_added
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_collection_one_server
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_readlist_one_server
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_password_not_deleted
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_devices_place
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_old_server
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.pluralStringResource
+import snd.komelia.AppNotifications
+import snd.komelia.api.SeveralServersInOneListException
+import snd.komelia.offline.server.KeepingDownloadsException
+import snd.komelia.offline.server.KeepingProblem
+import snd.komelia.offline.sync.DownloadFolderException
+import snd.komelia.offline.sync.DownloadNotDeletedException
+import snd.komelia.offline.sync.DownloadNotSavedException
+import snd.komelia.secrets.PasswordNotDeletedException
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_out_of_memory_on
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_out_of_memory
 import androidx.compose.runtime.Composable
@@ -73,7 +100,7 @@ fun plainError(e: Throwable): String {
         val address = serverAddressOf(e).orEmpty()
         return stringResource(Res.string.error_out_of_memory_on, rememberServerOf(e)?.name ?: address, address)
     }
-    return wordsFor(kind)?.let { stringResource(it) } ?: e.message.orEmpty()
+    return wordsFor(kind)?.let { stringResource(it) } ?: ownWords(e)?.text() ?: e.message.orEmpty()
 }
 
 /**
@@ -85,7 +112,75 @@ fun plainErrorOfText(text: String): String =
     wordsOffPage(errorKindOfText(text))?.let { stringResource(it) } ?: text.substringAfter(':', text).trim()
 
 suspend fun plainErrorText(e: Throwable): String =
-    wordsOffPage(errorKind(e))?.let { getString(it) } ?: e.message.orEmpty()
+    wordsOffPage(errorKind(e))?.let { getString(it) } ?: ownWords(e)?.textNow() ?: e.message.orEmpty()
+
+/** Texts of the strings file with what goes into them; [Counted]: which one depends on a number. */
+private sealed interface OwnWords {
+    class Plain(val text: StringResource, vararg val args: Any) : OwnWords
+    class Counted(val text: PluralStringResource, val count: Int, vararg val args: Any) : OwnWords
+}
+
+@Composable
+private fun OwnWords.text(): String = when (this) {
+    is OwnWords.Plain -> stringResource(text, *args)
+    is OwnWords.Counted -> pluralStringResource(text, count, *args)
+}
+
+private suspend fun OwnWords.textNow(): String = when (this) {
+    is OwnWords.Plain -> getString(text, *args)
+    is OwnWords.Counted -> getPluralString(text, count, *args)
+}
+
+/** fork (1.1): the words for the app's own errors ([ErrorKind.OWN_WORDS]); their messages are for the log. */
+private fun ownWords(e: Throwable): OwnWords? = when (e) {
+    is DownloadNotSavedException -> OwnWords.Plain(Res.string.error_download_not_saved)
+    is DownloadFolderException -> OwnWords.Plain(Res.string.error_download_folder)
+    is DownloadNotDeletedException -> notDeleted(e)
+    is KeepingDownloadsException -> notKept(e.problem)
+    is PasswordNotDeletedException -> OwnWords.Plain(Res.string.error_password_not_deleted)
+    is SeveralServersInOneListException -> OwnWords.Plain(
+        if (e.isCollection) Res.string.error_collection_one_server else Res.string.error_readlist_one_server
+    )
+    else -> null
+}
+
+private fun notKept(problem: KeepingProblem) = when (problem) {
+    KeepingProblem.NotInOneFolder -> OwnWords.Plain(Res.string.error_keep_not_in_one_folder)
+    KeepingProblem.CantRename -> OwnWords.Plain(Res.string.error_keep_cant_rename)
+    is KeepingProblem.NotAdded ->
+        OwnWords.Plain(Res.string.error_keep_not_added, problem.libraries.joinToString(), problem.where)
+}
+
+private const val NAMES_LISTED = 3
+
+private fun notDeleted(e: DownloadNotDeletedException): OwnWords {
+    val more = if (e.names.size > NAMES_LISTED) ", …" else ""
+    val listed = e.names.take(NAMES_LISTED).joinToString(", ") { "“$it”" } + more
+    val text =
+        if (e.isOutOfReach) Res.plurals.error_download_not_deleted_away else Res.plurals.error_download_not_deleted
+    return OwnWords.Counted(text, e.names.size, e.names.size, listed)
+}
+
+/**
+ * The app's notices, with their words from the start: a server may answer, or not, before the first page is shown.
+ */
+fun notificationsWithWords() = AppNotifications().also {
+    it.plainText = ::plainErrorText
+    it.noticeText = ::noticeText
+}
+
+/** The words of a download's notification (Android). */
+suspend fun downloadTexts() = DownloadTexts(
+    downloading = getString(Res.string.download_notification_running),
+    cancelled = getString(Res.string.download_notification_cancelled),
+    retrying = { why -> getString(Res.string.download_notification_retrying, why) },
+)
+
+/** The words for what the parts of the app without texts have to say. */
+suspend fun noticeText(notice: AppNotifications.Notice): String = when (notice) {
+    AppNotifications.Notice.DevicesPlace -> getString(Res.string.notice_devices_place)
+    is AppNotifications.Notice.OldServer -> getString(Res.string.notice_old_server, notice.name)
+}
 
 /** fork (19 Dec, the user): why a secure connection failed, in as few words as will do. */
 @Composable

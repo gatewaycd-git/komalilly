@@ -26,11 +26,7 @@ class OldServerNotice(
                 if (url in settings.getOldServersTold().first()) return@withLock
                 settings.addOldServerTold(url)
                 val name = runCatching { nameOf(url) }.getOrNull() ?: url.substringAfter("://")
-                notifications.add(
-                    AppNotification.Normal(
-                        "$name is older than Komga 1.26.0, so its older lookups are used. All filters work."
-                    )
-                )
+                notifications.tell(AppNotifications.Notice.OldServer(name))
             }
         }
     }

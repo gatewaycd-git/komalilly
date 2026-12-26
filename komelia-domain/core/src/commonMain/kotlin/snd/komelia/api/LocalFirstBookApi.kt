@@ -162,12 +162,10 @@ class LocalFirstBookApi(
         )
 
     /** Once for each time the server is silent: it may know of a place read up to elsewhere. */
-    private fun tellOfDevicesPlace() {
+    private suspend fun tellOfDevicesPlace() {
         val silent = silentSince.value ?: return
         if (placeToldFor.getAndUpdate { silent } === silent) return
-        notifications?.add(
-            AppNotification.Normal("The server isn't answering. The book opens at the place this device has.")
-        )
+        notifications?.tell(AppNotifications.Notice.DevicesPlace)
     }
 
     override suspend fun getAllReadListsByBook(bookId: KomgaBookId): List<KomgaReadList> =

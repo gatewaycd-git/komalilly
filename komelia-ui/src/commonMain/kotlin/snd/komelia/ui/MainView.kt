@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_internal_storage
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_removable
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.place_app_storage
+import snd.komelia.offline.local.PlaceNames
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.navigationBarsPadding
 import snd.komelia.ui.common.components.LocalRootBudStatus
@@ -73,7 +77,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.mutableIntStateOf
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.error.Recovery
-import snd.komelia.ui.error.plainErrorText
 import snd.komelia.ui.error.sayStartedAgain
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.ServerAvailabilityDialog
@@ -266,13 +269,16 @@ fun MainView(
                 LocalDataSourceKey provides dataSourceGeneration,
                 LocalBottomBarHeight provides remember { mutableIntStateOf(0) },
             ) {
+                // before the pages, which show them
+                PlaceNames.current = PlaceNames(
+                    internalStorage = stringResource(Res.string.place_internal_storage),
+                    removable = stringResource(Res.string.place_removable),
+                    appStorage = stringResource(Res.string.place_app_storage),
+                )
                 if (fileToOpen != null) OpenFileContent(fileToOpen)
                 else MainContent(platformType, dependencies.komgaSharedState)
 
-                // errors in notices are said in plain words, as on the pages
-                val notifications = remember(dependencies) {
-                    dependencies.appNotifications.also { it.plainText = { error -> plainErrorText(error) } }
-                }
+                val notifications = dependencies.appNotifications
                 AppNotices(notifications)
                 LaunchedEffect(startedAgain) { startedAgain?.let { notifications.sayStartedAgain(it) } }
                 // fork: back in front (woken up, unlocked, switched back to): check the server right away
