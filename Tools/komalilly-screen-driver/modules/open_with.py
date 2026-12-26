@@ -44,7 +44,7 @@ def copies(d):
 def only_this_copy(d):
     """25 Dec: Android's question shows the copies of an app by the same name, and the first one was taken, whichever it
     was. On an emulator the others are switched off meanwhile (what is in them stays). A real device is left as it is:
-    chosen() stops there before it opens a file in a copy that may be somebody's own."""
+    chosen() finds out there which row is the app under test, and stops before it opens a file in somebody's own copy."""
     off = copies(d) if d.serial.startswith('emulator-') else []
     try:
         for p in off: d.sh(f'pm disable-user --user 0 {p}')
@@ -58,10 +58,67 @@ def rows(s, app):
     return [n for n in s.nodes if n.label and re.search(f'^(Open with )?{app}$', n.label) and n.w > 0 and n.h > 0]
 
 
-def chosen(d, app):
-    """What to do when Android asks with which app: this one, and only this time."""
+def package_of(d, row):
+    """Which app a row of Android's question stands for: held down it opens the app's own page in Settings, which names
+    its package. None when that isn't told. Nothing is opened with it; the question is gone afterwards."""
+    d.sh(f'input swipe {row.x} {row.y} {row.x} {row.y} 900')
+    settings = lambda s: s.pkg.endswith('.settings')
+    if not d.until(settings, 5, "the app's page in Settings"): return None
+    top = d.sh("dumpsys activity activities | grep -oE 'dat=package:[A-Za-z0-9_.]+' | head -n 1")
+    d.press_back()    # not back(), which wants the app under test in front
+    d.until(lambda s: not settings(s), 5, 'back from Settings')
+    return top.strip().replace('dat=package:', '') or None
+
+
+def offered(d):
+    """The copies of the app under test, itself too, that Android has in the question it asks now."""
+    asked = re.search(r'dat=(\S+) typ=(\S+) [^}]*ResolverActivity', d.sh('dumpsys activity activities'))
+    if not asked: return set()
+    said = d.sh("cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.DEFAULT "
+                f"-t '{asked[2]}' -d '{asked[1]}'")
+    return {d.pkg, *copies(d)} & set(re.findall(r'^\s*([\w.]+)/', said, re.M))
+
+
+def on_top(row): return row.label.startswith('Open with ')
+
+
+def which_row(d, app, again):
+    """26 Dec, a tablet with three Komalillys on it: which of the rows with this name is the app under test, counted from
+    0; None when that isn't sure. again: has Android ask once more. The one chosen last stands on top and doesn't say
+    what it is: it is the app under test when all others that Android offers have been found further down."""
+    is_asked = lambda s: s.pkg in CHOOSERS and rows(s, app)
+    there, others, top = offered(d), set(), None
+    for i in range(len(rows(d.look(), app))):
+        s = d.until(is_asked, 10, 'which app')
+        if not s or i >= len(rows(s, app)): return None
+        if on_top(rows(s, app)[i]):
+            top = i
+            continue
+        its = package_of(d, rows(s, app)[i])
+        again()
+        if its == d.pkg: return i
+        others.add(its)
+    return top if there - others == {d.pkg} else None
+
+
+def chosen(d, app, again=None):
+    """What to do when Android asks with which app: this one, and only this time. again: has it ask once more, where
+    several have the same name; without it nothing is chosen there."""
+    known = {}
+
     def choose():
-        if len(rows(d.look(), app)) > 1:
+        there = rows(d.look(), app)
+        if len(there) > 1 and again and 'row' not in known:
+            known['row'] = which_row(d, app, again)
+            return    # looked at anew: the question may be on its way
+        if len(there) > 1 and known.get('row') is not None and known['row'] < len(there):
+            row = there[known['row']]
+            if not on_top(row):    # that one only waits for "Just once"
+                d.touch(row.x, row.y)
+                d.until(lambda s: s.pkg == d.pkg or s.find(ONCE), 5, 'the question how often')
+            if d.look().find(ONCE): d.tap(ONCE)
+            return
+        if len(there) > 1:
             d.stop(f'Android offers several apps called {app}, and does not say which is which: beside {d.pkg} there is '
                    f'{", ".join(copies(d)) or "another one"}. Take it off this device, or run this test on an emulator')
         # the app chosen last stands on top, ready to be tapped: that can be another one
@@ -89,7 +146,10 @@ def open_with_app(d, file, named='Komalilly'):
     with only_this_copy(d):
         show_folder(d, folder)
         open_file(d, name)
-        d.go(lambda s: s.pkg == d.pkg, [chosen(d, named), ('not there yet', files, lambda: d.pause(1))])
+        def again():
+            show_folder(d, folder)
+            open_file(d, name)
+        d.go(lambda s: s.pkg == d.pkg, [chosen(d, named, again), ('not there yet', files, lambda: d.pause(1))])
 
 
 @step('files app is shown')

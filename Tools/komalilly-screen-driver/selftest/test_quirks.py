@@ -275,6 +275,61 @@ class OpenWith(unittest.TestCase):
         self.assertIn('beside app.one.test there is app.one, app.one.store', str(said.exception))
         self.assertEqual(d.taps, [])
 
+    def asking(self, order, told=True, last=None, more=()):
+        """A real device that asks with which of several apps called One, in this order. Held down, a row opens the page
+        of its app in Settings; that names the package (told) or doesn't. last: the one chosen last, on top, which is
+        named nowhere. more: what Android offers too, further down than the screen goes."""
+        order = [*([last] if last else []), *order]
+        open_with, d = self.with_copies('ZY22')
+        now = types.SimpleNamespace(shown='question', settings=None, picked=None, opened=[])
+        def look():
+            if now.shown == 'question':
+                nodes = [types.SimpleNamespace(label='Open with One' if last and not i else 'One', w=9, h=9, x=5, y=100 * i) for i in range(len(order))]
+                nodes.append(types.SimpleNamespace(label='Just once', w=9, h=9, x=9, y=900))
+                pkg = 'android'
+            else: nodes, pkg = [], {'settings': 'com.android.settings', 'files': 'documentsui', 'app': now.picked}[now.shown]
+            return types.SimpleNamespace(pkg=pkg, nodes=nodes, find=lambda rx: next((n for n in nodes if re.search(rx, n.label)), None))
+        was = d.sh
+        def sh(command):
+            if command.startswith('input swipe'): now.shown, now.settings = 'settings', order[int(command.split()[3]) // 100]
+            if command == 'dumpsys activity activities':
+                return 'Intent { act=VIEW dat=content://x/a.cbt typ=application/octet-stream cmp=android/com.android.internal.app.ResolverActivity }'
+            if 'query-activities' in command: return ''.join(f'  {p}/x.MainActivity\n' for p in [*order, *more, 'com.other'])
+            if 'dat=package' in command: return f'dat=package:{now.settings}\n' if told else ''
+            return was(command)
+        def tap(rx): now.picked = now.picked or last; now.shown = 'app'; now.opened.append(now.picked)
+        d.look, d.sh, d.tap = look, sh, tap
+        d.until = lambda test, secs, what: (s := look()) and test(s) and s or None
+        d.press_back = lambda: setattr(now, 'shown', 'files')
+        d.touch = lambda x, y: setattr(now, 'picked', order[y // 100])
+        d.stop = lambda why: (_ for _ in ()).throw(RuntimeError(why))
+        return open_with.chosen(d, 'One', lambda: setattr(now, 'shown', 'question'))[2], now
+
+    def test_on_a_real_device_the_row_of_the_app_under_test_is_found(self):
+        for order in (['app.one.test', 'app.one'], ['app.one', 'app.one.store', 'app.one.test'], ['app.one', 'app.one.test', 'app.one.store']):
+            choose, now = self.asking(order)
+            choose(); self.assertEqual((now.opened, now.shown), ([], 'question'), 'nothing is opened to find it')
+            choose(); self.assertEqual(now.opened, ['app.one.test'])
+
+    def test_the_app_chosen_last_is_known_by_the_others(self):
+        choose, now = self.asking(['app.one', 'app.one.store'], last='app.one.test')
+        choose(); self.assertEqual(now.opened, [])
+        choose(); self.assertEqual(now.opened, ['app.one.test'])
+        choose, now = self.asking(['app.one', 'app.one.test'], last='app.one.store')
+        choose(); choose(); self.assertEqual(now.opened, ['app.one.test'], "somebody's own is on top: ours further down")
+
+    def test_the_app_chosen_last_is_not_taken_while_another_could_be_it(self):
+        choose, now = self.asking(['app.one'], last='app.one.store', more=['app.one.test'])
+        choose(); now.shown = 'question'
+        with self.assertRaises(RuntimeError): choose()
+        self.assertEqual(now.opened, [])
+
+    def test_no_copy_is_guessed_where_android_does_not_name_them(self):
+        choose, now = self.asking(['app.one', 'app.one.test'], told=False)
+        choose(); now.shown = 'question'
+        with self.assertRaises(RuntimeError): choose()
+        self.assertEqual(now.opened, [])
+
     def test_the_only_one_of_its_name_is_chosen_for_this_time(self):
         open_with, d = self.with_copies('ZY22', 'Open with One', 'Just once', 'Use a different app', 'One Drive')
         open_with.chosen(d, 'One')[2]()
