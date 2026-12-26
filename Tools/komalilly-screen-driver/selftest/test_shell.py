@@ -54,9 +54,29 @@ class Adb(unittest.TestCase):
         self.assertEqual(self.run_.call_count, 5)
 
     def test_a_command_that_did_leave_is_sent_once(self):
-        self.run_.return_value = subprocess.CompletedProcess([], 1, b'', b'adb.exe: device offline\n')
+        self.run_.return_value = subprocess.CompletedProcess([], 1, b'', b'mkdir: a: Permission denied\n')
         self.assertEqual(self.d.adb('shell', 'mkdir a'), '')
         self.assertEqual(self.run_.call_count, 1)
+
+    def test_a_device_that_is_gone_is_said_at_once(self):
+        """Its emulator crashed (25 Dec): each command said so, nobody read it, and the test waited on for minutes."""
+        for said in (b"adb.exe: device 'emulator-5562' not found\n", b'adb.exe: device offline\n'):
+            self.run_.reset_mock()
+            self.run_.return_value = subprocess.CompletedProcess([], 1, b'', said)
+            with self.assertRaisesRegex(Over, 'too slow to tell: adb no longer finds it'): self.d.adb('shell', 'mkdir a')
+            self.assertEqual(self.run_.call_count, 5)
+
+    def test_one_that_is_back_goes_on(self):
+        """A phone on Wi-Fi drops out for a moment."""
+        self.run_.side_effect = [subprocess.CompletedProcess([], 1, b'', b"adb.exe: device 'x' not found\n"), subprocess.CompletedProcess([], 0, b'ok\n', b'')]
+        self.assertEqual(self.d.adb('shell', 'echo ok'), 'ok\n')
+
+    def test_the_log_is_read_in_a_shell(self):
+        """"adb logcat" waits for a device that is gone, and that has no end."""
+        self.run_.return_value = subprocess.CompletedProcess([], 0, b'', b'')
+        self.d.since, self.d.pkg, self.d.ear = '12-25 19:18:18.000', 'app.x', types.SimpleNamespace(crashed=[])
+        self.d.crashes()
+        self.assertEqual(self.run_.call_args[0][0][3], 'shell')
 
 
 if __name__ == '__main__': unittest.main()

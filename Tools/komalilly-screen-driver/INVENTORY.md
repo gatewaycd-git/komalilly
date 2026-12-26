@@ -254,6 +254,11 @@ one-at-a-time test).
   tried up to 20 times as it can crash while a screen changes (Android 12) (`read_screen`, `fast_reader`).
 - The reader connects to adb anew for every look; each connection is hung up at once, or its port stays taken for
   minutes and Windows runs out of them with five devices (`leave_no_ports`).
+- A device that adb no longer finds is given 15 s to come back, then the test ends as with one that is too slow, and an
+  emulator is started again (`adb`; `test_shell`). The log is read in a shell: `adb logcat` waits for good for a device
+  that is gone.
+- The device's folder picker, left open by an app that was ended since, is closed before the app is opened (`start`;
+  `test_start`).
 - The system's bars and the keyboard are not the app; a banner over the top is pushed up when it stays 8 s, one that
   goes by itself is left; the notification shade is closed at once (`uncovered`; `test_screen`).
 - Wake before use: screen on, lock screen away, shade closed (a just-started Android 12 can leave it down) (`wake`).

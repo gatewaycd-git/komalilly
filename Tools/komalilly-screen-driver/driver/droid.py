@@ -147,6 +147,7 @@ class Halted(Exception):
     """The run was stopped: another check failed somewhere (--fast)."""
 
 
+NOT_THERE = re.compile(rb"device '[^']*' not found|device offline")    # what adb says of a device that went: an emulator that crashed
 NOT_SENT = b'cannot connect to daemon'    # adb's own words when a command got no further than this computer: it can be sent again
 TOO_SLOW = 4    # seconds for one look: a notice can come and go in between, so not seeing it proves nothing
 SLOW_LOOKS = 4    # so many slow ones in a row, and the test goes no further
@@ -336,7 +337,9 @@ class Dev:
             except subprocess.TimeoutExpired:
                 self.mute = True
                 raise Over(f'the device was too slow to tell: no answer to "{" ".join(a)[:60]}" in {timeout} s')
-            if not (r.returncode and NOT_SENT in r.stderr): break
+            gone = r.returncode and NOT_THERE.search(r.stderr)
+            if not gone and not (r.returncode and NOT_SENT in r.stderr): break
+            if not wait and gone: raise Over('the device was too slow to tell: adb no longer finds it')
             # all devices share one adb on this computer; while it is too busy to answer, nothing reaches any of them
             if not wait: raise Over('the device was too slow to tell: adb on this computer does not answer')
             time.sleep(wait)
@@ -389,8 +392,15 @@ class Dev:
         said = self.sh(f'cmd package resolve-activity --brief {which} {self.pkg}').split()
         if not said or not said[-1].startswith(f'{self.pkg}/'): self.stop(f'{self.pkg} has no page that its icon opens: {" ".join(said)[:200]}')
         self.wake()
-        self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
-        s = self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
+        open_it = lambda: self.sh(f"am start -f 0x10200000 {which} -n '{said[-1]}'")
+        in_front = lambda: self.until(lambda s: s.pkg in (self.pkg, *PICKERS), 30, 'the app in front')
+        open_it()
+        s = in_front()
+        if s and 'documentsui' in s.pkg and not self.sh(f'pidof {self.pkg}').strip():
+            # left open by an app that was ended since: it stays on top of its page, and the app never comes up
+            self.sh(f'am force-stop {s.pkg}')
+            open_it()
+            s = in_front()
         if s and self.on_side is not None and s.wide != self.on_side and not self.until(lambda s: s.wide == self.on_side, 10, ''):
             self.quirk('turned_wrong_after_start')    # quirks/turn-again-after-start.py (Android 10)
             if not self.until(lambda s: s.wide == self.on_side, 10, ''):
@@ -764,7 +774,7 @@ class Dev:
 
     def from_now(self):
         """What the app did before says nothing of what comes now."""
-        self.adb('logcat', '-c')
+        self.sh('logcat -c')    # in a shell, as everywhere: "adb logcat" waits for a device that is gone, and waits
         # some devices refuse that and keep what earlier tests left there: nothing from before this moment is read
         self.since = self.sh("date +'%m-%d %H:%M:%S.000'").strip()
         self.ear.clear()
@@ -841,6 +851,6 @@ class Dev:
         """What the device's log says of the app crashing, hanging, or ending in native code, since the test began."""
         if not self.since: return list(self.ear.crashed)    # the device went before the test began (23 Dec)
         app = re.escape(self.pkg)
-        try: found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.adb('logcat', '-d', '-T', self.since))
+        try: found = re.findall(rf'(?:Process: {app}|ANR in {app}|>>> {app} <<<).*', self.sh(f"logcat -d -T '{self.since}'"))
         except Stuck: found = []
         return found or list(self.ear.crashed)    # the device's own log is short: a busy one has pushed it out
