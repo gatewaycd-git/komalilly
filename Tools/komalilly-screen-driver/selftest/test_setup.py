@@ -56,6 +56,18 @@ class Setup(unittest.TestCase):
         first = json.loads(Path(self.root, 'out', 'points.jsonl').read_text(encoding='utf8').splitlines()[0])
         self.assertEqual(first['options']['app'], 'com.other')
 
+    def test_the_pages_of_the_map_are_opened_as_a_test_would(self):
+        # 26 Dec: it still took Job and Test from run.py, which has neither since it was split; every page "can't be opened"
+        from unittest import mock
+        from driver import sanity
+        its, out = mock.MagicMock(file='project.yaml'), Path(self.root, 'out')
+        with mock.patch.object(sanity.project, 'Project', return_value=its), mock.patch('parts.tests.Test') as test, \
+                mock.patch.object(sanity, 'look_over', return_value=({'Home'}, [], set(), [])):
+            its.app.return_value.crashes.return_value = []
+            found = sanity.on_device('.', {'Home': ['start point']}, 'app', 'serial', 'phone', out)
+        self.assertEqual(found['Home']['words'], {'Home'}, found)
+        test.return_value.run.assert_called_once_with(['start point'])
+
     def test_sanity_without_a_device_finds_words_the_app_does_not_have(self):
         own = self.root / 'projects' / 'pretend'
         (own / 'strings.xml').write_text('<resources>\n  <string name="a">Open settings</string>\n  <string name="b">Library %1$s</string>\n</resources>\n', encoding='utf8')

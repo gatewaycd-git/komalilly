@@ -65,7 +65,7 @@ def parser():
     p.add_argument('--resume', action='store_true', help='go on after --pause with what is left, or with a run that was cut off. -d: only these devices')
     p.add_argument('--next', action='store_true', help='tests that join a run: before those that are still to come, not after them')
     p.add_argument('--place', type=int, metavar='N', help='tests that join a run: at this place in the line of each device, not at its end. 1 is next, 2 comes after one other. One that waits already moves there')
-    p.add_argument('--wait', action='store_true', help='say nothing until something new did not pass or the run is over; then tell all about it')
+    p.add_argument('--wait', action='store_true', help='say nothing until there is news: a test ended, passed or not, a device was started again or left, or the run is over; then tell all about it. Exit code 1 when something of it was wrong')
     p.add_argument('--brief', action='store_true', help='start here: how to work with this on one page, with the tests, steps and devices there are')
     p.add_argument('--why', nargs='*', metavar='TEST', help='all about what did not pass: what was done, the screen, the log')
     p.add_argument('--install', action='store_true', help='first put the newest version of the app on each device, with the command under "install" in devices.yaml. '
@@ -82,7 +82,7 @@ def parser():
     p.add_argument('--stay', action='store_true', default=os.environ.get('SCREEN_DRIVER_STAY') == '1',
                    help="don't restart the app for each test: look where it is, and go to the start from there")
     p.add_argument('--sideways', action='store_true', help='with the devices turned on their side')
-    p.add_argument('--autopilot', action='store_true', help='nobody is there: also restart real devices that are frozen, and go on with a run that was cut off')
+    p.add_argument('--autopilot', action='store_true', help='nobody is there: also restart real devices that are frozen, and do not wait for a person when a device keeps getting stuck')
     p.add_argument('--no-restart', dest='restart', action='store_false', help='never restart a frozen or slow device')
     p.add_argument('--check', action='store_true', help='only check the test files, without a device')
     p.add_argument('--sanity', action='store_true', help='can the driver find its way around the app, and where can\'t it? The words the tests look for are compared '

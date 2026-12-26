@@ -13,7 +13,7 @@ as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `act
 `asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `running/worker.py`
 (`Worker`, `QUIET`); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`, `cut_off`,
 `MANIFEST`); `running/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
-`running/handover.py` (`carry_on`, `from_snapshot`, `took_over`, `still_alive`, `changed_since`); `running/choosing.py`
+`running/handover.py` (`carry_on`, `changed_since`); `frame.py` (`took_over`, `still_alive`); `running/choosing.py`
 (`excluded`, `absent`, `chosen`, `last_run`, `plan`); `actions/` one file per command (`fixed`, `add`, `remove`,
 `pause`, `swap_core` in `swap.py`, `brief`, `setup`, `check_sanity` and `load_step` in `sanity.py`, `look` (in
 `running/choosing.py` since step 3: only `--look` of a new run uses it),
@@ -49,7 +49,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | `test_instructions`, `test_flags` |
 | `--next` | with `--add` | added tests go before all that is still to do, a redo too (section 4) | `test_order`, `test_pretend` |
 | `--place N` | with `--add` | added tests, or ones that wait already, go to this place in each device's line; 1 is `--next` (26 Dec) | `test_order`, `test_pretend`, `test_flags` |
-| `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | `test_events` |
+| `--wait` | look | quiet until there is news: a test ended, passed or not, something failed or got stuck, a device was started again or left, all is paused, or the run ended; exit 1 when something of it was wrong | `test_events` |
 | `--brief` | look | one page on how to work with it, made from what is there | `test_setup` |
 | `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
 | `--install` | start, with `--fixed`, with `--add` | puts the newest app on each device first (in a run: after the test it is in; with `--add` the tests named are done with it, also those that are over), with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
@@ -90,7 +90,7 @@ goes on from what the last one wrote (`--again`). Self-test: `test_flags` (20 te
 line, from a copy of the driver with a made-up project and no `devices.yaml`). A flag nobody knows already stops
 everything (argparse), as agreed for the frame.
 
-**Settings from the environment**: `SCREEN_DRIVER_PROJECT`, `SCREEN_DRIVER_DEVICES`, `SCREEN_DRIVER_INSTALL`,
+**Settings from the environment**: `SCREEN_DRIVER_PROJECT`, `SCREEN_DRIVER_INSTALL`,
 `SCREEN_DRIVER_BUILD`, `SCREEN_DRIVER_NEVER`, `SCREEN_DRIVER_STAY`, `SCREEN_DRIVER_FILE`; and between the driver's own
 programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, `SCREEN_DRIVER_BUILT` (built already:
 not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
@@ -386,7 +386,7 @@ Self-test: `test_modules` (12 tests).
 ## 10. Devices, projects, lists
 
 - `devices.yaml` beside `run.py` (this computer's devices, what each `has`, what must `never` run), a project's own on
-  top, point by point; groups (`emulators`); `SCREEN_DRIVER_DEVICES` names serials; `--setup` writes it.
+  top, point by point; groups (`emulators`); `--setup` writes it.
 - Bans: `SCREEN_DRIVER_NEVER` and `never` (e.g. nothing that clears data on the TCL); a banned or unmet `needs` test
   is "· no run" from the start, the same words for every test. A ban names a test or a step: a banned step bans
   every test that has it.

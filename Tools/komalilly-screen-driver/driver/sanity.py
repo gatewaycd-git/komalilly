@@ -94,7 +94,8 @@ def on_device(where, pages, app_id, serial, name, out):
 
 
 def look_at(its, pages, app_id, serial, folder, found):
-    from run import Job, Test    # it reads this module itself
+    from driver.lists import Job    # here, not above: these read this module themselves
+    from parts.tests import Test
     its.map.pages.update({name: {**its.map.pages.get(name, {}), 'to': to} for name, to in pages.items()})
     d = its.app(serial, app_id, str(folder), None, its)
     test = Test(Job(str(its.file)), d, {})

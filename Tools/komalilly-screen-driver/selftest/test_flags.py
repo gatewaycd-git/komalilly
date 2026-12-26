@@ -71,6 +71,9 @@ class Flags(unittest.TestCase):
     def test_install_needs_a_command(self):
         self.refused('--install needs a command with {serial} in it', '--install', 'a')
 
+    def test_exclude_is_not_ignored_by_a_core_swap(self):
+        self.refused('--exclude-devices does not go with --core', '-x', 'phone', '--core')
+
     def test_exclude_goes_with_a_start(self):
         self.refused('--exclude-devices goes with the start of a run', '-x', 'phone', '--wait')
 

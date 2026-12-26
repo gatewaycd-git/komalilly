@@ -37,6 +37,9 @@ order:
     do: [build]
     then: go on
   - when: [core]
+    with: [exclude]
+    refuse: --exclude-devices does not go with --core. Name the devices that try the new code, with -d
+  - when: [core]
     do: [swap]
   - when: [fallback_after]
     refuse: --fallback-after goes with --core and -d, for a core that some devices try first
