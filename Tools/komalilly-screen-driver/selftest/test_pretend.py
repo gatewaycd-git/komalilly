@@ -82,8 +82,10 @@ class Runs(unittest.TestCase):
         told = points(self.root)
         self.assertEqual(told[-1]['result'], 'PASSED')
         self.assertEqual(events(told, 'fixed')[0]['tests'], ['flaky'])
-        # after the test it is in: the fix came while flaky still ran, so flaky is done again before slow
-        self.assertEqual([p['test'] for p in events(told, 'ends')], ['flaky', 'flaky', 'slow'])
+        # after the test it is in: that is flaky, unless this PC was so busy that slow had begun when the fix came
+        first = next(i for i, p in enumerate(told) if p.get('event') == 'fixed')
+        was_in = [p['test'] for p in events(told[:first], 'begins')][-1]
+        self.assertEqual([p['test'] for p in events(told, 'ends')], ['flaky', 'flaky', 'slow'] if was_in == 'flaky' else ['flaky', 'slow', 'flaky'])
 
     def test_add_with_next_while_the_run_goes_on(self):
         run = self.run_py('slow', 'slow', '-d', 'fast', '-s', 'X=1', wait=False)
