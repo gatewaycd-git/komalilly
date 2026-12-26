@@ -126,11 +126,9 @@ fun IssueStrip(
     modifier: Modifier = Modifier,
 ) {
     val issues = content.issues
-    remember(issues, content.current) {
-        state.issues = issues.map { it.id }
-        state.current = content.current
-        state.onOpen = { id -> issues.firstOrNull { it.id == id }?.let(onOpen) }
-    }
+    state.issues = remember(issues) { issues.map { it.id } }
+    state.current = content.current
+    state.onOpen = { id -> issues.firstOrNull { it.id == id }?.let(onOpen) }
     val measures = stripMeasures(grownCover, roomFor, hasSlider = issues.size > MANY)
     val growth by animateFloatAsState(if (state.isGrown) 1f else 0f, tween(GROWS_IN_MS))
     val cover = lerp(SMALL_COVER, measures.grownCover, growth)
