@@ -32,7 +32,7 @@ class Worker:
     def __init__(self, serial, name, jobs, options, shared):
         self.serial, self.name, self.jobs, self.options, self.shared = serial, name, jobs, options, shared
         self.due = set()    # tests with a fix, not done again yet
-        self.next_up = set()    # tests added with --next that it didn't come to yet: before all else, a redo too
+        self.next_up = []    # tests given a place in the line (--next, --place) that it didn't come to yet, and those before them, in this order: before all else, a redo too
         self.result = {'device': name, 'serial': serial, 'android': '', 'screen': '', 'app': '', 'finished': False, 'why': '', 'tests': []}
         self.over, self.starts, self.hung = False, 0, 0
         self.through = False    # whether it left because it had done all it had
@@ -128,9 +128,11 @@ class Worker:
         through = {t['name'] for t in self.result['tests']}
         rest = [job for job in self.jobs if job.name not in through]
         once_more = [job for job in self.jobs if job.name in self.owed]
-        next_up = [job for job in rest if job.name in self.next_up]
-        rest = [job for job in rest if job.name not in self.next_up]
-        return [replace(job, first=1, kept={}, so_far=self.came_to().get(job.name)) for job in next_up + double_back + rest + once_more]
+        line, first = double_back + rest + once_more, []
+        for name in self.next_up:
+            job = next((job for job in line if job.name == name), None)
+            if job: line.remove(job); first.append(job)
+        return [replace(job, first=1, kept={}, so_far=self.came_to().get(job.name)) for job in first + line]
 
     def again(self, why, jammed=False):
         """Starts it once more, with the test it was in and those after it; gives up the second time."""
@@ -162,22 +164,28 @@ class Worker:
         self.over = True
         return {'event': 'left', 'at': time.strftime('%H:%M:%S'), 'device': self.name, 'finished': False, 'why': f'{why}; it goes on in the new core'}
 
-    def more(self, told, next_one):
-        """Tests were added (see --add): after those it has, or before them; then one that waits already moves up too."""
+    def more(self, told, place):
+        """Tests were added (see --add): after those it has, or at a place in the line (1: next); then one that waits
+        already moves there too. The test it is in doesn't count, and a place past the end of the line is the end."""
         known, its = {job.name for job in self.jobs}, project.Project(self.options['project'])
         new = [Job(file=t['file'], values=t['values'], sideways=t['sideways']) for t in told if self.name in t.get('devices', [self.name])]
         new = [job for job in new if not inventory.allowed(self.serial, job.file, its)]
-        if next_one:
-            names = {job.name for job in new}
-            self.jobs = new + [job for job in self.jobs if job.name not in names]
-            self.next_up |= names
+        if place:
+            names = [job.name for job in new]
+            others = [job for job in self.jobs if job.name not in names]
+            line = [job.name for job in self.left_to_do() if job.name not in (*names, self.at)]
+            if place - 1 > len(line): self.jobs = others + new; self.next_up = [name for name in self.next_up if name not in names]; return
+            first = [*line[:place - 1], *names]
+            self.jobs = new + others
+            self.next_up = [*first, *(name for name in self.next_up if name not in first)]
         else: self.jobs = self.jobs + [job for job in new if job.name not in known]
 
     def pull(self, names):
         """Tests were taken out (see --remove): those it didn't begin yet. What was done already stays, with its result."""
         stays = {t['name'] for t in self.result['tests']} | {self.at}
         self.jobs = [job for job in self.jobs if job.name not in names or job.name in stays]
-        for name in names: self.owed.pop(name, None); self.due.discard(name); self.next_up.discard(name)
+        for name in names: self.owed.pop(name, None); self.due.discard(name)
+        self.next_up = [name for name in self.next_up if name not in names]
 
     def from_now(self, again, listed):
         """What passes after a fix has to pass again so many times; those on the to-do list (listed) that did already, too."""
@@ -292,7 +300,7 @@ class Worker:
         if point.get('event') == 'ends':    # a test done once more counts as it went then
             whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])
-            self.next_up.discard(whole['name'])
+            self.next_up = [name for name in self.next_up if name != whole['name']]
             if self.trying(): self.tried[whole['name']] = whole    # what that core brings says nothing of the device's state
             else: self.count_alike(whole)
             self.count(whole)

@@ -116,6 +116,10 @@ class Flags(unittest.TestCase):
         self.a_run_is_going_on()
         self.refused('--from goes with the start of a run', '--add', 'a', '--from', '3')
 
+    def test_the_places_in_the_line_start_at_1(self):
+        self.a_run_is_going_on()
+        self.refused('--place 0: the places in the line start at 1, which is next', '--add', 'a', '--place', '0')
+
     def test_a_password_is_not_added_to_a_run(self):
         self.a_run_is_going_on()
         self.refused('a password goes with the start of a run', '--add', 'a', '-s', 'KOMGA_PASSWORD=x')

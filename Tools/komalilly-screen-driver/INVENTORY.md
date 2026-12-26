@@ -48,6 +48,7 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `--pause` | tell | each device ends its test, then waits; `-d` for some | `test_instructions`, `test_events`, `test_flags` |
 | `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | `test_instructions`, `test_flags` |
 | `--next` | with `--add` | added tests go before all that is still to do, a redo too (section 4) | `test_order`, `test_pretend` |
+| `--place N` | with `--add` | added tests, or ones that wait already, go to this place in each device's line; 1 is `--next` (26 Dec) | `test_order`, `test_pretend`, `test_flags` |
 | `--wait` | look | quiet until something new fails or is stuck, or the run ends; exit 1 when something needs a fix | `test_events` |
 | `--brief` | look | one page on how to work with it, made from what is there | `test_setup` |
 | `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
@@ -184,10 +185,10 @@ written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 
 - At the start: the tests as asked, in order; tests that failed on two devices without a fix go last for the others
   (`put_off`). Self-test: `test_pretend` (a test failed on two devices goes last on the third).
-- After a stop (`Worker.left_to_do`): first those added with `--next`, then the tests that failed and have a fix, then those not done yet, then those
+- After a stop (`Worker.left_to_do`): first those given a place with `--next` or `--place`, and those before them, then the tests that failed and have a fix, then those not done yet, then those
   that passed but owe a pass (new app, recheck). Nothing is done again without a fix ("never retest without a fix").
   Self-test: `test_order`.
-- `--add` puts tests at the end; with `--next` before all it still has to do, a redo (`--fixed`) too (`Worker.more`,
+- `--add` puts tests at the end; with `--next` before all it still has to do, a redo (`--fixed`) too, with `--place N` after N - 1 others (`Worker.more`,
   `next_up`). **Changed on purpose 23 December:** in the old driver a redo went before a `--next` test (TCL, 20 Dec),
   so where both are given the comparison with it shows another order.
 - `--remove` takes out what hasn't begun, and its rechecks (`Worker.pull`).

@@ -20,6 +20,8 @@ def add(a, asked):
         raise SystemExit(f'a run of {Path(folder).name} is going on there: wait for it, or give this one a folder of its own with --out')
     if a.first != '1': raise SystemExit('--from goes with the start of a run')
     if any(SECRET.search(k) for k in a.given): raise SystemExit('a password goes with the start of a run, or into the environment before it: what is added is written down')
+    if a.place is not None and a.place < 1: raise SystemExit(f'--place {a.place}: the places in the line start at 1, which is next')
+    place = a.place or int(a.next)
     lists = Lists(project.Project(folder).folder).add(asked)
     if lists.wrong: raise SystemExit('\n'.join(lists.wrong))
     own = {k: v for k, v in a.given.items() if start['options']['given'].get(k) != v}
@@ -38,8 +40,8 @@ def add(a, asked):
 
     has = next((p['of'] for p in reversed(points) if 'of' in p), {})
     begun = {(p['device'], p['test']) for p in points if p.get('event') in ('begins', 'ends')}
-    # with --next one that still waits is moved up
-    had = lambda name, job: (name, job.name) in begun or not a.next and job.name in has.get(name, [])
+    # with --next or --place one that still waits is moved there
+    had = lambda name, job: (name, job.name) in begun or not place and job.name in has.get(name, [])
     its, devices = project.Project(folder), inventory.Devices(folder)
     its.app    # reads the project's own steps, which say what they need
     for name, serial in use.items():
@@ -56,8 +58,9 @@ def add(a, asked):
     lacks = {job.name: wrong for job in jobs if new and (wrong := [m for m in mistakes(job.file, its, {*start['options']['given'], *job.values}) if any(n in m for n in new)])}
     os.environ.update(new)
     if lacks: raise SystemExit(f"nothing was added: {', '.join(lacks)} needs {', '.join(sorted(n for n in new if any(n in m for wrong in lacks.values() for m in wrong)))}, set since the run was started. Start it when the run is over")
-    what = {'next': a.next, 'joins': joins, 'add': [{**job.told(), 'name': job.name, 'title': job.title(), 'devices': gets[job.name]} for job in jobs]}
-    return tell_run(a, 'comes next' if a.next else 'added to the run that is going on', jobs, what)
+    # a run whose core knew only true and false here takes any place for the next one
+    what = {'next': place, 'joins': joins, 'add': [{**job.told(), 'name': job.name, 'title': job.title(), 'devices': gets[job.name]} for job in jobs]}
+    return tell_run(a, 'comes next' if place == 1 else f'at place {place} in the line' if place else 'added to the run that is going on', jobs, what)
 
 
 def do(a):

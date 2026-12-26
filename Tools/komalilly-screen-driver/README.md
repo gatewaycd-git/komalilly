@@ -171,6 +171,7 @@ the repository or printed.
 | `--fallback-after N` | with it: a device goes back to the others' code by itself once the new one was in trouble in N tests there |
 | `--core back` | takes a trial back, or gives the run the code it had before |
 | `--next` | they come before all a device still has to do, also what it does again after a fix, right after the test it is in. One that is waiting already moves to the front |
+| `--place N` | they come at this place in each device's line: `--place 1` is `--next`, `--place 2` comes after one other, and so on. The test a device is in doesn't count; a place past the end is the end. One that is waiting already moves there: `--add moved-files --place 3` |
 | `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
 | `--install` | puts the newest version of the app on each device first, with the command under `install` in `devices.yaml` |
@@ -212,7 +213,8 @@ python run.py reading                               # for all its devices: what 
 ```
 
 Each device gets the tests it doesn't have already, and those it can do; free devices begin at once, the others after
-the test they are in (`--next`), or at their end. What a device has had in this run is only done again with `--fixed`.
+the test they are in (`--next`), at a place further on in their line (`--place 3`, as the viewer counts them), or at their
+end. What a device has had in this run is only done again with `--fixed`.
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
 it: devices and tests appear and go as they do here, within a second or so, without starting it again. A test that hasn't

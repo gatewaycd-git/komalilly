@@ -64,6 +64,7 @@ def parser():
     p.add_argument('--pause', action='store_true', help='let each device end the test it is in, then wait. -d: only these devices')
     p.add_argument('--resume', action='store_true', help='go on after --pause with what is left, or with a run that was cut off. -d: only these devices')
     p.add_argument('--next', action='store_true', help='tests that join a run: before those that are still to come, not after them')
+    p.add_argument('--place', type=int, metavar='N', help='tests that join a run: at this place in the line of each device, not at its end. 1 is next, 2 comes after one other. One that waits already moves there')
     p.add_argument('--wait', action='store_true', help='say nothing until something new did not pass or the run is over; then tell all about it')
     p.add_argument('--brief', action='store_true', help='start here: how to work with this on one page, with the tests, steps and devices there are')
     p.add_argument('--why', nargs='*', metavar='TEST', help='all about what did not pass: what was done, the screen, the log')

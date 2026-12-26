@@ -93,6 +93,14 @@ class Runs(unittest.TestCase):
         run.wait(120)
         self.assertEqual([p['test'] for p in events(points(self.root), 'begins')][:2], ['slow', 'flaky'])
 
+    def test_add_at_a_place_while_the_run_goes_on(self):
+        run = self.run_py('slow', 'short', 'walk', '-d', 'fast', '-s', 'X=1', wait=False)
+        until(self.root, lambda told: events(told, 'begins'))
+        code, said = self.run_py('--add', 'flaky', '--place', '2', '-d', 'fast')
+        self.assertIn('at place 2 in the line: flaky', said)
+        run.wait(120)
+        self.assertEqual([p['test'] for p in events(points(self.root), 'begins')][:4], ['slow', 'short', 'flaky', 'walk'])
+
     def test_a_device_that_hangs_is_started_again_and_goes_on(self):
         code, said = self.run_py('hang', '-d', 'hang', 'fast')
         told = points(self.root)

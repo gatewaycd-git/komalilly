@@ -118,12 +118,12 @@ class AddAndRemove(unittest.TestCase):
 
     def test_added_tests_come_after_those_it_has_and_never_twice(self):
         w = worker('a', 'b')
-        w.more(self.told('b', 'c'), next_one=False)
+        w.more(self.told('b', 'c'), place=0)
         self.assertEqual(names(w.jobs), ['a', 'b', 'c'])
 
     def test_next_puts_them_first_and_moves_one_that_waits_up(self):
         w = worker('a', 'b', 'c')
-        w.more(self.told('x', 'c'), next_one=True)
+        w.more(self.told('x', 'c'), place=1)
         self.assertEqual(names(w.jobs), ['x', 'c', 'a', 'b'])
 
     def test_a_next_test_goes_before_a_redo(self):
@@ -131,7 +131,7 @@ class AddAndRemove(unittest.TestCase):
         # the cleanup would have taken away. Whoever says next means next.
         w = worker('folder-access', 'b')
         ended(w, 'folder-access', False)
-        w.more(self.told('cleanup'), next_one=True)
+        w.more(self.told('cleanup'), place=1)
         fix(w, 'folder-access')
         self.assertEqual(names(w.left_to_do()), ['cleanup', 'folder-access', 'b'])
         w.take({'event': 'begins', 'test': 'cleanup'})
@@ -143,17 +143,46 @@ class AddAndRemove(unittest.TestCase):
     def test_the_last_next_comes_first_and_one_taken_out_is_forgotten(self):
         w = worker('a', 'b')
         ended(w, 'a', False)
-        w.more(self.told('x'), next_one=True)
-        w.more(self.told('y'), next_one=True)
+        w.more(self.told('x'), place=1)
+        w.more(self.told('y'), place=1)
         fix(w, 'a')
         self.assertEqual(names(w.left_to_do()), ['y', 'x', 'a', 'b'])
         w.pull({'x'})
-        w.more(self.told('x'), next_one=False)    # added once more, but not as the next one
+        w.more(self.told('x'), place=0)    # added once more, but not as the next one
         self.assertEqual(names(w.left_to_do()), ['y', 'a', 'b', 'x'])
+
+    def test_a_place_further_on_in_the_line(self):
+        w = worker('a', 'b', 'c')
+        w.at = 'a'    # it is in this one: that is no place in the line
+        line = lambda: [name for name in names(w.left_to_do()) if name != 'a']
+        w.more(self.told('x'), place=2)
+        self.assertEqual(line(), ['b', 'x', 'c'])
+        w.more(self.told('y', 'z'), place=3)
+        self.assertEqual(line(), ['b', 'x', 'y', 'z', 'c'])
+        w.more(self.told('c'), place=1)    # one that waits already moves
+        self.assertEqual(line(), ['c', 'b', 'x', 'y', 'z'])
+        w.take({'event': 'ends', 'whole': {'name': 'a', 'passed': True, 'stopped': False}})
+        w.take({'event': 'ends', 'whole': {'name': 'c', 'passed': True, 'stopped': False}})
+        self.assertEqual(names(w.left_to_do()), ['b', 'x', 'y', 'z'])
+
+    def test_a_place_past_the_end_of_the_line_is_the_end(self):
+        w = worker('a', 'b')
+        w.more(self.told('x'), place=9)
+        w.more(self.told('a'), place=9)
+        self.assertEqual(names(w.left_to_do()), ['b', 'x', 'a'])
+
+    def test_a_place_after_a_redo(self):
+        w = worker('a', 'b', 'c')
+        ended(w, 'a', False)
+        fix(w, 'a')
+        w.more(self.told('x'), place=2)
+        self.assertEqual(names(w.left_to_do()), ['a', 'x', 'b', 'c'])
+        ended(w, 'a', True)
+        self.assertEqual(names(w.left_to_do())[:1], ['x'])
 
     def test_a_device_never_gets_a_test_meant_for_others(self):
         w = worker('a')
-        w.more([{**self.told('x')[0], 'devices': ['tablet']}], next_one=False)
+        w.more([{**self.told('x')[0], 'devices': ['tablet']}], place=0)
         self.assertEqual(names(w.jobs), ['a'])
 
     def test_remove_takes_only_what_has_not_begun_and_its_rechecks(self):
