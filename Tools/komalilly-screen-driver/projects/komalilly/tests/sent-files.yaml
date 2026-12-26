@@ -36,12 +36,12 @@ steps:
     check: an EPUB that only comes as a stream opens
   - send to app: comics/sent/Sent 01.cbz
     way: gone
-  - see: ~The file isn’t there any more
+  - see: ~The file isn’t there anymore
     check: one that is gone says so
   - picture: gone
   - tap: Try again
   - wait: 3    # the old page stays a moment while it tries; a Close tapped meanwhile is lost (Android 10)
-  - see: ~The file isn’t there any more
+  - see: ~The file isn’t there anymore
     check: also when tried again
   - tap: Close
     then: This is the app that sent it
@@ -49,7 +49,7 @@ steps:
     check: and Close returns to the other app
   - send to app: comics/sent/Sent 01.cbz
     way: refused
-  - see: ~Komalilly may no longer read this file
+  - see: ~Komalilly no longer has access to this file
     check: one that may not be read says so
   - send to app: comics/sent/Photo.jpg
     way: stream

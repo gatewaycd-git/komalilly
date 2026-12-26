@@ -16,7 +16,7 @@ steps:
     check: with how much of it is there
   - picture: downloading
   - tap: Cancel
-    then: Cancelled
+    then: Canceled
   - do not see: Downloading and waiting
     check: nothing is downloaded any more
   - line: open

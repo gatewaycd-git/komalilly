@@ -7,7 +7,7 @@ steps:
   - home
   - take folder access away
   - start app
-  - bud says: ~Komalilly may no longer read the folder of Changed Files
+  - bud says: ~Komalilly no longer has access to the folder of Changed Files
     within: 130
     check: the bud's card says the app may no longer read it, not that it's missing
   - picture: bud-card
@@ -39,7 +39,7 @@ steps:
   - picture: another-folder
   - tap: Choose again
   - pick folder: KomalillyChanged/Changed Files
-  - bud does not say: ~may no longer read
+  - bud does not say: ~no longer has access
     within: 40
     check: chosen again, the mark goes
   - do not see: ~Android has forgotten

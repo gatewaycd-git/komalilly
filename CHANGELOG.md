@@ -33,6 +33,8 @@ What is new in each version, the newest at the top.
 - On the computer, Escape closes the list of recent downloads, and so does its own button. The list is as high as its
   contents and no longer covers the button in a low window.
 - The open-source licenses page links to Komalilly's own source code.
+- All texts are in US English. Some said "colour" or "cancelled" where others said "color". A few are clearer too: the app
+  "no longer has access" to a folder, where it said it "may no longer read" it.
 
 ## 1.0.809 (25 December 2026)
 

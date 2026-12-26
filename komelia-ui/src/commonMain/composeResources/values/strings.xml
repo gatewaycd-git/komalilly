@@ -63,7 +63,7 @@
     <string name="home_filter_delete">Delete</string>
     <string name="home_filter_delete_confirm">Delete %1$s?</string>
     <string name="home_filter_reset_to_default">Reset to default</string>
-    <string name="home_filter_reset_to_default_confirm">Reset homescreen filters to default?</string>
+    <string name="home_filter_reset_to_default_confirm">Reset Home screen filters to default?</string>
     <string name="home_filter_add_filter">Add filter</string>
     <string name="home_filter_add_condition">Add condition</string>
     <string name="home_filter_label">Label</string>
@@ -133,7 +133,7 @@
     <string name="status_sign_in">%1$s wants you to sign in again</string>
     <string name="status_unreachable">Can't reach %1$s</string>
     <string name="status_unreachable_downloads">Can't reach %1$s · showing your downloads</string>
-    <string name="status_greyed_out">Its books that aren't on this device are greyed out.</string>
+    <string name="status_greyed_out">Its books that aren't on this device are grayed out.</string>
     <string name="status_try_now">Try now</string>
     <string name="status_try_again">Try again</string>
     <string name="status_slow">%1$s is answering slowly</string>
@@ -141,13 +141,13 @@
     <string name="status_check_again">Check again</string>
     <string name="status_folder_looking">%1$s isn't where it was · looking again</string>
     <string name="status_downloads_looking">The download folder isn't where it was · looking again</string>
-    <string name="status_folder_no_leave">Komalilly may no longer read the folder of %1$s</string>
-    <string name="status_downloads_no_leave">Komalilly may no longer use the download folder</string>
+    <string name="status_folder_no_leave">Komalilly no longer has access to the folder of %1$s</string>
+    <string name="status_downloads_no_leave">Komalilly no longer has access to the download folder</string>
     <string name="status_folder_no_leave_note">The folder is still there, but Android has forgotten that Komalilly may use it, as happens after moving to a new phone. Choose the same folder again: nothing in it is changed.</string>
     <string name="status_folder_choose_again">Choose it again</string>
     <string name="folder_again_not_that_one_title">That's another folder</string>
     <string name="folder_again_not_that_one">For %1$s, choose the folder it had before: %2$s. Nothing was changed.</string>
-    <string name="folder_again_gone">This folder isn't used by the app any more, so there was nothing to give back.</string>
+    <string name="folder_again_gone">This folder isn't used by the app anymore, so there was nothing to give back.</string>
     <string name="folder_again_failed">The folder couldn't be taken: %1$s</string>
     <string name="folder_again_choose">Choose again</string>
     <string name="folder_again_ok">OK</string>
@@ -164,7 +164,7 @@
     <string name="missing_downloads_title">Downloads that can't be found</string>
     <string name="missing_downloads_body">Their files were deleted or moved. Download them again, or take them off the list of downloads: that deletes nothing, here or on Komga.</string>
     <string name="missing_downloads_none">All downloaded books are where they should be again.</string>
-    <string name="missing_downloads_not_on_komga">%1$s · not on Komga any more</string>
+    <string name="missing_downloads_not_on_komga">%1$s · not on Komga anymore</string>
     <string name="missing_downloads_again">Download again</string>
     <string name="missing_downloads_off_the_list">Take off the list</string>
     <string name="status_folder_settings">Settings</string>
@@ -393,7 +393,7 @@
         <item quantity="one">Edit %1$s series</item>
         <item quantity="other">Edit %1$s series</item>
     </plurals>
-    <string name="series_edit_bulk_warning">You are editing tags for multiple series. This will override existing tags of each series</string>
+    <string name="series_edit_bulk_warning">You are editing tags for multiple series. This will override existing tags of each series.</string>
     <string name="series_bulk_select_desc">Click on items to select or deselect them</string>
     <plurals name="series_list_series_count">
         <item quantity="one">%1$s series</item>
@@ -584,8 +584,8 @@
     <string name="reader_settings_image_settings">Image settings</string>
 
     <string name="reader_image_settings">Image settings</string>
-    <string name="reader_image_upsampling_mode">upsampling mode</string>
-    <string name="reader_image_upsampling_mode_nearest">Nearest neighbour</string>
+    <string name="reader_image_upsampling_mode">Upsampling mode</string>
+    <string name="reader_image_upsampling_mode_nearest">Nearest neighbor</string>
     <string name="reader_image_upsampling_mode_bilinear">Bilinear</string>
     <string name="reader_image_upsampling_mode_bicubic_mitchell">Bicubic Mitchell</string>
     <string name="reader_image_upsampling_mode_bicubic_catmull_rom">Bicubic Catmull-Rom</string>
@@ -604,7 +604,7 @@
     <string name="reader_image_color_correction_active">active</string>
     <string name="reader_image_flash_on_page_change">Flash on page change</string>
     <string name="reader_image_flash_on_page_change_desc">Prevents ghosting on e-ink devices</string>
-    <string name="reader_image_flash_duration">"Flash duration"</string>
+    <string name="reader_image_flash_duration">Flash duration</string>
     <string name="reader_image_flash_duration_ms">%1$s ms</string>
     <string name="reader_image_flash_every">Flash every</string>
     <plurals name="reader_image_flash_every_n_pages">
@@ -614,7 +614,7 @@
     <string name="reader_image_flash_with">Flash with</string>
     <string name="reader_image_flash_with_black">Black</string>
     <string name="reader_image_flash_with_white">White</string>
-    <string name="reader_image_flash_with_white_and_black">White nad black</string>
+    <string name="reader_image_flash_with_white_and_black">White and black</string>
 
     <string name="reader_pages_info">Pages info</string>
     <string name="reader_page_number">page %1$s</string>
@@ -817,10 +817,10 @@
     <string name="appearance_palette_strength_subtle">Subtle</string>
     <string name="appearance_palette_strength_stronger">Stronger</string>
     <string name="appearance_palette_strength_strongest">Strongest</string>
-    <string name="appearance_custom_colours">Custom colours</string>
+    <string name="appearance_custom_colours">Custom colors</string>
     <string name="appearance_second_accent">Second accent</string>
     <string name="appearance_second_accent_own">%1$s's own</string>
-    <string name="appearance_your_own_colour">Your own colour</string>
+    <string name="appearance_your_own_colour">Your own color</string>
     <string name="appearance_reader_follows">Reader follows the theme</string>
     <string name="appearance_card_layout">Card layout</string>
     <plurals name="appearance_card_per_row">
@@ -833,20 +833,20 @@
         <item quantity="one">%1$d cover per row in Browse on this screen</item>
         <item quantity="other">%1$d covers per row in Browse on this screen</item>
     </plurals>
-    <string name="appearance_status_colours">Status colours</string>
+    <string name="appearance_status_colours">Status colors</string>
     <string name="appearance_status_colours_desc">These stay the same with every palette.</string>
     <string name="appearance_status_warning">Server not responding</string>
     <string name="appearance_status_error">Can't reach the server</string>
     <string name="appearance_status_success">Downloaded</string>
     <string name="appearance_done">Done</string>
     <string name="appearance_accent">Accent</string>
-    <string name="appearance_hue">Any colour</string>
+    <string name="appearance_hue">Any color</string>
     <string name="appearance_background">Background</string>
     <string name="appearance_background_neutral">Neutral</string>
     <string name="appearance_background_warm">Warm</string>
     <string name="appearance_background_cool">Cool</string>
     <string name="appearance_background_tinted">Tinted</string>
-    <string name="appearance_custom_hint_preset">Using %1$s. Picking a colour here switches to your Custom palette.</string>
+    <string name="appearance_custom_hint_preset">Using %1$s. Picking a color here switches to your Custom palette.</string>
     <string name="appearance_custom_hint_custom">Your Custom palette is in use.</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_heading_typeface">Heading typeface</string>
@@ -907,7 +907,7 @@
     <string name="settings_server_thumbnail_size_large">Large (900px)</string>
     <string name="settings_server_thumbnail_size_xlarge">X-Large (1200px)</string>
     <string name="settings_server_thumbnail_regen_title">Regenerate thumbnails</string>
-    <string name="settings_server_thumbnail_regen_body">Thumbnails size has changed. Do you want to regenerate book thumbnails?</string>
+    <string name="settings_server_thumbnail_regen_body">The thumbnail size has changed. Do you want to regenerate book thumbnails?</string>
     <string name="settings_server_thumbnail_regen_if_bigger">Yes, but only if bigger</string>
     <string name="settings_server_thumbnail_regen_all_books">Yes, all books</string>
     <string name="settings_server_thumbnail_regen_no">No</string>
@@ -1013,7 +1013,7 @@
     <string name="reader_source_local">Reading downloaded copy</string>
     <string name="reader_source_remote">Streaming from server</string>
     <string name="settings_offline_mode_download_complete">Download complete</string>
-    <string name="settings_offline_mode_download_canceled">Cancelled</string>
+    <string name="settings_offline_mode_download_canceled">Canceled</string>
     <string name="settings_offline_mode_logs_nothing_to_show">Nothing to show</string>
     <string name="settings_offline_mode_logs_erros">Errors</string>
     <string name="settings_offline_mode_logs_info">Info</string>
@@ -1059,7 +1059,7 @@
     <string name="komga_error_code_1003">Solid RAR archives are not supported</string>
     <string name="komga_error_code_1004">Multi-Volume RAR archives are not supported</string>
     <string name="komga_error_code_1005">Unknown error while analyzing book</string>
-    <string name="komga_error_code_1006">Book does not contain any pag</string>
+    <string name="komga_error_code_1006">Book does not contain any pages</string>
     <string name="komga_error_code_1007">Some entries could not be analyzed</string>
     <string name="komga_error_code_1008">Unknown error while getting book's entries</string>
     <string name="komga_error_code_1009">A read list with that name already exists</string>
@@ -1073,7 +1073,7 @@
     <string name="komga_error_code_1022">Newly imported book could not be scanned</string>
     <string name="komga_error_code_1023">Book already present in ReadingList</string>
     <string name="komga_error_code_1024">OAuth2 sign-in error: no email attribute</string>
-    <string name="komga_error_code_1025">OAuth2 sign-in error: no local user exist with that email</string>
+    <string name="komga_error_code_1025">OAuth2 sign-in error: no local user exists with that email</string>
     <string name="komga_error_code_1026">OpenID Connect sign-in error: email not verified</string>
     <string name="komga_error_code_1027">OpenID Connect sign-in error: no email_verified attribute</string>
     <string name="komga_error_code_1028">OpenID Connect sign-in error: no email attribute</string>
@@ -1113,7 +1113,7 @@
     <string name="komf_connection_kavita">Kavita</string>
     <string name="komf_connection_kavita_url">Kavita URL</string>
     <string name="komf_connection_kavita_api_key">Kavita API key</string>
-    <string name="komf_unknown_library">Unknown library </string>
+    <string name="komf_unknown_library">Unknown library</string>
     <string name="komf_event_listener">Event listener</string>
     <string name="komf_event_listener_desc">Launch processing jobs when new series or book is added</string>
     <string name="komf_event_listener_libraries">Enable metadata update jobs for libraries</string>
@@ -1122,7 +1122,7 @@
     <string name="komf_processing_komga">Komga processing</string>
     <string name="komf_processing_kavita">Kavita processing</string>
     <string name="komf_processing_none">None</string>
-    <string name="komf_processing_update_modes">update Modes</string>
+    <string name="komf_processing_update_modes">Update modes</string>
     <string name="komf_processing_library_type">Library type. Affects some options, mainly book name parsing</string>
     <string name="komf_processing_order_books">Order books</string>
     <string name="komf_processing_order_books_desc">Attempt to order books using naming pattern based on selected library type</string>
@@ -1130,7 +1130,7 @@
     <string name="komf_processing_aggregate">Aggregation</string>
     <string name="komf_processing_aggregate_desc">Aggregation</string>
     <string name="komf_processing_merge_genres">Merge genres</string>
-    <string name="komf_processing_merge_genres_desc">With the aggregate option on, merges the genres of all matches instead of taking the first match\'s</string>
+    <string name="komf_processing_merge_genres_desc">With the aggregate option on, merges the genres of all matches instead of taking the first match's</string>
     <string name="komf_processing_merge_tags">Merge tags</string>
     <string name="komf_processing_merge_tags_desc">Merge tags</string>
     <string name="komf_processing_cover_settings">Cover settings</string>
@@ -1202,7 +1202,7 @@
     <string name="komf_notification_discord_template_footer">Footer. 2048 characters max</string>
     <string name="komf_notification_discord_template_field_number">Field %1$s</string>
     <string name="komf_notification_discord_template_field_add">Add fields</string>
-    <string name="komf_notification_discord_template_field_name">Field name. 256 characters max$s</string>
+    <string name="komf_notification_discord_template_field_name">Field name. 256 characters max</string>
     <string name="komf_notification_discord_template_field_inline">Inline</string>
     <string name="komf_notification_discord_template_field_value">Field value. 1024 characters max</string>
     <string name="komf_notification_context">Notification context</string>
@@ -1330,7 +1330,7 @@
     <string name="komf_identify_confirm">Confirm</string>
     <string name="komf_identify_run_in_background">Run in background</string>
     <string name="komf_reset_series_warning">All series metadata will be reset including field locks and thumbnails uploaded by Komf. \nNo files will be modified. Continue?</string>
-    <string name="komf_reset_library">Rest library metadata</string>
+    <string name="komf_reset_library">Reset library metadata</string>
     <string name="komf_reset_library_warning">All metadata of all series inside this library will be reset including field locks and thumbnails uploaded by Komf. No files will be modified. Continue?</string>
     <string name="komf_reset_remove_comicinfo">Remove ComicInfo.xml?</string>
     <string name="komf_reset_remove_comicinfo_desc">Requires write access to files</string>
@@ -1437,7 +1437,7 @@
     <string name="error_page_title_certificate">Not a safe connection</string>
     <string name="login_api_key_missing">Paste or type the API key first.</string>
     <string name="login_api_key_refused">Komga didn’t accept this API key. It may have been typed wrong or deleted; you can make a new one in Komga under your account menu, API Keys.</string>
-    <string name="login_cancel_error">Signing in was cancelled</string>
+    <string name="login_cancel_error">Signing in was canceled</string>
 
     <string name="search_search_all">Search all...</string>
     <string name="search_search_input_placeholder">Search</string>
@@ -1465,7 +1465,7 @@
     <string name="downloads_waiting">Waiting (for Wi-Fi or another download)</string>
     <string name="downloads_interrupted">Interrupted · tries again by itself</string>
     <string name="downloads_failed">Failed: %1$s</string>
-    <string name="downloads_cancelled">Cancelled</string>
+    <string name="downloads_cancelled">Canceled</string>
     <string name="downloads_done">Downloaded</string>
     <string name="storage_title">Storage</string>
     <string name="storage_empty">Nothing is downloaded.</string>
@@ -1644,7 +1644,7 @@
     </plurals>
     <string name="local_libraries_found_desc">Each folder directly inside %1$s becomes a series, and books lying in it directly make one more, named after the library.</string>
     <string name="local_libraries_none_found">No books found. Books go in folders inside the library folder (one folder per series) or directly in it.</string>
-    <string name="local_libraries_never_changed">Komalilly reads your books where they are and never changes, moves or deletes your books or folders. It keeps a hidden .komalilly folder here and in each series folder, with the name and colour you give this folder, your edits and your reading progress, so they come back if you add the folder again. For a series you edit, it also writes a series.json beside the books, which other comic apps can read.</string>
+    <string name="local_libraries_never_changed">Komalilly reads your books where they are and never changes, moves or deletes your books or folders. It keeps a hidden .komalilly folder here and in each series folder, with the name and color you give this folder, your edits and your reading progress, so they come back if you add the folder again. For a series you edit, it also writes a series.json beside the books, which other comic apps can read.</string>
     <string name="local_libraries_add_and_scan">Add and scan</string>
     <string name="local_libraries_overlaps">This folder is already part of the library %1$s.</string>
     <string name="local_libraries_is_downloads">This is where downloads are kept, so its books would be listed twice. Pick another folder.</string>
@@ -1673,7 +1673,7 @@
     <string name="welcome_add_local_library">Add a local library</string>
     <string name="local_help_link">How local libraries work</string>
     <string name="local_help_title">How local libraries work</string>
-    <string name="local_help_intro">A local library is a folder on this phone or tablet that Komalilly reads your comics and books from. You don't need a Komga server for it. Local libraries show up in the library menu under "Local", next to your Komga libraries, and their books appear on Home and in Browse like any others.</string>
+    <string name="local_help_intro">A local library is a folder on this phone or tablet that Komalilly reads your comics and books from. You don't need a Komga server for it. Local libraries show up under "Local" in the library menu, next to your Komga libraries, and their books appear on Home and in Browse like any others.</string>
     <string name="local_help_add_heading">Adding one</string>
     <string name="local_help_add_how">Go to Settings › Accounts &amp; libraries › Add › Local library and pick a folder. Android asks whether Komalilly may use it. Komalilly can then see only that folder and what's inside it, nothing else on your device.</string>
     <string name="local_help_add_choice">Komalilly then shows what it found in the folder and asks how to set it up. There are two ways:</string>
@@ -1769,7 +1769,7 @@
     <string name="find_details_help_intro">Find details looks up your series and books online and fills in what your files don’t say: summaries, writers and artists, release dates, genres, publisher and covers.</string>
     <string name="find_details_help_how">How it works</string>
     <string name="find_details_help_step1">Switch on the sites to ask in Settings › Find details. They all start off.</string>
-    <string name="find_details_help_step2">Open a series’ menu and choose “Find details…”. Pick the right match, untick anything you don’t want, then Save.</string>
+    <string name="find_details_help_step2">Open a series’ menu and choose “Find details…” there. Pick the right match, uncheck anything you don’t want, then Save.</string>
     <string name="find_details_help_step3">Its Books tab does the same for each of its books (ComicVine only). A book’s own menu has “Find details…” too.</string>
     <string name="find_details_help_step4">For many series at once, use a library’s menu (or Find details on a local library’s card), or long-press series in Browse. They’re looked up in the background; you go through the list and Save.</string>
     <string name="find_details_help_step5">An event or saga kept as one series, with each part its own ComicVine entry: choose “Each book is its own ComicVine entry” in the series’ Find details.</string>
@@ -1791,7 +1791,7 @@
     <string name="find_details_key_help_step1">Open the ComicVine API page with the button below.</string>
     <string name="find_details_key_help_step2">Sign in, or make a free account (ComicVine is part of GameSpot, so a GameSpot account works too).</string>
     <string name="find_details_key_help_step3">Back on the API page, your key is shown near the top. Copy it.</string>
-    <string name="find_details_key_help_step4">Come back here and paste it into “ComicVine key”. Komalilly checks it right away and says if it works.</string>
+    <string name="find_details_key_help_step4">Come back here and paste it into the “ComicVine key” field. Komalilly checks it right away and says if it works.</string>
     <string name="find_details_key_help_safe">Your key is like a password: it's kept on this device and only ever sent to ComicVine. ComicVine limits how many searches you can do per hour; looking up series one at a time stays well under it.</string>
     <string name="find_details_key_help_back">Back</string>
     <string name="find_details_key_help_open">Open ComicVine</string>
@@ -1854,7 +1854,7 @@
     <string name="find_details_compare_from">Details from %1$s</string>
     <string name="find_details_compare_loading">Getting the details…</string>
     <string name="find_details_compare_failed">Couldn’t get the details: %1$s</string>
-    <string name="find_details_compare_intro">Tick what to take. Only empty fields are ticked to start with.</string>
+    <string name="find_details_compare_intro">Choose what to take. Only empty fields are checked to start with.</string>
     <string name="find_details_compare_now">Now: %1$s</string>
     <string name="find_details_compare_empty">Now: (empty)</string>
     <string name="find_details_compare_found">Found: %1$s</string>
@@ -1907,7 +1907,7 @@
     <string name="find_details_problem_cover">Couldn’t get the cover: %1$s. Nothing was saved.</string>
     <string name="find_details_run_menu">Find details for this library…</string>
     <string name="find_details_run_open_series">Look at it…</string>
-    <string name="find_details_run_several_entries">Its books look like several ComicVine entries (an event or saga). Look at it… and choose “Each book is its own ComicVine entry”.</string>
+    <string name="find_details_run_several_entries">Its books look like several ComicVine entries (an event or saga). Look at it… and choose the “Each book is its own ComicVine entry” link.</string>
     <plurals name="find_details_run_selected">
         <item quantity="one">1 series</item>
         <item quantity="other">%1$d series</item>
@@ -1944,7 +1944,7 @@
     <string name="find_details_run_failed_row">Couldn’t be looked up</string>
     <string name="find_details_run_none_row">Nothing found</string>
     <string name="find_details_run_save">Save series (%1$d)</string>
-    <string name="find_details_run_save_note">Saves the ticked series’ empty fields (no covers), and their well-matched books if you asked for books. One Undo puts them all back.</string>
+    <string name="find_details_run_save_note">Saves the selected series’ empty fields (no covers), and their well-matched books if you asked for books. One Undo puts them all back.</string>
     <string name="find_details_run_saving">Saving %1$d of %2$d…</string>
     <string name="find_details_run_saved">Saved %1$s and %2$s.</string>
     <plurals name="find_details_run_skipped">
@@ -1969,8 +1969,8 @@
     <string name="find_details_books_collected_cost">Collected editions use more ComicVine lookups: 2 for each book compared or saved, against 1 for a single issue (about %1$d for these %2$d books; ComicVine allows %3$d an hour).</string>
     <string name="find_details_books_no_match">No match: left as it is</string>
     <string name="find_details_books_pick_another">Pick another…</string>
-    <string name="find_details_books_fields">Take for the ticked books</string>
-    <string name="find_details_books_fields_note">Only empty fields are filled in, unless you open a book and tick more. Numbers and file names are never changed.</string>
+    <string name="find_details_books_fields">Take for the selected books</string>
+    <string name="find_details_books_fields_note">Only empty fields are filled in, unless you open a book and check more. Numbers and file names are never changed.</string>
     <string name="find_details_books_save">Save books (%1$d)</string>
     <plurals name="find_details_books_saved">
         <item quantity="one">Saved %1$d book from %2$s</item>
@@ -1980,7 +1980,7 @@
     <string name="find_details_book_save">Save</string>
     <string name="find_details_book_saved">Saved this book from %1$s</string>
     <string name="find_details_book_saved_body">What the book had before is kept, so Undo puts it back, now or later from here.</string>
-    <string name="find_details_books_already_saved">Details saved by Find details: unticked, open it to change them.</string>
+    <string name="find_details_books_already_saved">Details saved by Find details, so this box is unchecked. Open it to change them.</string>
     <string name="find_details_books_cover_too_big">The server wouldn’t take covers that big, so the covers were left as they were. Everything else was saved.</string>
     <string name="find_details_books_undo_line">Last books save from %1$s on %2$s.</string>
     <string name="find_details_books_undone">The books are back as they were.</string>
@@ -2010,7 +2010,7 @@
     <string name="find_details_book_menu">Find details…</string>
     <string name="find_details_book_no_series">Find details for the series first: its books are matched within the series ComicVine found for it.</string>
     <string name="find_details_cover_too_big_skipped">The server wouldn’t take a cover that big, so the cover was left as it was. Everything else was saved.</string>
-    <string name="find_details_problem_cover_too_big">The server wouldn’t take a cover that big. Nothing was changed; untick Cover to save the rest.</string>
+    <string name="find_details_problem_cover_too_big">The server wouldn’t take a cover that big. Nothing was changed; uncheck Cover to save the rest.</string>
     <string name="find_details_cover_skipped">Couldn’t get the cover (%1$s), so it was left as it was. Everything else was saved.</string>
     <string name="find_details_field_links">Links</string>
     <string name="find_details_results">Results</string>
@@ -2037,7 +2037,7 @@
     <string name="find_details_direction_vertical">Vertical</string>
     <string name="settings_offline_large_cover_cache">Keep more covers</string>
     <string name="settings_offline_large_cover_cache_description">Keeps up to 256 MB of covers on this device instead of 64 MB, so big libraries don't download covers again and more of them still show when the server is down. Takes effect the next time the app starts.</string>
-    <string name="settings_offline_komga_copy_description">Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries together, and offline you can see everything, with books you haven't downloaded greyed out. Turning it off removes the copy; your downloads stay.</string>
+    <string name="settings_offline_komga_copy_description">Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries together, and offline you can see everything, with books you haven't downloaded grayed out. Turning it off removes the copy; your downloads stay.</string>
     <!-- fork: Settings > Accounts & libraries -->
     <string name="accounts_libraries_title">Accounts &amp; libraries</string>
     <string name="accounts_libraries_intro">Your Komga servers and the folders on this device. Everything here shows up in the library menu.</string>
@@ -2068,7 +2068,7 @@
     <string name="error_out_of_memory">The Komga server ran out of memory making this. Try again. If it keeps happening, Komga needs more Java memory: that's changed on the server, not in this app (JAVA_TOOL_OPTIONS=-Xmx2g, then restart Komga).</string>
     <string name="error_out_of_memory_on">%1$s ran out of memory making this. Try again. If it keeps happening, Komga needs more Java memory. That's changed on the %1$s server (%2$s), not in this app: set JAVA_TOOL_OPTIONS=-Xmx2g there and restart Komga.</string>
     <string name="error_not_allowed">Your account on this server isn't allowed to do that.</string>
-    <string name="error_not_found">This isn't on the server any more.</string>
+    <string name="error_not_found">This isn't on the server anymore.</string>
     <string name="error_damaged_data">Some of Komalilly's saved data is damaged. Close Komalilly and open it again: it will offer to repair it.</string>
     <string name="error_device_full">This device is full. Make some room (delete downloads or other files), then try again.</string>
     <string name="error_too_large">The server refused this because it's too large.</string>
@@ -2090,14 +2090,14 @@
     <string name="accounts_remove_body_none">Its card goes from this list. Nothing of it is downloaded on this device.</string>
     <string name="accounts_remove_in_app_storage">Its downloads are in this app's own storage, which is deleted with the app. Kept, they stay with your downloads: choosing a download folder of your own in Settings › Downloads &amp; offline moves them there too.</string>
     <plurals name="local_libraries_marked_downloads">
-        <item quantity="one">This is Komalilly’s download folder, with %1$d server’s downloads: %2$s. It’s added as its own folder of libraries, with its name and colour.</item>
-        <item quantity="other">This is Komalilly’s download folder, with %1$d servers’ downloads: %2$s. Each is added as its own folder of libraries, with its name and colour.</item>
+        <item quantity="one">This is Komalilly’s download folder, with %1$d server’s downloads: %2$s. It’s added as its own folder of libraries, with its name and color.</item>
+        <item quantity="other">This is Komalilly’s download folder, with %1$d servers’ downloads: %2$s. Each is added as its own folder of libraries, with its name and color.</item>
     </plurals>
-    <string name="local_libraries_marked_server">These are %1$s’s downloads: its name and colour are filled in.</string>
-    <string name="local_libraries_marked_kept">These are %1$s’s kept downloads: its name and colour are filled in.</string>
+    <string name="local_libraries_marked_server">These are %1$s’s downloads: its name and color are filled in.</string>
+    <string name="local_libraries_marked_kept">These are %1$s’s kept downloads: its name and color are filled in.</string>
     <string name="local_libraries_marked_library">A library downloaded from %1$s: its name is filled in.</string>
     <string name="local_libraries_marked_library_unknown">A downloaded library: its name is filled in.</string>
-    <string name="local_libraries_marked_added_before">Added in Komalilly before: its name and colour are filled in.</string>
+    <string name="local_libraries_marked_added_before">Added in Komalilly before: its name and color are filled in.</string>
     <string name="local_library_came_from">Downloaded from %1$s</string>
     <string name="local_library_in_app_storage">In this app's own storage: uninstalling the app deletes these books. Choosing a download folder of your own in Settings › Downloads &amp; offline moves them there.</string>
     <string name="accounts_remove_keep">Keep them as local libraries</string>
@@ -2194,26 +2194,26 @@
     <string name="komf_connection_group">Komf server</string>
     <string name="komf_connection_server_group">Media server</string>
     <string name="settings_image_onnxruntime_future">ONNX Runtime (reading panel by panel and, on desktop, sharper enlarging of pages) is under review for a future version.</string>
-    <string name="settings_komf_future">Komf (series details from online catalogues, through a separate Komf server) is under review for a future version.</string>
+    <string name="settings_komf_future">Komf (series details from online catalogs, through a separate Komf server) is under review for a future version.</string>
     <string name="settings_about_upstream_version">Version %1$s · commit %2$s · github.com/Snd-R/Komelia</string>
     <!-- fork: several servers, step 1: names and colours -->
-    <string name="looks_colour">Colour</string>
-    <string name="looks_colour_number">Colour %1$d</string>
+    <string name="looks_colour">Color</string>
+    <string name="looks_colour_number">Color %1$d</string>
     <string name="looks_spin">Spin again</string>
     <string name="looks_own_name">Name it yourself</string>
     <string name="looks_flower_name">Flower name</string>
     <string name="looks_own_name_label">Your own name</string>
     <string name="looks_use">Use “%1$s”</string>
-    <string name="looks_name_and_colour">Name &amp; colour</string>
+    <string name="looks_name_and_colour">Name &amp; color</string>
     <string name="looks_name_server_title">Name this server</string>
-    <string name="looks_name_server_desc">Its name and colour mark its books and libraries everywhere in the app. Keep this one, spin for another, or name it yourself. You can change it later in Accounts &amp; libraries.</string>
+    <string name="looks_name_server_desc">Its name and color mark its books and libraries everywhere in the app. Keep this one, spin for another, or name it yourself. You can change it later in Accounts &amp; libraries.</string>
     <string name="looks_signed_in_to">Signed in to %1$s as %2$s</string>
     <string name="looks_signed_in_to_key">Signed in to %1$s</string>
     <string name="looks_name_library_title">Name this library</string>
     <string name="looks_name_folder_title">Name this folder</string>
-    <string name="looks_name_folder_desc">Like a server: the folder gets the name and colour, and its libraries keep their folder names.</string>
-    <string name="looks_name_library_desc">Its name and colour mark its books everywhere in the app. Keep this one, spin for another, or name it yourself.</string>
-    <string name="looks_edit_title">Name &amp; colour: %1$s</string>
+    <string name="looks_name_folder_desc">Like a server: the folder gets the name and color, and its libraries keep their folder names.</string>
+    <string name="looks_name_library_desc">Its name and color mark its books everywhere in the app. Keep this one, spin for another, or name it yourself.</string>
+    <string name="looks_edit_title">Name &amp; color: %1$s</string>
     <string name="looks_save">Save</string>
     <string name="looks_from">From</string>
     <string name="login_still_signed_in">Still signed in on this device</string>
@@ -2222,7 +2222,7 @@
     <string name="accounts_add_server_desc">Sign in to one more server. The ones you're signed in to stay, and all are shown together.</string>
     <string name="accounts_log_out_shown_body">Sign out of %1$s? Your downloaded books stay on this device, and other servers stay signed in.</string>
     <string name="accounts_switch_to">Continue with %1$s</string>
-    <string name="accounts_log_out_of_body">Signing out of %1$s forgets its sign-in and everything of it on this device except your downloads, which stay readable. Its name and colour stay too.</string>
+    <string name="accounts_log_out_of_body">Signing out of %1$s forgets its sign-in and everything of it on this device except your downloads, which stay readable. Its name and color stay too.</string>
     <string name="appearance_details_layout">Series and book details</string>
     <string name="appearance_details_pills">Slim</string>
     <string name="appearance_details_rows">Swipe rows</string>
@@ -2289,7 +2289,7 @@
     <string name="damaged_nothing_lost">Everything came through whole.</string>
     <string name="damaged_kept_at">The damaged file is kept in %1$s.</string>
     <string name="damaged_servers_lost">Sign in to your servers again.</string>
-    <string name="damaged_books_lost">Books you had downloaded are still on this device, but Komalilly may not know them as downloaded any more.</string>
+    <string name="damaged_books_lost">Books you had downloaded are still on this device, but Komalilly may not know them as downloaded anymore.</string>
     <string name="damaged_progress_lost">What your servers know of your reading is kept there; only what was read offline and not yet sent may be lost.</string>
     <string name="damaged_local_lost">Add your local libraries again: their folders and books are untouched.</string>
     <string name="damaged_continue">Continue</string>
@@ -2330,7 +2330,7 @@
     <string name="unreadable_book_damaged">This book’s file can’t be read. It may be damaged, or only partly copied.</string>
     <string name="unreadable_book_other_packing">This file is packed in a way Komalilly can’t open, such as 7z or TAR. Saved again as an ordinary CBZ, it can be read.</string>
     <string name="unreadable_book_pdf_password">This PDF is protected with a password. Those can only be opened on Android 15 or newer.</string>
-    <string name="unreadable_book_copy_protected">This book has copy protection (DRM). Only the app of the shop it came from can open it.</string>
+    <string name="unreadable_book_copy_protected">This book has copy protection (DRM). Only the app of the store it came from can open it.</string>
     <string name="unreadable_book_komga_no_file">Komga couldn’t open this book’s file. It may have been moved, or Komga may not be allowed to read it.</string>
     <string name="unreadable_book_komga_other_kind">Komga can’t read this kind of file.</string>
     <string name="unreadable_book_komga_password">This book is protected with a password, and Komga can’t open those.</string>
@@ -2340,8 +2340,8 @@
     <!-- fork: a file another app asked to have opened ("Open with") -->
     <string name="open_file_getting">Getting the file…</string>
     <string name="open_file_title">This file can’t be opened</string>
-    <string name="open_file_gone">The file isn’t there any more, or the app it came from didn’t pass it on.</string>
-    <string name="open_file_no_access">Komalilly may no longer read this file. Go back to the app it’s in and open it from there again.</string>
+    <string name="open_file_gone">The file isn’t there anymore, or the app it came from didn’t pass it on.</string>
+    <string name="open_file_no_access">Komalilly no longer has access to this file. Go back to the app it’s in and open it from there again.</string>
     <string name="open_file_no_space">There isn’t enough room on this device to open this file. Make some room, then try again.</string>
     <string name="open_file_not_a_book">Komalilly opens comics (CBZ and CBR), PDFs and EPUBs. This file is none of these.</string>
     <string name="open_file_cant_read">The file couldn’t be read. Try again, or go back to the app it’s in and open it from there again.</string>
@@ -2423,8 +2423,8 @@
     <string name="notice_all_trash">Emptied trash for all libraries</string>
     <string name="notice_no_tasks">No tasks to cancel</string>
     <plurals name="notice_tasks_cancelled">
-        <item quantity="one">%1$d task cancelled</item>
-        <item quantity="other">%1$d tasks cancelled</item>
+        <item quantity="one">%1$d task canceled</item>
+        <item quantity="other">%1$d tasks canceled</item>
     </plurals>
 
     <!-- Under a field that is empty, or whose name is taken -->
@@ -2491,7 +2491,7 @@
     <string name="notice_devices_place">The server isn’t answering. The book opens at the place this device has.</string>
     <string name="notice_old_server">%1$s is older than Komga 1.26.0, so its older lookups are used. All filters work.</string>
     <string name="download_notification_running">Downloading</string>
-    <string name="download_notification_cancelled">Cancelled</string>
+    <string name="download_notification_cancelled">Canceled</string>
     <string name="download_notification_retrying">Retrying: %1$s</string>
     <string name="place_internal_storage">Internal storage</string>
     <string name="place_removable">SD card or USB drive</string>
