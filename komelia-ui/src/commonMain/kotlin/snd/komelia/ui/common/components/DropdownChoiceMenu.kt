@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_tags_other_options
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_done
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.filter_clear
 import androidx.compose.foundation.background
@@ -728,7 +729,7 @@ private fun TagFilterDropdownContent(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(vertical = 10.dp)
         ) {
-            Text("Other options")
+            Text(stringResource(Res.string.filter_tags_other_options))
             HorizontalDivider(Modifier.padding(start = 10.dp))
         }
 

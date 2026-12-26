@@ -1,3 +1,4 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.collectionedit
 
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,7 @@ internal class GeneralTab(
                 onValueChange = vm::name::set,
                 label = { Text(stringResource(Res.string.collection_edit_name)) },
                 supportingText = {
-                    vm.nameValidationError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    vm.nameValidationError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 },
                 isError = vm.nameValidationError != null,
                 maxLines = 1,

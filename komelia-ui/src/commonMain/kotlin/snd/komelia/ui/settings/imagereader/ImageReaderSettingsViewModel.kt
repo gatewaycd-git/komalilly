@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.imagereader
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.image_cache_cleared
+import org.jetbrains.compose.resources.getString
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import coil3.disk.DiskCache
@@ -113,7 +116,9 @@ class ImageReaderSettingsViewModel(
 
     fun onClearImageCache() {
         clearImageCache()
-        appNotifications.add(AppNotification.Success("Cleared image cache"))
+        screenModelScope.launch {
+            appNotifications.add(AppNotification.Success(getString(Res.string.image_cache_cleared)))
+        }
     }
 
     private fun clearImageCache() {

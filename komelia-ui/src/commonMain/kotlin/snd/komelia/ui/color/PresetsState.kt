@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.preset_name_taken
+import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,7 +61,9 @@ sealed class PresetsState<T : Preset>(
     fun onPresetAdd(presetName: String, override: Boolean = false) {
         val existingPreset = presets.value.firstOrNull { it.name == presetName }
         if (existingPreset != null && !override) {
-            appNotifications.add(AppNotification.Error("Preset with that name already exists"))
+            coroutineScope.launch {
+                appNotifications.add(AppNotification.Error(getString(Res.string.preset_name_taken)))
+            }
             return
         }
 

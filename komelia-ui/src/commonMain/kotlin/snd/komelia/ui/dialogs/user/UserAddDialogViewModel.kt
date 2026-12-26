@@ -1,5 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.user
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.form_required
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +29,7 @@ class UserAddDialogViewModel(
         private set
     var password by mutableStateOf("")
         private set
-    var passwordValidationError by mutableStateOf<String?>(null)
+    var passwordValidationError by mutableStateOf<StringResource?>(null)
         private set
 
     var administratorRole by mutableStateOf(false)
@@ -42,7 +46,7 @@ class UserAddDialogViewModel(
     }
 
     fun onPasswordChange(password: String) {
-        passwordValidationError = if (password.isBlank()) "Required" else null
+        passwordValidationError = if (password.isBlank()) Res.string.form_required else null
         this.password = password
     }
 

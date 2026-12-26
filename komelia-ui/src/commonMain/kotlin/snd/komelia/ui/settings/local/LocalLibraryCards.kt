@@ -1,6 +1,13 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_just_now
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_minutes_ago
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_hours_ago
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_days_ago
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import androidx.compose.material3.Switch
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -419,12 +426,14 @@ private fun RenameDialog(current: String, onRename: (String) -> Unit, onDismiss:
 }
 
 /** "5 minutes ago", "3 hours ago", "2 days ago". */
+@Composable
 private fun ago(time: Instant): String {
-    val minutes = (Clock.System.now() - time).inWholeMinutes
-    return when {
-        minutes < 1 -> "just now"
-        minutes < 60 -> "$minutes minute${if (minutes == 1L) "" else "s"} ago"
-        minutes < 60 * 24 -> "${minutes / 60} hour${if (minutes / 60 == 1L) "" else "s"} ago"
-        else -> "${minutes / (60 * 24)} day${if (minutes / (60 * 24) == 1L) "" else "s"} ago"
+    val since = Clock.System.now() - time
+    val (text, count) = when {
+        since < 1.minutes -> return stringResource(Res.string.time_just_now)
+        since < 1.hours -> Res.plurals.time_minutes_ago to since.inWholeMinutes.toInt()
+        since < 1.days -> Res.plurals.time_hours_ago to since.inWholeHours.toInt()
+        else -> Res.plurals.time_days_ago to since.inWholeDays.toInt()
     }
+    return pluralStringResource(text, count, count)
 }

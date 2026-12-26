@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.form_required
+import org.jetbrains.compose.resources.StringResource
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_server_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_all_scan
@@ -59,12 +61,12 @@ class ServerSettingsViewModel(
     val deleteEmptyReadLists = MutableStateFlow(false)
 
     val rememberMeDurationDays = MutableStateFlow<Int?>(365)
-    val rememberMeDurationDaysValidationMessage = MutableStateFlow<String?>(null)
+    val rememberMeDurationDaysValidationMessage = MutableStateFlow<StringResource?>(null)
 
     val renewRememberMeKey = MutableStateFlow(false)
 
     val taskPoolSize = MutableStateFlow<Int?>(1)
-    val taskPoolSizeValidationMessage = MutableStateFlow<String?>(null)
+    val taskPoolSizeValidationMessage = MutableStateFlow<StringResource?>(null)
 
     val serverPort = MutableStateFlow<Int?>(null)
     val configServerPort = MutableStateFlow<Int?>(25600)
@@ -164,7 +166,7 @@ class ServerSettingsViewModel(
 
     fun onRememberMeDurationDaysChange(days: Int?) {
         isChanged.value = true
-        if (days == null) rememberMeDurationDaysValidationMessage.value = "Required"
+        if (days == null) rememberMeDurationDaysValidationMessage.value = Res.string.form_required
         else rememberMeDurationDaysValidationMessage.value = null
         this.rememberMeDurationDays.value = days
 
@@ -172,7 +174,7 @@ class ServerSettingsViewModel(
 
     fun onTaskPoolSizeChange(taskPoolSize: Int?) {
         isChanged.value = true
-        if (taskPoolSize == null) taskPoolSizeValidationMessage.value = "Required"
+        if (taskPoolSize == null) taskPoolSizeValidationMessage.value = Res.string.form_required
         else taskPoolSizeValidationMessage.value = null
         this.taskPoolSize.value = taskPoolSize
     }

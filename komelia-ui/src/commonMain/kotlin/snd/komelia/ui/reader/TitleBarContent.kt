@@ -1,5 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_leave
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,7 +36,7 @@ fun TitleBarScope.TitleBarContent(
     ) {
         Icon(
             Icons.AutoMirrored.Filled.ArrowBack,
-            "Leave",
+            stringResource(Res.string.reader_leave),
         )
     }
     Spacer(

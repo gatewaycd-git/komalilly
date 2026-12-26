@@ -41,8 +41,16 @@ class GeneralTab(
     @Composable
     override fun Content() {
         GeneralTabContent(
-            name = StateHolder(vm.libraryName.value, vm::setLibraryName, vm.libraryNameError),
-            rootFolder = StateHolder(vm.rootFolder.value, vm::setRootFolder, vm.rootFolderError),
+            name = StateHolder(
+                value = vm.libraryName.value,
+                setValue = vm::setLibraryName,
+                errorMessage = vm.libraryNameError?.let { stringResource(it) },
+            ),
+            rootFolder = StateHolder(
+                value = vm.rootFolder.value,
+                setValue = vm::setRootFolder,
+                errorMessage = vm.rootFolderError?.let { stringResource(it) },
+            ),
         )
     }
 }

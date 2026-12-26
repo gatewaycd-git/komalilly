@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_issue_count
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_volume_count
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -713,8 +716,12 @@ private fun ResultRow(match: Match, onClick: () -> Unit) {
 private fun formatName(format: String): String =
     format.lowercase().replace("one_shot", "one-shot").replace('_', ' ').replaceFirstChar { it.uppercase() }
 
+@Composable
 private fun countText(source: FinderSource, count: Int?): String? = count?.let {
-    if (source == FinderSource.COMICVINE) "$it issues" else "$it volumes"
+    val text =
+        if (source == FinderSource.COMICVINE) Res.plurals.find_details_issue_count
+        else Res.plurals.find_details_volume_count
+    pluralStringResource(text, it, it)
 }
 
 @Composable

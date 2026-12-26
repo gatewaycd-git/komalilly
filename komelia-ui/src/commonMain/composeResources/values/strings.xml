@@ -2366,4 +2366,48 @@
         <item quantity="one">%1$d task cancelled</item>
         <item quantity="other">%1$d tasks cancelled</item>
     </plurals>
+
+    <!-- Under a field that is empty, or whose name is taken -->
+    <string name="form_required">Required</string>
+    <string name="collection_name_taken">A collection with this name already exists</string>
+    <string name="readlist_name_taken">A read list with this name already exists</string>
+    <string name="preset_name_taken">Preset with that name already exists</string>
+
+    <!-- The comic reader: the book before and after -->
+    <string name="reader_next_not_found_yet">The server can’t be reached, so the book after this one can’t be found yet. This book reads on as normal.</string>
+    <string name="reader_previous_not_found_yet">The server can’t be reached, so the book before this one can’t be found yet. This book reads on as normal.</string>
+    <string name="reader_at_the_beginning">You’re at the beginning of the book</string>
+    <string name="reader_leave">Leave</string>
+
+    <!-- Sizes, times and small things in several places -->
+    <string name="download_progress_mib">%1$sMiB / %2$sMiB</string>
+    <string name="filter_tags_other_options">Other options</string>
+    <string name="image_cache_cleared">Cleared image cache</string>
+    <string name="time_just_now">just now</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="home_filter_books_name">Book Filter</string>
+    <string name="home_filter_series_name">Series Filter</string>
+
+    <!-- Find details: how long it takes, how much a series has -->
+    <string name="find_details_run_hours_minutes">%1$d h %2$d min</string>
+    <string name="find_details_run_minutes">%1$d min</string>
+    <plurals name="find_details_issue_count">
+        <item quantity="one">%1$d issue</item>
+        <item quantity="other">%1$d issues</item>
+    </plurals>
+    <plurals name="find_details_volume_count">
+        <item quantity="one">%1$d volume</item>
+        <item quantity="other">%1$d volumes</item>
+    </plurals>
 </resources>

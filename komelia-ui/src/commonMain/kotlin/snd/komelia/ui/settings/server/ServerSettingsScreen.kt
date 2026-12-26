@@ -55,12 +55,14 @@ class ServerSettingsScreen(private val serverUrl: String? = null) : Screen {
                                 value = vm.taskPoolSize.collectAsState(Dispatchers.Main.immediate).value,
                                 setValue = vm::onTaskPoolSizeChange,
                                 errorMessage = vm.taskPoolSizeValidationMessage.collectAsState().value
+                                    ?.let { stringResource(it) }
                             ),
 
                             rememberMeDurationDays = StateHolder(
                                 value = vm.rememberMeDurationDays.collectAsState(Dispatchers.Main.immediate).value,
                                 setValue = vm::onRememberMeDurationDaysChange,
                                 errorMessage = vm.rememberMeDurationDaysValidationMessage.collectAsState().value
+                                    ?.let { stringResource(it) }
                             ),
                             renewRememberMeKey = StateHolder(
                                 vm.renewRememberMeKey.collectAsState(Dispatchers.Main.immediate).value,

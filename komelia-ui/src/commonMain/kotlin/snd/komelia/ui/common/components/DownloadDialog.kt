@@ -1,5 +1,9 @@
+// Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_progress_mib
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +42,7 @@ fun UpdateProgressContent(
             val completedMb = remember(completed) {
                 (completed.toFloat() / 1024 / 1024).formatDecimal(2)
             }
-            Text("${completedMb}MiB / ${totalMb}MiB")
+            Text(stringResource(Res.string.download_progress_mib, completedMb, totalMb))
         }
     }
 }

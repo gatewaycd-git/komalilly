@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.color.view
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_leave
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -83,7 +84,7 @@ class ColorCorrectionScreen(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        "Leave",
+                        stringResource(Res.string.reader_leave),
                     )
                 }
                 Spacer(Modifier.width(10.dp).align(Alignment.Start).nonInteractive())

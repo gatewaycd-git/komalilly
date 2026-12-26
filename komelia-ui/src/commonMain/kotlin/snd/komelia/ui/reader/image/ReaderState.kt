@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_next_not_found_yet
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_previous_not_found_yet
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_at_the_beginning
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import cafe.adriel.voyager.navigator.Navigator
@@ -74,11 +80,6 @@ typealias SpreadIndex = Int
 
 
 private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.ReaderState")
-
-private const val NEXT_LOOKUP_FAILED =
-    "The server can't be reached, so the book after this one can't be found yet. This book reads on as normal."
-private const val PREVIOUS_LOOKUP_FAILED =
-    "The server can't be reached, so the book before this one can't be found yet. This book reads on as normal."
 
 /** Nothing can be said of the book then. */
 private val SERVER_IS_AWAY =
@@ -338,7 +339,7 @@ class ReaderState(
      * the reader moves on and says the book after can't be found yet.
      */
     private suspend fun siblingOrNone(
-        failedNotice: String,
+        failedNotice: StringResource,
         find: suspend () -> KomeliaBook?,
     ): Pair<KomeliaBook?, List<PageMetadata>> =
         try {
@@ -348,7 +349,7 @@ class ReaderState(
             throw e
         } catch (e: Exception) {
             logger.warn(e) { "couldn't look up the neighbouring book" }
-            appNotifications.add(AppNotification.Normal(failedNotice))
+            appNotifications.add(AppNotification.Normal(getString(failedNotice)))
             null to emptyList()
         }
 
@@ -414,7 +415,9 @@ class ReaderState(
         if (booksState.nextBook != null) {
             if (beforeNextBook?.invoke(booksState.nextBook) == false) return
             if (booksState.nextBookPages.isEmpty()) return openAnew(booksState.nextBook)
-            val (nextBook, nextBookPages) = siblingOrNone(NEXT_LOOKUP_FAILED) { getNextBook(booksState.nextBook.id) }
+            val (nextBook, nextBookPages) = siblingOrNone(Res.string.reader_next_not_found_yet) {
+                getNextBook(booksState.nextBook.id)
+            }
 
             // fork (upstream #186): the page first, then the book, as loadPreviousBook does. The other way round, the
             // reader could look for the old book's page in a shorter new book and crash
@@ -450,7 +453,7 @@ class ReaderState(
         val booksState = requireNotNull(booksState.value)
         if (booksState.previousBook != null) {
             if (booksState.previousBookPages.isEmpty()) return openAnew(booksState.previousBook)
-            val (previousBook, previousBookPages) = siblingOrNone(PREVIOUS_LOOKUP_FAILED) {
+            val (previousBook, previousBookPages) = siblingOrNone(Res.string.reader_previous_not_found_yet) {
                 getPreviousBook(booksState.previousBook.id)
             }
 
@@ -466,7 +469,7 @@ class ReaderState(
                 previousBookPages = previousBookPages,
             )
         } else
-            appNotifications.add(AppNotification.Normal("You're at the beginning of the book"))
+            appNotifications.add(AppNotification.Normal(getString(Res.string.reader_at_the_beginning)))
         return
     }
 

@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_hide
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_show
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.Color
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.LocalIndication
@@ -111,7 +115,9 @@ fun PasswordTextField(
                 Icons.Default.Visibility
             else Icons.Default.VisibilityOff
 
-            val description = if (passwordVisible) "Hide password" else "Show password"
+            val description = stringResource(
+                if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show
+            )
 
             IconButton(
                 onClick = { passwordVisible = !passwordVisible },

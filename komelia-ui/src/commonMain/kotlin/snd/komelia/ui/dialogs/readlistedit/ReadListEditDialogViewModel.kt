@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.readlistedit
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.form_required
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.readlist_name_taken
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,9 +35,9 @@ class ReadListEditDialogViewModel(
     private var readLists by mutableStateOf<List<KomgaReadList>>(emptyList())
     val nameValidationError by derivedStateOf {
         when {
-            name.isBlank() -> "Required"
+            name.isBlank() -> Res.string.form_required
             name != readList.name && readLists.any { it.name == this.name } ->
-                "A read list with this name already exists"
+                Res.string.readlist_name_taken
             else -> null
         }
     }

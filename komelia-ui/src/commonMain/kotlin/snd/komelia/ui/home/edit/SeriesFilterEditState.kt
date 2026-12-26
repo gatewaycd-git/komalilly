@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_series_name
+import org.jetbrains.compose.resources.getString
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,7 +45,14 @@ class SeriesFilterEditState(
     initialFilter: SeriesHomeScreenFilter?,
     initialSeries: List<KomeliaSeries>?
 ) : FilterEditState {
-    override val label = MutableStateFlow(initialFilter?.label ?: "Series Filter")
+    override val label = MutableStateFlow(initialFilter?.label ?: "")
+
+    init {
+        if (initialFilter == null) coroutineScope.launch {
+            label.compareAndSet("", getString(Res.string.home_filter_series_name))
+        }
+    }
+
     override val hidden = initialFilter?.hidden ?: false
 
     val filter: MutableStateFlow<SeriesFilterStateType> = MutableStateFlow(

@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.collectionedit
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.form_required
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.collection_name_taken
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,9 +34,9 @@ class CollectionEditDialogViewModel(
     private var collections by mutableStateOf<List<KomgaCollection>>(emptyList())
     val nameValidationError by derivedStateOf {
         when {
-            name.isBlank() -> "Required"
+            name.isBlank() -> Res.string.form_required
             name != collection.name && collections.any { it.name == this.name } ->
-                "A collection with this name already exists"
+                Res.string.collection_name_taken
             else -> null
         }
     }

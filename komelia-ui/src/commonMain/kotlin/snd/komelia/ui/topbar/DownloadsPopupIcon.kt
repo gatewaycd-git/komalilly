@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_progress_mib
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.downloads_failed
 import snd.komelia.ui.error.plainError
 import snd.komelia.ui.theme.cornerShape
@@ -209,7 +210,10 @@ private fun BookNotificationProgress(event: BookNotification.BookDownloadProgres
         val completedMiB = remember(event.completedProgress) {
             (event.completedProgress.toFloat() / 1024 / 1024).formatDecimal(2)
         }
-        Text("${completedMiB}MiB / ${totalMiB}MiB", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(Res.string.download_progress_mib, completedMiB, totalMiB),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

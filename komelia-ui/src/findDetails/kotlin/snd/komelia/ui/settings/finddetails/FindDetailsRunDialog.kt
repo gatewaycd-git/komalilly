@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.finddetails
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_hours_minutes
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.find_details_run_minutes
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -196,7 +198,8 @@ private fun StartContent(vm: FindDetailsRunViewModel, library: RunTarget) {
             InfoNote(
                 stringResource(
                     Res.string.find_details_run_estimate, lookups, u.limit,
-                    if (hours > 0) "${hours} h ${minutes} min" else "${minutes.coerceAtLeast(1)} min",
+                    if (hours > 0) stringResource(Res.string.find_details_run_hours_minutes, hours, minutes)
+                    else stringResource(Res.string.find_details_run_minutes, minutes.coerceAtLeast(1)),
                 ),
             )
         }
