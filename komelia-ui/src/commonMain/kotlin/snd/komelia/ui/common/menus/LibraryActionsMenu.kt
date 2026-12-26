@@ -1,6 +1,12 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_library_scan
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_library_deep_scan
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_library_analysis
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_library_refresh
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_library_trash
+import org.jetbrains.compose.resources.getString
 import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.runtime.CompositionLocalProvider
 import snd.komelia.ui.common.isAdminOf
@@ -290,31 +296,31 @@ data class LibraryMenuActions(
         scan = {
             notifications.runCatchingToNotifications(scope) {
                 libraryApi.scan(it.id)
-                notifications.add(AppNotification.Normal("Launched library scan"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_library_scan)))
             }
         },
         deepScan = {
             notifications.runCatchingToNotifications(scope) {
                 libraryApi.scan(it.id, true)
-                notifications.add(AppNotification.Normal("Launched library deep scan"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_library_deep_scan)))
             }
         },
         analyze = {
             notifications.runCatchingToNotifications(scope) {
                 libraryApi.analyze(it.id)
-                notifications.add(AppNotification.Normal("Launched library analysis"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_library_analysis)))
             }
         },
         refresh = {
             notifications.runCatchingToNotifications(scope) {
                 libraryApi.refreshMetadata(it.id)
-                notifications.add(AppNotification.Normal("Launched library refresh"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_library_refresh)))
             }
         },
         emptyTrash = {
             notifications.runCatchingToNotifications(scope) {
                 libraryApi.emptyTrash(it.id)
-                notifications.add(AppNotification.Normal("Launched library trash task"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_library_trash)))
             }
         },
         delete = {

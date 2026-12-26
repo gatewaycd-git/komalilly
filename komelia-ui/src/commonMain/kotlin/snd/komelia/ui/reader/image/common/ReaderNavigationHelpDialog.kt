@@ -1,6 +1,39 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_navigation
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_settings
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_menus
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_key
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_description
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_wheel
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_full_screen
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_previous_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_next_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_first_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_last_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_zoom
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_left_to_right
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_right_to_left
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_top_to_bottom
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_cycle_scale
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_cycle_layout
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_double_page_offset
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_stretch
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_no_color_correction
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_menu
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_help
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_escape
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_to_series
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_scroll_up
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_scroll_down
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_screen_back
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_screen_on
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_scroll_left
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_help_scroll_right
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.Orientation.Horizontal
@@ -81,43 +114,44 @@ private fun PagedDialogContent(
 ) {
     val platform = LocalPlatform.current
     val keys = LocalReaderKeys.current
+    val wheel = stringResource(Res.string.reader_help_wheel)
     KeyDescriptionColumn(
-        "Reader Navigation",
+        Res.string.reader_help_navigation,
         mapOf(
-            listOf(keys.left) to "Previous page",
-            listOf(keys.right) to "Next page",
-            listOf("Home") to "First page",
-            listOf("End") to "Last page",
+            listOf(keys.left) to Res.string.reader_help_previous_page,
+            listOf(keys.right) to Res.string.reader_help_next_page,
+            listOf("Home") to Res.string.reader_help_first_page,
+            listOf("End") to Res.string.reader_help_last_page,
             if (platform == PlatformType.WEB_KOMF) {
-                listOf("Shift", "Scroll Wheel") to "Zoom"
+                listOf("Shift", wheel) to Res.string.reader_help_zoom
             } else {
-                listOf("Ctrl", "Scroll Wheel") to "Zoom"
+                listOf("Ctrl", wheel) to Res.string.reader_help_zoom
             }
         ),
         elementsModifier
     )
 
     KeyDescriptionColumn(
-        "Settings",
+        Res.string.reader_help_settings,
         mapOf(
-            listOf("L") to "Left to right",
-            listOf("R") to "Right to left",
-            listOf("C") to "Cycle scale",
-            listOf(keys.pageLayout) to "Cycle page layout",
-            listOf("O") to "Toggle double page offset",
-            listOf("U") to "Toggle image stretch to fit",
-            listOf("Alt", "C") to "Disable color correction",
+            listOf("L") to Res.string.reader_help_left_to_right,
+            listOf("R") to Res.string.reader_help_right_to_left,
+            listOf("C") to Res.string.reader_help_cycle_scale,
+            listOf(keys.pageLayout) to Res.string.reader_help_cycle_layout,
+            listOf("O") to Res.string.reader_help_double_page_offset,
+            listOf("U") to Res.string.reader_help_stretch,
+            listOf("Alt", "C") to Res.string.reader_help_no_color_correction,
         ) + keys.fullScreenHelp(),
         elementsModifier
     )
 
     KeyDescriptionColumn(
-        "Menus",
+        Res.string.reader_help_menus,
         mapOf(
-            listOf(keys.controls) to "Show/hide menu",
-            listOf("H") to "Show/hide help",
-            listOf("Esc") to "Close the menu, then leave full screen, then the reader",
-            listOf("ALT", "←") to "Return to series screen"
+            listOf(keys.controls) to Res.string.reader_help_menu,
+            listOf("H") to Res.string.reader_help_help,
+            listOf("Esc") to Res.string.reader_help_escape,
+            listOf("ALT", "←") to Res.string.reader_help_to_series
         ),
         elementsModifier
     )
@@ -130,79 +164,80 @@ private fun ContinuousDialogContent(
 ) {
     val platform = LocalPlatform.current
     val keys = LocalReaderKeys.current
+    val wheel = stringResource(Res.string.reader_help_wheel)
     val scrollDirection = when (orientation) {
         Vertical -> mapOf(
-            listOf("↑") to "Scroll up",
-            listOf("↓") to "Scroll down",
-            listOf(keys.left) to "Back by a screen",
-            listOf(keys.right) to "On by a screen",
+            listOf("↑") to Res.string.reader_help_scroll_up,
+            listOf("↓") to Res.string.reader_help_scroll_down,
+            listOf(keys.left) to Res.string.reader_help_screen_back,
+            listOf(keys.right) to Res.string.reader_help_screen_on,
         )
 
         Horizontal -> mapOf(
-            listOf(keys.left) to "Scroll left",
-            listOf(keys.right) to "Scroll right",
+            listOf(keys.left) to Res.string.reader_help_scroll_left,
+            listOf(keys.right) to Res.string.reader_help_scroll_right,
         )
     }
     KeyDescriptionColumn(
-        "Reader Navigation",
+        Res.string.reader_help_navigation,
         scrollDirection + mapOf(
-            listOf("Home") to "First page",
-            listOf("End") to "Last page",
+            listOf("Home") to Res.string.reader_help_first_page,
+            listOf("End") to Res.string.reader_help_last_page,
             if (platform == PlatformType.WEB_KOMF) {
-                listOf("Shift", "Scroll Wheel") to "Zoom"
+                listOf("Shift", wheel) to Res.string.reader_help_zoom
             } else {
-                listOf("Ctrl", "Scroll Wheel") to "Zoom"
+                listOf("Ctrl", wheel) to Res.string.reader_help_zoom
             }
         ),
         elementsModifier
     )
 
     KeyDescriptionColumn(
-        "Settings",
+        Res.string.reader_help_settings,
         mapOf(
-            listOf("V") to "Top to bottom",
-            listOf("L") to "Left to right",
-            listOf("R") to "Right to left",
-            listOf("U") to "Toggle image stretch to fit",
-            listOf("Alt", "C") to "Disable color correction",
+            listOf("V") to Res.string.reader_help_top_to_bottom,
+            listOf("L") to Res.string.reader_help_left_to_right,
+            listOf("R") to Res.string.reader_help_right_to_left,
+            listOf("U") to Res.string.reader_help_stretch,
+            listOf("Alt", "C") to Res.string.reader_help_no_color_correction,
         ) + keys.fullScreenHelp(),
         elementsModifier
     )
 
     KeyDescriptionColumn(
-        "Menus",
+        Res.string.reader_help_menus,
         mapOf(
-            listOf(keys.controls) to "Show/hide menu",
-            listOf("H") to "Show/hide help",
-            listOf("Esc") to "Close the menu, then leave full screen, then the reader",
-            listOf("ALT", "←") to "Return to series screen"
+            listOf(keys.controls) to Res.string.reader_help_menu,
+            listOf("H") to Res.string.reader_help_help,
+            listOf("Esc") to Res.string.reader_help_escape,
+            listOf("ALT", "←") to Res.string.reader_help_to_series
         ),
         elementsModifier
     )
 }
 
 /** fork (24 Dec): F11 and Alt+Enter always, and before them the one that Gamer Mode adds. */
-private fun ReaderKeys.fullScreenHelp(): Map<List<String>, String> =
-    (fullScreen + ReaderKeys().fullScreen).distinct().associateWith { "Enter/exit full screen" }
+private fun ReaderKeys.fullScreenHelp(): Map<List<String>, StringResource> =
+    (fullScreen + ReaderKeys().fullScreen).distinct().associateWith { Res.string.reader_help_full_screen }
 
 @Composable
 private fun KeyDescriptionColumn(
-    title: String,
-    keyToDescription: Map<List<String>, String>,
+    title: StringResource,
+    keyToDescription: Map<List<String>, StringResource>,
     modifier: Modifier
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier.padding(20.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
         Row {
             Text(
-                text = "Key",
+                text = stringResource(Res.string.reader_help_key),
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "Description",
+                text = stringResource(Res.string.reader_help_description),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -212,7 +247,7 @@ private fun KeyDescriptionColumn(
             Row {
 
                 ShortcutKeys(keys, Modifier.weight(1f))
-                Text(description, Modifier.weight(1f))
+                Text(stringResource(description), Modifier.weight(1f))
             }
         }
 

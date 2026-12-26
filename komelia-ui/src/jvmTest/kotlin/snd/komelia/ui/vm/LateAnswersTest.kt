@@ -63,7 +63,10 @@ class LateAnswersTest {
     private val notifications = AppNotifications()
     private val at = Instant.parse(TestData.DATE)
 
-    private fun TestScope.start() = Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+    private suspend fun TestScope.start() {
+        readServerMessages()
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+    }
 
     @AfterTest
     fun tearDown() {

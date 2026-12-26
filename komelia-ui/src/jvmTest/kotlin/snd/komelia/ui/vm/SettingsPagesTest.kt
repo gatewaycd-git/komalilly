@@ -74,7 +74,10 @@ class SettingsPagesTest {
 
     private suspend fun said() = notifications.getNotifications().first().map { it.message }
 
-    private fun TestScope.start() = Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+    private suspend fun TestScope.start() {
+        readServerMessages()
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+    }
 
     /** An answer for every question of an API: what was asked is noted down, its last argument left out. */
     private inline fun <reified T> server(crossinline answers: suspend (String, Array<Any?>) -> Any?): T =

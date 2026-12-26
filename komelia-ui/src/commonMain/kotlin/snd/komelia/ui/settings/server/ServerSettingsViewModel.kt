@@ -1,6 +1,14 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.server
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_server_settings
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_all_scan
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_all_trash
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_no_tasks
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_tasks_cancelled
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.getPluralString
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,7 +115,7 @@ class ServerSettingsViewModel(
             )
             appNotifications.runCatchingToNotifications {
                 settingsApi.updateSettings(request)
-                appNotifications.add(AppNotification.Success("Updated Server Settings"))
+                appNotifications.add(AppNotification.Success(getString(Res.string.notice_server_settings)))
                 loadSettings()
             }
         }
@@ -184,14 +192,14 @@ class ServerSettingsViewModel(
     fun onScanAllLibraries(deep: Boolean) {
         appNotifications.runCatchingToNotifications(screenModelScope) {
             libraries().forEach { libraryApi.scan(it.id, deep) }
-            appNotifications.add(AppNotification.Success("Launched scan for all libraries"))
+            appNotifications.add(AppNotification.Success(getString(Res.string.notice_all_scan)))
         }
     }
 
     fun onEmptyTrashForAllLibraries() {
         appNotifications.runCatchingToNotifications(screenModelScope) {
             libraries().forEach { libraryApi.emptyTrash(it.id) }
-            appNotifications.add(AppNotification.Success("Emptied trash for all libraries"))
+            appNotifications.add(AppNotification.Success(getString(Res.string.notice_all_trash)))
         }
     }
 
@@ -199,10 +207,12 @@ class ServerSettingsViewModel(
         appNotifications.runCatchingToNotifications(screenModelScope) {
             val cancelledTasks = taskApi.emptyTaskQueue()
 
-            if (cancelledTasks == 0)
-                appNotifications.add(AppNotification.Normal("No tasks to cancel"))
-            else
-                appNotifications.add(AppNotification.Success("$cancelledTasks tasks cancelled"))
+            if (cancelledTasks == 0) {
+                appNotifications.add(AppNotification.Normal(getString(Res.string.notice_no_tasks)))
+            } else {
+                val message = getPluralString(Res.plurals.notice_tasks_cancelled, cancelledTasks, cancelledTasks)
+                appNotifications.add(AppNotification.Success(message))
+            }
         }
     }
 

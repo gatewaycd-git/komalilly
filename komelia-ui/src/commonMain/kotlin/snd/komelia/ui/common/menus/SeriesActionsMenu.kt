@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_series_analysis
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_series_refresh
+import org.jetbrains.compose.resources.getString
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.isLocalLibrary
@@ -248,13 +251,13 @@ data class SeriesMenuActions(
         analyze = {
             notifications.runCatchingToNotifications(scope) {
                 seriesApi.analyze(it.id)
-                notifications.add(AppNotification.Normal("Launched series analysis"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_series_analysis)))
             }
         },
         refreshMetadata = {
             notifications.runCatchingToNotifications(scope) {
                 seriesApi.refreshMetadata(it.id)
-                notifications.add(AppNotification.Normal("Launched series metadata refresh"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_series_refresh)))
             }
         },
         addToCollection = { },

@@ -2315,4 +2315,55 @@
     <string name="faults_clear">Clear the list</string>
     <string name="faults_clear_ask">Clear the list of problems? Nothing else changes.</string>
     <string name="faults_clear_failed">The list couldn’t be cleared. Try again.</string>
+
+    <!-- What the keys of the comic reader do. The names printed on the keys (Ctrl, Home) are not translated -->
+    <string name="reader_help_navigation">Reader Navigation</string>
+    <string name="reader_help_settings">Settings</string>
+    <string name="reader_help_menus">Menus</string>
+    <string name="reader_help_key">Key</string>
+    <string name="reader_help_description">Description</string>
+    <string name="reader_help_wheel">Scroll Wheel</string>
+    <string name="reader_help_full_screen">Enter/exit full screen</string>
+    <string name="reader_help_previous_page">Previous page</string>
+    <string name="reader_help_next_page">Next page</string>
+    <string name="reader_help_first_page">First page</string>
+    <string name="reader_help_last_page">Last page</string>
+    <string name="reader_help_zoom">Zoom</string>
+    <string name="reader_help_left_to_right">Left to right</string>
+    <string name="reader_help_right_to_left">Right to left</string>
+    <string name="reader_help_top_to_bottom">Top to bottom</string>
+    <string name="reader_help_cycle_scale">Cycle scale</string>
+    <string name="reader_help_cycle_layout">Cycle page layout</string>
+    <string name="reader_help_double_page_offset">Toggle double page offset</string>
+    <string name="reader_help_stretch">Toggle image stretch to fit</string>
+    <string name="reader_help_no_color_correction">Disable color correction</string>
+    <string name="reader_help_menu">Show/hide menu</string>
+    <string name="reader_help_help">Show/hide help</string>
+    <string name="reader_help_escape">Close the menu, then leave full screen, then the reader</string>
+    <string name="reader_help_to_series">Return to series screen</string>
+    <string name="reader_help_scroll_up">Scroll up</string>
+    <string name="reader_help_scroll_down">Scroll down</string>
+    <string name="reader_help_screen_back">Back by a screen</string>
+    <string name="reader_help_screen_on">On by a screen</string>
+    <string name="reader_help_scroll_left">Scroll left</string>
+    <string name="reader_help_scroll_right">Scroll right</string>
+
+    <!-- Short messages after an action on the server -->
+    <string name="notice_book_analysis">Launched book analysis</string>
+    <string name="notice_book_refresh">Launched book metadata refresh</string>
+    <string name="notice_library_scan">Launched library scan</string>
+    <string name="notice_library_deep_scan">Launched library deep scan</string>
+    <string name="notice_library_analysis">Launched library analysis</string>
+    <string name="notice_library_refresh">Launched library refresh</string>
+    <string name="notice_library_trash">Launched library trash task</string>
+    <string name="notice_series_analysis">Launched series analysis</string>
+    <string name="notice_series_refresh">Launched series metadata refresh</string>
+    <string name="notice_server_settings">Updated Server Settings</string>
+    <string name="notice_all_scan">Launched scan for all libraries</string>
+    <string name="notice_all_trash">Emptied trash for all libraries</string>
+    <string name="notice_no_tasks">No tasks to cancel</string>
+    <plurals name="notice_tasks_cancelled">
+        <item quantity="one">%1$d task cancelled</item>
+        <item quantity="other">%1$d tasks cancelled</item>
+    </plurals>
 </resources>

@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.menus
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_book_analysis
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_book_refresh
+import org.jetbrains.compose.resources.getString
 import snd.komelia.ui.common.isAdminOf
 import snd.komelia.ui.LocalHideLibraryTools
 import snd.komelia.ui.common.isLocalLibrary
@@ -232,13 +235,13 @@ data class BookMenuActions(
         analyze = {
             notifications.runCatchingToNotifications(scope) {
                 bookApi.analyze(it.id)
-                notifications.add(AppNotification.Normal("Launched book analysis"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_book_analysis)))
             }
         },
         refreshMetadata = {
             notifications.runCatchingToNotifications(scope) {
                 bookApi.refreshMetadata(it.id)
-                notifications.add(AppNotification.Normal("Launched book metadata refresh"))
+                notifications.add(AppNotification.Normal(getString(Res.string.notice_book_refresh)))
             }
         },
         markAsRead = { book ->

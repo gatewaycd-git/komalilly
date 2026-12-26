@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.accounts
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.notice_library_scan
 import kotlinx.coroutines.flow.update
 import snd.komga.client.book.KomgaMediaStatus
 import cafe.adriel.voyager.core.model.ScreenModel
@@ -166,7 +167,7 @@ class AccountsLibrariesViewModel(
     /** "Scan library files" on the card: every library of the server, like Komga's "Scan all libraries". */
     fun scanAll(serverUrl: String) = notifications.runCatchingToNotifications(screenModelScope) {
         serverLibraries.of(serverUrl).forEach { libraryApi.scan(it.id) }
-        notifications.add(AppNotification.Normal("Launched library scan"))
+        notifications.add(AppNotification.Normal(getString(Res.string.notice_library_scan)))
     }
 
     /** fork (several servers, step 6): plain http:// for one server; off also logs out of it (the caller does). */
