@@ -49,7 +49,8 @@ def go_to(d, page):
     and in Continuous mode a tap goes on by a screen, which can be more or less than a page: what a tap does is
     measured with the first, and the rest is done in parts, so as not to run on into the next book. When it goes
     past, the nearest it comes to is near enough, two pages at most."""
-    now, book = count(d)
+    label = page_now(d)
+    now, book = count(label)
     # first: what is tried until one shows what a tap does
     a_tap, best, first = None, 99, [1, 2, -1, -2, 3, -3] if page > now else [-1, -2, 1, 2, -3, 3]
     for _ in range(20):
@@ -60,16 +61,19 @@ def go_to(d, page):
         taps = min(12, max(1, int(abs(page - now) / abs(a_tap) * .4))) if a_tap else first[0]
         if a_tap and (a_tap < 0) == on: taps = -taps
         go_on(d, taps)
-        after, shown = count(d)
+        before, label = label, page_now(d)
+        after, shown = count(label)
         print(f'    · {taps} taps: page {now} -> {after} of {shown}', flush=True)
         left = shown != book    # it went on into the book before or after
         back = -1 if taps > 0 else 1
         for step in [back] * 4 + [-back] * 12:    # by one until it is this one again
             if shown == book: break
             go_on(d, step)
-            after, shown = count(d)
+            label = page_now(d)
+            after, shown = count(label)
         off = abs(after - page)
-        if off <= 2 and off == best: return    # as near as this screen lets it come
+        # as near as this screen lets it come: it went past, or nowhere. From pages 2-3 back to 2 alone is on the way to 1
+        if off <= 2 and off == best and (label == before or (after > page) != (now > page)): return
         best = min(best, off)
         if left: a_tap, first = None, [back, -back, 2 * back, -2 * back]    # says nothing of what a tap does
         elif after != now: a_tap = (after - now) / taps
@@ -80,9 +84,9 @@ def go_to(d, page):
     d.stop(f'page {page} was not reached, but {now}')
 
 
-def count(d):
-    """The page, the first of two side by side, and how many there are."""
-    now, book = page_now(d).split(' / ')
+def count(label):
+    """The page in "2-3 / 8", the first of two side by side, and how many there are."""
+    now, book = label.split(' / ')
     return min(int(n) for n in now.split('-')), int(book)
 
 
