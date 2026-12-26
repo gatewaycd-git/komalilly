@@ -81,6 +81,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import snd.komelia.formatDecimal
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import snd.komelia.ui.LocalPlatform
+import snd.komelia.ui.platform.PlatformType
 
 @Composable
 fun PasswordTextField(
@@ -128,6 +132,18 @@ fun PasswordTextField(
         },
         modifier = modifier.withTextFieldNavigation(onEnterPress = onDone)
     )
+}
+
+/**
+ * fork (26 Dec): on a computer this field can be typed in as soon as it is there, and again each time it is
+ * [enabled] once more: after a wrong password the cursor was gone. Not on a phone, where the keyboard would come up.
+ */
+@Composable
+fun Modifier.readyToType(enabled: Boolean = true): Modifier {
+    if (LocalPlatform.current != PlatformType.DESKTOP) return this
+    val field = remember { FocusRequester() }
+    LaunchedEffect(enabled) { if (enabled) field.requestFocus() }
+    return this.focusRequester(field)
 }
 
 @Composable

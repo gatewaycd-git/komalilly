@@ -74,6 +74,7 @@ import snd.komelia.ui.common.components.LoadingMaxSizeIndicator
 import snd.komelia.ui.common.components.MessagePage
 import snd.komelia.ui.common.components.OutlinedButton
 import snd.komelia.ui.common.components.PasswordTextField
+import snd.komelia.ui.common.components.readyToType
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.komga.api.model.unreadableDetails
@@ -168,7 +169,7 @@ private fun ProtectedBookContent(book: KomeliaBook, vm: UnreadableBookViewModel,
                 isError = state == Unlocking.WrongPassword || state is Unlocking.Failed,
                 enabled = !isBusy,
                 onDone = onOpen,
-                modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().readyToType(enabled = !isBusy),
             )
             if (vm.canRemember) AgreeRow(
                 text = stringResource(Res.string.unreadable_book_remember),
