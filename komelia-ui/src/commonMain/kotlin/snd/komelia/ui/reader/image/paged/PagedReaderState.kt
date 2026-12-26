@@ -137,7 +137,7 @@ class PagedReaderState(
                 )
                 val containerSize = screenScaleState.areaSize.value
                 val maxPageSize = getMaxPageSize(spread.pages.map { it.metadata }, containerSize)
-                val targetSize = fitToScreenZoom(spread.pages, maxPageSize, layout.value)
+                val targetSize = fitToScreenZoom(spread.pages, maxPageSize, spread.layout)
                 screenScaleState.setTargetSize(targetSize.toSize())
             }
             .launchIn(stateScope)
@@ -231,6 +231,7 @@ class PagedReaderState(
 
         currentSpread.value = PageSpread(
             pages = pageSpreads[newSpreadIndex].map { Page(it, null) },
+            layout = layout.value,
         )
         currentSpreadIndex.value = newSpreadIndex
 
@@ -368,7 +369,7 @@ class PagedReaderState(
         if (pages.any { it.imageResult == null }) {
             val widths = pages.associateWith { widthOf(it, metadata) * here.at.scale }
             val width = widths.values.sum() * if (isAlone) 2 else 1
-            return InView(PageSpread(pages), null, here.at, width, stayingWidth(width, widths[staying]))
+            return InView(PageSpread(pages, layout.value), null, here.at, width, stayingWidth(width, widths[staying]))
         }
         val loaded = completeLoadJob(pages)
         val at = loaded.scale.transformation.value
@@ -504,7 +505,7 @@ class PagedReaderState(
                 val pagesSoFar = soFar(currentSpreadMetadata)
                 // another page was turned to meanwhile
                 currentCoroutineContext().ensureActive()
-                currentSpread.value = PageSpread(pagesSoFar)
+                currentSpread.value = PageSpread(pagesSoFar, layout.value)
             }
         }
 
@@ -551,7 +552,7 @@ class PagedReaderState(
             displayLayout = layout.value,
             stretchToFit = readerState.imageStretchToFit.value
         )
-        val spread = PageSpread(pages)
+        val spread = PageSpread(pages, layout.value)
         when (readingDirection.value) {
             LEFT_TO_RIGHT -> newScale.addPan(
                 Offset(
@@ -807,7 +808,12 @@ class PagedReaderState(
     }
 
 
-    data class PageSpread(val pages: List<Page>)
+    /**
+     * fork (26 Dec): with the layout the pages were put together for: [layout][PagedReaderState.layout] is the new one
+     * at once, while the pages are those of the old one until the others are there. From pages 3 and 4 back to one page
+     * that showed page 3, and then 4, the one being read: D seemed to turn the page.
+     */
+    data class PageSpread(val pages: List<Page>, val layout: PageDisplayLayout = SINGLE_PAGE)
 
     data class Page(
         val metadata: PageMetadata,

@@ -65,9 +65,9 @@ fun BoxScope.PagedReaderContent(
         LEFT_TO_RIGHT -> LayoutDirection.Ltr
         RIGHT_TO_LEFT -> LayoutDirection.Rtl
     }
-    val pages = pagedReaderState.currentSpread.collectAsState().value.pages
+    val spread = pagedReaderState.currentSpread.collectAsState().value
+    val pages = spread.pages
     val transitionPage = pagedReaderState.transitionPage.collectAsState().value
-    val layout = pagedReaderState.layout.collectAsState().value
     val layoutOffset = pagedReaderState.layoutOffset.collectAsState().value
 
     val currentContainerSize = screenScaleState.areaSize.collectAsState().value
@@ -84,7 +84,7 @@ fun BoxScope.PagedReaderContent(
                 }
             ) {
                 PagesOrCard(
-                    it.spread.pages, it.card, layout, readingDirection, pagedReaderState::wayInto, onOpenOther = {},
+                    it.spread, it.card, readingDirection, pagedReaderState::wayInto, onOpenOther = {},
                 )
             }
         }
@@ -132,7 +132,7 @@ fun BoxScope.PagedReaderContent(
             // fork: Try again on a failed page
             CompositionLocalProvider(LocalReaderPageRetry provides pagedReaderState::retryCurrentSpread) {
                 PagesOrCard(
-                    pages, transitionPage, layout, readingDirection,
+                    spread, transitionPage, readingDirection,
                     wayInto = pagedReaderState::wayInto,
                     onOpenOther = pagedReaderState::openOtherBook,
                 )
@@ -143,17 +143,16 @@ fun BoxScope.PagedReaderContent(
 
 @Composable
 private fun PagesOrCard(
-    pages: List<Page>,
+    spread: PagedReaderState.PageSpread,
     card: TransitionPage?,
-    layout: PageDisplayLayout,
     readingDirection: PagedReadingDirection,
     wayInto: (KomeliaBook) -> ReaderState.WayIn,
     onOpenOther: (page: Int) -> Unit,
 ) {
     if (card != null) BookCards(card, wayInto, onOpenOther)
-    else when (layout) {
-        SINGLE_PAGE -> pages.firstOrNull()?.let { SinglePageLayout(it) }
-        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(pages, layout, readingDirection)
+    else when (spread.layout) {
+        SINGLE_PAGE -> spread.pages.firstOrNull()?.let { SinglePageLayout(it) }
+        DOUBLE_PAGES, DOUBLE_PAGES_NO_COVER -> DoublePageLayout(spread.pages, spread.layout, readingDirection)
     }
 }
 

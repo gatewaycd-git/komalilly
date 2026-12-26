@@ -680,7 +680,7 @@ private class PreviewPin {
  * a change shows in the preview as it is made. While pinned it floats: it lifts on a shadow and the settings stay
  * visible around its corners as they pass beneath. It takes at most 65% of the visible height (nearly all of it in
  * two columns); where it is taller even with its reader strip at its smallest (an upright phone or 7" tablet) it is
- * drawn smaller while pinned, to half the height. [floats] is false
+ * drawn smaller while pinned, to about half the height. [floats] is false
  * where nothing passes under it (the two-column layout).
  */
 /** The reader strip's smallest height: the one part of the preview that gives up height to fit the pinning limit. */
@@ -689,16 +689,11 @@ private val READER_STRIP_MIN_HEIGHT = 96.dp
 /** fork: the reader strip's drawn height, reported to [PinnedPreview] so it knows the rest of the preview's height. */
 private val LocalReaderStripHeight = staticCompositionLocalOf<MutableIntState?> { null }
 
-/** fork: where the settings scroll under a preview too tall for 65% of the screen, it is drawn this share of it. */
-private const val PINNED_SHARE_WHEN_SHRUNK = 0.5f
-
 /** fork: the pinned preview's shadow, and the room its band (see [PinnedPreview]) leaves above and below it. */
 private val PINNED_LIFT = 12.dp
 private val BAND_ABOVE = 24.dp
 private val BAND_BELOW = 10.dp
 
-/** fork: drawn smaller than this, its text is too small to read; it then scrolls away instead of pinning. */
-private const val PINNED_SCALE_MIN = 0.6f
 private val PAGE_RETRY_FIRST = 5.seconds
 private val PAGE_RETRY_LONGEST = 1.minutes
 
@@ -708,7 +703,7 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
     val density = LocalDensity.current
     // settings scroll under a floating preview, so it may take 65% of the height; in two columns nothing passes
     // under it and it may take nearly all of it (landscape tablets would otherwise squeeze out the reader strip)
-    val limit = if (floats) 0.65f else 0.97f
+    val limit = if (floats) PINNED_SHARE_MOST else 0.97f
     // how far below the top of the page the preview sits, and how tall it is
     var gap by remember { mutableIntStateOf(0) }
     var height by remember { mutableIntStateOf(0) }
@@ -719,13 +714,13 @@ private fun PinnedPreview(pin: PreviewPin, floats: Boolean = true, content: @Com
     val viewport = scroll?.viewportSize?.takeIf { it > 0 } ?: 0
     // fork: upright phones and 7" tablets: the preview doesn't fit 65% of the screen even with the strip at its
     // smallest. It keeps the strip at that size and, while pinned, is drawn smaller as a whole (same proportions,
-    // nothing squeezed) to cover half the screen; the page below doesn't move. Where that would make it too small
-    // to read it scrolls away instead
+    // nothing squeezed), see [pinnedScale]; the page below doesn't move. On a phone on its side it scrolls away
     val shrinks = floats && viewport > 0 && height > 0 && smallestWhole > viewport * limit
-    val pinnedScale = if (shrinks) (viewport * PINNED_SHARE_WHEN_SHRUNK / smallestWhole).coerceAtMost(1f) else 1f
-    val pinned by remember(scroll, shrinks, pinnedScale, viewport) {
+    val shrunk = if (shrinks) pinnedScale(viewport, smallestWhole) else null
+    val pinnedScale = shrunk ?: 1f
+    val pinned by remember(scroll, shrinks, shrunk, viewport) {
         derivedStateOf {
-            val fits = if (shrinks) pinnedScale >= PINNED_SCALE_MIN else height <= viewport * limit
+            val fits = if (shrinks) shrunk != null else height <= viewport * limit
             scroll != null && fits && scroll.value > gap
         }
     }

@@ -24,8 +24,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.model.PageDisplayLayout
@@ -229,6 +232,36 @@ class PageTurningTest {
                 assertEquals(at + 1, reader.page)
             }
         }
+    }
+
+    /**
+     * The user, 26 Dec: D "seems to move forward" without Gamer Mode. From two pages back to one the first of the two was
+     * shown until the page being read was there: 3, then 4.
+     */
+    @Test
+    fun `without Gamer Mode D never shows another page on the way to the next layout`() = runComposeUiTest {
+        reader.open(this, at = 3)
+        reader.paged.onPageChange(4)
+        reader.paged.onPageChange(3)
+        waitUntil { reader.paged.currentSpread.value.pages.singleOrNull()?.metadata?.pageNumber == 4 }
+        val shown = mutableListOf<List<Int>>()
+        fun look() {
+            val spread = reader.paged.currentSpread.value
+            val pages = spread.pages.map { it.metadata.pageNumber }
+            shown += if (spread.layout == PageDisplayLayout.SINGLE_PAGE) pages.take(1) else pages    // as it is drawn
+        }
+        val watching = CoroutineScope(Dispatchers.Unconfined).launch {
+            launch { reader.paged.layout.collect { look() } }
+            launch { reader.paged.currentSpread.collect { look() } }
+        }
+        repeat(6) {
+            press(Key.D)
+            val wanted = reader.paged.run { pageSpreads.value[currentSpreadIndex.value] }
+            waitUntil("$wanted is there") { reader.paged.currentSpread.value.pages.map { it.metadata } == wanted }
+        }
+        watching.cancel()
+        assertTrue(shown.size > 3, "$shown")
+        assertTrue(shown.all { 4 in it }, "page 4 is being read; shown: $shown")
     }
 
     @Test

@@ -1,0 +1,18 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# broke several times: whenever the preview had grown a little, it no longer stayed at the top on a phone
+name: The preview in Appearance stays in view while the settings scroll under it
+steps:
+  - run: parts/signed-in.yaml
+  - settings page: Appearance
+  - wait for: /covers? per row in Browse on this screen/
+    check: the preview is at the top of the page
+  - see: Interface corners
+  - picture: further down
+  - wait for: /covers? per row in Browse on this screen/
+    within: 5
+    check: it is still in view further down
+  - see: ~These stay the same with every palette
+  - picture: at the end
+  - wait for: /covers? per row in Browse on this screen/
+    within: 5
+    check: and at the end of the page
