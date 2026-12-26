@@ -57,7 +57,8 @@ steps:
     within: 90
     check: with the card out, says why the books couldn't be downloaded
   - picture: not-downloaded
-  - output: dumpsys notification --noredact | grep -q "The download folder can’t be used right now" && echo yes
+  # .* for the apostrophe: on Android 14 and 17 grep does not find a curly one
+  - output: dumpsys notification --noredact | grep -q "The download folder can.*t be used right now" && echo yes
     expected: "yes"
     within: 20
     check: Android's notification says it too
