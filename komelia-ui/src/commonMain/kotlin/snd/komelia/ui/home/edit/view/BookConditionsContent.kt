@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import androidx.compose.foundation.layout.width
 import snd.komelia.ui.strings.text
 import snd.komelia.ui.strings.namedEntry
 import snd.komelia.ui.strings.namedEntries
@@ -353,7 +354,7 @@ fun SeriesIdConditionContent(
             selectedOption = operator.namedEntry { it.text },
             options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
         )
         SearchableOptionSelectionField(
@@ -439,7 +440,7 @@ fun NumberSortConditionContent(
             selectedOption = operator.namedEntry { it.text },
             options = NumericOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
         )
         FloatTextField(
@@ -467,7 +468,7 @@ fun PosterConditionContent(
             selectedOption = operator.namedEntry { it.text },
             options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
         )
 
@@ -482,7 +483,7 @@ fun PosterConditionContent(
             options = listOf(LabeledEntry<PosterMatch.Type?>(null, stringAny)) +
                 PosterMatch.Type.entries.map { LabeledEntry<PosterMatch.Type?>(it, stringResource(it.text)) },
             onOptionChange = { state.setType(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_type)) }
         )
 
@@ -505,7 +506,7 @@ fun PosterConditionContent(
                 )
             },
             onOptionChange = { state.setSelected(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_selected)) }
         )
 
@@ -529,7 +530,7 @@ fun ReadListConditionContent(
             selectedOption = operator.namedEntry { it.text },
             options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
         )
         SearchableOptionSelectionField(

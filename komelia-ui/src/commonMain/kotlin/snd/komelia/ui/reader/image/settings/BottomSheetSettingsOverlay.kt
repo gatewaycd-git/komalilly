@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.settings
 
+import snd.komelia.ui.common.components.ChoiceChips
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -346,101 +346,45 @@ private fun PagedModeSettings(
     Column {
 
         Text(stringResource(Res.string.reader_paged_scale_type))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            InputChip(
-                selected = scaleType == LayoutScaleType.SCREEN,
-                onClick = { pageState.onScaleTypeChange(LayoutScaleType.SCREEN) },
-                label = { Text(stringResource(AppStrings.forScaleType(LayoutScaleType.SCREEN))) }
-            )
-            InputChip(
-                selected = scaleType == LayoutScaleType.FIT_WIDTH,
-                onClick = { pageState.onScaleTypeChange(LayoutScaleType.FIT_WIDTH) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forScaleType(LayoutScaleType.FIT_WIDTH))
-                    )
-                }
-            )
-            InputChip(
-                selected = scaleType == LayoutScaleType.FIT_HEIGHT,
-                onClick = { pageState.onScaleTypeChange(LayoutScaleType.FIT_HEIGHT) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forScaleType(LayoutScaleType.FIT_HEIGHT))
-                    )
-                }
-            )
-            InputChip(
-                selected = scaleType == LayoutScaleType.ORIGINAL,
-                onClick = { pageState.onScaleTypeChange(LayoutScaleType.ORIGINAL) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forScaleType(LayoutScaleType.ORIGINAL))
-                    )
-                }
-            )
-        }
+        ChoiceChips(
+            options = listOf(
+                LayoutScaleType.SCREEN,
+                LayoutScaleType.FIT_WIDTH,
+                LayoutScaleType.FIT_HEIGHT,
+                LayoutScaleType.ORIGINAL,
+            ),
+            selected = scaleType,
+            onSelect = pageState::onScaleTypeChange,
+            label = { stringResource(AppStrings.forScaleType(it)) },
+            perNarrowRow = 2,
+        )
 
         val readingDirection = pageState.readingDirection.collectAsState().value
         Text(stringResource(Res.string.reader_paged_reading_direction))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            InputChip(
-                selected = readingDirection == PagedReadingDirection.RIGHT_TO_LEFT,
-                onClick = { pageState.onReadingDirectionChange(PagedReadingDirection.RIGHT_TO_LEFT) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forReadingDirection(PagedReadingDirection.RIGHT_TO_LEFT))
-                    )
-                }
-            )
-            InputChip(
-                selected = readingDirection == PagedReadingDirection.LEFT_TO_RIGHT,
-                onClick = { pageState.onReadingDirectionChange(PagedReadingDirection.LEFT_TO_RIGHT) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forReadingDirection(PagedReadingDirection.LEFT_TO_RIGHT))
-                    )
-                }
-            )
-        }
+        ChoiceChips(
+            options = listOf(
+                PagedReadingDirection.RIGHT_TO_LEFT,
+                PagedReadingDirection.LEFT_TO_RIGHT,
+            ),
+            selected = readingDirection,
+            onSelect = pageState::onReadingDirectionChange,
+            label = { stringResource(AppStrings.forReadingDirection(it)) },
+            perNarrowRow = 2,
+        )
 
         val layout = pageState.layout.collectAsState().value
         Text(stringResource(Res.string.reader_paged_layout))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            InputChip(
-                selected = layout == PageDisplayLayout.SINGLE_PAGE,
-                onClick = { pageState.onLayoutChange(PageDisplayLayout.SINGLE_PAGE) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forLayout(PageDisplayLayout.SINGLE_PAGE))
-                    )
-                }
-            )
-            InputChip(
-                selected = layout == PageDisplayLayout.DOUBLE_PAGES,
-                onClick = { pageState.onLayoutChange(PageDisplayLayout.DOUBLE_PAGES) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forLayout(PageDisplayLayout.DOUBLE_PAGES))
-                    )
-                }
-            )
-            InputChip(
-                selected = layout == PageDisplayLayout.DOUBLE_PAGES_NO_COVER,
-                onClick = { pageState.onLayoutChange(PageDisplayLayout.DOUBLE_PAGES_NO_COVER) },
-                label = {
-                    Text(
-                        stringResource(AppStrings.forLayout(PageDisplayLayout.DOUBLE_PAGES_NO_COVER))
-                    )
-                }
-            )
-        }
+        ChoiceChips(
+            options = listOf(
+                PageDisplayLayout.SINGLE_PAGE,
+                PageDisplayLayout.DOUBLE_PAGES,
+                PageDisplayLayout.DOUBLE_PAGES_NO_COVER,
+            ),
+            selected = layout,
+            onSelect = pageState::onLayoutChange,
+            label = { stringResource(AppStrings.forLayout(it)) },
+            perNarrowRow = 2,
+        )
         val doublePages = layout == PageDisplayLayout.DOUBLE_PAGES || layout == PageDisplayLayout.DOUBLE_PAGES_NO_COVER
         AnimatedVisibility(doublePages) {
             HorizontalDivider()
@@ -464,20 +408,16 @@ private fun PanelsModeSettings(
 
         val readingDirection = state.readingDirection.collectAsState().value
         Text(stringResource(Res.string.reader_paged_reading_direction))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            InputChip(
-                selected = readingDirection == PagedReadingDirection.RIGHT_TO_LEFT,
-                onClick = { state.onReadingDirectionChange(PagedReadingDirection.RIGHT_TO_LEFT) },
-                label = { Text(stringResource(AppStrings.forReadingDirection(PagedReadingDirection.RIGHT_TO_LEFT))) }
-            )
-            InputChip(
-                selected = readingDirection == PagedReadingDirection.LEFT_TO_RIGHT,
-                onClick = { state.onReadingDirectionChange(PagedReadingDirection.LEFT_TO_RIGHT) },
-                label = { Text(stringResource(AppStrings.forReadingDirection(PagedReadingDirection.LEFT_TO_RIGHT))) }
-            )
-        }
+        ChoiceChips(
+            options = listOf(
+                PagedReadingDirection.RIGHT_TO_LEFT,
+                PagedReadingDirection.LEFT_TO_RIGHT,
+            ),
+            selected = readingDirection,
+            onSelect = state::onReadingDirectionChange,
+            label = { stringResource(AppStrings.forReadingDirection(it)) },
+            perNarrowRow = 2,
+        )
     }
 
 }
@@ -490,31 +430,17 @@ private fun ContinuousModeSettings(
     Column {
         val readingDirection = state.readingDirection.collectAsState().value
         Text(stringResource(Res.string.reader_continuous_reading_direction))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            InputChip(
-                selected = readingDirection == ContinuousReadingDirection.TOP_TO_BOTTOM,
-                onClick = { state.onReadingDirectionChange(ContinuousReadingDirection.TOP_TO_BOTTOM) },
-                label = {
-                    Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.TOP_TO_BOTTOM)))
-                }
-            )
-            InputChip(
-                selected = readingDirection == ContinuousReadingDirection.LEFT_TO_RIGHT,
-                onClick = { state.onReadingDirectionChange(ContinuousReadingDirection.LEFT_TO_RIGHT) },
-                label = {
-                    Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.LEFT_TO_RIGHT)))
-                }
-            )
-            InputChip(
-                selected = readingDirection == ContinuousReadingDirection.RIGHT_TO_LEFT,
-                onClick = { state.onReadingDirectionChange(ContinuousReadingDirection.RIGHT_TO_LEFT) },
-                label = {
-                    Text(stringResource(AppStrings.forReadingDirection(ContinuousReadingDirection.RIGHT_TO_LEFT)))
-                }
-            )
-        }
+        ChoiceChips(
+            options = listOf(
+                ContinuousReadingDirection.TOP_TO_BOTTOM,
+                ContinuousReadingDirection.LEFT_TO_RIGHT,
+                ContinuousReadingDirection.RIGHT_TO_LEFT,
+            ),
+            selected = readingDirection,
+            onSelect = state::onReadingDirectionChange,
+            label = { stringResource(AppStrings.forReadingDirection(it)) },
+            perNarrowRow = 2,
+        )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             val sidePadding = state.sidePaddingFraction.collectAsState().value

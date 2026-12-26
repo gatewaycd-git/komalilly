@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import snd.komelia.ui.common.components.CARD_ROW
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_just_now
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.time_minutes_ago
@@ -23,7 +27,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -336,23 +339,27 @@ private fun LibraryCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        OutlinedButton(onClick = onRescan) { Text(stringResource(Res.string.local_libraries_rescan)) }
-                        OutlinedButton(onClick = onRename) { Text(stringResource(Res.string.looks_name_and_colour)) }
-                        if (onFindDetails != null) OutlinedButton(onClick = onFindDetails) {
-                            Text(stringResource(Res.string.find_details_run_local_button))
-                        }
-                        OutlinedButton(onClick = onRemove) {
+                    val rescan = stringResource(Res.string.local_libraries_rescan)
+                    val nameAndColour = stringResource(Res.string.looks_name_and_colour)
+                    val findDetails = stringResource(Res.string.find_details_run_local_button)
+                    val remove = stringResource(Res.string.local_libraries_remove)
+                    SteadyRow(
+                        items = listOfNotNull(
+                            SteadyItem { OutlinedButton(onClick = onRescan) { ChipText(rescan) } },
+                            SteadyItem { OutlinedButton(onClick = onRename) { ChipText(nameAndColour) } },
+                            onFindDetails?.let { find ->
+                                SteadyItem { OutlinedButton(onClick = find) { ChipText(findDetails) } }
+                            },
                             // fork: red like the folder card's Remove and the Komga card's Sign out
-                            Text(
-                                stringResource(Res.string.local_libraries_remove),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
+                            SteadyItem {
+                                OutlinedButton(onClick = onRemove) {
+                                    ChipText(remove, color = MaterialTheme.colorScheme.error)
+                                }
+                            },
+                        ),
+                        gap = 8.dp,
+                        splitBelow = CARD_ROW,
+                    )
                 }
             }
         }

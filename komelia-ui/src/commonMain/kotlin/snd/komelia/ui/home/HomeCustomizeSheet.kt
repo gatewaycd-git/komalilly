@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.common.components.ChipText
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,22 +77,30 @@ fun HomeCustomizeSheet(
 
     ModalBottomSheet(onDismissRequest = { onDone(rows.toList()) }, sheetState = sheetState) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text(stringResource(Res.string.home_customize_title), style = MaterialTheme.typography.headlineSmall)
-            Text(
-                stringResource(Res.string.home_customize_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
-            // Continue reading: fixed, always first
-            ShelfRow(
-                title = stringResource(Res.string.home_continue_reading),
-                caption = stringResource(Res.string.home_customize_always_on),
-                checked = true,
-                onCheckedChange = null,
-                handle = null,
-            )
-            LazyColumn(state = listState, modifier = Modifier.heightIn(max = 460.dp)) {
+            // all of it scrolls but the buttons: on a low screen, or with long words, they were below its edge
+            LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
+                item {
+                    Text(
+                        stringResource(Res.string.home_customize_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Text(
+                        stringResource(Res.string.home_customize_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+                    )
+                }
+                item {
+                    // Continue reading: fixed, always first
+                    ShelfRow(
+                        title = stringResource(Res.string.home_continue_reading),
+                        caption = stringResource(Res.string.home_customize_always_on),
+                        checked = true,
+                        onCheckedChange = null,
+                        handle = null,
+                    )
+                }
                 items(rows, key = { it.order }) { filter ->
                     ReorderableItem(reorderState, key = filter.order) { isDragging ->
                         Surface(tonalElevation = if (isDragging) 4.dp else 0.dp) {
@@ -116,16 +126,17 @@ fun HomeCustomizeSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             ) {
-                OutlinedButton(
-                    onClick = {
-                        onDone(rows.toList())
-                        onEditFilters()
-                    },
-                    modifier = Modifier.cursorForHand(),
-                ) { Text(stringResource(Res.string.home_customize_edit_filters)) }
-                Spacer(Modifier.weight(1f))
+                Box(Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = {
+                            onDone(rows.toList())
+                            onEditFilters()
+                        },
+                        modifier = Modifier.cursorForHand(),
+                    ) { ChipText(stringResource(Res.string.home_customize_edit_filters)) }
+                }
                 Button(onClick = { onDone(rows.toList()) }, modifier = Modifier.cursorForHand()) {
-                    Text(stringResource(Res.string.home_filter_edit_done))
+                    ChipText(stringResource(Res.string.home_filter_edit_done))
                 }
             }
         }

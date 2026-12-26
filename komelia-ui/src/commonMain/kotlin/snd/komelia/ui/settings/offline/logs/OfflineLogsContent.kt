@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.offline.logs
 
+import snd.komelia.ui.common.components.ChipText
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
 import snd.komelia.ui.common.components.TextButton
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.error_page_details
 import snd.komelia.ui.error.plainErrorOfText
@@ -8,7 +11,6 @@ import snd.komelia.ui.theme.cornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -91,31 +93,34 @@ private fun StatusFilters(
     /** fork: false with nothing to delete ("Nothing to show"): the button was there all the same */
     canDelete: Boolean = true,
 ) {
-    FlowRow(
+    // always there, so in one row in every language: the chips share what the button leaves
+    Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilterChip(
-            selected = selectedTab == TaskTab.ERROR,
-            onClick = { onTabSelect(TaskTab.ERROR) },
-            label = { Text(stringResource(Res.string.settings_offline_mode_logs_erros)) },
-            colors = AppFilterChipDefaults.filterChipColors(),
-            border = null
+        val tabs = listOf(
+            TaskTab.ERROR to Res.string.settings_offline_mode_logs_erros,
+            TaskTab.INFO to Res.string.settings_offline_mode_logs_info,
         )
-        FilterChip(
-            selected = selectedTab == TaskTab.INFO,
-            onClick = { onTabSelect(TaskTab.INFO) },
-            label = { Text(stringResource(Res.string.settings_offline_mode_logs_info)) },
-            colors = AppFilterChipDefaults.filterChipColors(),
-            border = null
+        SteadyRow(
+            items = tabs.map { (tab, label) ->
+                SteadyItem {
+                    FilterChip(
+                        selected = selectedTab == tab,
+                        onClick = { onTabSelect(tab) },
+                        label = { ChipText(stringResource(label)) },
+                        colors = AppFilterChipDefaults.filterChipColors(),
+                        border = null
+                    )
+                }
+            },
+            gap = 5.dp,
+            modifier = Modifier.weight(1f),
         )
 
         var showDeleteDialog by remember { mutableStateOf(false) }
-
-        Spacer(Modifier.weight(1f))
         FilledTonalButton(onClick = { showDeleteDialog = true }, enabled = canDelete) {
-            Text(
-                stringResource(Res.string.settings_offline_mode_logs_delete)
-            )
+            ChipText(stringResource(Res.string.settings_offline_mode_logs_delete))
         }
 
         if (showDeleteDialog) {

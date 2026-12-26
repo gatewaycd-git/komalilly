@@ -1,6 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.accounts
 
+import snd.komelia.ui.common.components.CARD_ROW
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.local_libraries_book_count
 import org.jetbrains.compose.resources.pluralStringResource
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.platform.LocalUriHandler
 import snd.komelia.ui.common.components.TextButton
 import snd.komelia.ui.login.KOMGA_URL
@@ -232,14 +235,21 @@ private fun AccountsLibrariesContent(
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         // fork: the welcome screen's two explainers
-        FlowRow {
-            TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
-                Text(stringResource(Res.string.welcome_whats_komga))
-            }
-            if (localVm != null) TextButton(onClick = { showLocalHelp = true }) {
-                Text(stringResource(Res.string.local_help_link))
-            }
-        }
+        SteadyRow(
+            items = listOfNotNull(
+                SteadyItem {
+                    TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
+                        ChipText(stringResource(Res.string.welcome_whats_komga))
+                    }
+                },
+                if (localVm != null) SteadyItem {
+                    TextButton(onClick = { showLocalHelp = true }) {
+                        ChipText(stringResource(Res.string.local_help_link))
+                    }
+                } else null,
+            ),
+            gap = 0.dp,
+        )
         Spacer(Modifier.height(4.dp))
         // the library menus on the cards ask the library's own server
         val byServer = vm.librariesByServer.collectAsState().value
@@ -623,35 +633,32 @@ private fun PlainHttpRow(onOff: () -> Unit) {
 
 @Composable
 private fun KomgaCardButtons(state: KomgaCardState, actions: KomgaCardActions, onScan: () -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        actions.onNameAndColour?.let {
-            OutlinedButton(onClick = it) { Text(stringResource(Res.string.looks_name_and_colour)) }
-        }
+    val nameAndColour = actions.onNameAndColour?.let {
+        cardButton(stringResource(Res.string.looks_name_and_colour), it)
+    }
+    val buttons = if (state.signedOut) {
         // a server logged out of offers signing in again and removing it, and nothing that needs a sign-in
-        if (state.signedOut) {
+        listOfNotNull(
+            nameAndColour,
             // fork (22 Dec): offline too: signed out of the last server the app is offline, and this is the way back
-            OutlinedButton(onClick = actions.onSignInAgain) {
-                Text(stringResource(Res.string.servers_bar_sign_in))
-            }
-            actions.onRemove?.let {
-                OutlinedButton(onClick = it) {
-                    Text(stringResource(Res.string.accounts_remove), color = MaterialTheme.colorScheme.error)
-                }
-            }
-            return@FlowRow
-        }
-        if (state.isAdmin && !state.offline && !LocalHideLibraryTools.current) {
-            OutlinedButton(onClick = onScan) { Text(stringResource(Res.string.library_scan_files)) }
-        }
-        actions.onAccount?.let {
-            OutlinedButton(onClick = it) { Text(stringResource(Res.string.accounts_account)) }
-        }
-        OutlinedButton(onClick = actions.onLogout) {
-            Text(stringResource(Res.string.accounts_log_out), color = MaterialTheme.colorScheme.error)
-        }
+            cardButton(stringResource(Res.string.servers_bar_sign_in), actions.onSignInAgain),
+            actions.onRemove?.let { cardButton(stringResource(Res.string.accounts_remove), it, isWarning = true) },
+        )
+    } else {
+        val canScan = state.isAdmin && !state.offline && !LocalHideLibraryTools.current
+        listOfNotNull(
+            nameAndColour,
+            if (canScan) cardButton(stringResource(Res.string.library_scan_files), onScan) else null,
+            actions.onAccount?.let { cardButton(stringResource(Res.string.accounts_account), it) },
+            cardButton(stringResource(Res.string.accounts_log_out), actions.onLogout, isWarning = true),
+        )
+    }
+    SteadyRow(buttons, gap = 8.dp, splitBelow = CARD_ROW)
+}
+
+private fun cardButton(label: String, onClick: () -> Unit, isWarning: Boolean = false) = SteadyItem {
+    OutlinedButton(onClick = onClick) {
+        ChipText(label, color = if (isWarning) MaterialTheme.colorScheme.error else Color.Unspecified)
     }
 }
 

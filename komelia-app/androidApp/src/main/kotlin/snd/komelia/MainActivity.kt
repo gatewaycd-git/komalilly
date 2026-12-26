@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import android.content.Context
 import android.app.Activity
 import android.graphics.Color
 import android.os.Build
@@ -53,6 +54,9 @@ class MainActivity : KomalillyActivity()
 
 /** fork: what the app's own window has in common with that of a file opened from another app ([OpenFileActivity]). */
 abstract class KomalillyActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(AndroidLanguageChoice.inLanguage(newBase))
+
     /** Shown in place of the app. */
     protected open val fileToOpen: FileToOpen? = null
 

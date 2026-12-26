@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.library
 
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.clip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.browse_split_by_letter
@@ -277,18 +280,15 @@ private fun ChipsRow(
         modifier = Modifier.fillMaxWidth(),
     ) {
         val colors = MaterialTheme.colorScheme
-        if (countLabel != null) {
-            Text(
-                countLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier
-                    .border(1.dp, colors.outlineVariant, pillShape())
-                    .padding(horizontal = 11.dp, vertical = 6.dp),
-            )
-        }
-        SortChip(sortChoices)
-        if (split != null) SplitChip(split, onSplitChange)
+        // always there, so always in one row; the filters in use follow, on as many rows as they need
+        val always = listOfNotNull(
+            countLabel?.let { SteadyItem { CountChip(it) } },
+            if (sortChoices.isEmpty()) null else SteadyItem { SortChip(sortChoices) },
+            split?.let { on ->
+                SteadyItem(short = { SplitChip(on, onSplitChange, isShort = true) }) { SplitChip(on, onSplitChange) }
+            },
+        )
+        if (always.isNotEmpty()) SteadyRow(always, gap = 6.dp)
         applied.forEach { filter -> AppliedFilterChip(filter) }
         if (applied.size > 1) {
             TextButton(onClick = onClearAll, modifier = Modifier.height(32.dp).cursorForHand()) {
@@ -296,6 +296,21 @@ private fun ChipsRow(
             }
         }
     }
+}
+
+@Composable
+private fun CountChip(label: String) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        label,
+        style = MaterialTheme.typography.labelLarge,
+        color = colors.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .border(1.dp, colors.outlineVariant, pillShape())
+            .padding(horizontal = 11.dp, vertical = 6.dp),
+    )
 }
 
 /** An applied filter as a filled chip with an ×; a tap removes it. Also on Collections and Read lists (a group). */
@@ -326,10 +341,11 @@ fun AppliedFilterChip(filter: AppliedFilter) {
 
 /**
  * "Split by letter": an outlined chip, filled with a tick while on. The tick's room is there while off too, shared out
- * on both sides of the text: a chip that grew moved to a row of its own on a phone.
+ * on both sides of the text: a chip that grew moved to a row of its own on a phone. [isShort]: its icon alone, where
+ * there is no room for the words.
  */
 @Composable
-private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
+private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit, isShort: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val tickRoom = 20.dp
     Row(
@@ -342,16 +358,24 @@ private fun SplitChip(split: Boolean, onSplitChange: (Boolean) -> Unit) {
             .clip(pillShape())
             .toggleable(value = split, role = Role.Switch, onValueChange = onSplitChange)
             .cursorForHand()
-            .padding(horizontal = if (split) 11.dp else 11.dp + tickRoom / 2, vertical = 6.dp),
+            .padding(horizontal = if (split || isShort) 11.dp else 11.dp + tickRoom / 2, vertical = 6.dp),
     ) {
+        val label = stringResource(Res.string.browse_split_by_letter)
+        if (isShort) {
+            val tint = if (split) colors.onSecondaryContainer else colors.onSurfaceVariant
+            Icon(Icons.Default.SortByAlpha, label, tint = tint, modifier = Modifier.size(20.dp))
+            return@Row
+        }
         if (split) {
             Icon(Icons.Default.Check, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(tickRoom - 16.dp))
         }
         Text(
-            stringResource(Res.string.browse_split_by_letter),
+            label,
             style = MaterialTheme.typography.labelLarge,
             color = if (split) colors.onSecondaryContainer else colors.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -375,6 +399,9 @@ private fun SortChip(choices: List<SortChoice>) {
                 choices.firstOrNull { it.selected }?.label ?: choices.first().label,
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
             Icon(Icons.Default.ArrowDropDown, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }

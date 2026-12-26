@@ -1,10 +1,10 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -39,16 +39,24 @@ internal fun LanguagePick(languages: List<AppLanguage> = APP_LANGUAGES) {
         scope.launch { notifications.add(AppNotification.Error(getString(Res.string.appearance_language_not_kept))) }
     }
 
-    StylePick(stringResource(Res.string.appearance_language)) {
+    val sameAsDevice = SteadyItem {
         LanguageChip(stringResource(Res.string.appearance_language_device), chosen == null) { pick(null) }
-        languages.forEach { language ->
-            LanguageChip(language.ownName, chosen == language.tag) { pick(language.tag) }
-        }
     }
+    StylePick(
+        stringResource(Res.string.appearance_language),
+        listOf(sameAsDevice) + languages.map { language ->
+            SteadyItem { LanguageChip(language.ownName, chosen == language.tag) { pick(language.tag) } }
+        },
+    )
     RowDivider()
 }
 
 @Composable
 private fun LanguageChip(name: String, isSelected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = isSelected, onClick = onClick, label = { Text(name) }, modifier = Modifier.cursorForHand())
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { ChipText(name) },
+        modifier = Modifier.cursorForHand(),
+    )
 }

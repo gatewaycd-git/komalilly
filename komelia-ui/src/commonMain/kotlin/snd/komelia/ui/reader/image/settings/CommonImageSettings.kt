@@ -1,10 +1,10 @@
 package snd.komelia.ui.reader.image.settings
 
+import snd.komelia.ui.common.components.ChoiceChips
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,13 +14,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -174,28 +172,21 @@ fun CommonImageSettings(
 
                     Column {
                         Text(stringResource(Res.string.reader_image_flash_with))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            InputChip(
-                                selected = flashWith == ReaderFlashColor.BLACK,
-                                onClick = { onFlashWithChange(ReaderFlashColor.BLACK) },
-                                label = { Text(stringResource(Res.string.reader_image_flash_with_black)) }
-                            )
-                            InputChip(
-                                selected = flashWith == ReaderFlashColor.WHITE,
-                                onClick = { onFlashWithChange(ReaderFlashColor.WHITE) },
-                                label = { Text(stringResource(Res.string.reader_image_flash_with_white)) }
-                            )
-                            InputChip(
-                                selected = flashWith == ReaderFlashColor.WHITE_AND_BLACK,
-                                onClick = { onFlashWithChange(ReaderFlashColor.WHITE_AND_BLACK) },
-                                label = { Text(stringResource(Res.string.reader_image_flash_with_white_and_black)) }
-                            )
-                        }
+                        ChoiceChips(
+                            options = flashColours.keys.toList(),
+                            selected = flashWith,
+                            onSelect = onFlashWithChange,
+                            label = { stringResource(flashColours.getValue(it)) },
+                        )
                     }
                 }
             }
         }
     }
 }
+
+private val flashColours = mapOf(
+    ReaderFlashColor.BLACK to Res.string.reader_image_flash_with_black,
+    ReaderFlashColor.WHITE to Res.string.reader_image_flash_with_white,
+    ReaderFlashColor.WHITE_AND_BLACK to Res.string.reader_image_flash_with_white_and_black,
+)

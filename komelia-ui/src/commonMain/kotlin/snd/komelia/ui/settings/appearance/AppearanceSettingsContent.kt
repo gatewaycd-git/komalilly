@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.appearance
 
+import snd.komelia.ui.common.components.CARD_ROW
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_palette_custom
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
@@ -183,7 +187,6 @@ import snd.komelia.ui.common.cards.QuickReadBadgeSample
 import snd.komelia.ui.common.cards.UnreadCountBadge
 import snd.komelia.settings.model.BadgeLook
 import snd.komelia.settings.model.BadgePosition
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.offset
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.cursorForHand
@@ -413,21 +416,25 @@ private fun MainPage(
     SectionLabel(stringResource(Res.string.appearance_style))
     Group {
         LanguagePick()
-        StylePick(stringResource(Res.string.appearance_text_size)) {
+        StylePick(
+            stringResource(Res.string.appearance_text_size),
             listOf(
                 TextSize.AUTO to Res.string.appearance_text_size_auto,
                 TextSize.SMALL to Res.string.appearance_text_size_small,
                 TextSize.MEDIUM to Res.string.appearance_text_size_medium,
                 TextSize.LARGE to Res.string.appearance_text_size_large,
-            ).forEach { (size, label) ->
-                FilterChip(
-                    selected = textSize == size,
-                    onClick = { onTextSizeChange(size) },
-                    label = { Text(stringResource(label)) },
-                    modifier = Modifier.cursorForHand(),
-                )
-            }
-        }
+            ).map { (size, label) ->
+                SteadyItem {
+                    FilterChip(
+                        selected = textSize == size,
+                        onClick = { onTextSizeChange(size) },
+                        label = { ChipText(stringResource(label)) },
+                        modifier = Modifier.cursorForHand(),
+                    )
+                }
+            },
+            perNarrowRow = 4,
+        )
         RowDivider()
         // one segment per covers-per-row count that fits this screen, the same pill as Theme: a few large covers
         // on the left, many small ones on the right. A tap saves the count and where it sits in the range (which of
@@ -458,27 +465,32 @@ private fun MainPage(
         )
         RowDivider()
         // each typeface's chip is drawn in that typeface; A to Z, with System (the device's own font) last
-        StylePick(stringResource(Res.string.appearance_heading_typeface)) {
-            val fonts = listOf(HeadingFont.BRICOLAGE, HeadingFont.FRAUNCES, HeadingFont.LITERATA, HeadingFont.SYSTEM)
-            fonts.forEach { font ->
-                FilterChip(
-                    selected = theme.headingFont == font,
-                    onClick = { onThemeChange(theme.copy(headingFont = font)) },
-                    label = {
-                        Text(
-                            text = when (font) {
-                                HeadingFont.BRICOLAGE -> "Bricolage"
-                                HeadingFont.SYSTEM -> stringResource(Res.string.appearance_heading_typeface_system)
-                                HeadingFont.LITERATA -> "Literata"
-                                HeadingFont.FRAUNCES -> "Fraunces"
-                            },
-                            fontFamily = headingFontFamily(font),
-                        )
-                    },
-                    modifier = Modifier.cursorForHand(),
-                )
-            }
-        }
+        val fonts = listOf(HeadingFont.BRICOLAGE, HeadingFont.FRAUNCES, HeadingFont.LITERATA, HeadingFont.SYSTEM)
+        StylePick(
+            stringResource(Res.string.appearance_heading_typeface),
+            fonts.map { font ->
+                SteadyItem {
+                    FilterChip(
+                        selected = theme.headingFont == font,
+                        onClick = { onThemeChange(theme.copy(headingFont = font)) },
+                        label = {
+                            Text(
+                                text = when (font) {
+                                    HeadingFont.BRICOLAGE -> "Bricolage"
+                                    HeadingFont.SYSTEM -> stringResource(Res.string.appearance_heading_typeface_system)
+                                    HeadingFont.LITERATA -> "Literata"
+                                    HeadingFont.FRAUNCES -> "Fraunces"
+                                },
+                                fontFamily = headingFontFamily(font),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        modifier = Modifier.cursorForHand(),
+                    )
+                }
+            },
+        )
         RowDivider()
         // one Corners row for everything; with "Interface corners" on, covers and the interface get one each
         val separate = theme.separateInterfaceCorners
@@ -502,19 +514,22 @@ private fun MainPage(
         )
         RowDivider()
         // how the details on series and book pages look (two of the looks of the details mockup's round 4)
-        StylePick(stringResource(Res.string.appearance_details_layout)) {
+        StylePick(
+            stringResource(Res.string.appearance_details_layout),
             listOf(
                 DetailsLayout.PILLS to Res.string.appearance_details_pills,
                 DetailsLayout.SWIPE_ROWS to Res.string.appearance_details_rows,
-            ).forEach { (layout, label) ->
-                FilterChip(
-                    selected = theme.detailsLayout == layout,
-                    onClick = { onThemeChange(theme.copy(detailsLayout = layout)) },
-                    label = { Text(stringResource(label)) },
-                    modifier = Modifier.cursorForHand(),
-                )
-            }
-        }
+            ).map { (layout, label) ->
+                SteadyItem {
+                    FilterChip(
+                        selected = theme.detailsLayout == layout,
+                        onClick = { onThemeChange(theme.copy(detailsLayout = layout)) },
+                        label = { ChipText(stringResource(label)) },
+                        modifier = Modifier.cursorForHand(),
+                    )
+                }
+            },
+        )
         RowDivider()
         // where the cover badges sit (Split / left / right), their order (drag) and each one's look
         BadgeSettings(theme, onThemeChange, switches)
@@ -580,29 +595,40 @@ private fun ColumnScope.CustomPage(
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(Res.string.appearance_background), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeBackground.entries.forEach { background ->
-                    FilterChip(
-                        selected = isCustom && theme.customBackground == background,
-                        onClick = { change { it.copy(customBackground = background) } },
-                        label = { Text(stringResource(backgroundLabel(background))) },
-                        modifier = Modifier.cursorForHand(),
-                    )
-                }
-            }
+            SteadyRow(
+                items = ThemeBackground.entries.map { background ->
+                    SteadyItem {
+                        FilterChip(
+                            selected = isCustom && theme.customBackground == background,
+                            onClick = { change { it.copy(customBackground = background) } },
+                            label = { ChipText(stringResource(backgroundLabel(background))) },
+                            modifier = Modifier.cursorForHand(),
+                        )
+                    }
+                },
+                gap = 8.dp,
+                rowGap = 0.dp,
+                splitBelow = CARD_ROW,
+                perNarrowRow = 4,
+            )
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(Res.string.appearance_text_on_accent), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OnAccentText.entries.forEach { option ->
-                    FilterChip(
-                        selected = isCustom && theme.customTextOnAccent == option,
-                        onClick = { change { it.copy(customTextOnAccent = option) } },
-                        label = { Text(stringResource(onAccentLabel(option))) },
-                        modifier = Modifier.cursorForHand(),
-                    )
-                }
-            }
+            SteadyRow(
+                items = OnAccentText.entries.map { option ->
+                    SteadyItem {
+                        FilterChip(
+                            selected = isCustom && theme.customTextOnAccent == option,
+                            onClick = { change { it.copy(customTextOnAccent = option) } },
+                            label = { ChipText(stringResource(onAccentLabel(option))) },
+                            modifier = Modifier.cursorForHand(),
+                        )
+                    }
+                },
+                gap = 8.dp,
+                rowGap = 0.dp,
+                splitBelow = CARD_ROW,
+            )
             // a fixed choice can be hard to read on some accents: say so (Automatic always reads)
             if (isCustom && theme.customTextOnAccent != OnAccentText.AUTO &&
                 contrast(MaterialTheme.colorScheme.onPrimary, MaterialTheme.colorScheme.primary) < 3.0
@@ -1135,15 +1161,18 @@ private fun StatusColours() {
     val colors = LocalTheme.current.colors
     Group {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-            FlowRowCompat {
-                StatusChip(stringResource(Res.string.appearance_status_warning), colors.warning, colors.onWarning)
-                StatusChip(
-                    stringResource(Res.string.appearance_status_error),
-                    MaterialTheme.colorScheme.error,
-                    MaterialTheme.colorScheme.onError
-                )
-                StatusChip(stringResource(Res.string.appearance_status_success), colors.success, colors.onSuccess)
-            }
+            val scheme = MaterialTheme.colorScheme
+            val chips = listOf(
+                Triple(Res.string.appearance_status_warning, colors.warning, colors.onWarning),
+                Triple(Res.string.appearance_status_error, scheme.error, scheme.onError),
+                Triple(Res.string.appearance_status_success, colors.success, colors.onSuccess),
+            )
+            SteadyRow(
+                chips.map { (label, background, foreground) ->
+                    SteadyItem { StatusChip(stringResource(label), background, foreground) }
+                },
+                gap = 6.dp,
+            )
             Text(
                 stringResource(Res.string.appearance_status_colours_desc),
                 style = MaterialTheme.typography.bodySmall,
@@ -1156,44 +1185,40 @@ private fun StatusColours() {
 
 @Composable
 private fun CornersPick(title: String?, selected: CornerStyle, onPick: (CornerStyle) -> Unit) {
-    StylePick(title) {
-        CornerStyle.entries.forEach { style ->
-            FilterChip(
-                selected = selected == style,
-                onClick = { onPick(style) },
-                leadingIcon = {
-                    // a corner drawn the way this style rounds it
-                    Box(
-                        Modifier.size(14.dp).border(
-                            1.5.dp, LocalContentColor.current,
-                            RoundedCornerShape(topStart = 5.dp * style.factor),
+    StylePick(
+        title,
+        CornerStyle.entries.map { style ->
+            SteadyItem {
+                FilterChip(
+                    selected = selected == style,
+                    onClick = { onPick(style) },
+                    leadingIcon = {
+                        // a corner drawn the way this style rounds it
+                        Box(
+                            Modifier.size(14.dp).border(
+                                1.5.dp, LocalContentColor.current,
+                                RoundedCornerShape(topStart = 5.dp * style.factor),
+                            )
                         )
-                    )
-                },
-                label = { Text(stringResource(cornersLabel(style))) },
-                modifier = Modifier.cursorForHand(),
-            )
-        }
-    }
+                    },
+                    label = { ChipText(stringResource(cornersLabel(style))) },
+                    modifier = Modifier.cursorForHand(),
+                )
+            }
+        },
+    )
 }
 
-/** A style setting: its name, then the options as chips. */
+/**
+ * A style setting: its name, then the options as chips. No extra room between rows: each chip already has 8 dp of touch
+ * room above and below.
+ */
 @Composable
-internal fun StylePick(title: String?, options: @Composable () -> Unit) {
+internal fun StylePick(title: String?, options: List<SteadyItem>, perNarrowRow: Int = 3) {
     Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp)) {
         if (title != null) Text(title)
-        FlowRowCompat(options)
+        SteadyRow(options, gap = 6.dp, rowGap = 0.dp, splitBelow = CARD_ROW, perNarrowRow = perNarrowRow)
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FlowRowCompat(content: @Composable () -> Unit) {
-    // fork (10 Dec): no extra room between wrapped rows: each chip already has 8 dp of touch room above and below,
-    // and the 6 dp on top of that left a gap twice the chips' own spacing ("System" and "Extra round" stood apart)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) { content() }
 }
 
 @Composable
@@ -1201,6 +1226,8 @@ private fun StatusChip(text: String, background: Color, foreground: Color) {
     Text(
         text,
         color = foreground,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier.clip(cornerShape(6.dp)).background(background).padding(horizontal = 8.dp, vertical = 4.dp),
     )

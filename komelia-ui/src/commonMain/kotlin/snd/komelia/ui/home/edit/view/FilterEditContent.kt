@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.common.components.ChipText
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.SteadyRow
 import snd.komelia.ui.strings.text
 import snd.komelia.ui.strings.namedEntry
 import snd.komelia.ui.strings.namedEntries
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -58,8 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.home_filter_add_filter
@@ -79,7 +79,6 @@ import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.common.cards.BookImageCard
 import snd.komelia.ui.common.cards.SeriesImageCard
 import snd.komelia.ui.common.components.DropdownChoiceMenu
-import snd.komelia.ui.common.components.LabeledEntry
 import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.home.edit.BookCustomFilterState
 import snd.komelia.ui.home.edit.BookFilterEditState
@@ -119,51 +118,55 @@ private fun Toolbar(
     onEditEnd: () -> Unit,
     onReset: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.animateContentSize(),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Spacer(Modifier.width(20.dp))
-        FilterChip(
-            onClick = {},
-            selected = true,
-            label = {
-                Icon(Icons.Default.Tune, null)
+    var showResetDialog by remember { mutableStateOf(false) }
+    val resetLabel = stringResource(Res.string.home_filter_reset_to_default)
+    SteadyRow(
+        items = listOf(
+            SteadyItem { EditingChip() },
+            SteadyItem {
+                ElevatedButton(onClick = onEditEnd, modifier = Modifier.cursorForHand()) {
+                    ChipText(stringResource(Res.string.home_filter_edit_done), Modifier.weight(1f, fill = false))
+                    Icon(Icons.Default.Check, null)
+                }
             },
-            colors = FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            border = null,
+            SteadyItem(
+                short = {
+                    ElevatedButton(onClick = { showResetDialog = true }, modifier = Modifier.cursorForHand()) {
+                        Icon(Icons.Default.Restore, resetLabel)
+                    }
+                },
+            ) {
+                ElevatedButton(onClick = { showResetDialog = true }, modifier = Modifier.cursorForHand()) {
+                    ChipText(resetLabel, Modifier.weight(1f, fill = false))
+                    Icon(Icons.Default.Restore, null)
+                }
+            },
+        ),
+        gap = 5.dp,
+        modifier = Modifier.padding(horizontal = 20.dp),
+    )
+    if (showResetDialog) {
+        ConfirmationDialog(
+            body = stringResource(Res.string.home_filter_reset_to_default_confirm),
+            onDialogConfirm = onReset,
+            onDialogDismiss = { showResetDialog = false }
         )
-
-        ElevatedButton(
-            onClick = { onEditEnd() },
-            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-        ) {
-            Text(stringResource(Res.string.home_filter_edit_done))
-            Icon(Icons.Default.Check, null)
-        }
-
-        var showResetDialog by remember { mutableStateOf(false) }
-        ElevatedButton(
-            onClick = { showResetDialog = true },
-            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-        ) {
-            Text(stringResource(Res.string.home_filter_reset_to_default))
-            Icon(Icons.Default.Restore, null)
-        }
-        if (showResetDialog) {
-            ConfirmationDialog(
-                body = stringResource(Res.string.home_filter_reset_to_default_confirm),
-                onDialogConfirm = onReset,
-                onDialogDismiss = { showResetDialog = false }
-            )
-        }
     }
 }
+
+/** The shelves are being changed: the look of the chip that opened this, switched on. */
+@Composable
+private fun EditingChip() = FilterChip(
+    onClick = {},
+    selected = true,
+    label = { Icon(Icons.Default.Tune, null) },
+    colors = FilterChipDefaults.filterChipColors(
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+    ),
+    border = null,
+)
 
 @Composable
 private fun EditContent(

@@ -1,6 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.users
 
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.ButtonColors
 import snd.komelia.ui.settings.server.LocalAdminServer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -227,46 +232,21 @@ private fun UserActions(
     var showEditDialog by remember { mutableStateOf(false) }
     var showChangePasswordDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        val contentPadding = PaddingValues(horizontal = 15.dp, vertical = 8.dp)
-
-        if (!isSelf)
-            FilledTonalButton(
-                onClick = { showEditDialog = true },
-                contentPadding = contentPadding,
-                modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-            ) {
-                Icon(Icons.Default.Edit, null)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(Res.string.settings_users_edit))
-            }
-
-        FilledTonalButton(
-            onClick = { showChangePasswordDialog = true },
-            contentPadding = contentPadding,
-            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-        ) {
-            Icon(Icons.Default.LockReset, null)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(Res.string.settings_users_change_password))
-        }
-
-
-        if (!isSelf)
-            FilledTonalButton(
-                onClick = { showDeleteDialog = true },
-                contentPadding = contentPadding,
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                ),
-                modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-            ) {
-                Icon(Icons.Default.Delete, null)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(Res.string.settings_users_delete))
-            }
-    }
+    val edit = stringResource(Res.string.settings_users_edit)
+    val changePassword = stringResource(Res.string.settings_users_change_password)
+    val delete = stringResource(Res.string.settings_users_delete)
+    val deleteColors = ButtonDefaults.filledTonalButtonColors(
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer
+    )
+    SteadyRow(
+        items = listOfNotNull(
+            if (isSelf) null else userAction(Icons.Default.Edit, edit) { showEditDialog = true },
+            userAction(Icons.Default.LockReset, changePassword) { showChangePasswordDialog = true },
+            if (isSelf) null else userAction(Icons.Default.Delete, delete, deleteColors) { showDeleteDialog = true },
+        ),
+        gap = 10.dp,
+    )
 
     if (showEditDialog) {
         UserEditDialog(user, onDismiss = { showEditDialog = false }, afterConfirm = onUserReloadRequest)
@@ -291,4 +271,26 @@ private fun UserActions(
         )
     }
 
+}
+/** A button for a user: its icon and text, or the icon alone where the row has no room for every text. */
+@Composable
+private fun userAction(
+    icon: ImageVector,
+    label: String,
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
+    onClick: () -> Unit,
+): SteadyItem {
+    val contentPadding = PaddingValues(horizontal = 15.dp, vertical = 8.dp)
+    val modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+    return SteadyItem(
+        short = {
+            FilledTonalButton(onClick, modifier, colors = colors, contentPadding = contentPadding) { Icon(icon, label) }
+        },
+    ) {
+        FilledTonalButton(onClick, modifier, colors = colors, contentPadding = contentPadding) {
+            Icon(icon, null)
+            Spacer(Modifier.width(10.dp))
+            ChipText(label)
+        }
+    }
 }

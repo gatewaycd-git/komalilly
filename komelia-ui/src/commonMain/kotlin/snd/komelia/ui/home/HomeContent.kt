@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home
 
+import snd.komelia.ui.common.components.ChipText
 import snd.komelia.ui.library.NoLibrariesContent
 import snd.komelia.ui.library.NoLibraries
 import snd.komelia.ui.common.components.BudTitleRow
@@ -432,14 +433,14 @@ private fun HomeTopBar(
                 FilterChip(
                     selected = !localOnly,
                     onClick = { onLocalOnlyChange(false) },
-                    label = { Text(stringResource(Res.string.home_show_everything), maxLines = 1) },
+                    label = { ChipText(stringResource(Res.string.home_show_everything)) },
                     colors = chipColors,
                     border = null,
                 )
                 FilterChip(
                     selected = localOnly,
                     onClick = { onLocalOnlyChange(true) },
-                    label = { Text(stringResource(Res.string.home_on_device), maxLines = 1) },
+                    label = { ChipText(stringResource(Res.string.home_on_device)) },
                     leadingIcon = { Icon(Icons.Filled.TabletAndroid, null, Modifier.size(16.dp)) },
                     colors = chipColors,
                     border = null,
@@ -457,6 +458,11 @@ private fun HomeTopBar(
             label = stringResource(Res.string.home_customize),
             modifier = modifier,
         )
+    }
+    val customizeIcon: @Composable () -> Unit = {
+        FilledTonalIconButton(onClick = onEditStart) {
+            Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
+        }
     }
     // the margins are the title row's own (see BudTitleRow), so the bud is as far from the edge as on every screen
     val startInset = page.margin - 12.dp
@@ -477,9 +483,7 @@ private fun HomeTopBar(
                 // it stood alone under the pill
                 if (localOnly == null) {
                     Spacer(Modifier.width(8.dp))
-                    FilledTonalIconButton(onClick = onEditStart) {
-                        Icon(Icons.Default.Tune, stringResource(Res.string.home_customize))
-                    }
+                    customizeIcon()
                 }
             },
             // the chips, and Customize as wide as the pill and the bud above it, so the right edges line up
@@ -491,6 +495,10 @@ private fun HomeTopBar(
             },
             secondEnd = if (localOnly == null) null else {
                 { customize(Modifier.weight(1f)) }
+            },
+            // where the words are too long for one row: in the same place, never on a row below
+            secondEndShort = if (localOnly == null) null else {
+                { customizeIcon() }
             },
         ) { heading(MaterialTheme.typography.headlineSmall) }
     } else {

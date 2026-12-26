@@ -37,8 +37,10 @@ What is new in each version, the newest at the top.
   [translations/README.md](translations/README.md). New languages come in once they are complete.
 - Editing the shelves on Home: the menus say what they mean ("Number of books", "Is in the last") instead of names from
   the app's code ("BookCount", "IsInLast").
-- With large text or a long word in another language, Home's Customize button moves to a row of its own instead of
-  squeezing "On device" into a column one letter wide.
+- Rows of buttons and choices keep their places in every language and with large text. Where the words don't fit, a button
+  shows its icon alone in the same spot or a long word is cut; nothing moves to a row of its own.
+- The buttons under the list of shelves (Customize, on Home) are always in view. On a low screen or with large text they
+  were below its edge and could not be reached.
 - All texts are in US English. Some said "colour" or "cancelled" where others said "color". A few are clearer too: the app
   "no longer has access" to a folder, where it said it "may no longer read" it.
 

@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.komalilly_mark
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_intro_local
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_add_local_library
@@ -30,7 +33,6 @@ import snd.komelia.ui.common.components.OutlinedButton
 import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -124,16 +126,23 @@ fun WelcomeContent(
         }
         // fork: "How local libraries work" next to "What's Komga?" (one under the other when they don't fit)
         var showLocalHelp by remember { mutableStateOf(false) }
-        FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
-                Text(stringResource(Res.string.welcome_whats_komga))
-            }
-            if (onAddLocalLibrary != null) {
-                TextButton(onClick = { showLocalHelp = true }) {
-                    Text(stringResource(Res.string.local_help_link))
-                }
-            }
-        }
+        SteadyRow(
+            items = listOfNotNull(
+                SteadyItem {
+                    TextButton(onClick = { uriHandler.openUri(KOMGA_URL) }) {
+                        ChipText(stringResource(Res.string.welcome_whats_komga))
+                    }
+                },
+                if (onAddLocalLibrary != null) SteadyItem {
+                    TextButton(onClick = { showLocalHelp = true }) {
+                        ChipText(stringResource(Res.string.local_help_link))
+                    }
+                } else null,
+            ),
+            gap = 0.dp,
+            alignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (showLocalHelp) LocalLibrariesHelpDialog(onDismiss = { showLocalHelp = false })
     }
 }

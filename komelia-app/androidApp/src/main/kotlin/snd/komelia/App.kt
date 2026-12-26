@@ -43,6 +43,7 @@ class App : Application() {
         registerActivityLifecycleCallbacks(AppVisibility)
         faults = faultLog(this)
         GlobalExceptionHandler.initialize(applicationContext)
+        AndroidLanguageChoice.handOver(this)
         AndroidLanguageChoice.use(this)
         // at once, as nothing is shown without its channel; then named in the app's language
         setupNotificationChannels("Downloads")

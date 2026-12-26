@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import androidx.compose.foundation.layout.width
 import snd.komelia.ui.strings.text
 import snd.komelia.ui.strings.namedEntry
 import snd.komelia.ui.strings.namedEntries
@@ -550,7 +551,7 @@ fun SeriesAgeRatingConditionContent(
             selectedOption = operator.namedEntry { it.text },
             options = NumericNullableOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
         )
         if (operator != NumericNullableOpState.Op.IsNull && operator != NumericNullableOpState.Op.IsNotNull)
@@ -579,7 +580,7 @@ fun CollectionIdConditionContent(
             selectedOption = operator.namedEntry { it.text },
             options = EqualityOpState.Op.entries.namedEntries { it.text },
             onOptionChange = { state.setOp(it.value) },
-            inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+            inputFieldModifier = Modifier.width(conditionInputWidth),
             label = { Text(stringResource(Res.string.home_filter_operator)) }
         )
         SearchableOptionSelectionField(

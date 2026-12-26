@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.home.edit.view
 
+import snd.komelia.ui.common.components.ChipText
+import androidx.compose.foundation.layout.fillMaxWidth
 import kotlinx.datetime.format
 import snd.komelia.DefaultDateTimeFormats.localDateFormat
 import snd.komelia.ui.strings.text
@@ -38,7 +40,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +92,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-val conditionInputMinWidth = 200.dp
+/** The same for every field: as wide as their words, they stood in other rows in another language. */
+val conditionInputWidth = 240.dp
 
 @Composable
 fun <T> SimpleConditionLayout(
@@ -112,7 +114,7 @@ fun <T> SimpleConditionLayout(
                 options = options,
                 onOptionChange = { onConditionTypeChange(it.value) },
                 label = { Text(stringResource(Res.string.home_filter_condition)) },
-                inputFieldModifier = Modifier.widthIn(conditionInputMinWidth)
+                inputFieldModifier = Modifier.width(conditionInputWidth)
             )
             content()
         }
@@ -184,7 +186,7 @@ fun RowScope.AuthorConditionContent(
         selectedOption = operator.namedEntry { it.text },
         options = EqualityOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -198,7 +200,7 @@ fun RowScope.AuthorConditionContent(
                 .plus(roleOptions.map { LabeledEntry(it, it) })
         },
         onOptionChange = { state.setRoleValue(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_role)) }
     )
 
@@ -256,7 +258,7 @@ fun RowScope.EqualityNullableOpContent(
         selectedOption = operator.namedEntry { it.text },
         options = EqualityNullableOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -280,7 +282,7 @@ fun RowScope.BooleanOpContent(
         selectedOption = operator.namedEntry { it.text },
         options = BooleanOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { onOperatorChange(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 }
@@ -297,7 +299,7 @@ fun <T> RowScope.EqualityOpDropDownContent(
         selectedOption = operator.namedEntry { it.text },
         options = EqualityOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { onOpChange(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -305,7 +307,7 @@ fun <T> RowScope.EqualityOpDropDownContent(
         selectedOption = selectedValue,
         options = valueOptions,
         onOptionChange = { onValueChange(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_value)) }
     )
 }
@@ -338,7 +340,7 @@ fun StringSelectionField(
                     options.find { it == newText }?.let { onValueChange(it) }
                 },
                 modifier = Modifier
-                    .widthIn(min = conditionInputMinWidth)
+                    .width(conditionInputWidth)
                     .menuAnchor(PrimaryEditable),
 
                 interactionSource = interactionSource
@@ -394,7 +396,7 @@ fun <T> SearchableOptionSelectionField(
                     onSearchTextChange(newText)
                 },
                 modifier = Modifier
-                    .widthIn(min = conditionInputMinWidth)
+                    .width(conditionInputWidth)
                     .menuAnchor(PrimaryEditable),
                 interactionSource = interactionSource,
                 label = { Text(label) }
@@ -432,7 +434,7 @@ fun RowScope.StringOpContent(
         selectedOption = operator.namedEntry { it.text },
         options = StringOpState.Op.offered.namedEntries { it.text },
         onOptionChange = { onOperatorChange(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -443,7 +445,7 @@ fun RowScope.StringOpContent(
             textValue = it
             onValueChange(it)
         },
-        modifier = Modifier.widthIn(min = conditionInputMinWidth)
+        modifier = Modifier.width(conditionInputWidth)
     )
 }
 
@@ -462,7 +464,7 @@ private fun RowScope.DateOpContent(
         selectedOption = operator.namedEntry { it.text },
         options = DateOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { onOperatorChange(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -665,7 +667,7 @@ fun EqualityNullableOpDropdownSearchContent(
         selectedOption = operator.namedEntry { it.text },
         options = EqualityNullableOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -697,7 +699,7 @@ fun EqualityOpDropdownSearchContent(
         selectedOption = operator.namedEntry { it.text },
         options = EqualityOpState.Op.entries.namedEntries { it.text },
         onOptionChange = { state.setOp(it.value) },
-        inputFieldModifier = Modifier.widthIn(min = conditionInputMinWidth),
+        inputFieldModifier = Modifier.width(conditionInputWidth),
         label = { Text(stringResource(Res.string.home_filter_operator)) }
     )
 
@@ -724,23 +726,25 @@ fun <T> PageSettingsContent(
     sortDirection: KomgaSort.Direction,
     onSortDirectionChange: (KomgaSort.Direction) -> Unit
 ) {
-    FlowRow(
+    Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+        modifier = Modifier.widthIn(max = 520.dp),
     ) {
         DropdownChoiceMenu(
             selectedOption = sort,
             options = sortOptions,
             onOptionChange = { onSortChange(it.value) },
-            label = { Text(stringResource(Res.string.home_filter_sort)) },
-            inputFieldModifier = Modifier.widthIn(min = 150.dp)
+            label = { ChipText(stringResource(Res.string.home_filter_sort)) },
+            inputFieldModifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
         )
         DropdownChoiceMenu(
             selectedOption = sortDirection.namedEntry { it.text },
             options = KomgaSort.Direction.entries.namedEntries { it.text },
             onOptionChange = { onSortDirectionChange(it.value) },
-            label = { Text(stringResource(Res.string.home_filter_sort_direction)) },
-            inputFieldModifier = Modifier.widthIn(min = 60.dp)
+            label = { ChipText(stringResource(Res.string.home_filter_sort_direction)) },
+            inputFieldModifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
         )
         PageSizeSettingsContent(pageSize, onPageSizeChange)
     }
@@ -763,7 +767,7 @@ fun PageSizeSettingsContent(pageSize: Int, onPageSizeChange: (Int) -> Unit) {
                 }
             }
         },
-        label = { Text(stringResource(Res.string.home_filter_limit)) },
+        label = { ChipText(stringResource(Res.string.home_filter_limit)) },
         modifier = Modifier.width(70.dp),
     )
 

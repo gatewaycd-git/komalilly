@@ -1,12 +1,12 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.components
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getBoundsInRoot
@@ -109,7 +109,7 @@ class BudTitleRowTest {
     }
 
     @Test
-    fun `a second row's end that does not fit beside its start is on a row of its own`() = runComposeUiTest {
+    fun `where a second row's end does not fit its short form is in the same place`() = runComposeUiTest {
         setContent {
             CompositionLocalProvider(LocalBudStatus provides status) {
                 BudTitleRow(
@@ -118,13 +118,17 @@ class BudTitleRowTest {
                     end = { Text("Menu", Modifier.testTag("end")) },
                     secondStart = { Text("chips", Modifier.width(300.dp).testTag("chips")) },
                     secondEnd = { Text("Customize", Modifier.width(150.dp).testTag("second")) },
+                    secondEndShort = { Text("C", Modifier.width(40.dp).testTag("short")) },
                 ) { Text("Home") }
             }
         }
         val chips = bounds("chips")
+        val short = bounds("short")
         assertEquals(300f, (chips.right - chips.left).value, 0.5f, "the chips keep their width")
-        assertTrue(bounds("second").top >= chips.bottom, "one below the other")
-        assertEquals(bud().right.value, bounds("second").right.value, 0.5f, "right edges line up")
+        assertTrue(short.top < chips.bottom && chips.top < short.bottom, "one row")
+        assertTrue(chips.right < short.left, "side by side")
+        assertEquals(bud().right.value, short.right.value, 0.5f, "right edges line up")
+        onNodeWithTag("second").assertIsNotDisplayed()
     }
 
     @Test

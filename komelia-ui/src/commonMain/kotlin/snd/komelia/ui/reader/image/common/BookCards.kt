@@ -1,10 +1,13 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.common
 
+import snd.komelia.ui.common.components.CARD_ROW
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -96,25 +99,30 @@ fun BookCards(
 /** On from the page the book was left on, when there is one, and from its cover. */
 @Composable
 private fun WaysIn(way: WayIn, onOpen: (page: Int) -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        val fromCover = stringResource(Res.string.reader_from_cover)
-        when {
-            way.opensAlone -> Button(onClick = { onOpen(1) }) {
-                Text(stringResource(Res.string.reader_opens_alone_open))
-            }
-
-            way.leftOffAt == null -> Button(onClick = { onOpen(1) }) { Text(fromCover) }
-            else -> {
-                Button(onClick = { onOpen(way.leftOffAt) }) {
-                    Text(stringResource(Res.string.reader_continue_from, way.leftOffAt))
+    val fromCover = stringResource(Res.string.reader_from_cover)
+    val open = stringResource(Res.string.reader_opens_alone_open)
+    val leftOffAt = way.leftOffAt
+    val items = when {
+        way.opensAlone -> listOf(SteadyItem { Button(onClick = { onOpen(1) }) { ChipText(open) } })
+        leftOffAt == null -> listOf(SteadyItem { Button(onClick = { onOpen(1) }) { ChipText(fromCover) } })
+        else -> listOf(
+            SteadyItem {
+                Button(onClick = { onOpen(leftOffAt) }) {
+                    ChipText(stringResource(Res.string.reader_continue_from, leftOffAt))
                 }
-                OutlinedButton(onClick = { onOpen(1) }) { Text(fromCover) }
-            }
-        }
+            },
+            SteadyItem { OutlinedButton(onClick = { onOpen(1) }) { ChipText(fromCover) } },
+        )
     }
+    // on a phone one below the other: "Continue from page 120" must stay readable in every language
+    SteadyRow(
+        items,
+        gap = 8.dp,
+        rowGap = 0.dp,
+        splitBelow = CARD_ROW,
+        perNarrowRow = 1,
+        alignment = Alignment.CenterHorizontally,
+    )
 }
 
 /** A book's cover and title, whether it is read from the device (house icon) or streamed, and the way to it. */

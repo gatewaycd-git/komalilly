@@ -21,6 +21,9 @@ import snd.komelia.ui.error.Recovery
  * shows a page only when that has been tried and didn't help.
  */
 class CrashActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(AndroidLanguageChoice.inLanguage(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val pageIsShown = savedInstanceState != null

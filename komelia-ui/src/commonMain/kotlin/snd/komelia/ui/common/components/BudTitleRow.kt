@@ -30,8 +30,8 @@ private val START_GAP = 12.dp
  * [secondStart] and [secondEnd] make a second row under it (Home on a phone: the chips, and Customize): [secondEnd]
  * ends right under the bud, so the right edges line up, and is as wide as [end] and the bud together when
  * [secondStart] still has its full width beside that (give what is in it a weight to fill it). It is never narrower
- * than what is in it: a library with a short name made Customize too narrow for its word. Where the two don't fit
- * next to each other (long words in another language, large text), [secondEnd] is on a row of its own below.
+ * than what is in it: a library with a short name made Customize too narrow for its word. Where the two don't fit next
+ * to each other (long words in another language, large text), [secondEndShort] stands in for it, in the same place.
  */
 @Composable
 fun BudTitleRow(
@@ -43,6 +43,7 @@ fun BudTitleRow(
     end: @Composable RowScope.() -> Unit = {},
     secondStart: (@Composable RowScope.() -> Unit)? = null,
     secondEnd: (@Composable RowScope.() -> Unit)? = null,
+    secondEndShort: (@Composable RowScope.() -> Unit)? = null,
     start: @Composable RowScope.() -> Unit,
 ) {
     val row = { content: @Composable RowScope.() -> Unit ->
@@ -57,6 +58,7 @@ fun BudTitleRow(
             row(end),
             row(secondStart ?: {}),
             row(secondEnd ?: {}),
+            row(secondEndShort ?: {}),
         ),
         modifier = modifier,
     ) { parts, constraints ->
@@ -64,7 +66,6 @@ fun BudTitleRow(
         val budPart = parts[1]
         val endPart = parts[2]
         val secondStartPart = parts[3]
-        val secondEndPart = parts[4]
         val startGap = startInset.roundToPx()
         val endGap = endInset.roundToPx()
         val bud = budPart.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
@@ -84,22 +85,22 @@ fun BudTitleRow(
         // always wide enough for what is in it
         val span = width - endGap - endX
         val secondStartWidth = secondStartPart.first().maxIntrinsicWidth(constraints.maxHeight)
-        val ownWidth = secondEndPart.first().maxIntrinsicWidth(constraints.maxHeight)
         val room = width - startGap - endGap
-        val isEndBelow = secondStart != null && secondStartWidth + START_GAP.roundToPx() + ownWidth > room
-        val besideStart = if (isEndBelow) room else room - START_GAP.roundToPx() - secondStartWidth
-        val secondEndWidth = maxOf(ownWidth, minOf(span, besideStart))
+        val besideStart = room - START_GAP.roundToPx() - secondStartWidth
+        val fullWidth = parts[4].first().maxIntrinsicWidth(constraints.maxHeight)
+        val isShort = secondEndShort != null && secondStart != null && fullWidth > besideStart
+        val secondEndPart = if (isShort) parts[5] else parts[4]
+        val ownWidth = if (isShort) secondEndPart.first().maxIntrinsicWidth(constraints.maxHeight) else fullWidth
+        val secondEndWidth = (if (isShort) ownWidth else maxOf(ownWidth, minOf(span, besideStart)))
             .coerceAtMost(room).coerceAtLeast(0)
         val secondEndPlaced = if (secondEnd == null) null else secondEndPart.first().measure(
             Constraints(minWidth = secondEndWidth, maxWidth = secondEndWidth, maxHeight = constraints.maxHeight),
         )
         val secondStartPlaced = if (secondStart == null) null else side(
-            secondStartPart.first(), if (isEndBelow) room else room - START_GAP.roundToPx() - secondEndWidth,
+            secondStartPart.first(), room - START_GAP.roundToPx() - secondEndWidth,
         )
-        val secondEndHeight = secondEndPlaced?.height ?: 0
-        val thirdHeight = if (isEndBelow) secondEndHeight else 0
-        val secondHeight = maxOf(if (isEndBelow) 0 else secondEndHeight, secondStartPlaced?.height ?: 0)
-        val height = (firstHeight + secondHeight + thirdHeight).coerceAtLeast(constraints.minHeight)
+        val secondHeight = maxOf(secondEndPlaced?.height ?: 0, secondStartPlaced?.height ?: 0)
+        val height = (firstHeight + secondHeight).coerceAtLeast(constraints.minHeight)
         layout(width, height) {
             startPlaced.placeRelative(startGap, (firstHeight - startPlaced.height) / 2)
             endPlaced.placeRelative(endX, (firstHeight - endPlaced.height) / 2)
@@ -107,7 +108,7 @@ fun BudTitleRow(
             secondStartPlaced?.placeRelative(startGap, firstHeight + (secondHeight - secondStartPlaced.height) / 2)
             secondEndPlaced?.placeRelative(
                 width - endGap - secondEndPlaced.width,
-                firstHeight + if (isEndBelow) secondHeight else (secondHeight - secondEndPlaced.height) / 2,
+                firstHeight + (secondHeight - secondEndPlaced.height) / 2,
             )
         }
     }

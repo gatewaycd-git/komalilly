@@ -1,11 +1,14 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import snd.komelia.ui.common.components.CARD_ROW
+import snd.komelia.ui.common.components.SteadyRow
+import snd.komelia.ui.common.components.SteadyItem
+import snd.komelia.ui.common.components.ChipText
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.series_count
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -257,22 +260,36 @@ private fun GroupCard(
                 )
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(onClick = onNameAndColour) { Text(stringResource(Res.string.looks_name_and_colour)) }
-                if (unreachable) {
-                    Button(onClick = onChooseAgain) { Text(stringResource(Res.string.local_libraries_choose_again)) }
-                } else {
-                    OutlinedButton(onClick = onRescan, enabled = !scanning) {
-                        Text(stringResource(Res.string.local_libraries_rescan))
-                    }
-                }
-                OutlinedButton(onClick = onRemove) {
-                    Text(stringResource(Res.string.local_libraries_remove), color = MaterialTheme.colorScheme.error)
-                }
-            }
+            SteadyRow(
+                items = listOf(
+                    SteadyItem {
+                        OutlinedButton(onClick = onNameAndColour) {
+                            ChipText(stringResource(Res.string.looks_name_and_colour))
+                        }
+                    },
+                    SteadyItem {
+                        if (unreachable) {
+                            Button(onClick = onChooseAgain) {
+                                ChipText(stringResource(Res.string.local_libraries_choose_again))
+                            }
+                        } else {
+                            OutlinedButton(onClick = onRescan, enabled = !scanning) {
+                                ChipText(stringResource(Res.string.local_libraries_rescan))
+                            }
+                        }
+                    },
+                    SteadyItem {
+                        OutlinedButton(onClick = onRemove) {
+                            ChipText(
+                                stringResource(Res.string.local_libraries_remove),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    },
+                ),
+                gap = 8.dp,
+                splitBelow = CARD_ROW,
+            )
         }
     }
 }

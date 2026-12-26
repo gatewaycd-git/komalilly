@@ -36,12 +36,12 @@ object AppVisibility : Application.ActivityLifecycleCallbacks {
 
     /** Before the screen shows anything. */
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
-        AndroidLanguageChoice.use(activity)
+        AndroidLanguageChoice.opened(activity)
 
     override fun onActivityResumed(activity: Activity) = Unit
     override fun onActivityPaused(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-    override fun onActivityDestroyed(activity: Activity) = Unit
+    override fun onActivityDestroyed(activity: Activity) = AndroidLanguageChoice.closed(activity)
 
     private val GRACE = 10.seconds
 }
