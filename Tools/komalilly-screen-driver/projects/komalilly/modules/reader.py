@@ -261,16 +261,27 @@ def leave_reader(d, _): leave(d)
 @step('text controls')
 def text_controls(d, _):
     """Shows the bar of the reader for EPUB books, in either of the two."""
+    if text_bar(d): return
+    if not d.main(d.still()):
+        # Android 17 once told nothing of a bar that was open, however often it was tapped (25 Dec)
+        print('    Android tells of no bar after 4 taps: the book is closed and opened again')
+        leave(d)
+        read_on(d)
+        if text_bar(d): return
+    d.stop('the reader does not show its bar')
+
+
+def text_bar(d):
     bar = '^(Table of contents|Open Table of Contents)$'
     for attempt in range(4):
         s = d.still()
-        if s.find(bar): return
+        if s.find(bar): return True
         strip = s.find('^Show the controls$')    # one reader has a strip for it along the top
         # the bar can be there and Android not know of it yet: a tap in the middle closes it, and the next one opens it
         # again, which is told anew. Never the strip twice: the bar's buttons are over it then
         d.touch(*((strip.x, strip.y) if strip and not attempt else (s.W // 2, s.H // 2)))
-        if d.until(bar, 5, 'the bar of the reader'): return
-    d.stop('the reader does not show its bar')
+        if d.until(bar, 5, 'the bar of the reader'): return True
+    return False
 
 
 @step('larger text')
