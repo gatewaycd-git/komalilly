@@ -43,6 +43,13 @@ JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_updateSize(JNIEnv *env, j
 #endif
 }
 
+// fork (26 Dec): the keyboard to the page: it had it only once it was clicked
+JNIEXPORT void JNICALL Java_snd_webview_KomeliaWebview_focus(JNIEnv *env, jobject this) {
+    komelia_webview_t *webview_data = komelia_webview_from_jvm(env, this);
+    if (webview_data == NULL) return;
+    komelia_webview_focus(webview_data);
+}
+
 void webview_dispatch_bind(webview_t webview, void *data) {
     bind_callback_t *callback = data;
     webview_bind(webview, callback->name_chars, komelia_bind_callback_run, callback);

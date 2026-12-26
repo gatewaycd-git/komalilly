@@ -144,6 +144,22 @@ webview_t komelia_webview_get_webview(komelia_webview_t data) {
     return ((webview2_data *) data)->webview;
 }
 
+static void focus_callback(webview_t webview, void *data) {
+    webview2_data *webview_data = data;
+    // asked for a moment ago: by now another window may be the one in use
+    HWND app_window = GetAncestor(webview_data->widget, GA_ROOT);
+    GUITHREADINFO info = {.cbSize = sizeof(GUITHREADINFO)};
+    if (!GetGUIThreadInfo(GetWindowThreadProcessId(app_window, NULL), &info) || info.hwndActive != app_window) return;
+    ICoreWebView2Controller *controller =
+        webview_get_native_handle(webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER);
+    if (controller) controller->lpVtbl->MoveFocus(controller, COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+}
+
+// fork (26 Dec): by the page's own thread, as everything of WebView2
+void komelia_webview_focus(komelia_webview_t data) {
+    webview_dispatch(komelia_webview_get_webview(data), focus_callback, data);
+}
+
 JavaVM *komelia_webview_get_jvm(komelia_webview_t data) {
     return ((webview2_data *) data)->jvm;
 }

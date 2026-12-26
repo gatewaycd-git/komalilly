@@ -144,6 +144,9 @@ actual class KomeliaWebview private constructor(
 
     external fun updateSize(width: Int, height: Int)
 
+    /** fork: the keyboard to the page, as if it had been clicked. Only while its window is the one in use. */
+    external fun focus()
+
     external fun bind(name: String, callback: WebviewCallback)
 
     external fun bindReturn(id: String, result: String)

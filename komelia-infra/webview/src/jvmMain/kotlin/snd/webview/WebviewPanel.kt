@@ -5,9 +5,13 @@ import java.awt.BorderLayout
 import java.awt.Canvas
 import java.awt.Color
 import java.awt.Component
+import java.awt.Window
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
 import javax.swing.JPanel
+import javax.swing.SwingUtilities
 import javax.swing.event.AncestorEvent
 import javax.swing.event.AncestorListener
 
@@ -20,6 +24,12 @@ class WebviewPanel(
     private var webview: KomeliaWebview? = null
     private var isGone = false
     private val lock = Any()
+    private var window: Window? = null
+
+    /** The window came forward again: the app's own content has the keyboard then, not the page. */
+    private val giveKeyboardAgain = object : WindowAdapter() {
+        override fun windowGainedFocus(e: WindowEvent) = giveKeyboard()
+    }
 
     init {
         background = Color.black
@@ -59,11 +69,28 @@ class WebviewPanel(
         }
         created.ifOpen { created.updateSize(width, height) }
         onCreated(created)
+        SwingUtilities.invokeLater(::giveKeyboard)
+    }
+
+    /**
+     * fork (26 Dec): the page is a window of the system's own, and got no keys until it was clicked: the arrows didn't
+     * turn the pages. Not while another window is in use: it would take the keyboard away from there.
+     */
+    private fun giveKeyboard() {
+        val shown = synchronized(lock) { webview } ?: return
+        if (window?.isFocused != true) return
+        try {
+            shown.ifOpen { shown.focus() }
+        } catch (e: UnsatisfiedLinkError) {
+            // built with an older library: a click still does it
+            logger.warn(e) { "the page can't be given the keyboard" }
+        }
     }
 
     override fun addNotify() {
         synchronized(lock) { isGone = false }
         super.addNotify()
+        window = SwingUtilities.getWindowAncestor(this)?.also { it.addWindowFocusListener(giveKeyboardAgain) }
     }
 
     /**
@@ -76,6 +103,8 @@ class WebviewPanel(
             webview.also { webview = null }
         }
         shown?.close()
+        window?.removeWindowFocusListener(giveKeyboardAgain)
+        window = null
         super.removeNotify()
     }
 }

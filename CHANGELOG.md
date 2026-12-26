@@ -14,6 +14,8 @@ What is new in each version, the newest at the top.
   each side that has more; or hold the mouse button down and drag the row. Only Shift and the wheel moved them.
 - On a computer, the password of a protected book can be typed at once, and again after a wrong one, without clicking the
   field first.
+- On a computer, the arrow keys turn the pages of an EPUB as soon as it opens, and after you come back from another
+  window. They did nothing until the page was clicked.
 - Going to full screen from Home or a library holds the window up only half as long on a wide monitor, or less. All
   the covers that came into view were made in one go; now a few are made at a time.
 - The app is in English on every device. Where a device is set to Chinese or Russian, it used to be a mix of that

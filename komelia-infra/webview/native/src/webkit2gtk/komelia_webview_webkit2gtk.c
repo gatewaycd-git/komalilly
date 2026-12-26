@@ -272,6 +272,40 @@ void komelia_webview_set_size(komelia_webview_t data, int width, int height) {
     webview_dispatch(komelia_webview_get_webview(data), set_size_callback, size);
 }
 
+// the window right under the screen's own that has this one in it; None when it is gone
+static Window outermost(Display *display, Window window) {
+    while (window != None && window != PointerRoot) {
+        Window root = None, parent = None, *children = NULL;
+        unsigned int count = 0;
+        if (!XQueryTree(display, window, &root, &parent, &children, &count)) return None;
+        if (children != NULL) XFree(children);
+        if (parent == root || parent == None) return window;
+        window = parent;
+    }
+    return None;
+}
+
+static void focus_callback(webview_t webview, void *data) {
+    webkit2gtk_data *webview_data = data;
+    Display *display = GDK_DISPLAY_XDISPLAY(gtk_widget_get_display(webview_data->gtk_toplevel));
+    // asked for a moment ago: by now another window may be the one in use
+    Window focused = None;
+    int revert_to;
+    XGetInputFocus(display, &focused, &revert_to);
+    Window app_window = outermost(display, webview_data->xwindow);
+    if (app_window == None || outermost(display, focused) != app_window) return;
+
+    gtk_widget_grab_focus(webview_get_native_handle(webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER));
+    // refused when it isn't on the screen (any more): see ignore_x_errors
+    XSetInputFocus(display, webview_data->xwindow, RevertToParent, CurrentTime);
+    XFlush(display);
+}
+
+// fork (26 Dec): the page's window is one of its own in the app's: X gives it no keys until it is told to
+void komelia_webview_focus(komelia_webview_t data) {
+    webview_dispatch(komelia_webview_get_webview(data), focus_callback, data);
+}
+
 static void stop_loop_callback(webview_t webview, void *data) {
     webkit2gtk_data *webview_data = data;
     webview_data->is_closing = TRUE;

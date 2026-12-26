@@ -22,6 +22,9 @@ JavaVM *komelia_webview_get_jvm(komelia_webview_t);
 
 void komelia_webview_bind(komelia_webview_t webview, bind_callback_t *callback);
 
+// fork: gives the page the keyboard
+void komelia_webview_focus(komelia_webview_t webview);
+
 #ifndef _WIN32
 void komelia_webview_set_size(komelia_webview_t webview, int width, int height);
 
