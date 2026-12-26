@@ -83,4 +83,4 @@ afterwards:
   - shell: >-
       for i in $(seq 1 60); do
       [ "$(find "${where}" -type f 2>/dev/null | wc -l)" = 0 ] && break;
-      sleep 1; done; rm -rf "${where}"
+      sleep 1; done; rm -rf "${where}" || { sleep 2; rm -rf "${where}"; }
