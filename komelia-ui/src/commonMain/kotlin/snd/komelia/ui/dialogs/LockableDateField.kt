@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs
 
+import snd.komelia.ui.common.components.ChipText
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -61,7 +62,7 @@ fun LockableDateField(
             onValueChange = {},
             readOnly = true,
             singleLine = true,
-            label = { Text(label) },
+            label = { ChipText(label) },
             placeholder = { Text(stringResource(Res.string.edit_date_pick)) },
             trailingIcon = {
                 if (date != null) {

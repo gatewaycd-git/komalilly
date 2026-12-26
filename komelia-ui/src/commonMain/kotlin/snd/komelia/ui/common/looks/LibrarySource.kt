@@ -1,9 +1,6 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.common.looks
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
@@ -20,7 +17,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.draw.clip
 import snd.komelia.ui.LocalLibraries
 import snd.komelia.ui.platform.cursorForHand
-import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.accounts_tag_device
 import org.jetbrains.compose.resources.stringResource
@@ -110,47 +106,40 @@ fun sourceGroups(libraryId: KomgaLibraryId): SourceGroups {
 
 /**
  * The "From" field's pills: a Komga book or series shows its server (filled) and library (outlined); a local one
- * "This device", then its folder of libraries and library, or the library added on its own.
+ * "This device", then its folder of libraries and library, or the library added on its own. They have no row of their
+ * own: in one that wraps, what follows them goes on where they end.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibrarySourcePills(
     source: LibrarySource,
-    modifier: Modifier = Modifier,
     /** fork: each pill's own tap ("This device", the server or folder, the library); null: not tappable */
     taps: SourceTaps? = null,
     /** fork: the phone size (series and book pages) */
     compact: Boolean = false,
 ) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = modifier,
-    ) {
-        if (source.isLocal) {
-            LookPill(
-                label = stringResource(Res.string.accounts_tag_device),
-                colour = MaterialTheme.colorScheme.outline,
-                filled = false,
-                icon = Icons.Default.TabletAndroid,
-                modifier = tapModifier(taps?.device),
-                compact = compact,
-            )
-        }
+    if (source.isLocal) {
         LookPill(
-            label = source.ownerName,
-            colour = source.colour,
-            filled = true,
-            icon = source.kind.icon,
-            // a library added on its own is its own owner: its pill opens it
-            modifier = tapModifier(if (source.libraryName == null) taps?.library else taps?.owner),
+            label = stringResource(Res.string.accounts_tag_device),
+            colour = MaterialTheme.colorScheme.outline,
+            filled = false,
+            icon = Icons.Default.TabletAndroid,
+            modifier = tapModifier(taps?.device),
             compact = compact,
         )
-        source.libraryName?.let {
-            LookPill(
-                label = it, colour = source.colour, filled = false, modifier = tapModifier(taps?.library),
-                compact = compact,
-            )
-        }
+    }
+    LookPill(
+        label = source.ownerName,
+        colour = source.colour,
+        filled = true,
+        icon = source.kind.icon,
+        // a library added on its own is its own owner: its pill opens it
+        modifier = tapModifier(if (source.libraryName == null) taps?.library else taps?.owner),
+        compact = compact,
+    )
+    source.libraryName?.let {
+        LookPill(
+            label = it, colour = source.colour, filled = false, modifier = tapModifier(taps?.library),
+            compact = compact,
+        )
     }
 }

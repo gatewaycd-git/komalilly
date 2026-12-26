@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.edit
 
+import snd.komelia.ui.common.components.ChipText
 import snd.komelia.ui.dialogs.MetadataChecks
 import snd.komelia.ui.dialogs.problemText
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +82,7 @@ private fun AlternativeTitlesTabContent(
                         onTitleChange(index, altTitle.copy(label = it))
                         if (!alternativeTitlesLock.value) alternativeTitlesLock.setValue(true)
                     },
-                    label = { Text(stringResource(Res.string.series_edit_alt_title_label)) },
+                    label = { ChipText(stringResource(Res.string.series_edit_alt_title_label)) },
                     isError = MetadataChecks.needed(altTitle.label) != null,
                     supportingText = problemText(MetadataChecks.needed(altTitle.label))?.let { { Text(it) } },
                     maxLines = 1,
@@ -96,7 +97,7 @@ private fun AlternativeTitlesTabContent(
                         onTitleChange(index, altTitle.copy(title = it))
                         if (!alternativeTitlesLock.value) alternativeTitlesLock.setValue(true)
                     },
-                    label = { Text(stringResource(Res.string.series_edit_alt_title)) },
+                    label = { ChipText(stringResource(Res.string.series_edit_alt_title)) },
                     isError = MetadataChecks.needed(altTitle.title) != null,
                     supportingText = problemText(MetadataChecks.needed(altTitle.title))?.let { { Text(it) } },
                     maxLines = 1,

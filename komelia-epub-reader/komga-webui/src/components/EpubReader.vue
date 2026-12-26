@@ -235,10 +235,11 @@
                 <v-col align-self="center">
                   <span>{{ t('epubreader.settings.viewing_theme') }}</span>
                 </v-col>
-                <v-col align-self="center">
+                <v-col align-self="center" class="d-flex flex-nowrap">
                   <v-btn
                       v-for="(a, i) in appearances"
                       :key="i"
+                      min-width="48"
                       :value="a.value"
                       :color="a.color"
                       :class="a.class"

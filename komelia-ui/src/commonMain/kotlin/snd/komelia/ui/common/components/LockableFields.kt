@@ -86,7 +86,7 @@ fun LockableTextField(
                 onTextChange(text)
                 if (!lock.value) lock.setValue(true)
             },
-            label = label?.let { { Text(label) } },
+            label = label?.let { { ChipText(label) } },
             isError = errorMessage != null,
             minLines = minLines,
             maxLines = maxLines,
@@ -153,7 +153,7 @@ fun LockableChipTextFieldWithSuggestions(
     Row {
         LockIcon(locked, onLockChange)
         ChipFieldWithSuggestions(
-            label = { Text(label) },
+            label = { ChipText(label) },
             values = values,
             onValuesChange = { changed ->
                 onValuesChange(changed)
@@ -187,7 +187,7 @@ fun LockableChipTextField(
             state = state,
             value = textFieldValue,
             onValueChange = { textFieldValue = it },
-            label = { Text(label) },
+            label = { ChipText(label) },
             onSubmit = { text ->
                 when {
                     text.isBlank() -> {

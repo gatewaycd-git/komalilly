@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.dialogs.series.editbulk
 
+import snd.komelia.ui.common.components.ChipText
 import snd.komelia.ui.dialogs.MetadataChecks
 import snd.komelia.ui.dialogs.problemText
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FormatAlignCenter
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -90,7 +90,7 @@ private fun GeneralTabContent(
                 )
             },
             onOptionChange = { status.onValueChange(it.value) },
-            label = { Text(stringResource(Res.string.series_edit_status)) },
+            label = { ChipText(stringResource(Res.string.series_edit_status)) },
             lock = statusLock,
             inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
             inputFieldModifier = Modifier.fillMaxWidth(),
@@ -111,7 +111,7 @@ private fun GeneralTabContent(
                 )
             },
             onOptionChange = { readingDirection.onValueChange(it.value) },
-            label = { Text(stringResource(Res.string.series_edit_reading_direction)) },
+            label = { ChipText(stringResource(Res.string.series_edit_reading_direction)) },
             lock = readingDirectionLock,
             inputFieldColor = MaterialTheme.colorScheme.surfaceVariant,
             inputFieldModifier = Modifier.fillMaxWidth(),
