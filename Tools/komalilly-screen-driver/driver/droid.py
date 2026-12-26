@@ -12,6 +12,8 @@ import contextlib
 import os
 import re
 import shutil
+import socket
+import struct
 import subprocess
 import time
 from pathlib import Path
@@ -52,12 +54,28 @@ def fast_reader(serial):
     os.environ.setdefault('ADBUTILS_ADB_PATH', ADB)
     try:
         import uiautomator2
+        leave_no_ports(uiautomator2.core.AdbHTTPConnection)
         reader = uiautomator2.connect(serial)
         reader.dump_hierarchy()
         return reader
     except Exception as e:
         print(f'reading screens the slow way: {type(e).__name__}: {e}')
         return None
+
+
+def leave_no_ports(connection):
+    """The reader connects to adb anew for every look, a dozen times a second for each device. An ordinary goodbye keeps
+    this computer's port taken for minutes: with five devices Windows ran out of them (25 Dec), and nothing could connect
+    any more. The answer has been read whole by the time it is closed, so it hangs up at once and the port is free."""
+    connect = connection.connect
+    if hasattr(connect, 'leaves_no_ports'): return
+
+    def connect_so(self):
+        connect(self)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('hh' if os.name == 'nt' else 'ii', 1, 0))
+
+    connect_so.leaves_no_ports = True
+    connection.connect = connect_so
 
 
 def attributes(said):
