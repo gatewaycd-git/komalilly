@@ -22,7 +22,7 @@ class Remedy(unittest.TestCase):
         self.assertEqual(said, 'restart the device or close what keeps it busy')
 
     def test_on_a_real_device_it_is_for_people_at_once(self):
-        said = remedies.remedy(check('STUCK', 'the device was too slow to tell', serial='987800398E12444'), {})
+        said = remedies.remedy(check('STUCK', 'the device was too slow to tell', serial='A1B2C3D4E5F6'), {})
         self.assertEqual(said, 'restart the device or close what keeps it busy')
 
     def test_the_projects_own_advice_comes_before_the_drivers(self):

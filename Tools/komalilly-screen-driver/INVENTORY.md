@@ -94,7 +94,8 @@ everything (argparse), as agreed for the frame.
 `SCREEN_DRIVER_BUILD`, `SCREEN_DRIVER_NEVER`, `SCREEN_DRIVER_STAY`, `SCREEN_DRIVER_FILE`; and between the driver's own
 programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, `SCREEN_DRIVER_BUILT` (built already:
 not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
-down; only the names of the project's settings that were set are.
+down; only the names of the project's settings that were set are. Everything a run writes goes through
+`driver/private.py` for that (26 December; self-test: `test_private`).
 
 **Where flags come from (step 3a, 21 December; `gather_flags.py`, "gather-flags"):** the flags are declared there
 (`parser`, with `Parser`, which adds the nearest known flag to argparse's "unrecognized arguments"), and gathered

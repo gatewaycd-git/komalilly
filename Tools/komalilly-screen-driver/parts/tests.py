@@ -7,7 +7,7 @@ import time
 import traceback
 from pathlib import Path
 
-from driver import health, modules, onward
+from driver import health, modules, onward, private
 from driver.droid import Halted, Stuck
 from running.history import usual
 from driver.home import HOME
@@ -31,6 +31,8 @@ class Test:
         self.done = set(self.had.get('done', []))    # the steps it is through with
         # the nearest counts: this variation's, the command line's (--set), the test file's, then the environment
         self.values = {**(self.test.get('values') or {}), **given, **job.values, **self.kept}
+        private.written(self.test.get('steps')); private.written(self.test.get('afterwards'))
+        private.know_values(self.values)
         self.at = 0    # the number of the step it is at, counted in the test file itself
         self.told = []    # its steps as they were begun
         self.took = {}    # the seconds of each
@@ -74,6 +76,7 @@ class Test:
         try:
             test = load(self.path)
             for k, v in (test.get('values') or {}).items(): self.values.setdefault(k, v)
+            private.written(test.get('steps')); private.know_values(test.get('values'))
             for line in test['steps']:
                 if not only_values: self.one(line)
                 elif isinstance(line, dict) and 'run' in line: self.include(line['run'], only_values=True)
@@ -97,7 +100,9 @@ class Test:
         result = modules.find(name)(self.d, self.value(given), **options)
         if isinstance(result, tuple):
             if not words['optional']: self.d.check(words['check'] or (name if given in (None, True) else f'{name} {self.value(given)}'), *result)
-        elif words['save as']: self.kept[words['save as']] = self.values[words['save as']] = result
+        elif words['save as']:
+            self.kept[words['save as']] = self.values[words['save as']] = result
+            private.know_values({words['save as']: result})
 
 
 def run_test(job, device, given, trouble=None):

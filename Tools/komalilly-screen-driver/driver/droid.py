@@ -18,7 +18,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import disk
+from . import disk, private
 from .ear import SYSTEM, Ear
 
 
@@ -336,7 +336,7 @@ class Dev:
             try: r = subprocess.run([ADB, '-s', self.serial, *a], capture_output=True, timeout=min(timeout, 10) if self.mute else timeout)
             except subprocess.TimeoutExpired:
                 self.mute = True
-                raise Over(f'the device was too slow to tell: no answer to "{" ".join(a)[:60]}" in {timeout} s')
+                raise Over(f'the device was too slow to tell: no answer to "{private.hide(" ".join(a))[:60]}" in {timeout} s')
             gone = r.returncode and NOT_THERE.search(r.stderr)
             if not gone and not (r.returncode and NOT_SENT in r.stderr): break
             if not wait and gone: raise Over('the device was too slow to tell: adb no longer finds it')
@@ -451,8 +451,9 @@ class Dev:
                 self.turn_back()
 
     def stop(self, why, s=None, kind=Stuck):
+        why = private.hide(why)    # before it is cut for the picture's name
         picture = self.shot('stuck-' + re.sub(r'\W+', '-', why)[:40].strip('-'))
-        raise kind(f'{why}; on screen: {(s or self.look()).labels()[:40]}', picture)
+        raise kind(private.hide(f'{why}; on screen: {(s or self.look()).labels()[:40]}'), picture)
 
     # --- whether it is fit to be tested
     def busy(self):
@@ -705,6 +706,7 @@ class Dev:
 
     def fill(self, label, value, secret=False):
         """Types value in the field with this label, only once that field has the focus, and reads it back."""
+        if secret: private.know(value)
         for _ in range(3):
             s, f = self.reveal(label, test=lambda s: s.field(label))
             if not f: self.stop(f'no field called {label}', s)
@@ -837,7 +839,7 @@ class Dev:
         """result: PASS; FAIL, the app did wrong; STUCK, the test could not get on, which says nothing of the app."""
         lost = '' if result == 'PASS' else self.lost()
         if lost and result == 'FAIL': raise Stuck(lost)
-        why = lost or why + ('' if result == 'PASS' else self.complaints())
+        name, why = private.hide(name), private.hide(lost or why + ('' if result == 'PASS' else self.complaints()))
         step, test = (self.test.at, self.test.name) if self.test else (0, 'check')
         words = re.sub(r'\W+', '-', name)[:50].strip('-')
         try: picture = picture or self.shot(f"{re.sub(r'[^-.A-Za-z0-9]+', '-', test).strip('-')}-{step:02}-{'' if result == 'PASS' else result + '-'}{words}")

@@ -48,7 +48,7 @@ class Names(unittest.TestCase):
         self.assertTrue(health.wireless('adb-ZT4-x._adb-tls-connect._tcp'))
         self.assertTrue(health.wireless('192.168.1.20:41234'))
         self.assertFalse(health.wireless('emulator-5554'))
-        self.assertFalse(health.wireless('987800398E12444'))
+        self.assertFalse(health.wireless('A1B2C3D4E5F6'))
 
 
 class Ready(Pretend):
@@ -90,12 +90,12 @@ class Ready(Pretend):
 
     def test_a_persons_device_is_never_restarted_without_autopilot(self):
         self.answering()
-        with self.assertRaisesRegex(Stuck, 'unlock it and check its cable'): self.quietly(health.ready, '987800398E12444', self.alive)
+        with self.assertRaisesRegex(Stuck, 'unlock it and check its cable'): self.quietly(health.ready, 'A1B2C3D4E5F6', self.alive)
         self.restart_real.assert_not_called()
 
     def test_with_autopilot_a_persons_device_is_restarted(self):
         self.answering()
-        self.quietly(health.ready, '987800398E12444', self.alive, autopilot=True)
+        self.quietly(health.ready, 'A1B2C3D4E5F6', self.alive, autopilot=True)
         self.restart_real.assert_called_once()
 
     def test_a_phone_on_wifi_under_another_name_is_found_after_10_s(self):
@@ -189,7 +189,7 @@ class Adb(Pretend):
 
     def test_a_cable_device_is_never_searched_for(self):
         says = self.patch(health, 'adb_says')
-        self.assertEqual(health.found_again('987800398E12444'), '')
+        self.assertEqual(health.found_again('A1B2C3D4E5F6'), '')
         says.assert_not_called()
 
 

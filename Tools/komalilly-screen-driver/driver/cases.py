@@ -6,11 +6,11 @@ import re
 import time
 from pathlib import Path
 
-from driver import disk
+from driver import disk, private
+from driver.private import SECRET
 
 # running/ (the run's own packages) is only taken where it is used: it can change during a run
 
-SECRET = re.compile('PASSWORD|SECRET|TOKEN|KEY', re.I)    # values that are never written down
 CUT_OFF = 60    # seconds without a sign from the run: run.py gives one every other second
 
 
@@ -106,12 +106,10 @@ def keep(device, check):
         except Exception as e: return [what, f'  not known: {type(e).__name__}: {e}'[:200]]
     test = device.test
     lines = part('what was done:', lambda: test.told[-8:])
-    lines += part('on the screen:', lambda: list(dict.fromkeys(f'{n.label[:100]}  {n.box}' for n in device.look().nodes if n.label))[:60])
+    lines += part('on the screen:', lambda: list(dict.fromkeys(f'{private.hide(n.label)[:100]}  {n.box}' for n in device.look().nodes if n.label))[:60])
     lines += part("the app's log:", lambda: log(device))
-    hidden = {str(v) for k, v in (*os.environ.items(), *(test.values if test else {}).items()) if SECRET.search(k) and len(str(v)) > 3}
-    text = '\n'.join(lines)
-    for value in hidden: text = text.replace(value, '***')
-    try: disk.write(beside(check['picture']), text)
+    if test: private.know_values(test.values)
+    try: disk.write(beside(check['picture']), private.hide('\n'.join(lines)))
     except OSError as e: print(f'    the case was not kept: {e}')
 
 
@@ -123,7 +121,8 @@ def log(device):
     """The last lines of the app's own process."""
     pid = device.sh(f'pidof {device.pkg}').split()
     if not pid: return ['the app is not running']
-    said = [x for x in device.sh(f'logcat -d -v time --pid={pid[0]} -t 300').splitlines() if '\tat ' not in x and not NOISE.search(x)]    # not where in the code
+    # hidden before the lines are cut: a part of a password wouldn't be known any more
+    said = [x for x in private.hide(device.sh(f'logcat -d -v time --pid={pid[0]} -t 300')).splitlines() if '\tat ' not in x and not NOISE.search(x)]    # not where in the code
     notice = (device.project.said.get('notices') or {}).get('pattern') or '$^'
     worth = [x[:220] for x in said if re.search(r' [WEF]/', x) or re.search(notice, x)]
     return (worth or [x[:220] for x in said])[-12:]

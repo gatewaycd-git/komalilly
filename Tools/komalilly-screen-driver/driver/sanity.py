@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from . import labels, project
+from . import labels, private, project
 from .atlas import nameless, spot_of
 from .droid import Halted, Stuck
 from .valid import File
@@ -85,11 +85,12 @@ def on_device(where, pages, app_id, serial, name, out):
     folder = Path(out, 'sanity', name)
     folder.mkdir(parents=True, exist_ok=True)
     found = {}
-    with open(folder / 'log.txt', 'w', encoding='utf8') as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+    private.know_serial(serial)
+    with private.Log(folder / 'log.txt') as log, contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
         try: look_at(project.Project(where), pages, app_id, serial, folder, found)
         except (Exception, SystemExit) as e:
             traceback.print_exc()
-            for page in pages: found.setdefault(page, {'why': f'{type(e).__name__}: {e}'})
+            for page in pages: found.setdefault(page, {'why': private.hide(f'{type(e).__name__}: {e}')})
     return found
 
 

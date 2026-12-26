@@ -92,13 +92,13 @@ class Worker:
             if not point.get('marks'): return
             on = point.get('goes_on', [])
             checks = before.get('checks', [])
-            had[name] = {'app': point.get('app', ''), 'marks': point['marks'], 'done': list(on), 'kept': before.get('kept', {}), 'took': before.get('took', {}),
+            had[name] = {'app': point.get('app', ''), 'marks': point['marks'], 'done': list(on), 'kept': before.get('kept', {}), 'not_kept': before.get('not_kept', []), 'took': before.get('took', {}),
                          'checks': [c for c in checks[:before.get('of_steps', len(checks))] if c['step'] in on and c['result'] == 'PASS' and c['check'] != onward.CRASHED]}
         elif event == 'ends':
             had.pop(name, None)
             if point['whole'].get('marks') and not point['whole']['passed']: had[name] = point['whole']
         elif name not in had: return
-        elif event == 'step done': had[name].update(done=[*had[name]['done'], point['step']], kept=point['kept'], took={**had[name]['took'], **point['took']})
+        elif event == 'step done': had[name].update(done=[*had[name]['done'], point['step']], kept=point['kept'], not_kept=point.get('not_kept', []), took={**had[name]['took'], **point['took']})
         elif event is None: had[name]['checks'].append({k: point[k] for k in ('step', 'check', 'result', 'why', 'picture')})
 
     def count_end(self, why):

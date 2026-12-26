@@ -583,7 +583,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `hold: label` | `then: label`, `number: 2`, `within: 10` | keeps a finger on it, which in most lists chooses it; `then` is what has to come |
 | `nowhere: label` ✓, `nowhere: [labels]` ✓ | `within: 10` | none of it on the whole page, scrolled from end to end; `do not see` and `wait until gone` only look at what is shown just now |
 | `switch: label` | `to: true` | turns the switch or box beside that label on or off; nothing when it is that already |
-| `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords |
+| `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords: the value is in no log |
 | `back` | | the back button |
 | `wait for: label` ✓ | `within: 15` | waits until it is there |
 | `wait until gone: label` ✓ | `within: 30` | waits until it isn't |
@@ -911,7 +911,14 @@ In the folder `out`:
   {"at": "10:25:12", "device": "android12", "serial": "emulator-5558", "android": "12", "screen": "1080 x 1920", "app": "1.0.0 2026-12-12 09:56:59", "test": "replaced-file", "step": 8, "check": "says that the file was replaced", "result": "PASS", "why": "", "picture": "out/android12/replaced-file-08-says-that-the-file-was-replaced.png"}
   ```
 - **`PICTURE.png.txt`** beside the picture of a check that didn't pass: the steps, the screen's words and the app's log
-  of that moment. Values named like a password are left out.
+  of that moment.
+- **What is private is in none of them** (`driver/private.py`): not in the logs, the reasons, the names of pictures, or what
+  the app itself logged. `***` stands for values named like a password, a key or a token, for what `fill` types with
+  `secret: true`, for sign-in headers and cookies, for sign-in data inside an address, and for email addresses; `(serial)`
+  for a real device's own number. Three exceptions: a picture shows what was on the screen; `points.jsonl` and
+  `results.json` name each device by its serial number, which the run needs to find it again; and a value of three
+  letters or fewer isn't hidden, nor a made-up password of plain words that stands in the test file itself. A secret that a step kept with `save as` isn't written down either, so a test that is to
+  go on in the middle after its process ended begins again at its first step. Look through the folder before you give it away.
 - **`history.jsonl`**: what came of each check in all runs, with the app and the state of the test it was made with.
   `--why` and `--wait` make a first guess at the cause from it: the app, the test or the tool changed since it last passed,
   only this device, comes and goes, or never passed yet. It only says where to look first. A step that took three times
