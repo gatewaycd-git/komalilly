@@ -104,6 +104,8 @@ class TypedTextTest {
             "EpubReaderViewModel.kt: Komelia", "TtsuReaderState.kt: Komelia", "main.kt: Komalilly",
             "AppearanceSettingsContent.kt: Bricolage", "AppearanceSettingsContent.kt: Literata",
             "AppearanceSettingsContent.kt: Fraunces", "BookChoice.kt: cover artist",
+            // a language's own name, and the name of the downloads' notifications until the real one is there
+            "AppLanguage.kt: English", "App.kt: Downloads",
             // for the EPUB pages, the log, requests and the details of a problem
             "TtsuReaderState.kt: ttu-book-body-wrapper §", "TtsuReaderState.kt: ttu-book-html-wrapper §",
             "BookResourceRequest.kt: Requests to external hosts are not allowed §",

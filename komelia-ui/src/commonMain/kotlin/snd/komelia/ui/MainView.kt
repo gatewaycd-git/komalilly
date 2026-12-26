@@ -241,6 +241,8 @@ fun MainView(
                     .getMangaBakaEnabled(),
                 LocalKeyEvents provides keyEvents,
                 LocalPlatform provides platformType,
+                LocalLanguageChoice provides dependencies.languageChoice,
+                LocalLanguageChanges provides (dependencies.languageChoice?.changes?.collectAsState()?.value ?: 0),
                 LocalTheme provides theme,
                 LocalShowFileDetails provides showFileDetails,
                 LocalEndlessScroll provides endlessScroll,

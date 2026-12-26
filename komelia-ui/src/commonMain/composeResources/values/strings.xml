@@ -2537,4 +2537,10 @@
     <!-- Shown where there is no value, and what is gone meanwhile -->
     <string name="series_filter_age_rating_none">None</string>
     <string name="preset_gone">This preset is no longer there.</string>
+
+    <!-- Settings > Appearance: the language, shown once there is more than one -->
+    <string name="appearance_language">Language</string>
+    <string name="appearance_language_device">Same as this device</string>
+    <string name="appearance_language_not_kept">The language couldn’t be saved, so it only lasts until Komalilly is closed.</string>
+    <string name="download_notification_channel">Downloads</string>
 </resources>

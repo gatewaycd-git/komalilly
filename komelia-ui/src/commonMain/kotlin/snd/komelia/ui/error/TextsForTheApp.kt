@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.error
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.download_notification_channel
 import androidx.compose.runtime.Composable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.offline_log_book_import_failed
@@ -59,3 +60,6 @@ fun errorWindowTitle() = stringResource(Res.string.window_error)
 
 /** On a computer: another copy of the app has the files and doesn't answer. */
 suspend fun runningButSilentText() = getString(Res.string.start_no_answer)
+
+/** The name of the downloads' notifications on Android's own page for them. */
+suspend fun downloadsChannelName(): String = getString(Res.string.download_notification_channel)

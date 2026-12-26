@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import snd.komelia.api.ListOwners
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -73,5 +74,7 @@ data class DependencyContainer(
     val rememberedStart: snd.komelia.remembered.RememberedStart? = null,
     /** fork: the faults no code caught, for Settings > Advanced > Problems */
     val faultLog: FaultLog = FaultLog(null),
+    /** fork: the language chosen in the app (null on the web app, which follows the browser) */
+    val languageChoice: LanguageChoice? = null,
 )
 

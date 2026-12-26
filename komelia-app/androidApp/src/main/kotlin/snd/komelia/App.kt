@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import snd.komelia.ui.error.downloadsChannelName
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -31,23 +35,28 @@ fun faultLog(context: Context) = FaultLog(
 )
 
 class App : Application() {
+    private val startUpScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+
     override fun onCreate() {
         super.onCreate()
         if (PdfCheck.isItsProcess() || GlobalExceptionHandler.isItsProcess()) return
         registerActivityLifecycleCallbacks(AppVisibility)
         faults = faultLog(this)
         GlobalExceptionHandler.initialize(applicationContext)
-        setupNotificationChannels()
+        AndroidLanguageChoice.useWithoutAScreen(this)
+        // at once, as nothing is shown without its channel; then named in the app's language
+        setupNotificationChannels("Downloads")
+        startUpScope.launch { setupNotificationChannels(downloadsChannelName()) }
         initWorkManager()
     }
 
-    private fun setupNotificationChannels() {
+    private fun setupNotificationChannels(downloads: String) {
         val notificationManager = NotificationManagerCompat.from(this)
         notificationManager.createNotificationChannelsCompat(
             listOf(
                 NotificationChannelCompat
                     .Builder(DOWNLOAD_CHANNEL_ID, IMPORTANCE_LOW)
-                    .setName("downloads")
+                    .setName(downloads)
                     .setShowBadge(false)
                     .build()
             )

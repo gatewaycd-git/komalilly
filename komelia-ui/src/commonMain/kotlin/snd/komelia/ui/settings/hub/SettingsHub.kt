@@ -1,6 +1,8 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.hub
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.appearance_language
+import snd.komelia.ui.APP_LANGUAGES
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.runtime.remember
@@ -277,6 +279,9 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.appearance_details_layout),
             stringResource(Res.string.appearance_badge_options),
             stringResource(Res.string.appearance_series_count_total)))
+        if (APP_LANGUAGES.size > 1) {
+            addAll(e(SettingsSection.APPEARANCE, stringResource(Res.string.appearance_language)))
+        }
         addAll(e(SettingsSection.ACCOUNT, stringResource(Res.string.accounts_libraries_title),
             stringResource(Res.string.local_libraries_title), stringResource(Res.string.local_libraries_add)))
         addAll(e(SettingsSection.LIBRARY, stringResource(Res.string.settings_endless_scroll),

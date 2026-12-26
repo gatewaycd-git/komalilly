@@ -408,6 +408,7 @@ private fun MainPage(
 
     SectionLabel(stringResource(Res.string.appearance_style))
     Group {
+        LanguagePick()
         StylePick(stringResource(Res.string.appearance_text_size)) {
             listOf(
                 TextSize.AUTO to Res.string.appearance_text_size_auto,
@@ -1174,7 +1175,7 @@ private fun CornersPick(title: String?, selected: CornerStyle, onPick: (CornerSt
 
 /** A style setting: its name, then the options as chips. */
 @Composable
-private fun StylePick(title: String?, options: @Composable () -> Unit) {
+internal fun StylePick(title: String?, options: @Composable () -> Unit) {
     Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp)) {
         if (title != null) Text(title)
         FlowRowCompat(options)
@@ -1223,7 +1224,7 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun RowDivider() = HorizontalDivider(
+internal fun RowDivider() = HorizontalDivider(
     color = MaterialTheme.colorScheme.outlineVariant,
     modifier = Modifier.padding(horizontal = 14.dp),
 )

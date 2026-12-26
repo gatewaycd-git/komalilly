@@ -172,6 +172,7 @@ abstract class KomalillyActivity : AppCompatActivity() {
                             mainActivity = activityInFront
                         )
                         val deps = module.initDependencies()
+                            .copy(languageChoice = AndroidLanguageChoice(applicationContext))
                         dependencies.value = deps
                     } catch (e: Exception) {
                         // fork (19 Dec): a damaged database is shown with its repair; anything else is a fault, as

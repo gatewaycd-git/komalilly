@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import snd.komelia.offline.user.model.accountOf
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.joinAll
@@ -871,6 +872,7 @@ class ViewModelFactory(
                 epubReader = appRepositories.epubReaderSettingsRepository,
                 homeFilters = appRepositories.homeScreenFilterRepository,
                 offline = dependencies.offlineDependencies?.repositories?.offlineSettingsRepository,
+                language = dependencies.languageChoice,
             ),
             offlineAccountOn = { url ->
                 dependencies.offlineDependencies?.repositories?.let { stored ->

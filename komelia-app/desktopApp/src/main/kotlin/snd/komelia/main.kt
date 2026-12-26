@@ -119,6 +119,10 @@ private val mainWindowToFront = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 private val singleCopy = SingleCopy(AppDirectories.databaseDirectory)
 
 
+/** fork (25 Dec): the language chosen in the app, in a file next to its data; in use before main() begins. */
+private val languageChoice = DesktopLanguageChoice(AppDirectories.databaseDirectory.resolve("language.txt"))
+    .apply { useTheOneKept() }
+
 /** fork: the faults no code caught, for Settings > Advanced > Problems. */
 internal val faults = FaultLog(
     file = Path(AppDirectories.databaseDirectory.resolve("faults.json").toString()),
@@ -166,7 +170,7 @@ fun main(args: Array<String>) {
         try {
             if (!startWithoutOldData) komeliaDataCopy().run()
             val module = DesktopAppModule(windowState)
-            dependencies.value = module.initDependencies()
+            dependencies.value = module.initDependencies().copy(languageChoice = languageChoice)
         } catch (e: Throwable) {
             ensureActive()
             // the data folder isn't touched while the old one's data isn't in it yet

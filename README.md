@@ -68,9 +68,10 @@ new in each version from there on is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Translations
 
-Komalilly is in English only for now. The Chinese and Russian texts it has from Komelia, made on
-[Weblate](https://hosted.weblate.org/engage/komelia/), cover less than half of the app, so they are set aside in
-[translations/unfinished](translations/unfinished) until they are complete.
+Komalilly is in English only for now, but every text of it can be translated: no programming needed, see
+[translations/README.md](translations/README.md). A language is added once it is complete. The Chinese and Russian texts
+from Komelia, made on [Weblate](https://hosted.weblate.org/engage/komelia/), cover less than half of the app, so they wait in
+[translations/unfinished](translations/unfinished) and would be a good start.
 
 ## Building
 
