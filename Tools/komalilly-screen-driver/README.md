@@ -15,8 +15,47 @@ for another app, here or in that app's repository.
 > Tests do what they say: clear an app's data, change and delete files. Use a test copy of the app, and a device or an
 > account where nothing can be lost.
 
-**In a hurry, or a model?** `python run.py --brief` is all you need to start: the round of work and the rules on one page
-([`BRIEF.md`](BRIEF.md)), then the tests, steps and devices there are.
+**In a hurry, or a model?** `python run.py --brief` is all you need to start: what to reach for when, the round of work and
+the rules on one page ([`BRIEF.md`](BRIEF.md)), then the tests, steps and devices there are.
+
+## What it can do
+
+**A run isn't a batch job you start and wait for. You steer it while it goes on.** Each device ends the test it is in and
+then does as it was told, so there is no need to wait for the end of a run, or to stop it and start it again.
+
+| While a run goes on | How | More |
+| --- | --- | --- |
+| add tests, at the end, next, or as the third in line; also for a device that isn't in the run yet | `--add TESTS`, with `--next`, `--place 3` or `-d DEVICE` | [More tests, another order](#more-tests-another-order-or-fewer) |
+| take tests out | `--remove TESTS` | the same |
+| have a corrected test done again | `--fixed TEST` | [A fix](#a-fix-while-the-run-goes-on) |
+| put another app on the devices, after a fix or without one | `--fixed TEST --install`, `--add TESTS --next --install`; `--build` builds it first | [Another app](#another-app-in-the-middle-of-a-run) |
+| change the driver's own code, on all devices or on one first, and go back | `--core`, `--core -d DEVICE`, `--core back` | [Changing the driver](#changing-the-driver-during-a-run) |
+| change or add a step of your own | save the file in `modules` | [Modules](#modules) |
+| have the devices to yourself for a while | `--pause`, `--resume` | [A break](#a-break) |
+| be told when something happens, and see all about a failure | `--wait`, `--why` | [Being told](#being-told-when-something-happens) |
+| see it all on one screen | `python watch-out.py` | [Watching a run](#watching-a-run) |
+
+| In a test | More |
+| --- | --- |
+| tap, hold, type, scroll, go back, turn the device, wait for something, and check what is there or isn't, by the words on the screen | [Writing a test](#writing-a-test) |
+| clear the app's data, end it, make it crash, or leave it for another app | the same |
+| put files on the device, run commands there, ask a server | the same |
+| take away and give back a memory card, Wi-Fi, or the line to a server on this computer; slow that line down | [What is around the app](#what-is-around-the-app) |
+| open files from another app, also in the awkward ways some apps send them | [Files from another app](#files-from-another-app) |
+| run in variations: other values, on its side, as part of lists | [Lists of tests](#lists-of-tests) |
+
+| By itself | More |
+| --- | --- |
+| keeps a test away from a device that isn't meant for it, and says why | [Your devices](#your-devices) |
+| starts emulators that aren't running, once `devices.yaml` allows it | the same |
+| starts a frozen, slow or crashed emulator again and does the test once more, and finds a phone on Wi-Fi under its new name | [When something hangs or ends](#when-something-hangs-or-ends) |
+| ends a step at once when the app crashed, and doesn't blame the app for a slow device | [What the driver notices](#what-the-driver-notices-during-a-test) |
+| keeps a to-do list, and a history that gives a first guess at what is to blame | [Results](#results) |
+| goes on after a run was cut off, with what is left | [A break](#a-break) |
+
+Without a run: check tests with no device (`--check`), print the screen in the words a test can use (`--look`), find words that
+are gone from the app ([`--sanity`](#the-map)), write [reports](#reports), and say what a command line would do without doing it
+(`--explain`).
 
 ## What you need
 
@@ -155,16 +194,16 @@ the repository or printed.
 | --- | --- |
 | `-p FOLDER` | the project, when there are several: a name in `projects`, or any folder with a `project.yaml`. Also `SCREEN_DRIVER_PROJECT`. Started inside such a folder, it is that one |
 | `-s NAME=value` | values for the tests (`--set`), over those they have |
-| `-d all`, `-d phone tablet` | which devices: all, or by name or serial |
+| `-d all`, `-d phone tablet` | which devices: all, or by name, group or serial; `-d SERIAL=NAME` gives one a name for this run |
 | `-x tcl`, `--exclude-devices tcl` | leave these alone, whatever `-d` or a list says; without `-d`: all the others |
 | `--fast` | stop on all devices at the first check that doesn't pass |
 | `-v` | print every check as it comes; without it only the to-do list and the result (all of it is in `out` either way) |
 | `--again` | only what didn't pass the last time, on the devices where it didn't. A run that was cut off goes on where it was |
-| `--autopilot` | for when nobody is there: frozen real devices are restarted too (below) |
-| `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed, have a fix (below) |
-| `--add TEST ...` | the same as starting them while a run is going on (below), but never starts a run of its own |
+| `--autopilot` | for when nobody is there: frozen real devices are restarted too, and the run doesn't wait for a person ([more](#when-something-hangs-or-ends)) |
+| `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed or got stuck, have a fix, on every device where they did ([more](#a-fix-while-the-run-goes-on)) |
+| `--add TEST ...` | the same as starting them while a run is going on ([more](#more-tests-another-order-or-fewer)), but never starts a run of its own |
 | `--remove TEST ...` | takes tests or lists out of the run that is going on, on all devices or those given with `-d`: the ones they haven't begun, and those that wait to be checked again. What was done stays, with its result |
-| `--pause` | each device ends the test it is in, then waits; with `-d` only these devices (below) |
+| `--pause` | each device ends the test it is in, then waits; with `-d` only these devices ([more](#a-break)) |
 | `--resume` | goes on after that with what is left, also when the run was ended meanwhile |
 | `--core [now]` | gives a run that is going on the driver's code as it is now, see [Changing the driver during a run](#changing-the-driver-during-a-run) |
 | `--core -d DEVICE...` | the same for some devices first, on trial; `--on` says the same as `-d` |
@@ -172,9 +211,9 @@ the repository or printed.
 | `--core back` | takes a trial back, or gives the run the code it had before |
 | `--next` | they come before all a device still has to do, also what it does again after a fix, right after the test it is in. One that is waiting already moves to the front |
 | `--place N` | they come at this place in each device's line: `--place 1` is `--next`, `--place 2` comes after one other, and so on. The test a device is in doesn't count; a place past the end is the end. One that is waiting already moves there: `--add moved-files --place 3` |
-| `--wait` | says nothing until something new didn't pass or the run is over, then tells all about it and ends (below) |
+| `--wait` | says nothing until there is news (a test ended, passed or not; a device was restarted or left; the run is over), then tells all about it and ends ([more](#being-told-when-something-happens)) |
 | `--why [TEST ...]` | all about what didn't pass, now or after the run |
-| `--install` | puts the newest version of the app on each device first (with `--add` or `--fixed`: after the test it is in), with the command under `install` in `devices.yaml` |
+| `--install` | puts the newest version of the app on each device first (with `--add` or `--fixed`: [after the test it is in](#another-app-in-the-middle-of-a-run)), with the command under `install` in `devices.yaml` |
 | `--recheck [TIMES]` | what passes after a fix has to pass once more at the end, or so many times, 6 at most. For the whole run, or with `--fixed`. `--install` with `--fixed` always does this, once at least, and also for what had passed with the app before |
 | `--recheck-failed` | after a fix with `--install`, only what had failed is checked again, not all that had passed. Sooner done, but the run then doesn't say whether the new app broke something else. For the whole run, or with `--fixed` |
 | `--build` | builds the app before that, with the command under `build` in `devices.yaml`. `--fixed TEST --build` does it all after a fix; when the build fails, its errors are printed and the run is told nothing. It runs with a low priority; a build tool that works in a process of its own has to be told too (Gradle: `--priority=low`) |
@@ -183,28 +222,41 @@ the repository or printed.
 | `--report-html` | writes a report for people when the run is over: one page that can be handed on (see [Reports](#reports)). Without tests: of the last run |
 | `--report-json` | the same report for programs. Give one of them, both, or neither: then no report is written |
 | `--check` | only check the test files; no device is needed |
+| `--explain` | say what this command line would do, and where each flag is from, without doing it; with `-d` also what is special about these devices |
+| `--with CONFIG ...` | the flags and devices of a config, without its tests; see [Lists of tests](#lists-of-tests) |
 | `--from 7`, `--from failed` | start at that step, with the screen as it is now; or each device where it stopped |
 | `--stay` | don't restart the app for each test (below) |
 | `--sideways` | with the devices turned on their side; they are turned back after |
 | `--app ID` | another app ID than the project's |
 | `--map PAGE` | open a page, with `--to` and the steps that lead there, and write what is on it into the project's map; see [The map](#the-map) |
 | `--sanity` | can the driver still find its way around the app? See [The map](#the-map) |
-| `--look` | print what is on the screen now, as a test can name it; for writing tests |
+| `--look` | print what is on the screen now, as a test can name it; for writing tests. While a run goes on, only on a device that isn't in it or is paused: it wakes the device and closes its notification shade |
+| `--brief` | start here: how to work with this, with the tests, lists, steps, modules and devices there are |
+| `--setup` | write the connected devices down, and say what is missing; see [Your devices](#your-devices) |
 | `--new FOLDER` | make a new project to start from |
-| `--out FOLDER` | where results, logs and pictures go, instead of the folder `out` here |
+| `--out FOLDER` | where results, logs and pictures go, instead of the folder `out` here. Commands for a run that was started with it (`--wait`, `--fixed` and so on) need it too |
 
 `-d` takes the names and groups in [`devices.yaml`](#your-devices), or serials. `-d all` is every device that is connected.
-A device that is in the file but not connected: asked for by its name, nothing is run and that is said. As one of a group or of
-`all` it doesn't stop the others; the run says first `not connected, so not tested: tcl`, again in its last line
-(`not-connected=tcl`), and the reports have it too.
-`-x` (`--exclude-devices`) takes the same names and leaves those out of this one run, with nothing to change in the file.
+A device that is in the file but not connected doesn't stop the others, whether it was asked for by its name, as one of a
+group or with `all`; only when none is there nothing is run. The run says first `not connected, so not tested: tcl`, again
+in its last line (`not-connected=tcl`), and the reports have it too.
+`-x` (`--exclude-devices`) takes the same names and leaves those out of this one run, with nothing to change in the file. It
+goes with the start of a run, `--add`, `--remove`, `--look`, `--sanity` and `--map`; not with `--core`: name the devices that
+are to try new code with `-d`.
 
 All devices start together, each in a process of its own. A test that doesn't pass holds nothing up: the device goes on
 with its next one, and the others don't notice. Only tests marked `one device at a time`, which change the server, wait
 for each other, and only `--fast` stops everybody.
 What doesn't pass is printed at once, with its picture, so it can be looked into while the rest goes on.
 
-**A run can always take more.** There is one run in a folder, and what is started while it goes on joins it:
+## Steering a run that is going on
+
+Commands for a run are given in another window, while it goes on. The run has to stay open in its own: when the program that
+started it ends, the run is cut off (`--resume` goes on with it).
+
+### More tests, another order, or fewer
+
+There is one run in a folder, and what is started while it goes on joins it:
 
 ```
 python run.py replaced-file -d phone                # the run
@@ -214,18 +266,24 @@ python run.py reading                               # for all its devices: what 
 
 Each device gets the tests it doesn't have already, and those it can do; free devices begin at once, the others after
 the test they are in (`--next`), at a place further on in their line (`--place 3`, as the viewer counts them), or at their
-end. What a device has had in this run is only done again with `--fixed`, or with `--add` and `--install` (another app).
+end. What a device has had in this run is only done again with `--fixed`, when it didn't pass, or with `--add` and `--install`
+(another app).
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
 it: devices and tests appear and go as they do here, within a second or so, without starting it again. A test that hasn't
 begun shows its place in that device's own order (`next`, `2nd`, `3rd`), which needn't be the order of the rows: what failed on
 two devices and has no fix yet is done last by the others.
 
-**A break.** `--pause` lets every device end the test it is in, and then nothing is done until `--resume`: the devices are
+### A break
+
+`--pause` lets every device end the test it is in, and then nothing is done until `--resume`: the devices are
 free meanwhile. Nothing is lost or done twice, which is why it is better than ending the run. With `-d tablet` only that
 one rests. What is told to a paused run (`--fixed`, more tests) is done after `--resume`. `--wait` says when everything
 rests. A run that was ended while it was paused, or in the middle of its tests, goes on with `--resume` too: a new run is
 started then, with all that hasn't passed, also the tests that hadn't begun. With nothing to pause or to resume, both only say so.
+To end a run early without cutting a test off, take out what it hasn't begun: `--remove all`.
+
+### What a run keeps from its start
 
 A run works with the environment it was started in. A test that needs something set since then isn't added, and that is said:
 it comes with the next run.
@@ -234,7 +292,9 @@ it another test, with the value in its name. The command says what it added and 
 it ended in just that moment, that is noticed, and these tests are a run of their own. Two runs side by side need a folder
 each (`--out`) and different devices.
 
-**A fix while the run goes on.** Correct the test or the app and say so from another window:
+### A fix while the run goes on
+
+Correct the test or the app and say so from another window:
 
 ```
 python run.py --fixed replaced-file              # the test was corrected
@@ -251,7 +311,12 @@ that has nothing left takes whatever is added to the run. Tests that only one de
 another device is at one.
 When the run is over, `--again` does the same.
 
-**Another app in the middle of a run.** `--install` (or `--build`) with `--add` swaps the app without a test having failed:
+`--fixed` takes only tests that failed or got stuck, and holds for every device where they did: `-d` doesn't narrow it. It
+also brings back a device that left the run, once that is well again.
+
+### Another app in the middle of a run
+
+`--install` (or `--build`) with `--add` swaps the app without a test having failed:
 
 ```
 python run.py --add swiped-two-pages reader --next --install                     # these next, with the new app
@@ -259,9 +324,51 @@ python run.py --add swiped-two-pages --next --install --recheck-failed -d phone 
 ```
 
 Each device finishes the test it is in, gets the new app, and does these tests, also when they had passed or failed in this
-run already; then it goes on with what it has left. No test is cut off or begun again for it. All devices of the run get the
-app, with `-d` too, which only says who does the tests: a run has one app. As after a fix, what had passed with the app before
-is checked once more at the end, unless `--recheck-failed` is given.
+run already; then it goes on with what it has left. No test is cut off or begun again for it. All devices of the run that
+have something left to do get the app, with `-d` too, which only says who does the tests: a run has one app. As after a fix,
+what had passed with the app before is checked once more at the end, unless `--recheck-failed` is given.
+
+### Being told when something happens
+
+`python run.py --wait` sleeps until there is news, for a person or a program that sees to the fixes, so nobody has to look
+again and again. Then it tells all that is new since the last time, and ends:
+
+- how each test ended on each device, also one that passed
+- each check that failed or got stuck, once for each device and cause, and again if it comes back after a fix
+- a device that was started again, given up, or left the run; trouble with a module, or with new driver code on trial
+- that everything is paused, that the run was cut off, or that it is over
+
+It ends with 1 when something in that was wrong, and with 0 otherwise, so 0 doesn't mean that the run is over: that is said
+in words, `the run is over: PASSED`. What comes while no `--wait` is there, the next one tells. Use one at a time: they share
+what was told already. Without a run it waits ten minutes for one to start. It doesn't tell of a device that asks about an
+install, or of new driver code that failed and was taken back; the run's own output and `watch-out.py` do.
+
+A failure is told with everything about it. `--why` prints the same for all that is still open, or for the tests named,
+at any time:
+
+```text
+[ ] android8, moto: a page that isn't loaded yet says why (missing-file 9) → correct the app or the test
+  FAIL on android8, moto: missing: ["~couldn't be read"]; there: []
+  passed on: phone; not there yet: tablet
+  app: 1.0.0 2026-12-12 09:56:59; test: .../tests/missing-file.yaml
+  what was done: ...          the last eight steps
+  on the screen: ...          its words
+  the app's log: ...          its last warnings, errors and notices
+  picture: out/android8/missing-file-09-FAIL-a-page-that-isn-t-loaded-yet-says-why.png
+```
+
+So one round of work is: `--wait`, correct it, `--fixed`, and `--wait` again, until the run is over.
+
+### Working on a test
+
+It goes quickest with `--fast`: a wrong step ends the run everywhere within seconds. Change the test,
+then `--again`, or `--from failed` to go on from that screen.
+
+**`--stay`** (or `SCREEN_DRIVER_STAY=1`) leaves the app running between tests. The driver looks where it is (an open
+book, a folder picker, a dialog, a book's page, outside the app, ...), writes that in its log, and finds its way to the
+start from there. Without it the app is ended and opened again before each test.
+
+## What the driver notices during a test
 
 **Worn-out devices.** After some hours an emulator's own services can take its whole processor: everything takes ten times
 as long, and what should pass fails. Before each test the driver closes the app and looks whether the emulator is at rest; if
@@ -290,31 +397,6 @@ didn't pass also tells what the app complained of since its step began (`the app
 A test that failed on two devices and has no fix yet goes to the end on the others: what may well pass comes first.
 It is still done there, as it says whether only some devices have the fault.
 
-**Being called only when needed.** `python run.py --wait` sleeps until there is something to do, for a person or a
-program that sees to the fixes. Each failure is told once, however many devices have it, and again only if it comes
-back after a fix. It ends with 1 when something needs a fix, and with 0 when the run is over and passed. What it tells
-is all in one place, the same as `--why`:
-
-```text
-[ ] android8, moto: a page that isn't loaded yet says why (missing-file 9) → correct the app or the test
-  FAIL on android8, moto: missing: ["~couldn't be read"]; there: []
-  passed on: phone; not there yet: tablet
-  app: 1.0.0 2026-12-12 09:56:59; test: .../tests/missing-file.yaml
-  what was done: ...          the last eight steps
-  on the screen: ...          its words
-  the app's log: ...          its last warnings, errors and notices
-  picture: out/android8/missing-file-09-FAIL-a-page-that-isn-t-loaded-yet-says-why.png
-```
-
-So one round of work is: `--wait`, correct it, `--fixed`, and `--wait` again.
-
-**Working on a test** goes quickest with `--fast`: a wrong step ends the run everywhere within seconds. Change the test,
-then `--again`, or `--from failed` to go on from that screen.
-
-**`--stay`** (or `SCREEN_DRIVER_STAY=1`) leaves the app running between tests. The driver looks where it is (an open
-book, a folder picker, a dialog, a book's page, outside the app, ...), writes that in its log, and finds its way to the
-start from there. Without it the app is ended and opened again before each test.
-
 ## Lists of tests
 
 A list is a YAML file in the project's `lists`, run by its name. It can hold tests, other lists, and the same test
@@ -324,7 +406,7 @@ several times in different variations:
 name: Reading, in every way
 devices: [phone, tablet]          # when -d doesn't say otherwise
 options: {autopilot: true}        # as on the command line: autopilot, fast, stay, sideways, restart, app, verbose,
-                                  # recheck, recheck_failed
+                                  # recheck, recheck_failed, pause_after_stuck
 with: [emulators]                 # other configs: their options and devices first, this one's over them
 values: {BOOK: Alpha 01}          # for all its tests
 tests:
@@ -334,17 +416,18 @@ tests:
   - downloads                     # another list
 ```
 
-`python run.py reading` runs that, `python run.py reading -d moto -s BOOK="Beta 02"` the same on another device with
-another book, and `python run.py reading --again` only what didn't pass. In the results a variation has its values
-in its name: `missing-file (Continuous)`.
+`python run.py reading` runs that, `python run.py reading -d moto` the same on another device, and
+`python run.py reading --again` only what didn't pass. In the results a variation has its values in its name:
+`missing-file (Alpha 01, Continuous)`.
 
-A value is taken from the nearest place that has it: the variation in the list, then `--set`, then the test's own
-`values`, then the environment.
+A value is taken from the nearest place that has it: the variation in the list, then the list's `values`, then `--set`, then
+the test's own `values`, then the environment. So `-s BOOK="Beta 02"` doesn't change a book that the list names.
 
 **Configs.** A list is also a config: its `options` are flags, written in YAML. A file in `lists` with only
 `options` (and `devices`, `with`) is a config and nothing else. `run.py reading --with emulators` takes the flags and
 devices of `emulators` without its tests; several can be given, a later one over an earlier one. A test can give
-flags for itself too, under `flags:` (for now `stay` and `sideways`, the flags that are read for each test).
+flags for itself too, under `flags:` (for now `stay`, `sideways` and `pause_after_stuck`, the flags that are read for each
+test).
 
 What counts when a flag is given in several places: the command line, which is what somebody typed and meant; then
 the test, which is what is being invoked; then the configs. Each override is said. A flag on the command line that
@@ -360,7 +443,8 @@ python watch-out.py
 ```
 
 in a window of its own shows the run as it goes, for people. Start it before, during or after a run; it goes on with
-the next one. It reads the folder `out` beside it, wherever it is started from, and needs no packages.
+the next one. It reads the folder `out` beside it, wherever it is started from, or another one with `--out FOLDER`, and needs no
+packages.
 
 It works like `top` and its relatives: one screen with everything, and every key does something at once.
 
@@ -485,6 +569,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `start point` | | where every test begins: the app opened anew, or with `--stay` found back to |
 | `start app`, `leave app`, `end app` | | opens it; goes to the device's home screen; ends it, with all it had in memory |
 | `home` | | the app's first page, from wherever it is, as `project.yaml` describes it |
+| `open page: name` | | opens a page of [the map](#the-map) |
 | `fresh start` | | clears the app's data and opens it |
 | `tap: label` | `then: label`, `number: 2`, `below: label`, `within: 10` | taps it; `then` is what has to come; `number` which one, -1 the last; `below` the first one under that label, where every card has the same button |
 | `hold: label` | `then: label`, `number: 2`, `within: 10` | keeps a finger on it, which in most lists chooses it; `then` is what has to come |
@@ -498,6 +583,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `count: label` ✓ | `expected: 2` | how many there are |
 | `picture: name` | | keeps a picture of the screen |
 | `crash app` | | Android makes the app crash, as a fault in it would; this one isn't held against the app, any other is |
+| `no fault shortly before` | | waits until the app's last crash is over two minutes old, or as many seconds as are given: for an app that treats two crashes close together as something else |
 | `turn device: sideways` | | or `upright`, or `by itself` |
 | `go:` | `until: label`, `when: [{see:, do: []}]` | does the steps of whichever screen is shown, until it is there |
 | `push: file` | `to: path` | copies a file or folder from here to the device |
@@ -512,7 +598,9 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `run: file` | | the steps of another test file |
 | `wait: seconds` | | only when there is nothing to wait for |
 
-**What is around the app** can be taken away and given back. However a test ends, all of it is put right after it.
+### What is around the app
+
+It can be taken away and given back. However a test ends, all of it is put right after it.
 
 | Step | With it | What it does |
 | --- | --- | --- |
@@ -541,6 +629,22 @@ steps:
   - wait for: ~Can't reach the server
     check: says that the server is gone
 ```
+
+### Files from another app
+
+| Step | With it | What it does |
+| --- | --- | --- |
+| `open with app: Folder/file` | `named: My app` | taps that file of the device's storage in Android's Files app, and chooses the app under test; `named` is what Android calls it there (`Komalilly` when not given) |
+| `files app is shown` ✓ | `within: 8` | the app under test closed, and Android's Files app is there again |
+| `back in files` ✓ | | one Back leads from the app under test to the Files app |
+| `send to app: file` | `way: stream`, `type:`, `named:` | another app hands the app under test a file of the project. `way`: `whole` (it can be read anywhere), `stream` (only from beginning to end), `slow` (that, after 6 seconds), `unnamed` (it says no name), `gone` (it isn't there any more) or `refused` |
+
+`send to app` needs `a helper app may be installed` under `has`. The helper app is built when a test first needs it, with a JDK
+and the Android SDK, and is taken off the device after the test. When there are several builds of the app on an emulator,
+`open with app` switches the others off for that moment; on a real device it stops there when Android offers several by the
+same name, so as not to open the file in somebody's own.
+
+### Short messages
 
 `notice` finds the message in the app's log when `project.yaml` says how, so none is missed between two looks, and then
 on the screen.
@@ -875,12 +979,15 @@ python run.py --core now    # each device stops where it is, does what its test 
 
 What passed is never done again; what a device was in the middle of is. Modules, `quirks.yaml` with `quirks/`, and
 `gather_flags.py` are not part of the snapshot: they are taken between tests by themselves (see [Modules](#modules)).
+Commands read `association.yaml` and `actions/` each time. A change to `frame.py` comes with the next run.
 A changed one that can't be used is said, and the version before stays in use. The run's own packages, `running/`, are
 taken by themselves too, and at once: no device has to stop for it. The run copies the whole folder, checks it, and goes
 on with it between two of its decisions. One that can't be used, or that breaks in use, leaves the run with those it had,
 and the run says so. And `watch-out.py` always runs as it is.
 
-**On some devices first.** `python run.py --core -d phone` gives the new code to the phone only, from its next test on;
+### On some devices first
+
+`python run.py --core -d phone` gives the new code to the phone only, from its next test on;
 with `--core now -d phone` it stops where it is, and the others don't notice:
 
 - The others keep the code they have, and so does the run itself. What the phone does meanwhile is counted apart: it says
