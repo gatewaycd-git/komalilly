@@ -66,6 +66,20 @@ def paused(told):
     return next((p['devices'] for p in reversed(told or []) if p.get('event') == 'paused'), [])
 
 
+def at_work(told):
+    """The devices of a run that is going on whose screen it uses: not those it is through with or that left in trouble,
+    nor those that are paused and ended the test they were in."""
+    last = {name: None for name in told[0].get('jobs', {})}
+    for p in told:
+        if p.get('event') in ('joined', 'begins', 'ends', 'left') or p.get('gave_up'): last[p['device']] = p
+    waits = paused(told)
+    def free(name, p):
+        if p and p.get('gave_up'): return True
+        if p and p['event'] == 'left': return bool(p.get('finished') or p.get('why')) or name in waits    # else it comes right back
+        return name in waits and (not p or p['event'] != 'begins')
+    return [name for name, p in last.items() if not free(name, p)]
+
+
 def through(told):
     """{(device, test)} of a run that was cut off: what passed the last time it was done, and didn't have to pass again."""
     last, owed = {}, {}
@@ -174,6 +188,8 @@ def news(told, known):
         elif event == 'left' and p['why']: found[f"{run} {p['device']} left {p['at']}"] = p
         elif event == 'running' and p['why']: found[f"{run} running {p['at']}"] = p
         elif event == 'module': found[f"{run} {p['device']} module {p['at']}"] = p
+        elif event == 'asks': found[f"{run} {p['device']} asks {p['at']}"] = p
+        elif event == 'core failed': found[f"{run} core {p['to']} failed {p['at']}"] = p
         elif event == 'trial' and p['trouble']: found[f"{run} {p['device']} trial {p['core']} {p['trouble']} {p['at']}"] = p
         elif event == 'trial over': found[f"{run} {p['device']} trial over {p['at']}"] = p
         elif event == 'ends': found[f"{run} {p['device']} {p['test']} ends {p['at']}"] = p
@@ -215,6 +231,9 @@ def wait(out, for_start=600):
                   + (f"; done again: {', '.join(p['again'])}" if p['again'] else '') + '\n'); trouble |= p['how'] == 'fell back'
         elif event == 'running': print(f"at {p['at']}: {p['why']}\n"); trouble = True
         elif event == 'module': print(f"{p['device']}: {p['why']}\n"); trouble = True
+        elif event == 'asks': print(f"{p['device']} needs somebody at {p['at']}: {p['why']}\n"); trouble = True
+        elif event == 'core failed':
+            print(f"at {p['at']}: {p['why']}: " + (f"the run goes on in core {p['back_to']}, which it had" if p['back_to'] else 'the run stopped there; --resume goes on with it') + '\n'); trouble = True
         elif event == 'left': print(f"{p['device']} left the run at {p['at']}, the others go on: {p['why']}\nit comes back with --fixed, once it is well\n"); trouble = True
         else:
             trouble = True

@@ -123,7 +123,9 @@ def plan(a):
     if its.out_of_order: print(f'app.py is out of order, and what needs something of it fails: {its.out_of_order}', flush=True)
     for name, found in bad.items(): print(f'{name} is not in order, the others are run: ' + '; '.join(found), flush=True)
     if a.look:
-        for name, serial in chosen(a.device, its.folder, excluded(a.exclude, its.folder)).items(): print(f'\n{name}:'); look(its, serial)
+        devices = chosen(a.device, its.folder, excluded(a.exclude, its.folder))
+        refuse_busy(a.out, devices)
+        for name, serial in devices.items(): print(f'\n{name}:'); look(its, serial)
         return None
     if not asked:
         there = {kind: ', '.join(sorted(p.stem for p in (its.folder / kind).glob('*.yaml'))) for kind in ('tests', 'lists')}
@@ -177,6 +179,15 @@ def plan(a):
     return jobs, {'out': a.out, 'absent': missing, 'starting': later, 'app': a.app, 'fast': a.fast, 'stay': a.stay, 'given': a.given, 'autopilot': a.autopilot,
                   'install': a.install, 'recheck': a.recheck or 0, 'only_failed': a.recheck_failed, 'restart': a.restart, 'cut_off': a.cut_off, 'pause_after_stuck': a.pause_after_stuck, 'verbose': a.verbose, 'project': str(a.project),
                   'cli': list(getattr(a, 'cli', []))}
+
+
+def refuse_busy(out, devices):
+    """Looking wakes a device and closes its notification shade, which a test on it didn't ask for."""
+    told = cases.points(out)
+    if not cases.running(out, told): return
+    if busy := [name for name in cases.at_work(told) if name in devices or told[0]['jobs'].get(name, {}).get('serial') in devices.values()]:
+        raise SystemExit(f"nothing was looked at: {', '.join(busy)} is in the middle of a run's tests. --pause -d {' '.join(busy)} lets it end the test "
+                         'it is in and then wait (--resume goes on), or name a free device with -d')
 
 
 def look(its, serial):

@@ -12,6 +12,7 @@ from unittest import mock
 
 from driver import cases
 from running import remedies
+from running.choosing import refuse_busy
 
 START = {'event': 'started', 'at': '10:00:00', 'run': '2026-12-21', 'devices': ['phone'], 'absent': ['tcl'],
          'jobs': {'phone': {'serial': 's1', 'tests': []}}}
@@ -94,6 +95,11 @@ class News(unittest.TestCase):
         kinds = sorted(p.get('event') for p in cases.news(told, set()).values())
         self.assertEqual(kinds, ['again', 'done', 'ends', 'left', 'module'])
 
+    def test_a_device_that_asks_somebody_and_a_core_that_failed_are_told(self):
+        told = [START, {'event': 'asks', 'at': '10:01', 'device': 'phone', 'why': 'answer it on the device'},
+                {'event': 'core failed', 'at': '10:02', 'to': 'b2', 'back_to': 'a1', 'why': 'the new core b2 ended'}]
+        self.assertEqual([p['event'] for p in cases.news(told, set()).values()], ['asks', 'core failed'])
+
     def test_a_device_that_left_having_done_all_is_no_news(self):
         self.assertEqual(cases.news([START, {'event': 'left', 'at': '10:03', 'device': 'phone', 'why': '', 'finished': True}], set()), {})
 
@@ -103,6 +109,36 @@ class News(unittest.TestCase):
 
     def test_a_pass_is_no_news(self):
         self.assertEqual(cases.news([START, check('phone', 'a', 'PASS')], set()), {})
+
+
+class AtWork(unittest.TestCase):
+    """Which devices --look has to leave alone."""
+    RUN = {'event': 'started', 'at': '10:00', 'jobs': {'phone': {'serial': 's1', 'tests': []}, 'tablet': {'serial': 's2', 'tests': []}}}
+
+    def of(self, *points): return cases.at_work([self.RUN, *points])
+
+    def test_from_its_start_to_its_end_also_between_tests_and_as_it_reads_what_it_was_told(self):
+        begins, ended = {'event': 'begins', 'device': 'phone', 'test': 'a'}, ends('phone', 'a')
+        for points in ((), (begins,), (begins, ended), (begins, ended, {'event': 'left', 'device': 'phone', 'finished': False, 'why': ''})):
+            self.assertEqual(self.of(*points), ['phone', 'tablet'])
+
+    def test_free_once_it_is_through_left_in_trouble_or_was_given_up(self):
+        for last in ({'event': 'left', 'finished': True, 'why': ''}, {'event': 'left', 'finished': False, 'why': 'gone'}, {'event': 'again', 'gave_up': True, 'why': 'hung'}):
+            self.assertEqual(self.of({**last, 'device': 'phone'}), ['tablet'])
+
+    def test_a_paused_one_ends_its_test_first(self):
+        begins, pause = {'event': 'begins', 'device': 'phone', 'test': 'a'}, {'event': 'paused', 'devices': ['phone']}
+        self.assertEqual(self.of(begins, pause), ['phone', 'tablet'])
+        self.assertEqual(self.of(begins, pause, ends('phone', 'a')), ['tablet'])
+
+    def test_look_refuses_only_devices_at_work(self):
+        with mock.patch.object(cases, 'points', return_value=[self.RUN]), mock.patch.object(cases, 'running', return_value=True):
+            with self.assertRaises(SystemExit) as no: refuse_busy('out', {'phone': 's1'})
+            self.assertIn('nothing was looked at: phone is in the middle', str(no.exception))
+            with self.assertRaises(SystemExit): refuse_busy('out', {'by another name': 's2'})
+            refuse_busy('out', {'tcl': 's3'})
+        with mock.patch.object(cases, 'points', return_value=[self.RUN]), mock.patch.object(cases, 'running', return_value=False):
+            refuse_busy('out', {'phone': 's1'})
 
 
 class Wait(unittest.TestCase):
@@ -127,6 +163,14 @@ class Wait(unittest.TestCase):
         code, said = self.wait(START, check('phone', 'a', 'FAIL', 'gone'), check('tablet', 'a', 'FAIL', 'gone'))
         self.assertEqual(code, 1)
         self.assertEqual(said.count('(the case)'), 1)
+
+    def test_a_device_that_asks_somebody_and_a_core_that_failed_end_it_with_1(self):
+        code, said = self.wait(START, {'event': 'asks', 'at': '10:01', 'device': 'phone', 'why': 'answer it on the device'})
+        self.assertEqual((code, said.strip()), (1, 'phone needs somebody at 10:01: answer it on the device'))
+        code, said = self.wait(START, {'event': 'core failed', 'at': '10:02', 'to': 'b2', 'back_to': 'a1', 'why': 'the new core b2 ended'})
+        self.assertEqual((code, said.strip()), (1, 'at 10:02: the new core b2 ended: the run goes on in core a1, which it had'))
+        code, said = self.wait(START, {'event': 'core failed', 'at': '10:03', 'to': 'a1', 'back_to': '', 'why': 'and so did a1'})
+        self.assertIn('--resume goes on with it', said)
 
     def test_what_it_told_is_remembered_for_the_next_wait(self):
         self.wait(START, check('phone', 'a', 'FAIL', 'gone'), {'event': 'done', 'at': '10:04', 'result': 'FAILED'})

@@ -3,6 +3,7 @@
 values, and what is wrong with them; bans from devices.yaml and from the environment, which keep a test off a device
 from the start. python -m unittest discover selftest"""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -90,5 +91,16 @@ class Bans(unittest.TestCase):
         self.assertIn('fast leaves out slow, hang: "slow" must never run there', said)
         self.assertIn('none of these can run on these devices', said)
         self.assertFalse(Path(self.root, 'out', 'points.jsonl').exists())
+
+
+class Written(unittest.TestCase):
+    def test_every_test_of_komalilly_is_in_its_lists_for_people(self):
+        # 26 Dec: 39 of 81 were not in the README, and 19 not in COVERAGE.md; nobody had noticed
+        its = Path(__file__).parent.parent / 'projects' / 'komalilly'
+        names = {p.stem for p in (its / 'tests').glob('*.yaml')}
+        for file in ('README.md', 'COVERAGE.md'):
+            there = set(re.findall(r'`([\w-]+)`', (its / file).read_text(encoding='utf8')))
+            self.assertEqual(sorted(names - there), [], f'missing in {file}')
+
 
 if __name__ == '__main__': unittest.main()

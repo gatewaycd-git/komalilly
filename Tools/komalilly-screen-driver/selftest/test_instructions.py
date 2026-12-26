@@ -26,7 +26,7 @@ def worker(name, *tests, serial=None):
 
 def line(**fields):
     """An instruction as tell_run writes it, with these fields."""
-    return {'tests': [], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': [], **fields}
+    return {'tests': [], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': [], 'anew': {}, **fields}
 
 
 class TakeFix(unittest.TestCase):
@@ -50,6 +50,40 @@ class TakeFix(unittest.TestCase):
         self.assertEqual((self.phone.due, self.tablet.due), ({'a'}, {'a'}))
         self.assertEqual(self.events('fixed')[0]['tests'], ['a'])
         self.assertEqual(self.events('of')[-1]['of'], {'phone': ['a', 'b'], 'tablet': ['a', 'b']})
+
+    def test_with_devices_only_those_do_it_again(self):
+        for w in self.workers: w.result['tests'] = [{'name': 'a', 'passed': False, 'stopped': False}]
+        self.take(line(tests=['a'], devices=['phone']))
+        self.assertEqual((self.phone.due, self.tablet.due), ({'a'}, set()))
+        for w in self.workers: w.counted()    # each left its process to read what was told
+        self.assertEqual([[job.name for job in w.left_to_do()] for w in self.workers], [['a', 'b'], ['b']])
+        self.assertEqual((self.phone.fixed, self.tablet.fixed), ({'a': 1}, {}))
+
+    def test_one_that_passed_is_done_once_more_next_and_then_no_more(self):
+        self.phone.result['tests'] = [{'name': 'a', 'passed': True, 'stopped': False}]
+        self.take(line(anew={'phone': ['a']}))
+        self.assertEqual([(p['device'], p['tests']) for p in self.events('owes')], [('phone', {'a': 1})])
+        self.phone.counted()
+        self.assertEqual([job.name for job in self.phone.left_to_do()], ['a', 'b'])
+        self.phone.take({'event': 'ends', 'test': 'a', 'whole': {'name': 'a', 'passed': True, 'stopped': False}})
+        self.assertEqual(([job.name for job in self.phone.left_to_do()], self.phone.owed), (['b'], {}))
+
+    def test_one_it_is_in_as_that_is_told_is_done_once_more_after_it(self):
+        self.phone.take({'event': 'begins', 'test': 'a'})
+        self.take(line(anew={'phone': ['a']}))
+        self.phone.take({'event': 'ends', 'test': 'a', 'whole': {'name': 'a', 'passed': True, 'stopped': False}})
+        self.phone.counted()
+        self.assertEqual([job.name for job in self.phone.left_to_do()], ['a', 'b'])
+
+    def test_one_that_left_in_trouble_stays_away_when_only_others_are_meant(self):
+        self.tablet.over, self.tablet.result['why'] = True, 'the emulator is gone'
+        self.take(line(tests=['a'], devices=['phone']))
+        self.assertEqual((len(self.phone.fixes), self.tablet.goes_on()), (1, False))
+        self.take(line(tests=['a'], devices=['phone'], install=True))
+        self.assertTrue(self.tablet.goes_on())    # a run has one app
+        self.tablet.fixes = []
+        self.take(line(devices=['tablet']))
+        self.assertTrue(self.tablet.goes_on())
 
     def test_the_run_option_recheck_failed_holds_for_every_instruction(self):
         self.options['only_failed'] = True

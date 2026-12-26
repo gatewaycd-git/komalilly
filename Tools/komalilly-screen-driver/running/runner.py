@@ -433,8 +433,9 @@ def take_fix(fix, workers, options, todo, fixes, tell=None):
         if 'pause' in fix and (not fix['devices'] or w.name in fix['devices']):
             w.paused, w.paused_itself = fix['pause'], bool(fix['pause'] and fix.get('itself'))
             if not fix['pause']: w.alike = ()    # put right, or tried again all the same: it counts anew
-        w.fixes.append(fix)
-        w.due |= w.named(fix['tests'])
+        # one that left in trouble stays away when what was told is for others; another app is for all of them
+        if w.meant(fix) or fix['install'] or not w.away(): w.fixes.append(fix)
+        w.take_named(fix)
         w.from_now(again, {x['test'] for x in todo.items if w.name in x['done']})
         if fix['install']: w.new_app(fix['only_failed'])
         w.more(fix['add'], fix['next'])

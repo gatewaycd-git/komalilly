@@ -200,7 +200,7 @@ the repository or printed.
 | `-v` | print every check as it comes; without it only the to-do list and the result (all of it is in `out` either way) |
 | `--again` | only what didn't pass the last time, on the devices where it didn't. A run that was cut off goes on where it was |
 | `--autopilot` | for when nobody is there: frozen real devices are restarted too, and the run doesn't wait for a person ([more](#when-something-hangs-or-ends)) |
-| `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed or got stuck, have a fix, on every device where they did ([more](#a-fix-while-the-run-goes-on)) |
+| `--fixed [TEST ...]` | tells a run that is going on that these tests, or all that failed or got stuck, have a fix; with `-d` only for those devices. A test named that didn't fail is done once more all the same ([more](#a-fix-while-the-run-goes-on)) |
 | `--add TEST ...` | the same as starting them while a run is going on ([more](#more-tests-another-order-or-fewer)), but never starts a run of its own |
 | `--remove TEST ...` | takes tests or lists out of the run that is going on, on all devices or those given with `-d`: the ones they haven't begun, and those that wait to be checked again. What was done stays, with its result |
 | `--pause` | each device ends the test it is in, then waits; with `-d` only these devices ([more](#a-break)) |
@@ -230,7 +230,7 @@ the repository or printed.
 | `--app ID` | another app ID than the project's |
 | `--map PAGE` | open a page, with `--to` and the steps that lead there, and write what is on it into the project's map; see [The map](#the-map) |
 | `--sanity` | can the driver still find its way around the app? See [The map](#the-map) |
-| `--look` | print what is on the screen now, as a test can name it; for writing tests. While a run goes on, only on a device that isn't in it or is paused: it wakes the device and closes its notification shade |
+| `--look` | print what is on the screen now, as a test can name it; for writing tests. While a run goes on, only on a device that isn't in it, is through, or is paused, and refused on others: it wakes the device and closes its notification shade |
 | `--brief` | start here: how to work with this, with the tests, lists, steps, modules and devices there are |
 | `--setup` | write the connected devices down, and say what is missing; see [Your devices](#your-devices) |
 | `--new FOLDER` | make a new project to start from |
@@ -266,8 +266,7 @@ python run.py reading                               # for all its devices: what 
 
 Each device gets the tests it doesn't have already, and those it can do; free devices begin at once, the others after
 the test they are in (`--next`), at a place further on in their line (`--place 3`, as the viewer counts them), or at their
-end. What a device has had in this run is only done again with `--fixed`, when it didn't pass, or with `--add` and `--install`
-(another app).
+end. What a device has had in this run is only done again with `--fixed`, or with `--add` and `--install` (another app).
 What was started by mistake, or isn't wanted any more, is taken out again with `--remove moved-files -d tablet`; a test in the
 middle of its steps goes to its end, and one whose file was deleted is left out when its turn comes. The viewer follows all of
 it: devices and tests appear and go as they do here, within a second or so, without starting it again. A test that hasn't
@@ -311,8 +310,11 @@ that has nothing left takes whatever is added to the run. Tests that only one de
 another device is at one.
 When the run is over, `--again` does the same.
 
-`--fixed` takes only tests that failed or got stuck, and holds for every device where they did: `-d` doesn't narrow it. It
-also brings back a device that left the run, once that is well again.
+`--fixed` without a name takes what failed or got stuck, on every device where it did; `-d` narrows it to some. A test that is
+named is done again where it failed. When it failed nowhere, it is done once more wherever it is over, so a test that passed can
+be seen again: `--fixed reading -d phone`. One that is still to come is read afresh and done in its turn. A name the run doesn't
+have is refused, with the names it has. It also brings back a device that left the run, once that is well again (with `-d` only
+those named; with `--install` all of them, as a run has one app).
 
 ### Another app in the middle of a run
 
@@ -336,12 +338,13 @@ again and again. Then it tells all that is new since the last time, and ends:
 - how each test ended on each device, also one that passed
 - each check that failed or got stuck, once for each device and cause, and again if it comes back after a fix
 - a device that was started again, given up, or left the run; trouble with a module, or with new driver code on trial
+- a device that asks about an install: it has to be answered on its screen, within 200 s
+- new driver code that failed, and which one the run goes on in
 - that everything is paused, that the run was cut off, or that it is over
 
 It ends with 1 when something in that was wrong, and with 0 otherwise, so 0 doesn't mean that the run is over: that is said
 in words, `the run is over: PASSED`. What comes while no `--wait` is there, the next one tells. Use one at a time: they share
-what was told already. Without a run it waits ten minutes for one to start. It doesn't tell of a device that asks about an
-install, or of new driver code that failed and was taken back; the run's own output and `watch-out.py` do.
+what was told already. Without a run it waits ten minutes for one to start.
 
 A failure is told with everything about it. `--why` prints the same for all that is still open, or for the tests named,
 at any time:

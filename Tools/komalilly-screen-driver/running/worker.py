@@ -27,6 +27,7 @@ class Worker:
     paused_itself = False    # paused by the run for that, not by a person
     so_far = None    # {test: what it came to until it was cut off or did not pass}, of those that can go on from there (driver/onward.py)
     got = None    # {test: how many of its steps were done when its process ended}
+    anew = frozenset()    # tests that had not failed and are done once more all the same, as somebody said (--fixed TEST)
     process = None    # until its first start; and still none, whatever starts says, when a run taken over from another core found it through
 
     def __init__(self, serial, name, jobs, options, shared):
@@ -124,10 +125,10 @@ class Worker:
         didn't come to, then those that passed, when the app is another one since. Nothing else is done again without a
         fix. (--next before a redo since 23 Dec: a cleanup meant for before it came after it, TCL, 20 Dec.)"""
         failed = {t['name'] for t in self.result['tests'] if not t['passed']}
-        double_back = [job for job in self.jobs if job.name in failed & self.due]
         through = {t['name'] for t in self.result['tests']}
+        double_back = [job for job in self.jobs if job.name in failed & self.due or job.name in through & self.anew]
         rest = [job for job in self.jobs if job.name not in through]
-        once_more = [job for job in self.jobs if job.name in self.owed]
+        once_more = [job for job in self.jobs if job.name in self.owed and job not in double_back]
         line, first = double_back + rest + once_more, []
         for name in self.next_up:
             job = next((job for job in line if job.name == name), None)
@@ -195,6 +196,7 @@ class Worker:
         stays = {t['name'] for t in self.result['tests']} | {self.at}
         self.jobs = [job for job in self.jobs if job.name not in names or job.name in stays]
         for name in names: self.owed.pop(name, None); self.due.discard(name)
+        self.anew = self.anew - set(names)
         self.next_up = [name for name in self.next_up if name not in names]
 
     def from_now(self, again, listed):
@@ -272,16 +274,34 @@ class Worker:
 
     def named(self, tests): return {job.name for job in self.jobs if job.name in tests or Path(job.file).stem in tests}
 
+    def meant(self, fix):
+        """Whether what was told is for this device: --fixed, --pause and --remove can name some."""
+        return not fix.get('devices') or self.name in fix['devices']
+
+    def away(self):
+        """Whether it left the run in trouble. One that only left to read what it was told says no reason."""
+        return self.over and bool(self.result['why'])
+
+    def take_named(self, fix):
+        """The tests --fixed named: those that failed here, and those done once more though they had not. Looked at again
+        when the device has left for it: it may have ended one of them only then."""
+        if self.meant(fix): self.due |= self.named(fix['tests'])
+        over = {t['name']: t['passed'] for t in self.result['tests'] if not t['stopped']}
+        for name in self.named((fix.get('anew') or {}).get(self.name, [])) & set(over):
+            self.anew = self.anew | {name}
+            if over[name]: self.owed[name] = max(self.owed.get(name, 0), 1)
+
     def counted(self):
         """Takes what --fixed said since it was started last: each test named is done again, as one more try."""
-        fixed, installs = {name for fix in self.fixes for name in fix['tests']}, [fix for fix in self.fixes if fix['install']]
+        fixes, installs = self.fixes, [fix for fix in self.fixes if fix['install']]
+        fixed = {name for fix in fixes if self.meant(fix) for name in (*fix['tests'], *(fix.get('anew') or {}).get(self.name, []))}
         self.fixes = []
         for name in fixed:
             self.fixed[name] = self.fixed.get(name, 0) + 1
             for of in (self.ended_in, self.given_up): of.pop(name, None)    # another try
         if installs: self.new_app(all(fix['only_failed'] for fix in installs))    # with the test it was in as that came
         for fix in installs: self.with_new_app(fix)
-        self.due |= self.named(fixed)    # with those of earlier fixes it didn't come to yet
+        for fix in fixes: self.take_named(fix)    # with those of earlier fixes it didn't come to yet
         return installs
 
     def double_back(self):
@@ -311,6 +331,7 @@ class Worker:
         if point.get('event') == 'ends':    # a test done once more counts as it went then
             whole = point['whole']    # kept in points.jsonl too: a run that goes on in another core reads it back
             self.due.discard(whole['name'])
+            self.anew = self.anew - {whole['name']}
             self.next_up = [name for name in self.next_up if name != whole['name']]
             if self.trying(): self.tried[whole['name']] = whole    # what that core brings says nothing of the device's state
             else: self.count_alike(whole)

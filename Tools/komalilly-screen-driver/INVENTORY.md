@@ -36,20 +36,20 @@ instruction to a run that is going on), *look* (reads, changes nothing), *setup*
 | `-s` / `--set` | start | `NAME=value` for the tests, over theirs; a password-like name is refused for `--add` (it would be written down) | `test_flags` |
 | `--setup` | setup | writes the connected devices into `devices.yaml`, says what is there and what is missing | `test_setup` |
 | `--new` | setup | makes a new project folder to start from | `test_setup` |
-| `--look` | look | prints what is on a device's screen, as a test can name it | on devices (section 14) |
+| `--look` | look | prints what is on a device's screen, as a test can name it; refused on one that is in the middle of a run's tests (`refuse_busy`, `cases.at_work`) | on devices (section 14) |
 | `-d` / `--device` | all | `all`, names, groups or serials; `SERIAL=NAME` names one | `test_pretend` (names, `all`) |
 | `-x` / `--exclude-devices` | start, `--add`, `--remove`, `--look` | leaves devices out whatever `-d` or a list says; an unknown name stops everything | `test_flags` (refusal), `test_pretend` |
 | `--fast` | start | every device stops at the first check that doesn't pass | `test_pretend` |
 | `-v` / `--verbose` | start | every check printed, not only the to-do list and the result | `test_pretend` |
 | `--again` | start | only what didn't pass last time, where it didn't; takes the last run's devices and options over (names mapped, unknown ones said) | `test_again`, `test_flags`, `test_pretend` |
-| `--fixed` | tell | these tests (or all that failed) have a fix: each device does them again after the test it is in | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
+| `--fixed` | tell | these tests (or all that failed) have a fix: each device does them again after the test it is in, with `-d` only those; one named that failed nowhere is done once more (`anew`; `results`: how each went the last time) | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
 | `--add` | tell | more tests or lists for the run going on; a device that has a test already doesn't get it twice; `-d` may add devices that join | `test_instructions`, `test_order`, `test_flags`, `test_pretend` |
 | `--remove` | tell | takes out tests a device hasn't begun, and their rechecks | `test_instructions`, `test_order`, `test_flags` |
 | `--pause` | tell | each device ends its test, then waits; `-d` for some | `test_instructions`, `test_events`, `test_flags` |
 | `--resume` | tell | goes on after `--pause`, or with a run that was cut off (then as `--again`) | `test_instructions`, `test_flags` |
 | `--next` | with `--add` | added tests go before all that is still to do, a redo too (section 4) | `test_order`, `test_pretend` |
 | `--place N` | with `--add` | added tests, or ones that wait already, go to this place in each device's line; 1 is `--next` (26 Dec) | `test_order`, `test_pretend`, `test_flags` |
-| `--wait` | look | quiet until there is news: a test ended, passed or not, something failed or got stuck, a device was started again or left, all is paused, or the run ended; exit 1 when something of it was wrong | `test_events` |
+| `--wait` | look | quiet until there is news: a test ended, passed or not, something failed or got stuck, a device was started again or left, one asks about an install, a new core failed, all is paused, or the run ended; exit 1 when something of it was wrong | `test_events` |
 | `--brief` | look | one page on how to work with it, made from what is there | `test_setup` |
 | `--why` | look | everything about what didn't pass: steps, screen, log | `test_pretend` |
 | `--install` | start, with `--fixed`, with `--add` | puts the newest app on each device first (in a run: after the test it is in; with `--add` the tests named are done with it, also those that are over), with `install` from `devices.yaml`; needs `{serial}` in it | `test_order`, `test_instructions`, `test_flags` |
@@ -136,9 +136,9 @@ many programs never run together: `test_disk`). The run reads new lines at its n
 waits: `test_disk`) and writes a `fixed` event for each; `taken` waits for that, or for the run to end. Before a line
 is written, the tests in it are checked against the run's project (`mistakes`): a wrong one tells the run nothing.
 
-Fields of a line: `format` (since 21 Dec, step 4: the version of this format, see below), `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `joins`, `remove`, `pause`,
+Fields of a line: `format` (since 21 Dec, step 4: the version of this format, see below), `tests`, `install`, `recheck`, `only_failed`, `add`, `next`, `devices`, `anew` (since 26 Dec: `{device: [tests]}` done once more though they hadn't failed there; an older run ignores it), `joins`, `remove`, `pause`,
 `core`, `now`, `on` (the devices that try the core), `fallback` (`--fallback-after`), `back` (a way back), `itself` (the
-run wrote it: a device fell back). Who sends what: `--fixed` → `tests`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
+run wrote it: a device fell back). Who sends what: `--fixed` → `tests`, `devices`, `anew`; `--add` → `add`, `next`, `joins`; `--remove` → `remove`, `devices`;
 `--pause`/`--resume` → `pause`, `devices`; `--core` → `core`, `now`, `on`, `fallback`, `back`; the run itself →
 `core`, `back`, `on`, `itself`, `why`. `instruction` makes a whole line. `take_fix` hands each device its part.
 Self-test: `test_instructions` (12 tests: the line with every field and its default; `take_fix` for fixes,
@@ -178,7 +178,7 @@ each event: `test_pretend` (`started`, `begins`, `ends`, `fixed`, `again`, `core
 Also in `out`: `alive` (the run's sign of life, touched every other second; since 21 Dec it holds the launcher's
 process number, so a killed run is gone at once: `test_gone`), `<device>/alive` (the device process's sign),
 `<device>/log.txt`, pictures with `.txt` beside them for what didn't pass, `results.json`, `todo.json`,
-`history.jsonl`, `manifest.json`, `later.json`, `told.json`, `never.txt`, `core/` (snapshots), `reports/`. Files are
+`history.jsonl`, `manifest.json`, `later.json`, `told.json`, `core/` (snapshots), `reports/`. Files are
 written whole, with a backup read when one is damaged (`disk`, `test_disk`).
 
 ## 4. The order of a device's work

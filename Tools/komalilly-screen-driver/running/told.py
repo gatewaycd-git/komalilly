@@ -29,7 +29,7 @@ def fixes_in(out):
 
 def instruction(**more):
     """A line for the run, whole: what isn't given means nothing."""
-    return {'format': SPEAKS['told'], 'tests': [], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': [], **more}
+    return {'format': SPEAKS['told'], 'tests': [], 'install': False, 'recheck': None, 'only_failed': False, 'add': [], 'next': False, 'devices': [], 'anew': {}, **more}
 
 
 def tell_run(a, what, jobs, more):

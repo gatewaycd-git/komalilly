@@ -22,7 +22,7 @@ I WANT TO...  (each after "python run.py"; a list's name can stand wherever a te
     WHILE IT GOES ON
     know when something happens                 --wait
     know all about what didn't pass             --why                   --why TEST
-    say that I corrected a test                 --fixed TEST            without a name: all that failed
+    say that I corrected a test                 --fixed TEST            without a name: all that failed; -d DEVICE: only there
     say that I corrected the app                --fixed TEST --install  --fixed TEST --build builds it first
     test another app, though nothing failed     --add TESTS --next --install     also tests that had passed
     run more tests                              --add TESTS             at the end of each device's line
@@ -55,8 +55,8 @@ WHAT TRIPS PEOPLE
 - --wait tells how each test ended on each device, all about each failure, which devices were restarted or left, and
   the end. Its exit code is 1 when something it told was wrong, else 0. Nothing is lost between two calls, or when your
   shell ends one. Use one at a time: what one has told, another doesn't tell again.
-- --fixed is for tests that failed or got stuck, on every device where they did; -d doesn't narrow it. A test that
-  passed is done again only with another app: --add TEST --next --install.
+- --fixed without a name is for what failed or got stuck, on every device where it did; -d narrows it to some. A test
+  you name is done again where it failed; if it failed nowhere, once more wherever it is over, also when it passed.
 - --install and --build use the commands under "install" and "build" in devices.yaml. A run has one app: the other
   devices get it too, and what passed with the old one is checked again at the end. --recheck-failed leaves that out.
 - When what you change counts: modules/, quirks/ and running/ by themselves, soon after you save them. A test,
@@ -77,8 +77,7 @@ anything by hand while it is at it. What is left for you, or for a person:
 - A device that got stuck in two tests in a row for the same reason waits. Put it right, then --fixed, and
   --resume -d DEVICE.
 - One that left the run comes back with --fixed, once it is well.
-- One that asks about an install has to be answered on its screen, within 200 s. --wait doesn't tell of it; the run's
-  own output and watch-out.py do.
+- One that asks about an install has to be answered on its screen, within 200 s. --wait tells of it.
 
 RULES
 

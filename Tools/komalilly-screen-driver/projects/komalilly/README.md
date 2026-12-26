@@ -73,6 +73,45 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `wrong-sign-in` | a wrong password, a wrong address, then the right ones |
 | `two-servers` | two servers at once; one is signed out, then removed with its downloads |
 | `kept-downloads` | a server is removed, and its downloads are kept as a local library |
+| `api-key-sign-in` | signing in with an API key, a wrong one first; a key deleted in Komga signs the app out |
+| `awkward-names` | books and series with an accent written two ways, Japanese, an emoji or a very long name in their names are read |
+| `cb7-books` | CB7 and CBT books are read like CBZ, also a CB7 with a password |
+| `cbr-books` | CBR books, each kind of them, also one with a password |
+| `cbz-books` | CBZ books of each kind open, or say why not |
+| `certificate-errors` | a secure connection refused for the server's certificate says why in a few words |
+| `crash-in-file` | after a fault in a file opened from another app, that file is there again, and never the rest of the app |
+| `crash-page` | after a fault the app starts itself again where it was, says so when that doesn't help, and lists it |
+| `damaged-data` | a damaged file of saved data is said plainly at the start and repaired, and the damaged one is kept |
+| `demo-server` | the public demo server takes its account over HTTPS and a book opens; it is only read |
+| `drawn-cover` | a book or series with no picture gets a drawn cover |
+| `epub-books` | EPUB books of each kind open, or say why not |
+| `epub-pages` | the ッツ reader page by page, and the place it keeps |
+| `epub-readers` | both readers for EPUB: contents, text size and the place they keep |
+| `find-details` | a series looked up online, what was ticked saved, and undone (a build with Find details only) |
+| `find-details-books` | a series' books matched one by one on ComicVine, saved, and put back with one Undo (needs `COMICVINE_KEY`) |
+| `find-details-komga` | the same for a series on Komga, saved to the server and put back (needs a test server) |
+| `find-details-library` | a whole library looked up, the matches saved at once, and put back with one Undo |
+| `first-start-slow` | a first start on a slow server; `SLOW_HOST` is the address of a proxy that holds each request back |
+| `folder-access` | leave to read a library's folder is gone, and given back by choosing it again |
+| `forget-passwords` | a book's password is remembered only when that is agreed to, and forgotten when asked to. It forgets those of every book |
+| `heic-page` | a comic with a HEIC page, as iPhones take pictures |
+| `home-network` | a server on the home network that can't be reached, or that Android 17 doesn't let the app reach |
+| `jump-to-epub` | to another book with the covers at the top of both readers for EPUB |
+| `jump-to-issue` | to another issue with the covers at the top of the reader |
+| `kept-sign-in` | a sign-in is kept for the next start only when that is agreed to |
+| `marked-unread-while-away` | a downloaded book is marked unread on the server while the app is closed |
+| `new-server-epub` | an EPUB of the server that was never opened opens at its very start |
+| `next-book-scrolled` | reading on into the next book in Continuous mode, and back into the one before |
+| `no-libraries` | without any library the app stays open, and Home and Browse lead to setting one up |
+| `no-local-library` | the last library removed is a local one: the app stays open and says that there are none |
+| `open-with` | files opened from another app are read, and their place is kept |
+| `pdf-books` | PDF books of each kind open, or say why not |
+| `preview-pinned` | the preview in Appearance stays in view while the settings scroll under it |
+| `sent-files` | files another app passes on in awkward ways are read, or say why not |
+| `shown-version` | the app shows the version it was built as |
+| `sign-in-after-offline` | signing in after offline mode, with downloads and a sign-in that wasn't kept |
+| `sign-in-from-settings` | the sign-in page offers local libraries at the first start only, not when opened from Settings |
+| `sign-in-page` | a sign-in page in front of the server (Authelia, Authentik) is said as such, not as a wrong password |
 
 The lists say what to run after which change. Each can be given further tests while it runs.
 
