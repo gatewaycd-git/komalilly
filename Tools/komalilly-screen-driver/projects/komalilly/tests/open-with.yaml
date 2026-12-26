@@ -50,7 +50,11 @@ steps:
   - open with app: KomalillyOpen/Open 04.epub
   - text controls: true
     check: an EPUB opens
-  - back in files
+  - back
+  - see: ~the old gate creaked
+    check: Back closes the bar of the reader first, not the book
+  - back in files: true
+    check: and then returns to the other app
   - open with app: KomalillyOpen/Open 05.cbz
   - see: This book is protected with a password.
     check: a protected one asks for its password
