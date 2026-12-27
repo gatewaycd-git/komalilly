@@ -24,7 +24,7 @@ class DrawingLibraryCheckTest {
     fun `another failure still says it in plain words`() {
         val message = DrawingLibraryCheck.plainMessage(UnsatisfiedLinkError("libfontconfig.so.1: cannot open"))
         assertContains(message, "can't start")
-        assertContains(message, "details below")
+        assertContains(message, "Details says what was missing")
         assertFalse(message.contains("libfontconfig"))
     }
 

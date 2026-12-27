@@ -82,8 +82,8 @@ class FailedDownloadsTest {
 
     @Test
     fun `the notice names the book or counts them, and says why without technical text`() {
-        val why = "The download folder can’t be used right now. If it’s on a memory card or a drive, connect it " +
-            "again. You can also choose another folder in Settings › Downloads & offline."
+        val why = "The download folder can’t be used right now. If it’s on a card or drive, connect it again, " +
+            "or choose another folder in Settings › Downloads & offline."
         assertEquals(
             listOf("“Book 1” couldn’t be downloaded. $why"), notices(FailedDownloads(listOf("Book 1"), folderGone)),
         )

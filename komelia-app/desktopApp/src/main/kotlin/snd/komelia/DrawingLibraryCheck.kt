@@ -37,12 +37,12 @@ internal object DrawingLibraryCheck {
     fun plainMessage(failure: Throwable): String {
         val text = generateSequence(failure) { it.cause }.mapNotNull { it.message }.joinToString(" ")
         return if (text.contains("libGL", ignoreCase = true)) {
-            "Komalilly can't start: this system is missing its OpenGL library (libGL), which Komalilly needs to " +
-                "draw its window.\n\nInstall it and start Komalilly again:\n" +
+            "Komalilly can't start: this system has no OpenGL library (libGL).\n\n" +
+                "Install it and start Komalilly again:\n" +
                 "  Debian and Ubuntu: libgl1\n  Fedora: mesa-libGL\n  Arch: libglvnd"
         } else {
-            "Komalilly can't start: the library it draws its window with didn't load on this system.\n\n" +
-                "The details below say what was missing; installing that and starting Komalilly again should help."
+            "Komalilly can't start: the library that draws its window didn't load.\n\n" +
+                "Details says what was missing. Install that, then start Komalilly again."
         }
     }
 

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_connect
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_intro
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_skip
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_use_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_whats_komga
@@ -70,6 +71,8 @@ fun WelcomeContent(
     onOpenLocalLibraries: (() -> Unit)? = null,
     /** fork (several servers, step 1): the other servers still signed in, one tap to switch to */
     otherServers: (@Composable () -> Unit)? = null,
+    /** fork (27 Dec, the user): into the app without a server or a library; null: it's open some other way already */
+    onSkip: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     Column(
@@ -143,6 +146,7 @@ fun WelcomeContent(
             alignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth(),
         )
+        onSkip?.let { skip -> TextButton(onClick = skip) { Text(stringResource(Res.string.welcome_skip)) } }
         if (showLocalHelp) LocalLibrariesHelpDialog(onDismiss = { showLocalHelp = false })
     }
 }

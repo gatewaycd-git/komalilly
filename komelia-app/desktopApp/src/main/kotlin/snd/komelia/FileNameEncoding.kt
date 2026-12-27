@@ -68,10 +68,10 @@ internal object FileNameEncoding {
     }
 
     private fun notUtf8(): Throwable = IllegalStateException(
-        "This system's language setting (locale) doesn't use UTF-8, so Komalilly can't read files and folders whose " +
-            "names have letters outside plain English (accents, umlauts, Japanese). Books with such names can't be " +
-            "opened. Start Komalilly with a UTF-8 language setting, for example LANG=C.UTF-8, or set one up for " +
-            "this system (on Debian and Ubuntu: sudo dpkg-reconfigure locales). Its encoding now: " +
+        "This system's language setting (locale) doesn't use UTF-8, so Komalilly can't open books and folders with " +
+            "accents, umlauts, Japanese or the like in their names. Start Komalilly with a UTF-8 setting, such as " +
+            "LANG=C.UTF-8, or set one up for this system (on Debian and Ubuntu: sudo dpkg-reconfigure locales). " +
+            "Its encoding now: " +
             System.getProperty("sun.jnu.encoding"),
     )
 }

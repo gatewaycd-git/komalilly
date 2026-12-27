@@ -188,8 +188,7 @@ pages:
     - '10'
     - '11'
     - Keep the number of covers per row
-    - 'When the screen turns or you use another device, keep the number of covers per row (fewer only if they don''t fit), so covers grow or shrink.
-      Off: covers stay about the same size and a wider screen shows more.'
+    - 'Covers grow or shrink when the screen turns or on another device (fewer per row only if they don''t fit). Off: covers stay about the same size, and a wider screen shows more.'
     - Heading typeface
     - Bricolage
     - Fraunces
@@ -209,8 +208,8 @@ pages:
     - Left
     - Right
     - Count shows total books
-    - The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).
-    - 'Drag to reorder. Split: the list alternates left, right, left, right from the top.'
+    - The Count badge shows all the books in a series, not just those left to read (unopened or started).
+    - Drag to reorder. Split alternates left and right from the top.
     - Drag to reorder Downloaded
     - Downloaded
     - Left, top
@@ -285,8 +284,7 @@ pages:
     - Large
     - Card layout
     - Keep the number of covers per row
-    - 'When the screen turns or you use another device, keep the number of covers per row (fewer only if they don''t fit), so covers grow or shrink.
-      Off: covers stay about the same size and a wider screen shows more.'
+    - 'Covers grow or shrink when the screen turns or on another device (fewer per row only if they don''t fit). Off: covers stay about the same size, and a wider screen shows more.'
     - Heading typeface
     - Bricolage
     - Corners
@@ -304,8 +302,8 @@ pages:
     - Left
     - Right
     - Count shows total books
-    - The Count badge on series shows how many books the series has, instead of how many are left to read (not opened, or started).
-    - 'Drag to reorder. Split: the list alternates left, right, left, right from the top.'
+    - The Count badge shows all the books in a series, not just those left to read (unopened or started).
+    - Drag to reorder. Split alternates left and right from the top.
     - Drag to reorder Downloaded
     - Downloaded
     - Left, top
@@ -378,19 +376,17 @@ pages:
     - Endless scrolling
     - 'Browse loads more as you scroll. Off: page numbers and a page size choice.'
     - Hide Komga edit and library tools
-    - Hides the edit buttons, Analyze / Refresh metadata and library actions for Komga libraries. Turn off to manage your Komga server from here
-      (admins).
+    - The edit buttons, Analyze, Refresh metadata and library actions. Turn off to manage your Komga server from here (admins).
     - Hide edit tools for local libraries
-    - Hides the edit buttons on series and books in local libraries.
+    - The edit buttons on series and books.
     - A–Z strip in Browse
-    - Letters beside Browse's Series and Books lists to jump straight to a letter. Browse then sorts by title (and Books also by number); date
-      orders are on Home.
+    - Jump straight to a letter in Browse's Series and Books. Browse then sorts by title (Books also by number); date orders are on Home.
     - Strip style
     - The letters on a rounded track, always shown.
     - Pill
     - Letter thumb
     - Show unavailable books
-    - Books and series whose files are gone from the server. Komga keeps them, marked Unavailable, until its trash is emptied.
+    - Their files are gone from the server. Komga lists them as Unavailable until its trash is emptied.
     - Show file details
     - Size, format and file path on book pages
     - Browse
@@ -420,20 +416,17 @@ pages:
     - What's happening
     - COMICS & IMAGES
     - Previews on the page slider
-    - Small pictures of the pages while you drag the slider. Can be slow for very large images.
+    - Small pictures of the pages while you drag. Can be slow with very large images.
     - Swipe to turn pages
-    - 'Comics read page by page or panel by panel: swipe sideways for the next or previous page. A zoomed-in page pans first. The EPUB readers
-      swipe on their own.'
+    - For comics read by page or by panel. A zoomed-in page pans first. The EPUB readers have their own swiping.
     - Reader controls by double tap or swipe up
-    - 'Comics: a tap in the middle no longer opens the controls; double-tap anywhere instead, or swipe a long way up where that doesn’t move the
-      page. Taps on the sides still turn pages.'
+    - For comics. Double-tap anywhere, or swipe far up where that doesn’t move the page. A single tap in the middle then does nothing; taps on the sides still turn pages.
     - Volume keys navigation
-    - Volume down turns to the next page (or scrolls on), volume up to the previous one. While reading comics the buttons then don't change the
-      volume.
+    - Volume down goes to the next page (or scrolls on), volume up to the previous one. They don't change the volume while you read comics.
     - Preload more pages for downloaded books
-    - Downloaded books load 4 pages ahead for instant page turns. Streamed books load 2 ahead to go easy on the server.
+    - Downloaded books load 4 pages ahead for instant page turns, streamed ones 2 to go easy on the server.
     - Clear image cache
-    - Covers and pages kept from the server are fetched again. Downloaded books aren't touched.
+    - Covers and pages are fetched from the server again. Downloaded books aren't touched.
     - Clear
     - ONNX RUNTIME
     - Panel detection
@@ -444,10 +437,9 @@ pages:
     - ONNX Runtime (reading panel by panel and, on desktop, sharper enlarging of pages) is under review for a future version.
     - EPUB BOOKS
     - ッツ Ebook Reader
-    - Loads the whole book at once, so big books can take a while to open. Adapted for this app without its storage and statistics features. Books
-      whose pages have a fixed layout, like picture books, open in the Komga EPUB reader, if this device can run it.
+    - Loads the whole book at once, so big ones can open slowly. Adapted for this app, without its storage and statistics. Fixed-layout books, like picture books, open in the Komga EPUB reader if this device can run it.
     - Komga EPUB reader
-    - The EPUB reader from Komga's web interface, adapted for this app.
+    - From Komga's web interface, adapted for this app.
     - Project on GitHub
     - The original reader's source code and documentation.
     sometimes:
@@ -477,14 +469,13 @@ pages:
     - Storage
     - OPTIONS
     - Prefer downloaded files when online
-    - Read downloaded books from local storage instead of streaming from the server
+    - Opens your downloaded copy instead of streaming it
     - Check downloaded books for newer versions
-    - When a downloaded book is opened and the server has a newer version, offer to download the update or open the downloaded copy
+    - If the server has a newer version of a book you open, asks whether to get it or open your copy
     - Download over Wi-Fi only
     - Downloads wait for Wi-Fi instead of using mobile data
     - Go offline automatically when the server is unreachable
-    - When the server stops responding (after the retry phase, or at startup), the app switches to your downloaded books by itself. When off,
-      it asks whether to go offline instead.
+    - 'Switches to your downloads by itself, after retrying or at startup. Off: asks you first.'
     - Switch to downloads after the server is unreachable for
     - 15 s
     - Storage locations
@@ -496,15 +487,11 @@ pages:
     - Change location
     - Use app storage
     - Move downloads when the location changes
-    - 'Your downloaded books move to the new folder so they stay readable offline. Off: they stay where they are and only new downloads go to
-      the new folder.'
+    - 'Your downloaded books move to the new folder. Off: they stay where they are, and only new downloads go there.'
     - Keep a copy of the Komga library list
-    - Keeps the details of every Komga series and book on this device (no covers or pages), so All libraries can show Komga and local libraries
-      together, and offline you can see everything, with books you haven't downloaded grayed out. Turning it off removes the copy; your downloads
-      stay.
+    - Keeps the details of every Komga series and book here, without covers or pages, so All libraries can show Komga and local libraries together. Offline, series with nothing downloaded show grayed out. Turning it off deletes the copy; your downloads stay.
     - Keep more covers
-    - Keeps up to 256 MB of covers on this device instead of 64 MB, so big libraries don't download covers again and more of them still show when
-      the server is down. Takes effect the next time the app starts.
+    - Uses up to 256 MB instead of 64, so big libraries don't download covers again and more still show when the server is down. Takes effect after a restart.
     sometimes:
     - Back
     - APP
@@ -527,7 +514,7 @@ pages:
     words:
     - Accounts & libraries
     - What's happening
-    - Your Komga servers and the folders on this device. Everything here shows up in the library menu.
+    - Your Komga servers and the folders on this device.
     - What's Komga?
     - How local libraries work
     - 127.0.0.1:25601 · tester@example.org · Admin
@@ -538,7 +525,7 @@ pages:
     - Show Shorts in the app
     - Shorts
     - 2 series, 2 books
-    - 'Switched off: hidden in this app only, and downloads from it stay. Nothing changes on the server.'
+    - Hidden in this app only. Its downloads stay, and nothing changes on the server.
     - Server settings
     - Name & color
     - Account
@@ -592,13 +579,13 @@ pages:
     - Advanced
     - What's happening
     - EXPERIMENTAL
-    - Features that are still being tried out. They're off by default and may change or be removed.
+    - 'Still being tried out: off by default, and may change or be removed.'
     - Enable experimental features
     - Shows their switches. Turning this off turns all of them off.
     - ABOUT
     - Download and sync logs
     - Problems
-    - What went wrong in the app lately, to copy when you report it
+    - Recent errors, to copy when you report one
     - About
     - Komalilly 0.20.0, a fork of Komelia
     - License
@@ -635,8 +622,7 @@ pages:
     - Back
     - Problems
     - What's happening
-    - 'When something goes wrong that Komalilly didn’t expect, it’s noted here. The last 20 are kept, only on this device: nothing is sent. If
-      you report a problem, copy its details along. They can contain names of files or the address of your server, so look through them first.'
+    - 'Errors Komalilly didn’t expect are noted here. The last 20 are kept, only on this device: nothing is sent. When you report a problem, copy its details. They can contain file names or your server’s address, so check them first.'
     - Browse
     - Home
     - Settings

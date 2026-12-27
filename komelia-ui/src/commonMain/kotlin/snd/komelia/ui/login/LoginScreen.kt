@@ -220,6 +220,8 @@ class LoginScreen(
                             onAddLocalLibrary = addLocal,
                             onOpenLocalLibraries = openLocal,
                             otherServers = otherServers,
+                            // with libraries on this device, "Open local libraries" is that button
+                            onSkip = (viewModel::useThisDevice).takeIf { addLocal != null && openLocal == null },
                         )
                     }
 

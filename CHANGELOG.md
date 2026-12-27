@@ -14,6 +14,8 @@ What is new in each version, the newest at the top.
   address, the key went along to it.
 - A reading place or an edit that a sign-in page in front of the server turned away is said to be that. It was an
   unexplained error.
+- **Skip** on the first page opens the app without a server or a library.
+- **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there.
 
 ## 1.1.55 (26 December 2026)
 

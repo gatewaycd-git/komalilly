@@ -1,7 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 name: Every main page and every page in Settings opens
 values:
-  raw: /Exception|ktor|ECONN|Socket|null pointer|Something went wrong/
+  raw: /Exception|ktor|ECONN|Socket|null pointer|Something went wrong|had to stop/
 steps:
   - run: parts/changed-files-library.yaml
   - home
