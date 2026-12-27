@@ -1,7 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
 # (or on demand). Work happens on short-lived branches that go into main.
-# It is done in six parts side by side, so the runner has to take six jobs at once (capacity: 6 or more in its
+# It is done in seven parts side by side, so the runner has to take seven jobs at once (capacity: 7 or more in its
 # config.yaml, which it only reads when its environment has CONFIG_FILE with that file's path); with less, some wait for
 # others. When one part fails, the others stop. The jobs' containers run beside the runner's own, whose limits don't count
 # for them: they may use every processor of the server, but have a small share, so its other apps go first.
@@ -24,7 +24,7 @@ jobs:
     name: ${{ matrix.part }}
     strategy:
       matrix:
-        part: [lint, tests, web app, desktop app, debug app, release app]
+        part: [lint for Android, lint for computers, tests, web app, desktop app, debug app, release app]
     runs-on: ubuntu-latest
     container:
       # the CI image (built from .gitea/ci/Dockerfile and pushed to your Gitea registry), set as the repository
@@ -126,28 +126,29 @@ jobs:
       # The linter (detekt; rules in config/detekt/detekt.yml). Findings that predate it are in
       # config/detekt/baseline.xml; a new finding stops the job.
       - name: Lint
-        if: matrix.part == 'lint'
+        if: matrix.part == 'lint for computers'
         run: ./gradlew --no-configuration-cache detekt
 
       - name: Keep the lint report when the linter fails
-        if: failure() && matrix.part == 'lint'
+        if: failure() && matrix.part == 'lint for computers'
         uses: actions/upload-artifact@v4
         with:
           name: lint-report
           path: build/reports/detekt
           retention-days: 14
 
-      # Android lint on the library modules (./gradlew libraryLint; rules switched off are in komelia-ui/lint.xml).
+      # Android lint on the library modules: ./gradlew libraryLint in two halves, as built for Android and for computers, so
+      # that each compiles only its own version of the app. Rules switched off are in komelia-ui/lint.xml.
       # Clean on 5 December; an error stops the job.
       - name: Android lint
-        if: matrix.part == 'lint'
-        run: ./gradlew --no-configuration-cache libraryLint
+        if: startsWith(matrix.part, 'lint')
+        run: ./gradlew --no-configuration-cache ${{ matrix.part == 'lint for Android' && 'lintAndroidMain' || 'lintJvm' }}
 
       - name: Keep the Android lint reports when lint fails
-        if: failure() && matrix.part == 'lint'
+        if: failure() && startsWith(matrix.part, 'lint')
         uses: actions/upload-artifact@v4
         with:
-          name: android-lint-reports
+          name: android-lint-reports ${{ matrix.part }}
           path: "**/build/reports/lint-results*.html"
           retention-days: 14
 
