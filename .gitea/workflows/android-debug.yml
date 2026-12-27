@@ -91,6 +91,7 @@ jobs:
           org.gradle.jvmargs=-Xmx16g -XX:MaxMetaspaceSize=2g
           org.gradle.daemon=false
           org.gradle.workers.max=10
+          org.gradle.caching=true
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
@@ -102,6 +103,27 @@ jobs:
             ~/.npm
           key: gradle-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
+
+      # What was compiled in earlier runs is used again where nothing it is made from has changed. Only that: tests, lint and
+      # detekt really run every time.
+      - name: What may be used again
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compiled.gradle <<'INIT'
+          gradle.settingsEvaluated { settings ->
+              settings.buildCache { local { directory = new File(System.getProperty("user.home"), "compiled") } }
+          }
+          allprojects {
+              tasks.withType(Test).configureEach { outputs.cacheIf("tests always run") { false } }
+              tasks.matching { it.name ==~ /(lint|detekt).*/ }.configureEach { outputs.cacheIf("checks always run") { false } }
+          }
+          INIT
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/compiled
+          key: compiled-${{ matrix.part }}-${{ github.sha }}
+          restore-keys: compiled-${{ matrix.part }}-
 
       # Kept until their sources or the build script that puts them in place change.
       - name: What the EPUB readers are built from
