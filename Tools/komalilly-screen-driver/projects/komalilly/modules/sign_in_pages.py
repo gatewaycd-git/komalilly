@@ -69,7 +69,10 @@ class Gate(http.server.BaseHTTPRequestHandler):
                 return self.answer(302, where=f'{gate.server_at}/callback', cookie='portal=yes')
             if self.has('portal=yes'): return self.answer(302, where=f'{gate.server_at}/callback')
             return self.answer(200, GATE_PAGE % b'')
-        if self.path == '/callback': return self.answer(302, where='/', cookie='gate=yes')
+        if self.path == '/callback':
+            # the first time as Authentik does when its page was open for too long: an error with no page
+            if not gate.was_late: gate.was_late = True; return self.answer(400)
+            return self.answer(302, where='/', cookie='gate=yes')
         # whoever isn't signed in gets a new, empty session, as from Authelia and Authentik
         if not self.has('gate=yes'): return self.answer(302, where=f'{gate.page_at}/login', cookie='gate=empty')
         komga = http.client.HTTPConnection(gate.komga, timeout=60)
@@ -92,10 +95,11 @@ GATE_PAGE = (b'<!DOCTYPE html><html><head><title>Sign in</title><meta name="view
 @step('sign-in service')
 def sign_in_service(d, komga, user, password):
     """A sign-in service before the Komga at this address (host:port): its page, at an address of its own, lets this made-up
-    account in. Gives the address of the server behind it, 127.0.0.1:port, for "save as"."""
+    account in. The first way back from it fails, so the app has to start over by itself. Gives the address of the server behind it, 127.0.0.1:port, for "save as"."""
     server, page = (http.server.ThreadingHTTPServer(('127.0.0.1', 0), Gate) for _ in range(2))
     at, page_at = (f'http://127.0.0.1:{s.server_address[1]}' for s in (server, page))
     for s in (server, page): s.is_page, s.server_at, s.page_at, s.komga, s.account = s is page, at, page_at, str(komga), (str(user), str(password))
+    server.was_late = False
     for s in (server, page): threading.Thread(target=s.serve_forever, daemon=True).start()
     d.reach(page_at.removeprefix('http://'))
     return at.removeprefix('http://')

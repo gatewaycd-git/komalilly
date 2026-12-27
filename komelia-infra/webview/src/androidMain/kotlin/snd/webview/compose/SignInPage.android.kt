@@ -67,6 +67,7 @@ private class SignInPageClient(
 
     /** The page being opened, also before the browser says that it starts. */
     private var opening: Uri? = server
+    private var startedOver = false
 
     fun start(view: WebView, address: String, portalCookies: Map<String, Map<String, String>>) {
         cookies.setAcceptCookie(true)
@@ -108,6 +109,21 @@ private class SignInPageClient(
     }
 
     override fun onPageFinished(view: WebView, url: String) {
+        // an answer without a page gets the browser's own, technical one, and nothing else tells that it is shown
+        view.evaluateJavascript("location.protocol") { protocol ->
+            when {
+                "chrome-error" !in protocol.orEmpty() -> pageShown(url)
+                startedOver -> onEvent(SignInPageEvent.Failed)
+                // the way back to the server is only open for a while: signed in too late, a new start goes through
+                else -> {
+                    startedOver = true
+                    view.loadUrl(server.toString())
+                }
+            }
+        }
+    }
+
+    private fun pageShown(url: String) {
         val at = Uri.parse(url)
         val origin = at.origin()
         if (origin != server.origin()) {
