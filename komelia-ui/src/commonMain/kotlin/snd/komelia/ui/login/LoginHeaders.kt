@@ -9,6 +9,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_r
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_taken
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_unnamed
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_page_in_front
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_taken_in_front
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_token_incomplete
@@ -25,9 +26,13 @@ import snd.komelia.http.checkHeaders
 import snd.komelia.http.isPasswordTakenInFront
 import snd.komelia.http.takePasswordsPlace
 import snd.komelia.offline.isSignInPageInFront
+import snd.webview.compose.signInPageIsAvailable
 
 /** The sign-in form's extra headers: the token of a sign-in service in front of the server. */
-class LoginHeaders(private val apiKeyStore: ApiKeyStore) {
+class LoginHeaders(
+    private val apiKeyStore: ApiKeyStore,
+    private val pageIsAvailable: () -> Boolean = ::signInPageIsAvailable,
+) {
     val entries = MutableStateFlow<List<HeaderEntry>>(emptyList())
 
     /** What was filled in, and for which address: a token never goes along to another one typed after it. */
@@ -81,6 +86,7 @@ class LoginHeaders(private val apiKeyStore: ApiKeyStore) {
         val sent = apiKeyStore.frontHeaders(address)
         return when {
             isSignInPageInFront(e) && sent.isNotEmpty() -> getString(Res.string.login_headers_refused, address)
+            isSignInPageInFront(e) && pageIsAvailable() -> getString(Res.string.login_page_in_front, address)
             isSignInPageInFront(e) && FrontService.thatAnswered(e) == FrontService.CLOUDFLARE -> {
                 // chosen for them: only the token is left to fill in
                 if (entries.value.isEmpty()) entries.value = FrontService.CLOUDFLARE.emptyHeaders()

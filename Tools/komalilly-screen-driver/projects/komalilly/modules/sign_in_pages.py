@@ -1,9 +1,12 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """Servers on this computer with a sign-in page in front, as Authelia, Authentik and the like put in front of a Komga
-(19 Dec, integration-test review item 2). The app can't get past them, and says so. They live as long as the run and
-need nothing outside this computer (the real Komga behind Caddy is work/komga-proxy, for the computer's tests)."""
+(19 Dec, integration-test review item 2). Two of them lead nowhere; the third lets whoever signs in on its page through to
+the test Komga (27 Dec). They live as long as the run and need nothing outside this computer."""
+import http.client
 import http.server
 import threading
+import time
+import urllib.parse
 
 from driver.kit import step
 
@@ -44,3 +47,67 @@ def sign_in_page_server(d, kind):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         running[kind] = server.server_address[1]
     return f'127.0.0.1:{running[kind]}'
+
+
+class Gate(http.server.BaseHTTPRequestHandler):
+    """Before a real Komga: past it only with its cookie, which its page, at another address, gives for an account."""
+    def answer(self, status, body=b'', where=None, cookie=None):
+        self.send_response(status)
+        if where: self.send_header('Location', where)
+        if cookie: self.send_header('Set-Cookie', f'{cookie}; Path=/; HttpOnly; Max-Age=3600')
+        self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(body)))
+        self.end_headers(); self.wfile.write(body)
+
+    def has(self, cookie): return cookie in self.headers.get('Cookie', '').split('; ')
+
+    def any(self):
+        body = self.rfile.read(int(self.headers.get('Content-Length') or 0)); gate = self.server
+        if gate.is_page:
+            if self.command == 'POST':
+                given = {k: v[0] for k, v in urllib.parse.parse_qs(body.decode()).items()}
+                if (given.get('username'), given.get('password')) != gate.account: return self.answer(200, GATE_PAGE % b'Wrong account. ')
+                return self.answer(302, where=f'{gate.server_at}/callback', cookie='portal=yes')
+            if self.has('portal=yes'): return self.answer(302, where=f'{gate.server_at}/callback')
+            return self.answer(200, GATE_PAGE % b'')
+        if self.path == '/callback': return self.answer(302, where='/', cookie='gate=yes')
+        # whoever isn't signed in gets a new, empty session, as from Authelia and Authentik
+        if not self.has('gate=yes'): return self.answer(302, where=f'{gate.page_at}/login', cookie='gate=empty')
+        komga = http.client.HTTPConnection(gate.komga, timeout=60)
+        komga.request(self.command, self.path, body or None, {k: v for k, v in self.headers.items() if k.lower() not in ('connection', 'accept-encoding')})
+        r = komga.getresponse(); self.send_response(r.status)
+        for k, v in r.getheaders():
+            if k.lower() not in ('connection', 'transfer-encoding'): self.send_header(k, v)
+        self.end_headers()
+        while part := r.read1(65536): self.wfile.write(part); self.wfile.flush()
+
+    do_GET = do_POST = do_HEAD = do_PUT = do_PATCH = do_DELETE = any
+    def log_message(self, *args): pass
+
+
+GATE_PAGE = (b'<!DOCTYPE html><html><head><title>Sign in</title><meta name="viewport" content="width=device-width"></head><body>'
+             b'<h1>Example SSO</h1><p>%s</p><form method="post"><p><input name="username"><p><input name="password" type="password">'
+             b'<p><button>Let me in</button></form></body></html>')
+
+
+@step('sign-in service')
+def sign_in_service(d, komga, user, password):
+    """A sign-in service before the Komga at this address (host:port): its page, at an address of its own, lets this made-up
+    account in. Gives the address of the server behind it, 127.0.0.1:port, for "save as"."""
+    server, page = (http.server.ThreadingHTTPServer(('127.0.0.1', 0), Gate) for _ in range(2))
+    at, page_at = (f'http://127.0.0.1:{s.server_address[1]}' for s in (server, page))
+    for s in (server, page): s.is_page, s.server_at, s.page_at, s.komga, s.account = s is page, at, page_at, str(komga), (str(user), str(password))
+    for s in (server, page): threading.Thread(target=s.serve_forever, daemon=True).start()
+    d.reach(page_at.removeprefix('http://'))
+    return at.removeprefix('http://')
+
+
+@step('sign in on the page')
+def sign_in_on_the_page(d, user, password):
+    """The stand-in service's page is shown: fills in its two fields and sends them."""
+    d.until(lambda s: s.find('^Let me in$'), 30, "the service's page") or d.stop("the service's page did not come")
+    for i, value in enumerate((user, password)):
+        fields = [n for n in d.still().nodes if n.cls == 'EditText']
+        if len(fields) < 2: d.stop('the page does not have its two fields')
+        d.touch(fields[i].box[0] + fields[i].w // 2, fields[i].y); time.sleep(1)
+        d.sh(f"input text '{value}'"); time.sleep(.5)
+    d.sh('input keyevent 66')    # Enter sends the form

@@ -88,6 +88,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_sign
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_login
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_signing_in
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_page_open
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_hide
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_show
@@ -162,6 +163,8 @@ fun LoginContent(
     apiKeySignIn: ApiKeySignIn? = null,
     /** fork (27 Dec): the token of a sign-in service in front of the server; null: the form has no Advanced */
     extraHeaders: ExtraHeaders? = null,
+    /** fork (27 Dec): opens the page of the sign-in service the sign-in stopped at */
+    onOpenPage: (() -> Unit)? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -201,6 +204,7 @@ fun LoginContent(
                 onKeepSignedInChange = onKeepSignedInChange,
                 apiKeySignIn = apiKeySignIn,
                 extraHeaders = extraHeaders,
+                onOpenPage = onOpenPage,
             )
             if (!keepsSignIns) Text(
                 stringResource(Res.string.no_password_store),
@@ -391,6 +395,7 @@ fun ColumnScope.LoginForm(
     onKeepSignedInChange: (Boolean) -> Unit = {},
     apiKeySignIn: ApiKeySignIn? = null,
     extraHeaders: ExtraHeaders? = null,
+    onOpenPage: (() -> Unit)? = null,
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
@@ -489,6 +494,9 @@ fun ColumnScope.LoginForm(
 
     if (lanRefused && !hasLanPermission) HomeNetworkRefused()
     else if (errorMessage != null) SignInError(errorMessage, formGrows = extraHeaders?.entries?.isNotEmpty() == true)
+    if (errorMessage != null && onOpenPage != null) OutlinedButton(onOpenPage, Modifier.fillMaxWidth()) {
+        Text(stringResource(Res.string.login_page_open))
+    }
 
     // fork: says that it is trying: a server that doesn't answer took a quarter of a minute in which nothing showed
     Button(

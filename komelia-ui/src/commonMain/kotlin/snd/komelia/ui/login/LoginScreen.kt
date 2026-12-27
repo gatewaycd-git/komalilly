@@ -160,6 +160,17 @@ class LoginScreen(
             return
         }
 
+        // fork (27 Dec): the page of a sign-in service in front of the server
+        viewModel.page.shown.collectAsState().value?.let { page ->
+            LoginPageContent(
+                page = page,
+                checking = viewModel.page.checking.collectAsState().value,
+                onEvent = viewModel::onPageEvent,
+                onClose = viewModel.page::close,
+            )
+            return
+        }
+
         // fork (several servers, step 6): one account per server: switch to the one typed?
         viewModel.switchingAccount.collectAsState().value?.let { server ->
             ConfirmationDialog(
@@ -242,6 +253,7 @@ class LoginScreen(
                             key = viewModel.apiKey.collectAsState().value,
                             onKeyChange = { viewModel.apiKey.value = it; viewModel.fieldChanged() },
                         ),
+                        onOpenPage = (viewModel::openPage).takeIf { viewModel.page.offered.collectAsState().value },
                         extraHeaders = ExtraHeaders(
                             entries = viewModel.headers.entries.collectAsState().value,
                             onChange = { viewModel.headers.entries.value = it; viewModel.fieldChanged() },

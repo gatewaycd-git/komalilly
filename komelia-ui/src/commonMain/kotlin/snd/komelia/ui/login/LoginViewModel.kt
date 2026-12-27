@@ -8,23 +8,18 @@ import kotlinx.coroutines.NonCancellable
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.CertificateChecks
 import snd.komelia.heartbeat.isSignInRefused
-import snd.komelia.ui.error.plainErrorText
 import snd.komelia.offline.local.LocalDevice
 import cafe.adriel.voyager.core.model.StateScreenModel
 import snd.komelia.offline.local.LocalLibraries
 import cafe.adriel.voyager.core.model.screenModelScope
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.certificate_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.heartbeat_startup_offline
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_error
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_missing
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_still_on_device
 import io.ktor.client.plugins.ClientRequestException
-import io.ktor.http.HttpStatusCode.Companion.NotFound
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.currentCoroutineContext
@@ -38,13 +33,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import snd.komga.client.user.KomgaUser
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_already_added
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_page_failed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
@@ -75,6 +71,7 @@ import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.user.KomgaUserId
+import snd.webview.compose.SignInPageEvent
 
 private val logger = KotlinLogging.logger("snd.komelia.ui.login.LoginViewModel")
 
@@ -102,6 +99,8 @@ class LoginViewModel(
     private val refusesSignIn: (url: String) -> Boolean = { false },
     /** fork: the account and libraries kept from the last time, to open with before the server answers */
     private val rememberedStart: RememberedStart? = null,
+    /** fork (27 Dec): the page of a sign-in service in front of the server */
+    val page: LoginPage = LoginPage(apiKeyStore),
 ) : StateScreenModel<LoadState<Unit>>(Uninitialized) {
 
     /**
@@ -449,12 +448,36 @@ class LoginViewModel(
     fun fieldChanged() {
         userLoginError.value = null
         userLoginUnreachable.value = false
+        page.offered.value = false
     }
 
     fun addressChanged(address: String) {
         url.value = address
         headers.addressChanged(address)
         fieldChanged()
+    }
+
+    fun openPage() {
+        screenModelScope.launch { page.open(url.value) }
+    }
+
+    /** Past the sign-in service, what was typed for Komga is sent again. */
+    fun onPageEvent(event: SignInPageEvent) {
+        screenModelScope.launch {
+            when (event) {
+                is SignInPageEvent.At -> Unit
+                is SignInPageEvent.AtServer ->
+                    if (page.atServer(event)) if (useApiKey.value) loginWithApiKey() else loginWithCredentials()
+
+                SignInPageEvent.Failed -> pageFailed(Res.string.login_page_failed)
+                SignInPageEvent.CertificateRefused -> pageFailed(Res.string.certificate_refused)
+            }
+        }
+    }
+
+    private suspend fun pageFailed(why: StringResource) {
+        page.close()
+        userLoginError.value = getString(why)
     }
 
     /** What was typed under Advanced can't be sent: said instead of trying. */
@@ -750,22 +773,9 @@ class LoginViewModel(
             userLoginUnreachable.value = isServerUnreachable(e) && !certificate
             // fork (19 Dec): a sign-in page in front, before the rest: it answers a 401 (read as "wrong password"), or
             // a page that isn't Komga's
-            userLoginError.value = headers.errorText(e, url.value, withPassword = username != null) ?: when (e) {
-                is AlreadyAddedException ->
-                    getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
-                is StillOnDeviceException -> getString(Res.string.login_still_on_device)
-                is ClientRequestException -> when (e.response.status) {
-                    Unauthorized -> getString(
-                        // fork (19 Dec): no username was given: it was the key Komga refused
-                        if (username == null) Res.string.login_api_key_refused else Res.string.login_invalid_credentials
-                    )
-                    // fork (12 Dec): something answers there, but not a Komga: the address is wrong
-                    NotFound -> getString(Res.string.login_unexpected_response, url.value)
-                    else -> plainErrorText(e)
-                }
-
-                else -> serverErrorText(e, url.value, certificate)
-            }
+            userLoginError.value = headers.errorText(e, url.value, withPassword = username != null)
+                ?: signInErrorText(e, url.value, withKey = username == null, certificate)
+            page.signInFailed(e, url.value, withToken = headers.entries.value.isNotEmpty())
         } finally {
             // not signed in (or cancelled): offline as before, so Back and the next start still open the app
             if (wasOffline && !signedIn) withContext(NonCancellable) { offlineSettingsRepository?.putOfflineMode(true) }
@@ -822,12 +832,6 @@ class LoginViewModel(
         mutableState.value = LoadState.Success(Unit)
     }
 }
-
-/** A server that's signed in to already, reached by another address. */
-private class AlreadyAddedException(val server: OfflineMediaServer) : RuntimeException()
-
-/** The app goes on reading from this device, although it left offline mode: the server can't be asked. */
-private class StillOnDeviceException : IllegalStateException("Still reading from this device")
 
 /** Whether two addresses are the same but for capitals and a slash at the end. */
 internal fun sameAddress(one: String, other: String): Boolean =

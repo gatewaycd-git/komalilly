@@ -15,6 +15,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 
 /** Over real HTTP: what is a server's own never goes along to the sign-in service it sends the app to. */
 class FrontAccessTest {
@@ -143,6 +145,47 @@ class FrontAccessTest {
         store.putFrontBack(home, before)
         assertEquals(access, sessions.session(home).front)
         assertEquals(keptBefore, secrets.others.toMap())
+    }
+
+    /** What the page left is only used when Komga itself answers with it, also when that is "nobody is signed in". */
+    @Test
+    fun thePagesCookiesAreUsedOnceTheyLeadToKomga() = runBlocking {
+        var answer = 200
+        val komga = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/") { exchange ->
+                val past = "gate=good" in exchange.requestHeaders.getFirst("Cookie").orEmpty()
+                val (status, type) = if (past) answer to "application/json" else 401 to "text/html"
+                exchange.responseHeaders.add("Content-Type", type)
+                exchange.sendResponseHeaders(status, -1)
+                exchange.close()
+            }
+            start()
+        }
+        try {
+            val address = urlOf(komga)
+            val asking = HttpClient(OkHttp) {
+                expectSuccess = true
+                install(HttpCookies) { storage = sessions.cookiesOf(address) }
+            }
+            val store = ApiKeyStore(MutableStateFlow(address), sessions) { asking.get("$it/api/v2/users/me") }
+            val portals = mapOf("https://portal.example" to mapOf("portal" to "p"))
+
+            assertFalse(store.passFront(address, mapOf("gate" to "empty"), portals))
+            assertEquals(null, sessions.session(address).front, "one of the service's own pages under that address")
+
+            answer = 503
+            assertFalse(store.passFront(address, mapOf("gate" to "good"), portals))
+            answer = 401
+            assertTrue(store.passFront(address, mapOf("gate" to "good"), portals), "Komga's own refusal")
+            answer = 200
+            assertTrue(store.passFront(address, mapOf("gate" to "good"), portals))
+            assertEquals(portals, store.portalCookies(address))
+
+            assertFalse(store.passFront(address, emptyMap(), emptyMap()))
+            assertEquals(mapOf("gate" to "good"), sessions.session(address).front?.cookies, "the one that works stays")
+        } finally {
+            komga.stop(0)
+        }
     }
 
     @Test

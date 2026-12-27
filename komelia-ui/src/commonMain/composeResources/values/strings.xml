@@ -1791,6 +1791,9 @@
     <string name="error_sign_in_page">A sign-in page stands in front of this server (such as Authelia or Authentik, or the Wi-Fi's own), and Komalilly can't sign in there. Ask whoever runs the server to let apps through to Komga without it.</string>
     <string name="login_sign_in_page">A sign-in page stands in front of the server at %1$s (such as Authelia or Authentik, or the Wi-Fi's own), and Komalilly can't sign in there. If whoever runs the server can give you a token for apps, enter it under Advanced. Otherwise ask them to let apps through to Komga without the page.</string>
     <string name="login_behind_cloudflare">The server at %1$s is behind Cloudflare Access. Enter the service token its owner made for you under Advanced.</string>
+    <string name="login_page_in_front">%1$s is behind a sign-in page. Sign in there, or enter a token under Advanced.</string>
+    <string name="login_page_open">Open the sign-in page</string>
+    <string name="login_page_failed">The sign-in page didn't load.</string>
     <string name="login_advanced">Advanced</string>
     <string name="login_service">Sign-in service in front of the server</string>
     <string name="login_service_none">None</string>

@@ -10,232 +10,38 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_missing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_refused
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
-import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import snd.komelia.offline.api.OfflineUserApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.getString
 import snd.komelia.AppNotification
-import snd.komelia.AppNotifications
-import snd.komelia.KomgaAuthenticationState
-import snd.komelia.db.TransactionTemplate
 import snd.komelia.heartbeat.ServerHeartbeat
-import snd.komelia.http.ApiKeyStore
-import snd.komelia.http.HeaderEntry
-import snd.komelia.http.ServerSessions
-import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
-import snd.komelia.offline.server.SavedServers
-import snd.komelia.offline.server.actions.MediaServerSaveAction
 import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.offline.server.model.OfflineMediaServerId
-import snd.komelia.offline.server.repository.OfflineMediaServerRepository
-import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.model.OfflineUser
-import snd.komelia.offline.user.repository.OfflineUserRepository
-import snd.komelia.settings.CommonSettingsRepository
-import snd.komelia.settings.SecretsRepository
 import snd.komelia.ui.LoadState
-import snd.komelia.ui.fake
 import snd.komelia.ui.login.LoginViewModel
-import snd.komelia.ui.platform.PlatformType
-import snd.komelia.ui.suspending
-import snd.komelia.remembered.RememberedStart
-import snd.komga.client.user.KomgaUser
 import snd.komga.client.user.KomgaUserId
-import java.net.ConnectException
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 
 /**
  * The sign-in pages: signing in by itself at start, by hand, plain http, naming a new server, opening offline or on
  * another server when the one used last doesn't answer, and one server reached by two addresses.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class LoginViewModelTest {
-    // each server, by address: who it signs in as, or null when it doesn't answer
-    private val answers = mutableMapOf<String, KomgaUser?>()
-    private val passwordsTried = mutableListOf<String>()
-    private val cookies = mutableMapOf<String, String>()
-    private val switchedTo = mutableListOf<String>()
-
-    private val settings = Store<CommonSettingsRepository>(
-        mapOf("ServerUrl" to "http://localhost:25600", "CurrentUser" to "admin@example.org")
-    )
-    private var wentOffline = false
-    private val offlineSettings = Store<OfflineSettingsRepository>(
-        initial = mapOf("UserId" to KomgaUserId("none"), "AutoOfflineOnStartup" to true),
-        answers = mapOf("goOfflineForNow" to { _ -> wentOffline = true; Unit }),
-    )
-    private val servers = Servers()
-    private var offlineUsers = listOf<OfflineUser>()
-    private val notifications = AppNotifications()
-    private val url get() = settings.value<String>("ServerUrl")
-
-    // fork: what the app opens with before the server answers, in a file of its own
-    private val rememberedFolder = java.nio.file.Files.createTempDirectory("remembered").toFile()
-    private val remembered = RememberedStart(
-        kotlinx.io.files.Path(rememberedFolder.resolve("start.json").path),
-        kotlin.coroutines.EmptyCoroutineContext,
-    )
-    private lateinit var auth: KomgaAuthenticationState
-
-    private fun user(id: String, email: String = "$id@example.org"): KomgaUser = Json.decodeFromString(
-        """{"id":"$id","email":"$email","roles":["USER"],"sharedAllLibraries":true,"sharedLibrariesIds":[],
-        "labelsAllow":[],"labelsExclude":[],"ageRestriction":null}"""
-    )
-
-    // fork: the server answers only once this is done (a slow server); null answers at once
-    private var holdAnswers: kotlinx.coroutines.CompletableDeferred<Unit>? = null
-
-    // the servers that refuse the kept sign-in (it has run out)
-    private val refusing = mutableSetOf<String>()
-
-    // fork (19 Dec): API keys Komga takes, and whose they are; what the keyring keeps; the app's sessions
-    private val validKeys = mutableMapOf<String, KomgaUser>()
-    private val keptKeys = mutableMapOf<String, String>()
-    private lateinit var sessions: ServerSessions
-
-    // fork (27 Dec): a sign-in service in front of every server: the headers it lets through; and the
-    // secrets kept
-    private var token: Map<String, String>? = null
-    private val keptSecrets = mutableMapOf<String, String>()
-
-
-    private fun answer(): KomgaUser {
-        // a key sent is all Komga goes by: its user, or refused
-        val key = if (::sessions.isInitialized) sessions.session(url).apiKey else null
-        if (key != null) return validKeys[key] ?: throw refused
-        if (url in refusing) throw refused
-        return answers[url] ?: throw ConnectException("no answer from $url")
-    }
-
-    private val userApi = fake<KomgaUserApi> { method, args ->
-        when (method.name) {
-            "getMe" -> suspending(args) {
-                if (args.size > 1) passwordsTried += args[1] as String
-                holdAnswers?.await()
-                if (token != null && sessions.session(url).front?.headers != token) throw signInPage
-                answer()
-            }
-
-            else -> error("unexpected ${method.name}")
-        }
-    }
-
-    private val libraryApi = fake<KomgaLibraryApi> { method, args ->
-        when (method.name) {
-            "getLibraries" -> suspending(args) { listOf(TestData.library("l1")) }
-            else -> error("unexpected ${method.name}")
-        }
-    }
-
-    private val secrets = fake<SecretsRepository> { method, args ->
-        when (method.name) {
-            "getKeepsSignIns" -> true
-            "getCookie" -> suspending(args) { cookies[args[0] as String] }
-            "deleteCookie" -> suspending(args) { cookies.remove(args[0] as String); Unit }
-            "getApiKey" -> suspending(args) { keptKeys[args[0] as String] }
-            "setApiKey" -> suspending(args) { keptKeys[args[0] as String] = args[1] as String; Unit }
-            "deleteApiKey" -> suspending(args) { keptKeys.remove(args[0] as String); Unit }
-            "getSecret" -> suspending(args) { keptSecrets[args[0] as String] }
-            "setSecret" -> suspending(args) { keptSecrets[args[0] as String] = args[1] as String; Unit }
-            "deleteSecret" -> suspending(args) { keptSecrets.remove(args[0] as String); Unit }
-            else -> error("unexpected ${method.name}")
-        }
-    }
-
-    private val usersRepo = fake<OfflineUserRepository> { method, args ->
-        when (method.name.substringBefore('-')) {
-            "findAll" -> suspending(args) { offlineUsers }
-            "find" -> suspending(args) {
-                val id = args[0].let { if (it is KomgaUserId) it.value else it.toString() }
-                offlineUsers.firstOrNull { it.id.value == id }
-            }
-            else -> error("unexpected ${method.name}")
-        }
-    }
-
-    // fork (22 Dec): what the app asks: the server, or this device while offline (which takes any password)
-    private var askedApi: Flow<KomgaUserApi> = MutableStateFlow(userApi)
-
-    private fun TestScope.login(heartbeat: ServerHeartbeat? = null): LoginViewModel {
-        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val serverUrl = MutableStateFlow(url)
-        return fresh {
-            LoginViewModel(
-                settingsRepository = settings.repo,
-                secretsRepository = secrets,
-                apiKeyStore = ApiKeyStore(serverUrl, ServerSessions(secrets).also { sessions = it }),
-                komgaUserApi = askedApi,
-                komgaLibraryApi = MutableStateFlow(libraryApi),
-                komgaAuthState = KomgaAuthenticationState(
-                    MutableStateFlow(userApi), MutableStateFlow(libraryApi), MutableStateFlow(null), serverUrl
-                ).also { auth = it },
-                notifications = notifications,
-                platform = PlatformType.MOBILE,
-                offlineUserRepository = usersRepo,
-                offlineServerRepository = servers,
-                offlineSettingsRepository = offlineSettings.repo,
-                offlineLibraries = { emptyList() },
-                serverHeartbeat = heartbeat,
-                savedServers = SavedServers(
-                    servers, MediaServerSaveAction(servers, TransactionTemplate.NONE), this@login.backgroundScope
-                ),
-                switchServer = { address, username ->
-                    switchedTo += address
-                    settings.repo.putServerUrl(address)
-                    username?.let { settings.repo.putCurrentUser(it) }
-                },
-                rememberedStart = remembered,
-            )
-        }
-    }
-
-    @AfterTest
-    fun tearDown() {
-        disposeTestModels()
-        Dispatchers.resetMain()
-        rememberedFolder.deleteRecursively()
-    }
-
-    /** The app used [address] last, signed in as [email], with its sign-in kept. */
-    private suspend fun usedLast(address: String, email: String, named: String? = "Cornflower"): OfflineMediaServer {
-        settings.repo.putServerUrl(address)
-        settings.repo.putCurrentUser(email)
-        cookies[address] = "SESSION=1"
-        return servers.add(OfflineMediaServer(url = address, name = named, username = email, signedIn = true))
-    }
-
-    /** Waits until the sign-in has an outcome: on-screen texts are read on another thread. */
-    private suspend fun LoginViewModel.settled(): LoadState<Unit> =
-        state.first { it !is LoadState.Loading && it !is LoadState.Uninitialized }
-
-    /** What the form says went wrong, as soon as it says it: the text is read on another thread too. */
-    private suspend fun LoginViewModel.message(): String? = userLoginError.first { it != null }
-
+class LoginViewModelTest : LoginViewModelHarness() {
     // --- At start
 
     @Test
@@ -656,62 +462,6 @@ class LoginViewModelTest {
         return login
     }
 
-    // --- Behind a sign-in service (27 Dec)
-
-    private fun TestScope.formBehindAService(): LoginViewModel {
-        answers["https://komga.home"] = user("ann", "ann@example.org")
-        token = mapOf("X-Id" to "id", "X-Secret" to "secret")
-        val login = login()
-        login.initialize(hasLanPermission = true)
-        login.url.value = "https://komga.home"
-        login.user.value = "ann@example.org"
-        login.password.value = "password"
-        login.keepSignedIn.value = true
-        return login
-    }
-
-    private val rightToken = listOf(HeaderEntry("X-Id: ", "id"), HeaderEntry("X-Secret", " secret "), HeaderEntry())
-
-    @Test
-    fun `the token's headers open the server, and are kept with the sign-in`() = runTest {
-        val login = formBehindAService()
-        login.loginWithCredentials()
-        assertEquals(getString(Res.string.login_sign_in_page, "https://komga.home"), login.message())
-
-        login.headers.entries.value = rightToken
-        login.loginWithCredentials()
-        login.isSigningIn.first { !it }
-
-        assertNull(login.userLoginError.value)
-        assertEquals(token, ServerSessions(secrets).load("https://komga.home").front?.headers, "at the next start too")
-    }
-
-    @Test
-    fun `a token the service doesn't take is said to be that, and isn't kept`() = runTest {
-        val login = formBehindAService()
-        login.headers.entries.value = listOf(HeaderEntry("X-Id", "id"), HeaderEntry("X-Secret", "mistyped"))
-        login.loginWithCredentials()
-
-        assertEquals(getString(Res.string.login_headers_refused, "https://komga.home"), login.message())
-        assertNull(sessions.session("https://komga.home").front)
-        assertEquals(emptyMap(), keptSecrets)
-        assertEquals(2, login.headers.entries.value.size, "still there to correct")
-    }
-
-    @Test
-    fun `the token known for a server is filled in, and never goes to another address`() = runTest {
-        token = mapOf("X-Id" to "id")
-        keptSecrets["front:https://komga.home"] = """{"headers":{"X-Id":"id"}}"""
-        val login = login()
-        login.initialize(hasLanPermission = true, addingServer = true, OfflineMediaServer(url = "https://komga.home"))
-        assertEquals(listOf(HeaderEntry("X-Id", "id")), login.headers.entries.first { it.isNotEmpty() })
-
-        login.addressChanged("https://other.home")
-        assertEquals(emptyList(), login.headers.entries.value)
-        login.addressChanged("https://komga.home/")
-        assertEquals(listOf(HeaderEntry("X-Id", "id")), login.headers.entries.value, "a typo corrected brings it back")
-    }
-
     @Test
     fun `an API key alone signs in, as the user Komga says it is`() = runTest {
         answers["https://komga.home"] = user("ann", "ann@example.org")
@@ -814,74 +564,4 @@ class LoginViewModelTest {
         assertNull(login.userLoginError.value)
     }
 
-}
-
-private val refused: Throwable get() = refusedSignIn
-
-/** What a real client throws for a server that answers 401: a kept sign-in that has run out. */
-internal val refusedSignIn: Throwable by lazy { refusedWith(type = null) }
-
-/** What a sign-in service in front answers: its page; and Authelia to a password meant for Komga. */
-internal val signInPage: Throwable by lazy { refusedWith("text/html; charset=utf-8") }
-internal val passwordTakenInFront: Throwable by lazy { refusedWith("text/plain; charset=utf-8") }
-
-internal fun refusedWith(type: String?, status: Int = 401, location: String? = null): Throwable {
-    val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
-    server.createContext("/") { exchange ->
-        type?.let { exchange.responseHeaders.add("Content-Type", it) }
-        location?.let { exchange.responseHeaders.add("Location", it) }
-        exchange.sendResponseHeaders(status, -1)
-        exchange.close()
-    }
-    server.start()
-    return try {
-        kotlinx.coroutines.runBlocking {
-            val client = HttpClient { expectSuccess = true; followRedirects = false }
-            runCatching { client.get("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!
-        }
-    } finally {
-        server.stop(0)
-    }
-}
-
-/** The servers known on this device, in memory. [owners]: whose account is on which server. */
-internal class Servers : OfflineMediaServerRepository {
-    private val items = linkedMapOf<OfflineMediaServerId, OfflineMediaServer>()
-    val owners = mutableMapOf<KomgaUserId, OfflineMediaServerId>()
-
-    fun add(server: OfflineMediaServer) = server.also { items[it.id] = it }
-
-    private fun change(id: OfflineMediaServerId, how: (OfflineMediaServer) -> OfflineMediaServer) {
-        items[id]?.let { items[id] = how(it) }
-    }
-
-    override suspend fun save(server: OfflineMediaServer) {
-        items[server.id] = server
-    }
-
-    override suspend fun setLook(id: OfflineMediaServerId, name: String?, colour: Long?) =
-        change(id) { it.copy(name = name, colour = colour) }
-
-    override suspend fun setSignIn(
-        id: OfflineMediaServerId,
-        username: String?,
-        signedIn: Boolean,
-        lastUsedDate: Instant?,
-    ) =
-        change(id) { it.copy(username = username, signedIn = signedIn, lastUsedDate = lastUsedDate) }
-
-    override suspend fun setDataSyncDate(id: OfflineMediaServerId, date: Instant) =
-        change(id) { it.copy(dataSyncDate = date) }
-    override suspend fun setReadProgressSyncDate(id: OfflineMediaServerId, date: Instant) = Unit
-    override suspend fun setPlainHttpAllowed(id: OfflineMediaServerId, allowed: Boolean) =
-        change(id) { it.copy(plainHttpAllowed = allowed) }
-
-    override suspend fun get(id: OfflineMediaServerId) = items.getValue(id)
-    override suspend fun find(id: OfflineMediaServerId) = items[id]
-    override suspend fun findAll() = items.values.toList()
-    override suspend fun findByUrl(url: String) = items.values.firstOrNull { it.url == url }
-    override suspend fun findByUserId(userId: KomgaUserId) = owners[userId]?.let { items[it] }
-    override suspend fun delete(id: OfflineMediaServerId) {
-        items.remove(id)
-    }
 }

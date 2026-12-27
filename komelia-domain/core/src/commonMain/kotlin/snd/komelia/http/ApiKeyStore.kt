@@ -1,12 +1,19 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.http
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import snd.komelia.heartbeat.isSignInRefused
 
 /** The API key, and whether sign-ins are kept, of the server shown (fork: each server's own, see [ServerSessions]). */
 class ApiKeyStore(
     private val komgaUrl: StateFlow<String>,
     private val sessions: ServerSessions,
+    /** Asks the server at this address, never this device, who is signed in; throws when nobody is. */
+    private val ask: suspend (url: String) -> Unit = { error("There is no server to ask") },
 ) {
     val apiKey: String? get() = sessions.session(komgaUrl.value).apiKey
 
@@ -35,6 +42,35 @@ class ApiKeyStore(
         val access = (session.front ?: FrontAccess()).copy(headers = headers)
         session.tryFront(access.takeIf { it != FrontAccess() })
         return before
+    }
+
+    /** The sign-in service's own cookies kept for [url], by its address: its page may not ask again with them. */
+    suspend fun portalCookies(url: String): Map<String, Map<String, String>> =
+        sessions.load(url).front?.portalCookies.orEmpty()
+
+    /**
+     * Whether the [cookies] a sign-in service's page left lead to Komga at [url]: it answers itself, be it that nobody
+     * is signed in. They are used from then on; if not, what was used before is.
+     */
+    suspend fun passFront(
+        url: String,
+        cookies: Map<String, String>,
+        portalCookies: Map<String, Map<String, String>>,
+    ): Boolean {
+        val session = sessions.load(url)
+        val before = session.front
+        session.tryFront((before ?: FrontAccess()).copy(cookies = cookies, portalCookies = portalCookies))
+        var past = false
+        try {
+            ask(url)
+            past = true
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            past = isSignInRefused(e) && !isPasswordTakenInFront(e)
+        } finally {
+            if (!past) withContext(NonCancellable) { session.tryFront(before) }
+        }
+        return past
     }
 
     suspend fun putFrontBack(url: String, before: FrontAccess?) = sessions.load(url).tryFront(before)

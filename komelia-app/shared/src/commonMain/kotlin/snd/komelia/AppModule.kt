@@ -183,7 +183,15 @@ abstract class AppModule {
 
         sessions.load(baseUrl.value)
         val cookiesStorage = sessions.cookiesByAddress { baseUrl.value }
-        val apiKeyStore = ApiKeyStore(baseUrl, sessions)
+        // fork (several servers): a client that only ever talks to the server at [url], with its sign-in
+        fun clientsOf(url: String, http: HttpClient): KomgaClientFactory = KomgaClientFactory.Builder()
+            .ktor(http)
+            .baseUrl { url }
+            .cookieStorage(sessions.cookiesOf(url))
+            .apiKey { sessions.session(url).apiKey }
+            .build()
+
+        val apiKeyStore = ApiKeyStore(baseUrl, sessions) { clientsOf(it, ktorWithoutCache).userClient().getMe() }
 
         val komgaClientFactory = KomgaClientFactory.Builder()
             .ktor(ktor)
@@ -197,14 +205,6 @@ abstract class AppModule {
             .baseUrl { baseUrl.value }
             .cookieStorage(cookiesStorage)
             .apiKey { apiKeyStore.apiKey }
-            .build()
-
-        // fork (several servers): a client that only ever talks to the server at [url], with its sign-in
-        fun clientsOf(url: String, http: HttpClient): KomgaClientFactory = KomgaClientFactory.Builder()
-            .ktor(http)
-            .baseUrl { url }
-            .cookieStorage(sessions.cookiesOf(url))
-            .apiKey { sessions.session(url).apiKey }
             .build()
 
         // fork: the same client asking the HTTP cache only, never the network: covers saved while online, for
