@@ -47,6 +47,7 @@ class FrontRenewalTest {
     @Volatile private var portalStatus = 302
     @Volatile private var portalKnows = "yes"
 
+    @Volatile private var isOn = true
     @Volatile private var whilePortalIsAsked: () -> Unit = {}
 
     private val threads = Executors.newCachedThreadPool()
@@ -78,7 +79,7 @@ class FrontRenewalTest {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val sessions = ServerSessions(SecretsInMemory())
     private val http = HttpClient(OkHttp) { expectSuccess = true }
-    private val client = http.withSignIns(sessions, FrontRenewal(http, sessions, scope)).config {
+    private val client = http.withSignIns(sessions, FrontRenewal(http, sessions, scope) { isOn }).config {
         install(HttpCookies) { storage = sessions.cookiesOf(home) }
     }
 
@@ -167,6 +168,17 @@ class FrontRenewalTest {
         runCatching { client.get("$home/api/v1/books") }
         assertEquals(1, atPortal.count { "portal=yes" in it.cookies }, "it was asked")
         assertNull(sessions.session(home).front)
+    }
+
+    @Test
+    fun `switched off it isn't renewed, and switched on again it is`() = runBlocking {
+        signedInBefore()
+        isOn = false
+        val e = assertFailsWith<Exception> { client.get("$home/api/v1/books").bodyAsJson() }
+        assertTrue(isSignInPageInFront(e), "$e")
+        assertEquals(0, atPortal.count { "portal=yes" in it.cookies })
+        isOn = true
+        assertEquals("""{"path":"/api/v1/books"}""", client.get("$home/api/v1/books").bodyAsText())
     }
 
     @Test

@@ -104,6 +104,23 @@ steps:
     check: after signing in again, the next session is renewed unseen too
   - bud does not say: ~Sign in to
     check: and the bud has nothing to say
+  # switched off in Settings, only signing in helps; switched on, it is renewed again
+  - settings page: Accounts & libraries
+  - tap: Account
+    then: Renew sign-ins automatically
+  - picture: switch
+  - tap: Renew sign-ins automatically
+  - service session runs out: ${gate}
+  - bud says: ~Sign in to
+    within: 60
+    check: with renewing switched off, the bud says to sign in again
+  - settings page: Accounts & libraries
+  - tap: Account
+    then: Renew sign-ins automatically
+  - tap: Renew sign-ins automatically
+  - bud does not say: ~Sign in to
+    within: 90
+    check: switched on again, it is renewed without the page
 afterwards:
   - fresh start
   - run: parts/signed-in.yaml

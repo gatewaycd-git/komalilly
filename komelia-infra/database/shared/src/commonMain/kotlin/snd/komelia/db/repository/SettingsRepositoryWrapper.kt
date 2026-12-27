@@ -235,6 +235,10 @@ class SettingsRepositoryWrapper(
         wrapper.transform { it.copy(hiddenLibraries = libraryIds) }
     }
 
+    override fun getRenewSignIns(): Flow<Boolean> = wrapper.state.map { it.renewSignIns }.distinctUntilChanged()
+
+    override suspend fun putRenewSignIns(renew: Boolean) = wrapper.transform { it.copy(renewSignIns = renew) }
+
     override fun getUseNewLookups(): Flow<Boolean> {
         return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()
     }

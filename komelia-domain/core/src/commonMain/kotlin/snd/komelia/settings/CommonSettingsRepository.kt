@@ -125,6 +125,10 @@ interface CommonSettingsRepository {
     fun getUseNewLookups(): Flow<Boolean>
     suspend fun putUseNewLookups(use: Boolean)
 
+    /** The session of a sign-in service in front of a server is renewed by itself when it runs out (on by default). */
+    fun getRenewSignIns(): Flow<Boolean>
+    suspend fun putRenewSignIns(renew: Boolean)
+
     /** The addresses of servers the user was told are older than Komga 1.26.0: said once, not at every start. */
     fun getOldServersTold(): Flow<Set<String>>
     suspend fun addOldServerTold(url: String)

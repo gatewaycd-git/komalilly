@@ -76,6 +76,8 @@ data class AppSettings(
     val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
+    /** fork: a sign-in service's session that ran out is renewed by itself (V56). */
+    val renewSignIns: Boolean = true,
     val oldServersTold: Set<String> = emptySet(),
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */
     val allowPlainHttp: Boolean = false,

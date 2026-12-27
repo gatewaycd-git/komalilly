@@ -790,6 +790,8 @@
     <string name="settings_image_controls_double_tap_desc">For comics. Double-tap anywhere, or swipe far up where that doesn’t move the page. A single tap in the middle then does nothing; taps on the sides still turn pages.</string>
     <string name="settings_use_new_lookups">Use Komga's newer lookups</string>
     <string name="settings_use_new_lookups_desc">Only turn off if your Komga server is older than 1.26.0.</string>
+    <string name="settings_renew_sign_ins">Renew sign-ins automatically</string>
+    <string name="settings_renew_sign_ins_desc">For servers behind a sign-in page.</string>
     <string name="settings_show_search_tab">Search button on the bottom bar</string>
     <string name="settings_show_search_tab_desc">Browse already has a search box.</string>
     <string name="settings_hide_library_tools">Hide Komga edit and library tools</string>

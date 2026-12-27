@@ -166,7 +166,9 @@ abstract class AppModule {
         // fork (several servers): each server's sign-in apart; a request gets those of the server it goes to
         val sessions = ServerSessions(appRepositories.secretsRepository)
         // fork (27 Dec): a sign-in service's session that ran out is renewed, and what it turned away sent again
-        val renewal = FrontRenewal(createKtorClientWithoutCache().guardPlainHttp(), sessions, initScope)
+        val renewal = FrontRenewal(createKtorClientWithoutCache().guardPlainHttp(), sessions, initScope) {
+            appRepositories.settingsRepository.getRenewSignIns().first()
+        }
         val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks().withSignIns(sessions, renewal)
         val ktorWithoutCache =
             createKtorClientWithoutCache().guardPlainHttp().watchClocks().withSignIns(sessions, renewal)

@@ -445,6 +445,13 @@ class AccountHubScreen : Screen {
                     vm.useNewLookups.collectAsState().value,
                     { vm.setUseNewLookups(it) },
                 )
+                RowDivider()
+                HubSwitchRow(
+                    stringResource(Res.string.settings_renew_sign_ins),
+                    stringResource(Res.string.settings_renew_sign_ins_desc),
+                    vm.renewSignIns.collectAsState().value,
+                    { vm.setRenewSignIns(it) },
+                )
                 if (offlineVm != null) {
                     RowDivider()
                     OfflineModeSwitch(offlineVm)

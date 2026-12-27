@@ -35,7 +35,13 @@ private val RENEWED_WITHIN = 30.seconds
  * much longer than the session it gives for one server (Cloudflare Access: a day against 15 minutes), and with them it
  * sends whoever comes straight back, with a new session. A browser would do the same, unseen.
  */
-class FrontRenewal(http: HttpClient, private val sessions: ServerSessions, private val scope: CoroutineScope) {
+class FrontRenewal(
+    http: HttpClient,
+    private val sessions: ServerSessions,
+    private val scope: CoroutineScope,
+    /** Switched off in Settings, only signing in on the service's page helps. */
+    private val isOn: suspend () -> Boolean = { true },
+) {
     private val http = http.config {
         followRedirects = false
         expectSuccess = false
@@ -56,7 +62,7 @@ class FrontRenewal(http: HttpClient, private val sessions: ServerSessions, priva
         val renewal = lock.withLock {
             val now = session.front ?: return null
             if (used != null && now.cookies != used.cookies) return now // renewed meanwhile
-            if (now.portalCookies.isEmpty() || spent[session.url] == now) return null
+            if (!isOn() || now.portalCookies.isEmpty() || spent[session.url] == now) return null
             running[session.url]?.takeIf { it.isActive } ?: scope.async { renewed(session, now) }
                 .also { running[session.url] = it }
         }

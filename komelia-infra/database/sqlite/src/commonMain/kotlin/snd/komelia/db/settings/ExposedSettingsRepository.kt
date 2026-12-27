@@ -80,6 +80,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[lastOpenedBookId] = settings.lastOpenedBookId
                 it[hiddenLibraries] = settings.hiddenLibraries.sorted().joinToString(",").ifEmpty { null }
                 it[useNewLookups] = settings.useNewLookups
+                it[renewSignIns] = settings.renewSignIns
                 it[oldServersTold] = settings.oldServersTold.sorted().joinToString("\n")
                 it[allowPlainHttp] = settings.allowPlainHttp
                 it[largeCoverCache] = settings.largeCoverCache
@@ -163,6 +164,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             splitBooksByLetter = get(AppSettingsTable.splitBooksByLetter),
             lastOpenedBookId = get(AppSettingsTable.lastOpenedBookId),
             useNewLookups = get(AppSettingsTable.useNewLookups),
+            renewSignIns = get(AppSettingsTable.renewSignIns),
             oldServersTold = get(AppSettingsTable.oldServersTold).lines().filter { it.isNotBlank() }.toSet(),
             allowPlainHttp = get(AppSettingsTable.allowPlainHttp),
             largeCoverCache = get(AppSettingsTable.largeCoverCache),
