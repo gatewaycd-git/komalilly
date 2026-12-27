@@ -83,8 +83,7 @@ jobs:
           mkdir -p komelia-infra/rar/build/native
           cp build/rar/host/libkomelia_rar.so komelia-infra/rar/build/native/
 
-      # A runner with 96 GB and 24 cores, for all parts at once: up to 12 GB for each Gradle (the Kotlin compiler runs
-      # inside it), the rest is for the test JVMs. The tests get the most workers: they take the longest.
+      # Every part may use all of the server; the Kotlin compiler runs inside Gradle, so it gets much memory.
       - name: Gradle settings for this part
         run: |
           mkdir -p ~/.gradle
@@ -104,8 +103,25 @@ jobs:
           key: gradle-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
+      # Kept until their sources or the build script that puts them in place change.
+      - name: What the EPUB readers are built from
+        id: epub
+        run: echo "sources=$(git rev-parse HEAD:komelia-epub-reader HEAD:build.gradle.kts HEAD:gradle/libs.versions.toml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: epub-kept
+        with:
+          path: |
+            komelia-ui/src/commonMain/composeResources/files/*.html
+            komelia-ui/src/commonMain/composeResources/files/*-licenses.json
+          key: epub-readers-${{ steps.epub.outputs.sources }}
+
       - name: EPUB reader bundles
+        if: steps.epub-kept.outputs.cache-hit != 'true'
         run: ./gradlew --no-configuration-cache buildEpubReaders
+
+      - name: The EPUB readers are in their place
+        run: cd komelia-ui/src/commonMain/composeResources/files && ls -l komga.html ttsu.html komga-licenses.json ttsu-licenses.json
 
       # The linter (detekt; rules in config/detekt/detekt.yml). Findings that predate it are in
       # config/detekt/baseline.xml; a new finding stops the job.
