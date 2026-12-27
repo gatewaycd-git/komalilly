@@ -147,31 +147,22 @@ jobs:
 
       # The linter (detekt; rules in config/detekt/detekt.yml). Findings that predate it are in
       # config/detekt/baseline.xml; a new finding stops the job.
+      # Android lint on the library modules is ./gradlew libraryLint in two halves, as built for Android and for computers, so
+      # that each compiles only its own version of the app. Rules switched off are in komelia-ui/lint.xml. Clean on
+      # 5 December; an error stops the job. In one call, as starting Gradle takes a minute; --continue: one that fails
+      # doesn't hide what the other finds.
       - name: Lint
-        if: matrix.part == 'lint for computers'
-        run: ./gradlew --no-configuration-cache detekt
-
-      - name: Keep the lint report when the linter fails
-        if: failure() && matrix.part == 'lint for computers'
-        uses: actions/upload-artifact@v4
-        with:
-          name: lint-report
-          path: build/reports/detekt
-          retention-days: 14
-
-      # Android lint on the library modules: ./gradlew libraryLint in two halves, as built for Android and for computers, so
-      # that each compiles only its own version of the app. Rules switched off are in komelia-ui/lint.xml.
-      # Clean on 5 December; an error stops the job.
-      - name: Android lint
         if: startsWith(matrix.part, 'lint')
-        run: ./gradlew --no-configuration-cache ${{ matrix.part == 'lint for Android' && 'lintAndroidMain' || 'lintJvm' }}
+        run: ./gradlew --no-configuration-cache ${{ matrix.part == 'lint for Android' && 'lintAndroidMain' || '--continue detekt lintJvm' }}
 
-      - name: Keep the Android lint reports when lint fails
+      - name: Keep the lint reports when lint fails
         if: failure() && startsWith(matrix.part, 'lint')
         uses: actions/upload-artifact@v4
         with:
-          name: android-lint-reports ${{ matrix.part }}
-          path: "**/build/reports/lint-results*.html"
+          name: reports of ${{ matrix.part }}
+          path: |
+            build/reports/detekt
+            **/build/reports/lint-results*.html
           retention-days: 14
 
       # The UI tests draw with Skia, whose native library needs libGL and fontconfig even off screen; the CI image
