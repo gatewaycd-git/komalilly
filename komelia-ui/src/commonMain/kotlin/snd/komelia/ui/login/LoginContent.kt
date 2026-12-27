@@ -107,6 +107,9 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.OutlinedHttpTextField
 import snd.komelia.http.HeaderEntry
 import snd.komelia.http.needsPlainHttp
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextFieldDefaults
@@ -485,13 +488,7 @@ fun ColumnScope.LoginForm(
     )
 
     if (lanRefused && !hasLanPermission) HomeNetworkRefused()
-    else if (errorMessage != null) {
-        Text(
-            errorMessage,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
+    else if (errorMessage != null) SignInError(errorMessage, formGrows = extraHeaders?.entries?.isNotEmpty() == true)
 
     // fork: says that it is trying: a server that doesn't answer took a quarter of a minute in which nothing showed
     Button(
@@ -513,6 +510,26 @@ fun ColumnScope.LoginForm(
             onDismiss = { showLanPermissionRequest = false },
         )
     }
+}
+
+/**
+ * What went wrong, scrolled into view: it is under the fields, and Advanced opening by itself ([formGrows]) pushed it
+ * off the screen (27 Dec).
+ */
+@Composable
+private fun SignInError(message: String, formGrows: Boolean) {
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(message, formGrows) {
+        // once the form has its new height
+        repeat(2) { withFrameNanos { } }
+        view.bringIntoView()
+    }
+    Text(
+        message,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.bringIntoViewRequester(view),
+    )
 }
 
 /** fork (19 Dec): what the form needs to offer signing in with an API key. */

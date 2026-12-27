@@ -825,17 +825,18 @@ internal val refusedSignIn: Throwable by lazy { refusedWith(type = null) }
 internal val signInPage: Throwable by lazy { refusedWith("text/html; charset=utf-8") }
 internal val passwordTakenInFront: Throwable by lazy { refusedWith("text/plain; charset=utf-8") }
 
-private fun refusedWith(type: String?): Throwable {
+internal fun refusedWith(type: String?, status: Int = 401, location: String? = null): Throwable {
     val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
     server.createContext("/") { exchange ->
         type?.let { exchange.responseHeaders.add("Content-Type", it) }
-        exchange.sendResponseHeaders(401, -1)
+        location?.let { exchange.responseHeaders.add("Location", it) }
+        exchange.sendResponseHeaders(status, -1)
         exchange.close()
     }
     server.start()
     return try {
         kotlinx.coroutines.runBlocking {
-            val client = HttpClient { expectSuccess = true }
+            val client = HttpClient { expectSuccess = true; followRedirects = false }
             runCatching { client.get("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!
         }
     } finally {

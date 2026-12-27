@@ -2,18 +2,23 @@
 package snd.komelia.ui.login
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_behind_cloudflare
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_incomplete
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_need_key
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_read_by_komga
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_taken
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_unnamed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_taken_in_front
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_token_incomplete
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
+import snd.komelia.heartbeat.isSignInRefused
 import snd.komelia.http.ApiKeyStore
+import snd.komelia.http.FrontService
 import snd.komelia.http.HeaderEntry
 import snd.komelia.http.TypedHeaders
 import snd.komelia.http.checkHeaders
@@ -48,7 +53,8 @@ class LoginHeaders(private val apiKeyStore: ApiKeyStore) {
     suspend fun problem(withPassword: Boolean): String? = when (val typed = checkHeaders(entries.value)) {
         is TypedHeaders.Taken -> getString(Res.string.login_headers_taken, typed.name)
         is TypedHeaders.Incomplete ->
-            if (typed.name.isEmpty()) getString(Res.string.login_headers_unnamed)
+            if (FrontService.of(entries.value) != FrontService.OTHER) getString(Res.string.login_token_incomplete)
+            else if (typed.name.isEmpty()) getString(Res.string.login_headers_unnamed)
             else getString(Res.string.login_headers_incomplete, typed.name)
 
         is TypedHeaders.Fine ->
@@ -71,12 +77,22 @@ class LoginHeaders(private val apiKeyStore: ApiKeyStore) {
     }
 
     /** What a sign-in service in front of [address] has to do with [e], in words; null: nothing. */
-    suspend fun errorText(e: Throwable, address: String, withPassword: Boolean): String? = when {
-        isSignInPageInFront(e) ->
-            if (apiKeyStore.frontHeaders(address).isEmpty()) getString(Res.string.login_sign_in_page, address)
-            else getString(Res.string.login_headers_refused, address)
+    suspend fun errorText(e: Throwable, address: String, withPassword: Boolean): String? {
+        val sent = apiKeyStore.frontHeaders(address)
+        return when {
+            isSignInPageInFront(e) && sent.isNotEmpty() -> getString(Res.string.login_headers_refused, address)
+            isSignInPageInFront(e) && FrontService.thatAnswered(e) == FrontService.CLOUDFLARE -> {
+                // chosen for them: only the token is left to fill in
+                if (entries.value.isEmpty()) entries.value = FrontService.CLOUDFLARE.emptyHeaders()
+                getString(Res.string.login_behind_cloudflare, address)
+            }
 
-        withPassword && isPasswordTakenInFront(e) -> getString(Res.string.login_password_taken_in_front, address)
-        else -> null
+            isSignInPageInFront(e) -> getString(Res.string.login_sign_in_page, address)
+            withPassword && isPasswordTakenInFront(e) -> getString(Res.string.login_password_taken_in_front, address)
+            !withPassword && isSignInRefused(e) && sent.takePasswordsPlace() ->
+                getString(Res.string.login_headers_read_by_komga)
+
+            else -> null
+        }
     }
 }

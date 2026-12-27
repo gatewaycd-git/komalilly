@@ -18,8 +18,32 @@ class HeaderEntryTest {
         assertEquals(HeaderEntry("CF-Access-Client-Id", "abc.access"), pasted)
         // a value may have a colon of its own
         assertEquals(HeaderEntry("X-Token", "a:b"), HeaderEntry().withName("X-Token: a:b"))
-        // typed letter by letter, the value typed already stays
+        // typed letter by letter, nothing jumps to the other field, and the value typed already stays
+        val byHand = "X-Token: ab".fold(HeaderEntry()) { entry, letter -> entry.withName(entry.name + letter) }
+        assertEquals(HeaderEntry("X-Token: ab"), byHand)
         assertEquals(HeaderEntry("X-Token:", "kept"), HeaderEntry("X-Token", "kept").withName("X-Token:"))
+    }
+
+    @Test
+    fun theServiceIsKnownByItsHeaders() {
+        assertEquals(FrontService.NONE, FrontService.of(emptyList()))
+        for (service in FrontService.entries) assertEquals(service, FrontService.of(service.emptyHeaders()))
+        // as kept, in any order and case
+        val kept = listOf(HeaderEntry("cf-access-client-secret", "s"), HeaderEntry("cf-access-client-id", "i"))
+        assertEquals(FrontService.CLOUDFLARE, FrontService.of(kept))
+        assertEquals(FrontService.OTHER, FrontService.of(kept.take(1)))
+        assertEquals(FrontService.OTHER, FrontService.of(kept + HeaderEntry("X-More", "1")))
+
+        fun answered(address: String) = FrontService.thatAnswered(RuntimeException("In response from `$address`"))
+        assertEquals(FrontService.CLOUDFLARE, answered("https://a-team.cloudflareaccess.com/cdn-cgi/access/login/x"))
+        assertEquals(null, answered("https://auth.example.org/?rd=cloudflareaccess.com"))
+    }
+
+    @Test
+    fun aLinePastedAsTheValueIsTheValue() {
+        val id = HeaderEntry("CF-Access-Client-Id")
+        assertEquals("abc.access", id.withValue("CF-Access-Client-Id: abc.access\n").value)
+        assertEquals("a:b", id.withValue("a:b").value)
     }
 
     @Test

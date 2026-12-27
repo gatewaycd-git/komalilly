@@ -1,6 +1,13 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import snd.komelia.http.FrontService
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -14,6 +21,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -29,18 +37,20 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** fork (27 Dec): the extra headers under Advanced on the sign-in form. */
+/** fork (27 Dec): a sign-in service's token under Advanced on the sign-in form. */
 @OptIn(ExperimentalTestApi::class)
 class LoginAdvancedTest {
     private val entries = mutableStateOf(emptyList<HeaderEntry>())
 
-    private fun ComposeUiTest.form(theme: Theme, width: Int) = setContent {
+    private var error by mutableStateOf<String?>(null)
+
+    private fun ComposeUiTest.form(theme: Theme, width: Int, scroll: Modifier = Modifier) = setContent {
         MaterialTheme(colorScheme = theme.colorScheme) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-                Column(Modifier.width(width.dp).padding(20.dp), Arrangement.spacedBy(12.dp)) {
+                Column(scroll.width(width.dp).padding(20.dp), Arrangement.spacedBy(12.dp)) {
                     LoginForm(
                         url = "https://komga.example.org", onUrlChange = {}, user = "ann", onUserChange = {},
-                        password = "", onPasswordChange = {}, errorMessage = null, onLogin = {}, keepSignedIn = true,
+                        password = "", onPasswordChange = {}, errorMessage = error, onLogin = {}, keepSignedIn = true,
                         apiKeySignIn = ApiKeySignIn(use = false, onUseChange = {}, key = "", onKeyChange = {}),
                         extraHeaders = ExtraHeaders(entries.value) { entries.value = it },
                     )
@@ -49,8 +59,8 @@ class LoginAdvancedTest {
         }
     }
 
-    private fun ComposeUiTest.shownValue() =
-        onNodeWithText("Value").fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+    private fun ComposeUiTest.shown(field: String) =
+        onNodeWithText(field).fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 
     /** A picture to look at, in build/ (not checked). */
     private fun ComposeUiTest.picture(name: String) {
@@ -58,33 +68,69 @@ class LoginAdvancedTest {
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(folder, name))
     }
 
-    @Test
-    fun foldedUntilItIsOpenedAndALinePastedFillsInBoth() = runComposeUiTest {
-        form(Theme.DARK, 380)
-        onNodeWithText("Header name").assertDoesNotExist()
-        picture("headers-folded.png")
-
-        onNodeWithText("Advanced").performClick()
-        onNodeWithText("Header name").performTextInput("CF-Access-Client-Id: 0123.access")
-        assertEquals(listOf(HeaderEntry("CF-Access-Client-Id", "0123.access")), entries.value)
-        assertEquals("•".repeat("0123.access".length), shownValue())
-        onNodeWithContentDescription("Show value").performClick()
-        assertEquals("0123.access", shownValue())
-
-        onNodeWithText("Add a header").performClick()
-        onAllNodesWithText("Header name")[1].performTextInput("CF-Access-Client-Secret")
-        assertEquals("CF-Access-Client-Secret", entries.value[1].name)
-        picture("headers-open.png")
+    private fun ComposeUiTest.choose(service: String) {
+        onNodeWithText("Sign-in service in front of the server").performClick()
+        onNodeWithText(service).performClick()
     }
 
     @Test
-    fun theOnesKnownForAServerShowByThemselves() = runComposeUiTest {
+    fun aKnownServiceOnlyAsksForItsTwoValues() = runComposeUiTest {
+        form(Theme.DARK, 380)
+        onNodeWithText("Sign-in service in front of the server").assertDoesNotExist()
+        picture("token-folded.png")
+        onNodeWithText("Advanced").performClick()
+        picture("token-none.png")
+
+        choose("Cloudflare Access")
+        onNodeWithText("Header name").assertDoesNotExist()
+        onNodeWithText("Client ID").performTextInput("CF-Access-Client-Id: 0123.access")
+        onNodeWithText("Client Secret").performTextInput("a-secret")
+        val typed = listOf(
+            HeaderEntry("CF-Access-Client-Id", "0123.access"), HeaderEntry("CF-Access-Client-Secret", "a-secret")
+        )
+        assertEquals(typed, entries.value)
+        assertEquals("0123.access", shown("Client ID"))
+        assertEquals("•".repeat("a-secret".length), shown("Client Secret"))
+        picture("token-cloudflare.png")
+        onNodeWithContentDescription("Show value").performClick()
+        assertEquals("a-secret", shown("Client Secret"))
+    }
+
+    @Test
+    fun anotherServiceTakesNamesAndValues() = runComposeUiTest {
+        form(Theme.DARK, 380)
+        onNodeWithText("Advanced").performClick()
+        choose("Another service")
+        onNodeWithText("Header name").performTextInput("X-Token: 0123")
+        assertEquals(listOf(HeaderEntry("X-Token", "0123")), entries.value)
+        onNodeWithText("Add a header").performClick()
+        onAllNodesWithText("Header name")[1].performTextInput("X-Other")
+        assertEquals("X-Other", entries.value[1].name)
+        picture("token-other.png")
+        onAllNodesWithContentDescription("Remove this header")[1].performClick()
+        assertEquals(listOf(HeaderEntry("X-Token", "0123")), entries.value)
+    }
+
+    @Test
+    fun theOneKnownForAServerShowsByItself() = runComposeUiTest {
         form(Theme.LIGHT, 440)
-        entries.value = listOf(HeaderEntry("X-Token", "abc"))
+        entries.value = listOf(HeaderEntry("P-Access-Token-Id", "abc"), HeaderEntry("P-Access-Token", "def"))
         waitForIdle()
-        onNodeWithText("X-Token").assertExists()
-        picture("headers-light.png")
-        onNodeWithContentDescription("Remove this header").performClick()
+        assertEquals("abc", shown("Access token ID"))
+        picture("token-light.png")
+        choose("None")
         assertEquals(emptyList(), entries.value)
+    }
+
+    /** On a tablet held sideways the message went off the screen, as the form had just grown above it. */
+    @Test
+    fun whatWentWrongIsSeenAlthoughTheFormGrows() = runComposeUiTest {
+        form(Theme.DARK, 380, Modifier.height(500.dp).verticalScroll(ScrollState(0)))
+        waitForIdle()
+        error = "Enter the token"
+        entries.value = FrontService.CLOUDFLARE.emptyHeaders()
+        waitForIdle()
+        onNodeWithText("Enter the token").assertIsDisplayed()
+        onNodeWithText("Client Secret").assertIsDisplayed()
     }
 }

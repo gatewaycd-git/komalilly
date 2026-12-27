@@ -2,24 +2,29 @@
 package snd.komelia.ui.login
 
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_behind_cloudflare
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_incomplete
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_need_key
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_read_by_komga
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_refused
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_taken
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_unnamed
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_taken_in_front
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_token_incomplete
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import snd.komelia.http.ApiKeyStore
+import snd.komelia.http.FrontService
 import snd.komelia.http.HeaderEntry
 import snd.komelia.http.ServerSessions
 import snd.komelia.settings.SecretsRepository
 import snd.komelia.ui.vm.passwordTakenInFront
 import snd.komelia.ui.vm.refusedSignIn
+import snd.komelia.ui.vm.refusedWith
 import snd.komelia.ui.vm.signInPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,7 +54,10 @@ class LoginHeadersTest {
         assertEquals(text(Res.string.login_headers_taken, "Cookie"), said(true, HeaderEntry("Cookie", "1")))
         val inThePasswordsPlace = HeaderEntry("Authorization", "Basic x")
         assertEquals(text(Res.string.login_headers_need_key), said(true, inThePasswordsPlace))
-        assertNull(said(false, inThePasswordsPlace), "fine beside an API key")
+        assertNull(said(false, inThePasswordsPlace), "a service that takes it off leaves room for an API key")
+        assertEquals(
+            text(Res.string.login_token_incomplete), said(true, *FrontService.CLOUDFLARE.emptyHeaders().toTypedArray())
+        )
     }
 
     @Test
@@ -60,11 +68,25 @@ class LoginHeadersTest {
         assertNull(headers.errorText(passwordTakenInFront, home, withPassword = false))
         assertNull(headers.errorText(refusedSignIn, home, withPassword = true), "Komga's own refusal")
 
-        headers.entries.value = listOf(HeaderEntry("X-Id", "1"))
+        headers.entries.value = listOf(HeaderEntry("Authorization", "Basic x"))
         headers.during(home) {
+            assertEquals(text(Res.string.login_headers_read_by_komga), headers.errorText(refusedSignIn, home, false))
             assertEquals(text(Res.string.login_headers_refused, home), headers.errorText(signInPage, home, true))
             false
         }
+    }
+
+    @Test
+    fun aServerBehindCloudflareChoosesItByItself() = runBlocking {
+        val sentAway = refusedWith(
+            type = null, status = 302, location = "https://a-team.cloudflareaccess.com/cdn-cgi/access/login/komga.home"
+        )
+        assertEquals(text(Res.string.login_behind_cloudflare, home), headers.errorText(sentAway, home, true))
+        assertEquals(FrontService.CLOUDFLARE, FrontService.of(headers.entries.value))
+        // what they typed themselves stays
+        headers.entries.value = listOf(HeaderEntry("X-Id", "1"))
+        headers.errorText(sentAway, home, true)
+        assertEquals(listOf(HeaderEntry("X-Id", "1")), headers.entries.value)
     }
 
     @Test

@@ -1,0 +1,65 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# A sign-in service in front of the server, past which only its token's headers lead: the real Cloudflare Access, on an
+# address of its own of the public demo server. Nothing is changed on that server: it only reads.
+name: A service token opens a server behind Cloudflare Access, and is kept with the sign-in
+values:
+  raw: /Exception|ktor|Unauthorized|\b(30|40)[0-9]\b|DOCTYPE|html/
+steps:
+  - fresh start
+  - wait for: Welcome to Komalilly
+    within: 45
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${KOMGA_FRONT_HOST}
+    user: ${KOMGA_DEMO_USER}
+    password: ${KOMGA_DEMO_PASSWORD}
+    secure: true
+  - wait for: ~is behind Cloudflare Access. Enter the service token
+    within: 30
+    check: without a token, the form says what is in front and what helps
+  - see: Client Secret
+    check: Cloudflare Access is chosen by itself, only its token is left to fill in
+  - fill service token: Cloudflare Access
+    id: ${SERVICE_TOKEN_ID}
+    secret: not-the-secret
+  - picture: token
+  - send sign-in form: ${KOMGA_FRONT_HOST}
+    user: ${KOMGA_DEMO_USER}
+    password: ${KOMGA_DEMO_PASSWORD}
+    secure: true
+  - wait for: ~didn't accept your token
+    within: 30
+    check: a wrong token is said to be that
+  - do not see: ${raw}
+    check: no technical text
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - fill service token: Cloudflare Access
+    id: ${SERVICE_TOKEN_ID}
+    secret: ${SERVICE_TOKEN_SECRET}
+  - send sign-in form: ${KOMGA_FRONT_HOST}
+    user: ${KOMGA_DEMO_USER}
+    password: ${KOMGA_DEMO_PASSWORD}
+    secure: true
+  - wait for: ~Signed in to https://
+    within: 60
+    check: the token and Komga's password together sign in
+  - tap: ~Use “
+    then: Home
+  - open series: Web of Mystery
+  - picture: series-with-covers
+  - tap: "/^(Start|Continue) #1$/"
+  - page:
+    check: a page of a book comes past the service too
+  - leave reader
+  - end app
+  - start app
+  - open series: Web of Mystery
+  - tap: "/^(Start|Continue) #1$/"
+  - page:
+    check: the token was kept for the next start
+  - leave reader
+afterwards:
+  - fresh start    # the token is gone from the device with it
+  - run: parts/signed-in.yaml

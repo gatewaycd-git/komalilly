@@ -16,11 +16,17 @@ import kotlin.test.assertNotEquals
 
 /** What an error is said to be: never a request, a server's raw reply or a class name on screen. */
 class ErrorKindTest {
-    private fun kindOf(status: Int, answer: String = "", contentType: String? = null): ErrorKind {
+    private fun kindOf(
+        status: Int,
+        answer: String = "",
+        contentType: String? = null,
+        header: Pair<String, String>? = null,
+    ): ErrorKind {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
             val body = answer.encodeToByteArray()
             contentType?.let { exchange.responseHeaders.add("Content-Type", it) }
+            header?.let { (name, value) -> exchange.responseHeaders.add(name, value) }
             exchange.sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
             if (body.isNotEmpty()) exchange.responseBody.write(body)
             exchange.close()
@@ -96,6 +102,10 @@ class ErrorKindTest {
         val komga = """{"status":401,"error":"Unauthorized","message":"Unauthorized","path":"/api/v2/users/me"}"""
         assertEquals(ErrorKind.SIGN_IN_REFUSED, kindOf(401, komga, "application/json"))
         assertEquals(ErrorKind.NOT_ALLOWED, kindOf(403, komga, "application/json"))
+        // so is Cloudflare Access's of a token that is wrong or has run out, as it was on 27 Dec
+        val access = """{"message":"Unauthorized. You don't have permission to view this. Please contact your """ +
+            """system administrator.","status_code":401,"aud":"c5d9","ray_id":"a70a","ip_address":"192.0.2.1"}"""
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOf(401, access, "application/json", "Cf-Access-Aud" to "c5d9"))
 
         // sent away from the API to a sign-in page, as kept in the log
         val sentAway = "NoTransformationFoundException: Expected response body of the type 'class KomgaUser' but was " +

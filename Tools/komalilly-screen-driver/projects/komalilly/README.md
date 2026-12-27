@@ -82,6 +82,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `crash-in-file` | after a fault in a file opened from another app, that file is there again, and never the rest of the app |
 | `crash-page` | after a fault the app starts itself again where it was, says so when that doesn't help, and lists it |
 | `damaged-data` | a damaged file of saved data is said plainly at the start and repaired, and the damaged one is kept |
+| `service-token` | a server behind Cloudflare Access opens with a token, a wrong one is said to be that, and it is kept with the sign-in; it is only read |
 | `demo-server` | the public demo server takes its account over HTTPS and a book opens; it is only read |
 | `drawn-cover` | a book or series with no picture gets a drawn cover |
 | `epub-books` | EPUB books of each kind open, or say why not |

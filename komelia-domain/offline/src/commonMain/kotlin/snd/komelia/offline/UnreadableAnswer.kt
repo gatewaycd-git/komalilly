@@ -23,8 +23,9 @@ fun isUnreadableAnswer(e: Throwable): Boolean =
 fun isSignInPageInFront(e: Throwable): Boolean = when (e) {
     // a write (progress, an edit) is never sent on by Ktor: it stops at the redirect itself (Authentik, Cloudflare)
     is RedirectResponseException -> e.response.headers[HttpHeaders.Location]?.let { !isInApi(it) } ?: false
+    // Cloudflare Access refuses a token in JSON, as Komga does, but with a header of its own
     is ResponseException -> e.response.status.value in REFUSALS &&
-        e.response.contentType()?.match(ContentType.Text.Html) == true
+        (e.response.contentType()?.match(ContentType.Text.Html) == true || CLOUDFLARE_ACCESS in e.response.headers)
     is NoTransformationFoundException -> isRedirectedToAPage(e.message.orEmpty())
     else -> false
 }
@@ -35,7 +36,7 @@ fun isSignInPageInFrontText(text: String): Boolean {
     return when (className) {
         "NoTransformationFoundException" -> isRedirectedToAPage(text)
         // Ktor's "Client request(GET …) invalid: 401 Unauthorized. Text: "<!DOCTYPE html>…""
-        "ClientRequestException" -> REFUSED_WITH_A_PAGE.containsMatchIn(text)
+        "ClientRequestException" -> REFUSED_WITH_A_PAGE.containsMatchIn(text) || REFUSED_BY_ACCESS.containsMatchIn(text)
         else -> false
     }
 }
@@ -53,6 +54,8 @@ internal fun isRedirectedToAPage(message: String): Boolean {
 private fun isInApi(address: String): Boolean =
     "api/" in address.substringAfter("://").substringAfter('/', "").substringBefore('?')
 
+private const val CLOUDFLARE_ACCESS = "Cf-Access-Aud"
 private val REFUSALS = setOf(401, 403)
+private val REFUSED_BY_ACCESS = Regex(""": (401|403)\b.*"aud":.*"ray_id":""")
 private val ANSWERED_FROM = Regex("In response from `([^`]*)`")
 private val REFUSED_WITH_A_PAGE = Regex(""": (401|403)\b[^"]*Text: "\s*<""", RegexOption.IGNORE_CASE)

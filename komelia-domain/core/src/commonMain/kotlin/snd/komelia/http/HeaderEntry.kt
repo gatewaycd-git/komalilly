@@ -25,12 +25,20 @@ sealed interface TypedHeaders {
     data class Taken(val name: String) : TypedHeaders
 }
 
-/** Services show their headers as "Name: value": a whole line in the name's field fills in both. */
+/** Services show their headers as "Name: value": a whole line pasted as the name fills in both; not one typed. */
 fun HeaderEntry.withName(typed: String): HeaderEntry {
+    if (typed.length <= name.length + 1) return copy(name = typed)
     val line = typed.trim()
     val colon = line.indexOf(':')
     if (colon <= 0 || colon == line.lastIndex) return copy(name = typed)
     return HeaderEntry(line.take(colon).trim(), line.drop(colon + 1).trim())
+}
+
+/** The same line pasted as the value: Cloudflare's page copies "CF-Access-Client-Id: …" in one go. */
+fun HeaderEntry.withValue(typed: String): HeaderEntry {
+    val line = typed.trim()
+    val prefix = "$name:"
+    return copy(value = if (line.startsWith(prefix, ignoreCase = true)) line.drop(prefix.length).trim() else typed)
 }
 
 fun checkHeaders(entries: List<HeaderEntry>): TypedHeaders {
@@ -43,7 +51,7 @@ fun checkHeaders(entries: List<HeaderEntry>): TypedHeaders {
     return TypedHeaders.Fine(typed.associate { it.name to it.value })
 }
 
-/** A token in this header is in the place of Komga's password: only an API key goes beside it. */
+/** Komga reads this header too, as its own sign-in: a password can't go beside it. */
 fun Map<String, String>.takePasswordsPlace(): Boolean =
     keys.any { it.equals(HttpHeaders.Authorization, ignoreCase = true) }
 

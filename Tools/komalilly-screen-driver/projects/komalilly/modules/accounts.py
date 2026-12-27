@@ -98,6 +98,16 @@ def send_key_form(d, at, key, keep=True):
     key_form(d, str(at), key, keep)
 
 
+@step('fill service token')
+def fill_service_token(d, service, id, secret):
+    """Under Advanced on the sign-in form that is shown: Cloudflare Access chosen, and the two parts of its token."""
+    box = '^Sign-in service in front of the server$'
+    if not d.reveal(box)[1]: d.tap('^Advanced$', expect=box)
+    if not d.reveal('^Client ID$', test=lambda s: s.field('^Client ID$'))[1]:
+        d.tap(box); d.tap(rx(service), i=-1, expect='^Client ID$')
+    d.fill('^Client ID$', str(id)); d.fill('^Client Secret$', str(secret), secret=True)
+
+
 def key_form(d, host, key, keep):
     insecure = d.reveal('^Allow insecure')[1]
     if not insecure: d.stop('no switch called Allow insecure connections')
