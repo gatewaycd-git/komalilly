@@ -105,6 +105,7 @@ import snd.komelia.ui.platform.cursorForHand
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.OutlinedHttpTextField
+import snd.komelia.http.HeaderEntry
 import snd.komelia.http.needsPlainHttp
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
@@ -156,6 +157,8 @@ fun LoginContent(
     onKeepSignedInChange: (Boolean) -> Unit = {},
     /** fork (19 Dec): an API key instead of a username and password; null: the form offers no key */
     apiKeySignIn: ApiKeySignIn? = null,
+    /** fork (27 Dec): the token of a sign-in service in front of the server; null: the form has no Advanced */
+    extraHeaders: ExtraHeaders? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -194,6 +197,7 @@ fun LoginContent(
                 keepSignedIn = keepSignedIn.takeIf { keepsSignIns },
                 onKeepSignedInChange = onKeepSignedInChange,
                 apiKeySignIn = apiKeySignIn,
+                extraHeaders = extraHeaders,
             )
             if (!keepsSignIns) Text(
                 stringResource(Res.string.no_password_store),
@@ -383,6 +387,7 @@ fun ColumnScope.LoginForm(
     keepSignedIn: Boolean? = null,
     onKeepSignedInChange: (Boolean) -> Unit = {},
     apiKeySignIn: ApiKeySignIn? = null,
+    extraHeaders: ExtraHeaders? = null,
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
@@ -466,6 +471,8 @@ fun ColumnScope.LoginForm(
         )
     }
 
+    if (extraHeaders != null) LoginAdvanced(extraHeaders)
+
     if (keepSignedIn != null) AgreeRow(
         text = stringResource(Res.string.login_keep_signed_in),
         checked = keepSignedIn,
@@ -514,6 +521,12 @@ class ApiKeySignIn(
     val onUseChange: (Boolean) -> Unit,
     val key: String,
     val onKeyChange: (String) -> Unit,
+)
+
+/** fork (27 Dec): what the form needs to offer extra headers. */
+class ExtraHeaders(
+    val entries: List<HeaderEntry>,
+    val onChange: (List<HeaderEntry>) -> Unit,
 )
 
 /** fork (19 Dec): which way to sign in: "Password" or "API key", the whole width of the form. */

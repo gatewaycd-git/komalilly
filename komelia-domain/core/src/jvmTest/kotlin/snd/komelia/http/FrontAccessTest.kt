@@ -7,6 +7,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.cookies.HttpCookies
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import snd.komelia.settings.SecretsRepository
 import java.net.InetSocketAddress
@@ -109,12 +110,13 @@ class FrontAccessTest {
         sessions.session(home).setFront(access)
         assertEquals(emptyMap(), secrets.others, "nobody agreed")
 
+        val store = ApiKeyStore(MutableStateFlow(home), sessions)
         sessions.session(home).keep(true)
-        sessions.session(home).setApiKey("komga-key")
+        store.keepFront(home)
         assertEquals(access, ServerSessions(secrets).load(home).front, "kept with the sign-in")
 
         sessions.session(home).keep(false)
-        sessions.session(home).setApiKey("komga-key")
+        store.keepFront(home)
         assertEquals(emptyMap(), secrets.others)
         assertEquals(access, sessions.session(home).front, "still good until the app is closed")
 
@@ -123,6 +125,24 @@ class FrontAccessTest {
         sessions.forget(home)
         assertEquals(emptyMap(), secrets.others)
         assertEquals(null, sessions.session(home).front)
+    }
+
+    /** A mistyped token must not cost the one that works, nor be tried at the next start. */
+    @Test
+    fun typedHeadersThatDidntWorkLeaveEverythingAsItWas() = runBlocking {
+        val store = ApiKeyStore(MutableStateFlow(home), sessions)
+        sessions.session(home).keep(true)
+        sessions.session(home).setFront(access)
+        val keptBefore = secrets.others.toMap()
+
+        val before = store.tryFrontHeaders(home, mapOf("X-Token" to "mistyped"))
+        sessions.session(home).setApiKey("komga-key")
+        assertEquals(mapOf("X-Token" to "mistyped"), store.frontHeaders(home))
+        assertEquals(access.cookies, sessions.session(home).front?.cookies, "the page's session goes on beside them")
+
+        store.putFrontBack(home, before)
+        assertEquals(access, sessions.session(home).front)
+        assertEquals(keptBefore, secrets.others.toMap())
     }
 
     @Test

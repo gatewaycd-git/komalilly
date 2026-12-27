@@ -156,6 +156,12 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
         isKept = agreed
     }
 
+    /** [access] is used from now on; it is kept once the sign-in it is typed with works. */
+    suspend fun tryFront(access: FrontAccess?) {
+        load()
+        if (!ended) front = access
+    }
+
     /** [access] is used from now on, and kept as the sign-in is, see [keep]. */
     suspend fun setFront(access: FrontAccess?) {
         load()
@@ -184,7 +190,6 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
 
     suspend fun setApiKey(key: String) {
         apiKey = key
-        storeFront()
         // one kept before that can't be dropped is no reason not to sign in
         if (isKept) secrets.setApiKey(url, key) else runCatching { secrets.deleteApiKey(url) }
     }
@@ -239,7 +244,6 @@ class ServerSession(private val url: String, private val secrets: SecretsReposit
 
         cookies.addCookie(requestUrl, cookie)
         if (cookie.name == REMEMBER_ME_COOKIE && cookie.value.isNotBlank()) {
-            storeFront()
             if (isKept) secrets.setCookie(url, renderSetCookieHeader(cookie))
             else for (address in setOf(url, Url(url).toString())) {
                 // nothing kept there is no error (the desktop keyring throws then)

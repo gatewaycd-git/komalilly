@@ -220,7 +220,7 @@ class LoginScreen(
                         }
                         LoginContent(
                         url = viewModel.url.collectAsState().value,
-                        onUrlChange = { viewModel.url.value = it; viewModel.fieldChanged() },
+                        onUrlChange = viewModel::addressChanged,
                         user = viewModel.user.collectAsState().value,
                         onUserChange = { viewModel.user.value = it; viewModel.fieldChanged() },
                         password = viewModel.password.collectAsState().value,
@@ -241,6 +241,10 @@ class LoginScreen(
                             onUseChange = viewModel::setUseApiKey,
                             key = viewModel.apiKey.collectAsState().value,
                             onKeyChange = { viewModel.apiKey.value = it; viewModel.fieldChanged() },
+                        ),
+                        extraHeaders = ExtraHeaders(
+                            entries = viewModel.headers.entries.collectAsState().value,
+                            onChange = { viewModel.headers.entries.value = it; viewModel.fieldChanged() },
                         ),
                         offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                         onOfflineSelect = {

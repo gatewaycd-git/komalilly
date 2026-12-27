@@ -4,6 +4,9 @@ What is new in each version, the newest at the top.
 
 ## 1.2 (not out yet)
 
+- A server behind a sign-in service such as Cloudflare Access can be used with a token: its headers go under Advanced on
+  the sign-in form. They are sent to that server only.
+- Where such a service takes Komga's password for its own (Authelia does), the form says so and asks for an API key.
 - An API key stays with its server. Where a sign-in page stands in front of the server and sent the app on to its own
   address, the key went along to it.
 - A reading place or an edit that a sign-in page in front of the server turned away is said to be that. It was an

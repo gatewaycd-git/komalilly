@@ -10,6 +10,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_ran_out
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_missing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_headers_refused
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +36,7 @@ import snd.komelia.KomgaAuthenticationState
 import snd.komelia.db.TransactionTemplate
 import snd.komelia.heartbeat.ServerHeartbeat
 import snd.komelia.http.ApiKeyStore
+import snd.komelia.http.HeaderEntry
 import snd.komelia.http.ServerSessions
 import snd.komelia.komga.api.KomgaLibraryApi
 import snd.komelia.komga.api.KomgaUserApi
@@ -115,6 +118,12 @@ class LoginViewModelTest {
     private val keptKeys = mutableMapOf<String, String>()
     private lateinit var sessions: ServerSessions
 
+    // fork (27 Dec): a sign-in service in front of every server: the headers it lets through; and the
+    // secrets kept
+    private var token: Map<String, String>? = null
+    private val keptSecrets = mutableMapOf<String, String>()
+
+
     private fun answer(): KomgaUser {
         // a key sent is all Komga goes by: its user, or refused
         val key = if (::sessions.isInitialized) sessions.session(url).apiKey else null
@@ -128,6 +137,7 @@ class LoginViewModelTest {
             "getMe" -> suspending(args) {
                 if (args.size > 1) passwordsTried += args[1] as String
                 holdAnswers?.await()
+                if (token != null && sessions.session(url).front?.headers != token) throw signInPage
                 answer()
             }
 
@@ -150,7 +160,9 @@ class LoginViewModelTest {
             "getApiKey" -> suspending(args) { keptKeys[args[0] as String] }
             "setApiKey" -> suspending(args) { keptKeys[args[0] as String] = args[1] as String; Unit }
             "deleteApiKey" -> suspending(args) { keptKeys.remove(args[0] as String); Unit }
-            "getSecret" -> suspending(args) { null }
+            "getSecret" -> suspending(args) { keptSecrets[args[0] as String] }
+            "setSecret" -> suspending(args) { keptSecrets[args[0] as String] = args[1] as String; Unit }
+            "deleteSecret" -> suspending(args) { keptSecrets.remove(args[0] as String); Unit }
             else -> error("unexpected ${method.name}")
         }
     }
@@ -644,6 +656,62 @@ class LoginViewModelTest {
         return login
     }
 
+    // --- Behind a sign-in service (27 Dec)
+
+    private fun TestScope.formBehindAService(): LoginViewModel {
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        token = mapOf("X-Id" to "id", "X-Secret" to "secret")
+        val login = login()
+        login.initialize(hasLanPermission = true)
+        login.url.value = "https://komga.home"
+        login.user.value = "ann@example.org"
+        login.password.value = "password"
+        login.keepSignedIn.value = true
+        return login
+    }
+
+    private val rightToken = listOf(HeaderEntry("X-Id: ", "id"), HeaderEntry("X-Secret", " secret "), HeaderEntry())
+
+    @Test
+    fun `the token's headers open the server, and are kept with the sign-in`() = runTest {
+        val login = formBehindAService()
+        login.loginWithCredentials()
+        assertEquals(getString(Res.string.login_sign_in_page, "https://komga.home"), login.message())
+
+        login.headers.entries.value = rightToken
+        login.loginWithCredentials()
+        login.isSigningIn.first { !it }
+
+        assertNull(login.userLoginError.value)
+        assertEquals(token, ServerSessions(secrets).load("https://komga.home").front?.headers, "at the next start too")
+    }
+
+    @Test
+    fun `a token the service doesn't take is said to be that, and isn't kept`() = runTest {
+        val login = formBehindAService()
+        login.headers.entries.value = listOf(HeaderEntry("X-Id", "id"), HeaderEntry("X-Secret", "mistyped"))
+        login.loginWithCredentials()
+
+        assertEquals(getString(Res.string.login_headers_refused, "https://komga.home"), login.message())
+        assertNull(sessions.session("https://komga.home").front)
+        assertEquals(emptyMap(), keptSecrets)
+        assertEquals(2, login.headers.entries.value.size, "still there to correct")
+    }
+
+    @Test
+    fun `the token known for a server is filled in, and never goes to another address`() = runTest {
+        token = mapOf("X-Id" to "id")
+        keptSecrets["front:https://komga.home"] = """{"headers":{"X-Id":"id"}}"""
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true, OfflineMediaServer(url = "https://komga.home"))
+        assertEquals(listOf(HeaderEntry("X-Id", "id")), login.headers.entries.first { it.isNotEmpty() })
+
+        login.addressChanged("https://other.home")
+        assertEquals(emptyList(), login.headers.entries.value)
+        login.addressChanged("https://komga.home/")
+        assertEquals(listOf(HeaderEntry("X-Id", "id")), login.headers.entries.value, "a typo corrected brings it back")
+    }
+
     @Test
     fun `an API key alone signs in, as the user Komga says it is`() = runTest {
         answers["https://komga.home"] = user("ann", "ann@example.org")
@@ -751,11 +819,21 @@ class LoginViewModelTest {
 private val refused: Throwable get() = refusedSignIn
 
 /** What a real client throws for a server that answers 401: a kept sign-in that has run out. */
-internal val refusedSignIn: Throwable by lazy {
+internal val refusedSignIn: Throwable by lazy { refusedWith(type = null) }
+
+/** What a sign-in service in front answers: its page; and Authelia to a password meant for Komga. */
+internal val signInPage: Throwable by lazy { refusedWith("text/html; charset=utf-8") }
+internal val passwordTakenInFront: Throwable by lazy { refusedWith("text/plain; charset=utf-8") }
+
+private fun refusedWith(type: String?): Throwable {
     val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
-    server.createContext("/") { it.sendResponseHeaders(401, -1); it.close() }
+    server.createContext("/") { exchange ->
+        type?.let { exchange.responseHeaders.add("Content-Type", it) }
+        exchange.sendResponseHeaders(401, -1)
+        exchange.close()
+    }
     server.start()
-    try {
+    return try {
         kotlinx.coroutines.runBlocking {
             val client = HttpClient { expectSuccess = true }
             runCatching { client.get("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!

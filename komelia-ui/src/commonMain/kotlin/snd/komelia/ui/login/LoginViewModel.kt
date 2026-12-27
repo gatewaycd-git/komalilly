@@ -5,11 +5,9 @@ import snd.komelia.offline.api.OfflineUserApi
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.NonCancellable
-import snd.komelia.ui.error.certificateWordsText
 import snd.komelia.http.isCertificateFailure
 import snd.komelia.http.CertificateChecks
 import snd.komelia.heartbeat.isSignInRefused
-import snd.komelia.offline.isSignInPageInFront
 import snd.komelia.ui.error.plainErrorText
 import snd.komelia.offline.local.LocalDevice
 import cafe.adriel.voyager.core.model.StateScreenModel
@@ -22,13 +20,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel_er
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_invalid_credentials
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_missing
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_refused
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_not_secure
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_server_unreachable
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_sign_in_page
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_unexpected_response
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_off
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_still_on_device
-import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode.Companion.NotFound
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
@@ -56,7 +50,6 @@ import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.heartbeat.ServerHeartbeat
-import snd.komelia.heartbeat.isPlainHttpOnlyServer
 import snd.komelia.heartbeat.isServerUnreachable
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.offline.server.SavedServers
@@ -160,6 +153,9 @@ class LoginViewModel(
      * that was signed in to with a key (one that ran out, say).
      */
     val useApiKey = MutableStateFlow(false)
+
+    /** fork (27 Dec): the token of a sign-in service in front of the server */
+    val headers = LoginHeaders(apiKeyStore)
     var userLoginError = MutableStateFlow<String?>(null)
     var autoLoginError = MutableStateFlow<String?>(null)
     val offlineIsAvailable = MutableStateFlow(false)
@@ -245,6 +241,7 @@ class LoginViewModel(
                 user.value = ""
             }
 
+            headers.fill(url.value)
             val offlineUsers = loadDeviceOptions()
             val offlineServer = offlineServerRepository?.findByUrl(url.value)
             // fork: the account last used offline, or the one last signed in, not just the first stored
@@ -306,6 +303,7 @@ class LoginViewModel(
         user.value = signInTo?.username.orEmpty()
         signInTo?.plainHttpAllowed?.let { allowPlainHttp.value = it }
         useApiKey.value = apiKeyStore.hasKey(url.value)
+        headers.fill(url.value)
         mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
     }
 
@@ -453,9 +451,22 @@ class LoginViewModel(
         userLoginUnreachable.value = false
     }
 
+    fun addressChanged(address: String) {
+        url.value = address
+        headers.addressChanged(address)
+        fieldChanged()
+    }
+
+    /** What was typed under Advanced can't be sent: said instead of trying. */
+    private suspend fun refuseHeaders(withPassword: Boolean): Boolean {
+        userLoginError.value = headers.problem(withPassword) ?: return false
+        return true
+    }
+
     fun loginWithCredentials() {
         screenModelScope.launch {
             userLoginError.value = null
+            if (refuseHeaders(withPassword = true)) return@launch
             if (refusePlainHttp() || asksToSwitchAccount()) return@launch
             signInWithCredentials()
         }
@@ -467,7 +478,7 @@ class LoginViewModel(
         apiKeyStore.keepSignIn(url.value, keepSignedIn.value)
         // fork (19 Dec): a key left from before would still be sent, and Komga would answer as the key's user
         apiKeyStore.clearApiKey(url.value)
-        tryUserLogin(user.value, password.value)
+        headers.during(url.value) { tryUserLogin(user.value, password.value) }
     }
 
     /**
@@ -504,7 +515,7 @@ class LoginViewModel(
     fun loginWithApiKey() {
         screenModelScope.launch {
             userLoginError.value = null
-            if (refusePlainHttp()) return@launch
+            if (refuseHeaders(withPassword = false) || refusePlainHttp()) return@launch
             // fork (19 Dec): pasted keys come with spaces and line ends around them
             val key = apiKey.value.trim()
             if (key.isEmpty()) {
@@ -514,7 +525,7 @@ class LoginViewModel(
             settingsRepository.putServerUrl(url.value)
             apiKeyStore.keepSignIn(url.value, keepSignedIn.value)
             apiKeyStore.setApiKey(url.value, key)
-            tryUserLogin(null, null)
+            headers.during(url.value) { tryUserLogin(null, null) }
             // fork (19 Dec): one Komga didn't take isn't kept, or tried again at the next start
             if (userLoginError.value != null) runCatching { apiKeyStore.clearApiKey(url.value) }
                 .onFailure { logger.warn(it) { "Couldn't drop the refused API key" } }
@@ -615,26 +626,9 @@ class LoginViewModel(
     /** What the start page says when the kept sign-in couldn't be used; null for a 401 (the form says that). */
     private suspend fun startupErrorText(e: Throwable, certificate: Boolean): String? =
         // fork (19 Dec): before the rest: it answers a 401, or a page that isn't Komga's
-        if (isSignInPageInFront(e)) getString(Res.string.login_sign_in_page, url.value)
-        else startupErrorWords(e, certificate)
-
-    private suspend fun startupErrorWords(e: Throwable, certificate: Boolean): String? = when (e) {
-        is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
-        is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
-        is ClientRequestException -> {
-            if (e.response.status == Unauthorized) null
-            else plainErrorText(e)
-        }
-
-        else -> when {
-            // fork (19 Dec, the user): why the secure connection failed, not "can't reach"
-            certificate -> certificateWordsText(CertificateChecks.check(url.value))
-            // fork: the address is https:// but the server only does http://
-            isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
-            isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
-            else -> plainErrorText(e)
-        }
-    }
+        headers.errorText(e, url.value, withPassword = false)
+            ?: if (e is ClientRequestException && e.response.status == Unauthorized) null
+            else serverErrorText(e, url.value, certificate)
 
     private fun isKeptFromServer() = !hasLanPermission.value && isOnHomeNetwork(url.value)
 
@@ -737,7 +731,8 @@ class LoginViewModel(
         if (this == null) signIn() else duringSignIn(signIn)
     }
 
-    private suspend fun tryUserLogin(username: String?, password: String?) {
+    /** Returns whether it worked; if not, the form says why. */
+    private suspend fun tryUserLogin(username: String?, password: String?): Boolean {
         isSigningIn.value = true
         var wasOffline = false
         var signedIn = false
@@ -755,13 +750,10 @@ class LoginViewModel(
             userLoginUnreachable.value = isServerUnreachable(e) && !certificate
             // fork (19 Dec): a sign-in page in front, before the rest: it answers a 401 (read as "wrong password"), or
             // a page that isn't Komga's
-            userLoginError.value = if (isSignInPageInFront(e)) getString(Res.string.login_sign_in_page, url.value)
-            else when (e) {
+            userLoginError.value = headers.errorText(e, url.value, withPassword = username != null) ?: when (e) {
                 is AlreadyAddedException ->
                     getString(Res.string.login_already_added, e.server.name ?: e.server.url, e.server.url)
                 is StillOnDeviceException -> getString(Res.string.login_still_on_device)
-                is PlainHttpNotAllowedException -> getString(Res.string.login_plain_http_off)
-                is NoTransformationFoundException -> getString(Res.string.login_unexpected_response, url.value)
                 is ClientRequestException -> when (e.response.status) {
                     Unauthorized -> getString(
                         // fork (19 Dec): no username was given: it was the key Komga refused
@@ -772,20 +764,14 @@ class LoginViewModel(
                     else -> plainErrorText(e)
                 }
 
-                else -> when {
-                    // fork (19 Dec, the user): why, in a few words: "The server's certificate expired on …"
-                    certificate -> certificateWordsText(CertificateChecks.check(url.value))
-                    // fork: the address is https:// but the server only does http://
-                    isPlainHttpOnlyServer(e) -> getString(Res.string.login_server_not_secure)
-                    isServerUnreachable(e) -> getString(Res.string.login_server_unreachable, url.value)
-                    else -> plainErrorText(e)
-                }
+                else -> serverErrorText(e, url.value, certificate)
             }
         } finally {
             // not signed in (or cancelled): offline as before, so Back and the next start still open the app
             if (wasOffline && !signedIn) withContext(NonCancellable) { offlineSettingsRepository?.putOfflineMode(true) }
             isSigningIn.value = false
         }
+        return signedIn
     }
 
     private suspend fun tryLogin(
