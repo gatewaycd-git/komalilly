@@ -1,6 +1,13 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.filled.Close
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_close
 import snd.komelia.ui.common.components.RoundIconButton
@@ -250,7 +257,8 @@ private fun LoginLayout(
         val aboveForm = if (onClose != null && besideForm < CLOSE_ROOM) CLOSE_ROOM else 0.dp
         if (wide) {
             Row(
-                modifier = Modifier.padding(top = aboveForm).verticalScroll(scroll).padding(24.dp),
+                modifier = Modifier.padding(top = aboveForm).softTop(scroll, aboveForm > 0.dp)
+                    .verticalScroll(scroll).padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -268,6 +276,7 @@ private fun LoginLayout(
                     .padding(top = aboveForm)
                     .widthIn(max = NARROW_FORM)
                     .fillMaxWidth()
+                    .softTop(scroll, aboveForm > 0.dp)
                     .verticalScroll(scroll)
                     .padding(start = 16.dp, end = 16.dp, top = if (aboveForm > 0.dp) 0.dp else 24.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -293,6 +302,19 @@ private fun LoginLayout(
 private val WIDE_FORM = 876.dp
 private val NARROW_FORM = 460.dp
 private val CLOSE_ROOM = 64.dp
+
+/** What is scrolled up under the X's row fades out there; cut off, the title looked broken with the keyboard open. */
+private fun Modifier.softTop(scroll: ScrollState, isUnderClose: Boolean): Modifier =
+    if (!isUnderClose) this
+    else graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val height = minOf(24.dp.toPx(), scroll.value.toFloat())
+        if (height > 0f) drawRect(
+            Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = height),
+            size = size.copy(height = height),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /**
  * fork: for reading without a server: a strip that adds a local library (a folder on this device), or opens the ones
