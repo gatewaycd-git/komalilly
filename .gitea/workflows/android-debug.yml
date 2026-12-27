@@ -1,8 +1,8 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
 # (or on demand). Work happens on short-lived branches that go into main.
-# It is done in five parts side by side, so the runner has to take five jobs at once (capacity: 5 in its config.yaml);
-# with less, some wait for others. When one part fails, the others stop. More parts wouldn't be quicker: the UI tests are
+# It is done in five parts side by side, so the runner has to take five jobs at once (capacity: 5 in its config.yaml,
+# which it only reads when its environment has CONFIG_FILE with that file's path); with less, some wait for others. When one part fails, the others stop. More parts wouldn't be quicker: the UI tests are
 # the longest, and each part has the same four minutes of setting up.
 # Each runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
 # komelia-jnilibs generic package (they are not in git).
