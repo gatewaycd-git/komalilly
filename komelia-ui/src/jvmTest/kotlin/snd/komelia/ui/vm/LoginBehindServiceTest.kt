@@ -14,6 +14,7 @@ import org.jetbrains.compose.resources.getString
 import snd.komelia.http.HeaderEntry
 import snd.komelia.http.ServerSessions
 import snd.komelia.offline.server.model.OfflineMediaServer
+import snd.komelia.ui.LoadState
 import snd.komelia.ui.login.LoginViewModel
 import snd.webview.compose.SignInPageEvent
 import kotlin.test.Test
@@ -120,5 +121,56 @@ class LoginBehindServiceTest : LoginViewModelHarness() {
         assertEquals(words, login.userLoginError.first { it != null && "ertificate" in it })
         assertNull(login.page.shown.value)
         assertEquals(1, passwordsTried.size, "nothing was sent again")
+    }
+
+    /** Signed in there before; then the service's session ran out, and its own cookies didn't renew it. */
+    private suspend fun TestScope.signInAgain(komgaStillKnows: Boolean): LoginViewModel {
+        hasBrowser = true
+        val server = usedLast("https://komga.home", "ann@example.org")
+        answers["https://komga.home"] = user("ann", "ann@example.org")
+        if (!komgaStillKnows) refusing += "https://komga.home"
+        gate = "open"
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true, signInTo = server)
+        login.page.shown.first { it != null }
+        return login
+    }
+
+    @Test
+    fun `signing in again goes straight to the service's page, and needs no password after it`() = runTest {
+        val login = signInAgain(komgaStillKnows = true)
+        login.onPageEvent(SignInPageEvent.AtServer(mapOf("gate" to "open"), emptyMap()))
+        assertTrue(login.state.first { it is LoadState.Success } is LoadState.Success)
+        assertEquals(listOf("https://komga.home"), switchedTo)
+        assertEquals(emptyList(), passwordsTried)
+        assertEquals(mapOf("gate" to "open"), sessions.session("https://komga.home").front?.cookies)
+    }
+
+    @Test
+    fun `with Komga's sign-in run out as well, the form asks for it, filled in`() = runTest {
+        val login = signInAgain(komgaStillKnows = false)
+        login.onPageEvent(SignInPageEvent.AtServer(mapOf("gate" to "open"), emptyMap()))
+        login.page.shown.first { it == null }
+        login.userLoginError.first { it == null }
+        assertEquals("https://komga.home" to "ann@example.org", login.url.value to login.user.value)
+        assertEquals(emptyList(), passwordsTried, "an empty password isn't sent")
+
+        refusing.clear()
+        login.password.value = "password"
+        login.loginWithCredentials()
+        login.state.first { it is LoadState.Success }
+        assertEquals(listOf("password"), passwordsTried)
+    }
+
+    @Test
+    fun `signing in again where no service is in the way opens no page`() = runTest {
+        hasBrowser = true
+        val server = usedLast("https://komga.home", "ann@example.org")
+        refusing += "https://komga.home"
+        val login = login()
+        login.initialize(hasLanPermission = true, addingServer = true, signInTo = server)
+        login.settled()
+        assertNull(login.page.shown.value)
+        assertNull(login.userLoginError.value)
     }
 }

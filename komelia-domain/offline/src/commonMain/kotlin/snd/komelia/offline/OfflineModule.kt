@@ -209,6 +209,9 @@ abstract class OfflineModule(
     /** fork: closes the HTTP client's idle kept-alive connections; set by the app before [initDependencies]. */
     var dropIdleConnections: () -> Unit = {}
 
+    /** fork: as in [ServerConnection], by the server's address; set by the app before [initDependencies]. */
+    var canSignInOnPage: suspend (url: String) -> Boolean = { false }
+
     // wiring: one step per dependency, in the order they are needed; splitting it would only scatter the list
     @Suppress("LongMethod")
     fun initDependencies(): OfflineDependencies {
@@ -700,6 +703,7 @@ abstract class OfflineModule(
             isVisible = isVisible,
             parent = moduleScope,
             dropIdleConnections = dropIdleConnections,
+            canSignInOnPage = { canSignInOnPage(url) },
         )
     }
 

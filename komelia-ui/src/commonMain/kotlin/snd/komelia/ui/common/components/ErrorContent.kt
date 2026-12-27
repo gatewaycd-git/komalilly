@@ -65,6 +65,9 @@ import kotlin.time.Duration.Companion.seconds
 
 private val CHECK_SIGN_IN_AFTER = 2.seconds
 
+/** Komga's own sign-in ran out, or that of a service in front of it. */
+private val SIGN_IN_HELPS = setOf(ErrorKind.SIGN_IN_REFUSED, ErrorKind.SIGN_IN_PAGE)
+
 @Composable
 fun ErrorContent(
     exception: Throwable,
@@ -74,7 +77,7 @@ fun ErrorContent(
     val signIn = LocalSignInAgain.current
     val server = rememberServerOf(exception)
     val kind = errorKind(exception)
-    val onSignIn = if (kind == ErrorKind.SIGN_IN_REFUSED && signIn != null) ({ signIn(server) }) else null
+    val onSignIn = if (kind in SIGN_IN_HELPS && signIn != null) ({ signIn(server) }) else null
     ErrorPage(plainError(exception), technicalText(exception), kind, onReload, onExit, onSignIn)
 }
 
@@ -111,7 +114,7 @@ private fun ErrorPage(
         }
     }
     // a request still on its way with a sign-in since renewed: looked at again, instead of staying here
-    if (kind == ErrorKind.SIGN_IN_REFUSED && availability != null) LaunchedEffect(details) {
+    if (kind in SIGN_IN_HELPS && availability != null) LaunchedEffect(details) {
         delay(CHECK_SIGN_IN_AFTER)
         if (availability.signInWorks()) onReload?.invoke()
     }
@@ -158,7 +161,7 @@ private fun ErrorBody(
                 serverUnreachable -> Res.string.error_page_title_unreachable
                 // fork (19 Dec): the certificate's problem is the page's message
                 kind == ErrorKind.CERTIFICATE -> Res.string.error_page_title_certificate
-                kind == ErrorKind.SIGN_IN_REFUSED -> Res.string.error_page_title_sign_in
+                kind in SIGN_IN_HELPS -> Res.string.error_page_title_sign_in
                 else -> Res.string.error_page_title
             }
         ),

@@ -73,6 +73,15 @@ class ApiKeyStore(
         return past
     }
 
+    /** What keeps the app from [url] with the sign-in in use; null: nothing, it works. */
+    suspend fun whatIsInTheWay(url: String): Exception? = try {
+        ask(url)
+        null
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        e
+    }
+
     suspend fun putFrontBack(url: String, before: FrontAccess?) = sessions.load(url).tryFront(before)
 
     /** What is used is kept for the next start, if the sign-in is. */

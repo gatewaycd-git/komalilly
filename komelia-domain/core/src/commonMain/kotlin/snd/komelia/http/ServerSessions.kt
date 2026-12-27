@@ -100,6 +100,19 @@ class ServerSessions(private val secrets: SecretsRepository) {
         owner?.front?.headers?.forEach { (name, value) -> headers[name] = value }
     }
 
+    /** The server [requestUrl] goes to, of those in use. */
+    internal suspend fun sessionAt(requestUrl: Url): ServerSession? {
+        val known = sessions.value
+        return ownerOf(requestUrl, known.keys)?.let { known[it] }?.also { it.load() }
+    }
+
+    /**
+     * Whether a page that isn't Komga's, answering for [url], is one to sign in on: a service is known to stand in
+     * front of it, or the address is secure (a Wi-Fi's own page can only come between where it isn't).
+     */
+    suspend fun canBeSignInService(url: String): Boolean =
+        url.startsWith("https://", ignoreCase = true) || runCatching { load(url).front }.getOrNull() != null
+
     /** Without its last value a header would still be sent, empty. */
     private fun HeadersBuilder.takeOff(name: String, value: String) {
         remove(name, value)
@@ -115,7 +128,7 @@ class ServerSessions(private val secrets: SecretsRepository) {
  * One server's sign-in: its cookies and API key. They are kept in the [SecretsRepository] only when that was agreed
  * to, see [keep]; otherwise they last until the app is closed.
  */
-class ServerSession(private val url: String, private val secrets: SecretsRepository) {
+class ServerSession(internal val url: String, private val secrets: SecretsRepository) {
     private val cookies = AcceptAllCookiesStorage()
     private val loading = Mutex()
     private var loaded = false

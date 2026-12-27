@@ -2,9 +2,14 @@
 package snd.komelia.http
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.SendingRequest
 import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.HeadersBuilder
+import io.ktor.http.HttpHeaders
 import kotlinx.serialization.Serializable
+import snd.komelia.offline.isSignInPagesAnswer
 
 /**
  * What gets the app past a sign-in service that stands in front of a server (Cloudflare Access, Authelia, Authentik):
@@ -14,7 +19,7 @@ import kotlinx.serialization.Serializable
 data class FrontAccess(
     /** By name; sent to the server with every request, as the browser had them. */
     val cookies: Map<String, String> = emptyMap(),
-    /** The service's own cookies, by its address: they renew a session that ran out. Only for its page, never sent. */
+    /** The service's own cookies, by its address: they renew a session that ran out. Only sent back to it. */
     val portalCookies: Map<String, Map<String, String>> = emptyMap(),
     val headers: Map<String, String> = emptyMap(),
 ) {
@@ -25,6 +30,9 @@ data class FrontAccess(
 
 class ServerSignInsConfig {
     lateinit var sessions: ServerSessions
+
+    /** Asked when a service turns a request away; null: the answer is passed on as it is. */
+    var renewal: FrontRenewal? = null
 }
 
 /**
@@ -34,8 +42,35 @@ class ServerSignInsConfig {
  */
 val ServerSignIns = createClientPlugin("ServerSignIns", ::ServerSignInsConfig) {
     val sessions = pluginConfig.sessions
+    val renewal = pluginConfig.renewal
+    // inside of what follows redirects: the first one away from the server is seen here
+    if (renewal != null) on(Send) { request ->
+        val address = request.url.build()
+        val used = sessions.sessionAt(address)?.front
+        val call = proceed(request)
+        if (used == null || !call.response.isSignInPagesAnswer()) return@on call
+        val renewed = renewal.renew(address, used) ?: return@on call
+        // what was turned away never reached the server: sending it again does nothing twice
+        call.response.bodyAsChannel().cancel(null)
+        request.headers.replaceCookies(used.cookies.keys, renewed.cookies)
+        proceed(request)
+    }
     on(SendingRequest) { request, _ -> sessions.onlyOwnHeaders(request.url.build(), request.headers) }
 }
 
-fun HttpClient.withSignIns(sessions: ServerSessions): HttpClient =
-    config { install(ServerSignIns) { this.sessions = sessions } }
+/** The Cookie header was written before the request was sent the first time. */
+private fun HeadersBuilder.replaceCookies(old: Set<String>, new: Map<String, String>) {
+    val others = getAll(HttpHeaders.Cookie).orEmpty().flatMap { it.split(';') }.map { it.trim() }
+        .filter { it.isNotEmpty() && it.substringBefore('=') !in old + new.keys }
+    remove(HttpHeaders.Cookie)
+    val all = others + new.map { (name, value) -> "$name=$value" }
+    if (all.isNotEmpty()) append(HttpHeaders.Cookie, all.joinToString("; "))
+}
+
+fun HttpClient.withSignIns(sessions: ServerSessions, renewal: FrontRenewal? = null): HttpClient =
+    config {
+        install(ServerSignIns) {
+            this.sessions = sessions
+            this.renewal = renewal
+        }
+    }

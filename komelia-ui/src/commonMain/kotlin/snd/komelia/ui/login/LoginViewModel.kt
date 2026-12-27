@@ -304,6 +304,20 @@ class LoginViewModel(
         useApiKey.value = apiKeyStore.hasKey(url.value)
         headers.fill(url.value)
         mutableState.value = LoadState.Error(RuntimeException("Adding a server"))
+        val inTheWay = signInTo?.let { page.openIfInTheWay(it, withToken = headers.entries.value.isNotEmpty()) }
+        // under the page, for who closes it
+        inTheWay?.let { userLoginError.value = headers.errorText(it, url.value, withPassword = !useApiKey.value) }
+    }
+
+    /** Past the sign-in service: Komga's sign-in follows, the kept one if it still works, else what was typed. */
+    private suspend fun signInPastPage() {
+        val stillSignedIn = page.signedInAgain()
+        when {
+            stillSignedIn != null -> switchTo(stillSignedIn)
+            useApiKey.value && apiKey.value.isNotBlank() -> loginWithApiKey()
+            !useApiKey.value && password.value.isNotEmpty() -> loginWithCredentials()
+            else -> fieldChanged() // nothing typed yet: the form, without what it said before the page
+        }
     }
 
     /** At start: signs in by itself with the kept sign-in (or offline), else shows the sign-in pages. */
@@ -318,20 +332,11 @@ class LoginViewModel(
             startAutoLogin()
         } else {
             // the form says so, rather than the welcome page, as if nothing had ever been set up
-            if (wasNotToBeKept()) userLoginError.value = getString(Res.string.login_not_kept, serverName(url.value))
+            if (savedServers.isSignedInTo(url.value))
+                userLoginError.value = getString(Res.string.login_not_kept, serverName(url.value))
             startupWait.value = false
             mutableState.value = LoadState.Error(RuntimeException("Not logged in"))
         }
-    }
-
-    /** Signed in to the server used last, and never signed out of it, but the sign-in was not to be kept. */
-    private suspend fun wasNotToBeKept(): Boolean = try {
-        savedServers?.refresh()
-        savedServers?.all?.value.orEmpty().any { it.signedIn && it.url == url.value }
-    } catch (e: Exception) {
-        currentCoroutineContext().ensureActive()
-        logger.warn(e) { "Couldn't read which servers were signed in to" }
-        false
     }
 
     /**
@@ -467,7 +472,7 @@ class LoginViewModel(
             when (event) {
                 is SignInPageEvent.At -> Unit
                 is SignInPageEvent.AtServer ->
-                    if (page.atServer(event)) if (useApiKey.value) loginWithApiKey() else loginWithCredentials()
+                    if (page.atServer(event)) signInPastPage()
 
                 SignInPageEvent.Failed -> pageFailed(Res.string.login_page_failed)
                 SignInPageEvent.CertificateRefused -> pageFailed(Res.string.certificate_refused)
@@ -730,17 +735,6 @@ class LoginViewModel(
     }
 
     /**
-     * fork (22 Dec): offline, the app asks this device instead of a server, which knows the account and takes any
-     * password: signing in leaves offline mode first. Returns whether the app was offline.
-     */
-    private suspend fun leaveOfflineMode(): Boolean {
-        val settings = offlineSettingsRepository ?: return false
-        if (!settings.getOfflineMode().first()) return false
-        settings.putOfflineMode(false)
-        return true
-    }
-
-    /**
      * What to ask who is signing in. [byHand]: never this device: the server's API, once the app has left offline mode
      * (it follows a moment later).
      */
@@ -750,17 +744,13 @@ class LoginViewModel(
             ?: throw StillOnDeviceException()
     }
 
-    private suspend fun ServerHeartbeat?.duringSignIn(signIn: suspend () -> Unit) {
-        if (this == null) signIn() else duringSignIn(signIn)
-    }
-
     /** Returns whether it worked; if not, the form says why. */
     private suspend fun tryUserLogin(username: String?, password: String?): Boolean {
         isSigningIn.value = true
         var wasOffline = false
         var signedIn = false
         try {
-            wasOffline = leaveOfflineMode()
+            wasOffline = offlineSettingsRepository.leaveOfflineMode()
             serverHeartbeat.duringSignIn { tryLogin(username, password, byHand = true) }
             signedIn = true
         } catch (e: Throwable) {
@@ -846,3 +836,28 @@ private val API_FOLLOWS_WITHIN = 10.seconds
 /** The address and username a fresh install has stored (upstream's samples), never a real sign-in. */
 private const val SAMPLE_SERVER_URL = "http://localhost:25600"
 private const val SAMPLE_USERNAME = "admin@example.org"
+
+/** Signed in to the server used last, and never signed out of it, but the sign-in was not to be kept. */
+private suspend fun SavedServers?.isSignedInTo(url: String): Boolean = try {
+    this?.refresh()
+    this?.all?.value.orEmpty().any { it.signedIn && it.url == url }
+} catch (e: Exception) {
+    currentCoroutineContext().ensureActive()
+    logger.warn(e) { "Couldn't read which servers were signed in to" }
+    false
+}
+
+/**
+ * fork (22 Dec): offline, the app asks this device instead of a server, which knows the account and takes any
+ * password: signing in leaves offline mode first. Returns whether the app was offline.
+ */
+private suspend fun OfflineSettingsRepository?.leaveOfflineMode(): Boolean {
+    val settings = this ?: return false
+    if (!settings.getOfflineMode().first()) return false
+    settings.putOfflineMode(false)
+    return true
+}
+
+private suspend fun ServerHeartbeat?.duringSignIn(signIn: suspend () -> Unit) {
+    if (this == null) signIn() else duringSignIn(signIn)
+}

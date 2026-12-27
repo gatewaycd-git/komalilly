@@ -9,7 +9,6 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
-import snd.komelia.settings.SecretsRepository
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
@@ -29,7 +28,7 @@ class FrontAccessTest {
     private val portal = serve(atPortal) { null }
     private val server = serve(atServer) { path -> if (path == "/api/away") "${urlOf(portal)}/login" else null }
     private val home = urlOf(server)
-    private val secrets = MemorySecrets()
+    private val secrets = SecretsInMemory()
     private val sessions = ServerSessions(secrets)
     private val client = HttpClient(OkHttp) {
         install(ServerSignIns) { sessions = this@FrontAccessTest.sessions }
@@ -198,19 +197,5 @@ class FrontAccessTest {
     fun itsTextGivesNothingAway() {
         val text = "$access"
         listOf("a+b", "secret").forEach { assertEquals(false, it in text, text) }
-    }
-
-    private class MemorySecrets : SecretsRepository {
-        val others = mutableMapOf<String, String>()
-        private val signIns = mutableMapOf<String, String>()
-        override suspend fun getCookie(url: String) = signIns["cookie:$url"]
-        override suspend fun setCookie(url: String, cookie: String) { signIns["cookie:$url"] = cookie }
-        override suspend fun deleteCookie(url: String) { signIns.remove("cookie:$url") }
-        override suspend fun getApiKey(url: String) = signIns["key:$url"]
-        override suspend fun setApiKey(url: String, apiKey: String) { signIns["key:$url"] = apiKey }
-        override suspend fun deleteApiKey(url: String) { signIns.remove("key:$url") }
-        override suspend fun getSecret(name: String) = others[name]
-        override suspend fun setSecret(name: String, value: String) { others[name] = value }
-        override suspend fun deleteSecret(name: String) { others.remove(name) }
     }
 }

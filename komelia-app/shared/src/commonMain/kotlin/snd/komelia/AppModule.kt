@@ -20,6 +20,7 @@ import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.server.ServerSignIn
 import snd.komelia.offline.sync.ServerClockWatch
 import snd.komelia.offline.tasks.toTheUser
+import snd.komelia.http.FrontRenewal
 import snd.komelia.http.ServerSessions
 import snd.komelia.http.withSignIns
 import snd.komelia.api.DeviceProgressMirror
@@ -164,8 +165,11 @@ abstract class AppModule {
         val watchClocks: HttpClient.() -> HttpClient = { config { install(ServerClockWatch) } }
         // fork (several servers): each server's sign-in apart; a request gets those of the server it goes to
         val sessions = ServerSessions(appRepositories.secretsRepository)
-        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks().withSignIns(sessions)
-        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp().watchClocks().withSignIns(sessions)
+        // fork (27 Dec): a sign-in service's session that ran out is renewed, and what it turned away sent again
+        val renewal = FrontRenewal(createKtorClientWithoutCache().guardPlainHttp(), sessions, initScope)
+        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks().withSignIns(sessions, renewal)
+        val ktorWithoutCache =
+            createKtorClientWithoutCache().guardPlainHttp().watchClocks().withSignIns(sessions, renewal)
 
         val updateClient = UpdateClient(
             ktor = ktor.config {
@@ -296,6 +300,7 @@ abstract class AppModule {
                 it.isVisible = isVisible
                 it.archivePasswords = archivePasswords
                 it.dropIdleConnections = ::dropIdleConnections
+                it.canSignInOnPage = sessions::canBeSignInService
             }?.initDependencies()?.copy(
                 openedFiles = openedFilesSource { repositories ->
                     createOfflineModule(
@@ -463,6 +468,7 @@ abstract class AppModule {
                 scope = initScope,
                 isVisible = isVisible,
                 dropIdleConnections = ::dropIdleConnections,
+                canSignInOnPage = { sessions.canBeSignInService(baseUrl.value) },
             ).also { it.start() }
         }
         serverHeartbeat?.let { heartbeat ->
@@ -485,33 +491,14 @@ abstract class AppModule {
             appNotifications.onServerUnreachableError = { if (!isOffline.value) heartbeat.wake() }
         }
         if (serverHeartbeat != null && offlineRepositories != null) {
-            // only with "Go offline automatically" on; with it off the user is offered "Go offline" instead
-            serverHeartbeat.state.map { it.serverDown }
-                .combine(offlineRepositories.offlineSettingsRepository.getAutoOfflineOnStartup()) { down, auto ->
-                    down to auto
-                }
-                // fork (several servers, step 5): with another server answering the app just goes on
-                .combine(othersAnswer) { (down, auto), othersAnswer -> down && (auto || othersAnswer) }
-                // ... and with the sign-in refused, what's on the device is shown until it's renewed
-                .combine(serverHeartbeat.state.map { it.signInNeeded }) { fallback, signIn -> fallback || signIn }
-                .distinctUntilChanged()
-                .onEach { down ->
-                    if (!down) {
-                        serverDownFallback.value = false
-                        return@onEach
-                    }
-                    // the offline api shows the selected offline user's data: select this account's
-                    val server = offlineRepositories.mediaServerRepository.findByUrl(currentServerUrl.value)
-                    // the account signed in now, else another of this server's (two people sharing a device and
-                    // a server used to get whichever account was stored first, with that account's progress)
-                    val signedIn = currentUserFlow.value?.id
-                    val user = server?.let { s ->
-                        offlineRepositories.userRepository.findAll().accountOf(s.id, signedIn)
-                    } ?: return@onEach // nothing downloaded from this server: nothing to fall back to
-                    offlineRepositories.offlineSettingsRepository.putUserId(user.id)
-                    serverDownFallback.value = true
-                }
-                .launchIn(initScope)
+            followServerDown(
+                heartbeat = serverHeartbeat,
+                repositories = offlineRepositories,
+                othersAnswer = othersAnswer,
+                serverUrl = currentServerUrl,
+                signedIn = currentUserFlow,
+                fallback = serverDownFallback,
+            ).launchIn(initScope)
         }
 
 

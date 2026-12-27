@@ -6,6 +6,8 @@ What is new in each version, the newest at the top.
 
 - A server behind a sign-in service (Cloudflare Access, Authelia, Authentik) can be signed in to on the
   service's own page, which opens in the app. The app stays signed in there as long as the service allows it.
+- When the service's session runs out, the app renews it by itself. If the service wants its page used again, the app
+  says so and has a Sign in button; until then downloads can be read, and the pages read are sent later.
 - A server behind a sign-in service such as Cloudflare Access can be used with a token, under Advanced on the
   sign-in form. Cloudflare Access and Pangolin only need the two parts of the token; for another service, the names and
   values of its headers. They are sent to that server only.

@@ -1,0 +1,109 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# The stand-in service of sign-in-on-the-page, whose session can be ended here at will.
+name: The session of a sign-in service runs out; it is renewed unseen, or signed in to again, and reading goes on
+values:
+  server: http://${KOMGA_HOST:-127.0.0.1:25600}/api/v1
+  raw: /Exception|ktor|Unauthorized|\b(30|40)[0-9]\b|DOCTYPE|html/
+steps:
+  - server book: comics/Changed Files/Alpha/Alpha 01.cbz
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    library: ${KOMGA_LIBRARY}
+    folder: ${KOMGA_FOLDER}
+    save as: series
+  - forget progress: ${series}
+    server: ${server}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - web: ${server}/series/list?size=1
+    method: POST
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    send: {fullTextSearch: "${series}"}
+    pick: content.0.id
+    save as: id
+  - sign-in service: ${KOMGA_HOST:-127.0.0.1:25600}
+    user: rose
+    password: thorn
+    save as: gate
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${gate}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - sign in on the page: rose
+    password: thorn
+  - wait for: ~Signed in to http://
+    within: 60
+  - tap: ~Use “
+    then: Home
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - tap: Alpha 01
+    then: Download
+  - tap: Download
+    then: Confirm
+  - confirm download
+  - see: Alpha 01
+  - wait until gone: /^Download$/
+    within: 60
+  # the service still knows the app: nobody notices
+  - service session runs out: ${gate}
+  - open series: ${KOMGA_SERIES}
+  - do not see: [~sign-in page, Sign in, Let me in]
+    check: a session that ran out is renewed without the page
+  - do not see: ${raw}
+    check: no technical text
+  - bud does not say: ~Sign in to
+    check: the bud has nothing to say either
+  # it doesn't any more: only its page helps
+  - service session runs out: ${gate}
+    everywhere: true
+  - bud says: ~Sign in to
+    within: 60
+    check: when only the page helps, the bud says to sign in again
+  - do not see: ${raw}
+    check: no technical text then either
+  - picture: ran-out
+  - open library: ${KOMGA_LIBRARY}
+  - open series: ${series}
+  - tap: Alpha 01
+    then: Delete downloaded
+  - read again
+  - reading mode: Paged
+  - turn to page: 5
+  - page is: 5 / 8
+    check: the downloaded book can be read meanwhile
+  - leave reader
+  - open bud
+  - tap: /^Sign in$/
+  - wait for: Let me in
+    within: 30
+    check: Sign in goes straight to the service's page
+  - sign in on the page: rose
+    password: thorn
+  - wait for: What's happening
+    within: 60
+    check: past it the app is back, without Komga's password
+  - bud does not say: ~Sign in to
+    within: 60
+  - web: ${server}/series/${id}/books
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+    pick: content.0.readProgress.page
+    expected: 5
+    within: 60
+    check: the page read meanwhile is on the server
+  - picture: back
+  # the stand-in's own cookie is the same as before: that it wanted its page once is over
+  - service session runs out: ${gate}
+  - open series: ${KOMGA_SERIES}
+  - do not see: [~sign-in page, Sign in, Let me in]
+    check: after signing in again, the next session is renewed unseen too
+  - bud does not say: ~Sign in to
+    check: and the bud has nothing to say
+afterwards:
+  - fresh start
+  - run: parts/signed-in.yaml

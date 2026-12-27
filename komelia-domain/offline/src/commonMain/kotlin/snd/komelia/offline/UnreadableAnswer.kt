@@ -2,8 +2,8 @@
 package snd.komelia.offline
 
 import io.ktor.client.call.NoTransformationFoundException
-import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
@@ -22,11 +22,16 @@ fun isUnreadableAnswer(e: Throwable): Boolean =
  */
 fun isSignInPageInFront(e: Throwable): Boolean = when (e) {
     // a write (progress, an edit) is never sent on by Ktor: it stops at the redirect itself (Authentik, Cloudflare)
-    is RedirectResponseException -> e.response.headers[HttpHeaders.Location]?.let { !isInApi(it) } ?: false
-    // Cloudflare Access refuses a token in JSON, as Komga does, but with a header of its own
-    is ResponseException -> e.response.status.value in REFUSALS &&
-        (e.response.contentType()?.match(ContentType.Text.Html) == true || CLOUDFLARE_ACCESS in e.response.headers)
+    is ResponseException -> e.response.isSignInPagesAnswer()
     is NoTransformationFoundException -> isRedirectedToAPage(e.message.orEmpty())
+    else -> false
+}
+
+/** Whether this answer to a request to the API is the page's: a redirect away from the API, or a refusal of its own. */
+fun HttpResponse.isSignInPagesAnswer(): Boolean = when (status.value) {
+    in REDIRECTS -> headers[HttpHeaders.Location]?.let { !isInApi(it) } ?: false
+    // Cloudflare Access refuses a token in JSON, as Komga does, but with a header of its own
+    in REFUSALS -> contentType()?.match(ContentType.Text.Html) == true || CLOUDFLARE_ACCESS in headers
     else -> false
 }
 
@@ -56,6 +61,7 @@ private fun isInApi(address: String): Boolean =
 
 private const val CLOUDFLARE_ACCESS = "Cf-Access-Aud"
 private val REFUSALS = setOf(401, 403)
+private val REDIRECTS = 300..399
 private val REFUSED_BY_ACCESS = Regex(""": (401|403)\b.*"aud":.*"ray_id":""")
 private val ANSWERED_FROM = Regex("In response from `([^`]*)`")
 private val REFUSED_WITH_A_PAGE = Regex(""": (401|403)\b[^"]*Text: "\s*<""", RegexOption.IGNORE_CASE)

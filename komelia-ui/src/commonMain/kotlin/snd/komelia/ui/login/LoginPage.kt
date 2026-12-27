@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.offline.isSignInPageInFront
+import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.webview.compose.SignInPageEvent
 import snd.webview.compose.signInPageIsAvailable
 
@@ -31,6 +32,27 @@ class LoginPage(
         offered.value = isSignInPageInFront(e) && !withToken && isAvailable()
         if (offered.value && !passed) open(address)
         passed = false
+    }
+
+    /** Signing in again to it: Komga's own sign-in may still be good once its service lets the app through. */
+    private var again: OfflineMediaServer? = null
+
+    /**
+     * Signing in again to [server]: when its sign-in service is what is in the way, straight to its page, unless a
+     * token is used instead. Returns what is in the way then.
+     */
+    suspend fun openIfInTheWay(server: OfflineMediaServer, withToken: Boolean): Exception? {
+        val e = apiKeyStore.whatIsInTheWay(server.url)?.takeIf(::isSignInPageInFront) ?: return null
+        again = server
+        signInFailed(e, server.url, withToken)
+        return e
+    }
+
+    /** The server signed in to again, if passing its service was all it took. */
+    suspend fun signedInAgain(): OfflineMediaServer? {
+        val server = again?.takeIf { apiKeyStore.whatIsInTheWay(it.url) == null } ?: return null
+        apiKeyStore.keepFront(server.url)
+        return server
     }
 
     suspend fun open(address: String) {
