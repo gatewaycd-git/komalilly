@@ -65,6 +65,7 @@ internal fun LoginPageContent(
                     onEvent(it)
                 },
                 control = control,
+                isCovered = checking,
                 modifier = Modifier.fillMaxSize(),
             )
             if (checking) Box(

@@ -51,5 +51,9 @@ kotlin {
             implementation(libs.compose.desktop)
             api(projects.komeliaInfra.jni)
         }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }

@@ -185,7 +185,7 @@ jobs:
         run: >-
           ./gradlew --no-configuration-cache -Pkomalilly.testForks=10 -Pkomalilly.testTemp=/test-temp
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-domain:finder:jvmTest :komelia-ui:jvmTest
-          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-app:desktopApp:test
+          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-infra:webview:jvmTest :komelia-app:desktopApp:test
 
       - name: Keep the test reports when a test fails
         if: failure() && matrix.part == 'tests'

@@ -17,6 +17,8 @@ expect fun SignInPage(
     portalCookies: Map<String, Map<String, String>>,
     onEvent: (SignInPageEvent) -> Unit,
     control: SignInPageControl,
+    /** Something of the app's is drawn over it: a computer's browser is a window of its own, above all of the app's. */
+    isCovered: Boolean,
     modifier: Modifier = Modifier,
 )
 

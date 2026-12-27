@@ -12,6 +12,9 @@ static inline void komelia_throw_jvm_exception(JNIEnv *env, const char *message)
     (*env)->ThrowNew(env, class, message);
 }
 
+// fork: NULL, and an exception, when it is closed already
+komelia_webview_t komelia_webview_from_jvm(JNIEnv *env, jobject jvm_webview);
+
 komelia_webview_t komelia_webview_create(JNIEnv *env, jobject awt_window);
 
 void komelia_webview_destroy(komelia_webview_t data);

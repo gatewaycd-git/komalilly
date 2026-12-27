@@ -12,5 +12,6 @@ actual fun SignInPage(
     portalCookies: Map<String, Map<String, String>>,
     onEvent: (SignInPageEvent) -> Unit,
     control: SignInPageControl,
+    isCovered: Boolean,
     modifier: Modifier,
 ) = Unit

@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 #include "../komelia_webview.h"
 #include "../komelia_callbacks.h"
+#include "sign_in_pages_webkit2gtk.h"
 #include <gtk/gtk.h>
 #include <gtk/gtkx.h>
 #include <gdk/gdk.h>
@@ -243,6 +244,10 @@ webview_t komelia_webview_get_webview(komelia_webview_t data) {
     return ((webkit2gtk_data *) data)->webview;
 }
 
+GtkWidget *komelia_webview_get_toplevel(komelia_webview_t data) {
+    return ((webkit2gtk_data *) data)->gtk_toplevel;
+}
+
 JavaVM *komelia_webview_get_jvm(komelia_webview_t data) {
     return ((webkit2gtk_data *) data)->jvm;
 }
@@ -295,7 +300,8 @@ static void focus_callback(webview_t webview, void *data) {
     Window app_window = outermost(display, webview_data->xwindow);
     if (app_window == None || outermost(display, focused) != app_window) return;
 
-    gtk_widget_grab_focus(webview_get_native_handle(webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER));
+    gtk_widget_grab_focus(komelia_pages_view_or(
+        webview_data->gtk_toplevel, webview_get_native_handle(webview, WEBVIEW_NATIVE_HANDLE_KIND_BROWSER_CONTROLLER)));
     // refused when it isn't on the screen (any more): see ignore_x_errors
     XSetInputFocus(display, webview_data->xwindow, RevertToParent, CurrentTime);
     XFlush(display);
@@ -338,6 +344,8 @@ void komelia_webview_loop_ended(komelia_webview_t data) {
     g_mutex_lock(&mutex);
     if (static_interceptor == webview_data->interceptor) static_interceptor = NULL;
     g_mutex_unlock(&mutex);
+
+    komelia_pages_end(webview_data->gtk_toplevel);
 
     // what came before still uses it
     gboolean is_through = FALSE;

@@ -4,7 +4,7 @@
 #include <glib.h>
 #include <stdbool.h>
 
-bool jvm_attach_if_necessary(JavaVM *jvm, JNIEnv **env) {
+int jvm_attach_if_necessary(JavaVM *jvm, JNIEnv **env) {
     (*jvm)->GetEnv(jvm, (void **) env,JNI_VERSION_10);
     if (*env == NULL) {
         JavaVMAttachArgs args;
