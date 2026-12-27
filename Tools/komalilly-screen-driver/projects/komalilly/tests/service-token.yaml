@@ -14,11 +14,13 @@ steps:
     user: ${KOMGA_DEMO_USER}
     password: ${KOMGA_DEMO_PASSWORD}
     secure: true
-  - wait for: ~is behind Cloudflare Access. Enter the service token
+  - wait for: Close
+    within: 30
+    check: Cloudflare's page opens by itself
+  - tap: Close
+  - wait for: ~is behind a sign-in page
     within: 30
     check: without a token, the form says what is in front and what helps
-  - see: Client Secret
-    check: Cloudflare Access is chosen by itself, only its token is left to fill in
   - fill service token: Cloudflare Access
     id: ${SERVICE_TOKEN_ID}
     secret: not-the-secret
