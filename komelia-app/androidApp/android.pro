@@ -19,3 +19,8 @@
 -keep class ch.qos.logback.core.encoder.** { *; }
 -keep class io.github.snd_r.komelia.** { *; }
 -keep class snd.komelia.** { *; }
+
+# fork (27 Dec): the app died in Android's own compiled code of OkHttp's toCanonicalHost (Moto, Android 16, OkHttp 5.5.0,
+# while loading a cover), as in other apps: R8 folds this large table into that method. Kept apart, the method stays small.
+# https://github.com/organicmaps/organicmaps/issues/14702
+-keep,allowobfuscation class okhttp3.internal.idn.** { <fields>; <methods>; }
