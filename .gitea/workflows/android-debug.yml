@@ -64,7 +64,7 @@ jobs:
         id: rar
         run: |
           echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-          echo "kind=${{ (matrix.part == 'tests' || matrix.part == 'web app' || matrix.part == 'desktop app') && 'host' || 'all' }}" >> "$GITHUB_OUTPUT"
+          echo "kind=${{ (matrix.part == 'tests' || matrix.part == 'web app' || matrix.part == 'desktop app' || matrix.part == 'lint for computers') && 'host' || 'all' }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v4
         id: rar-kept
@@ -96,14 +96,18 @@ jobs:
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
+      # Each part has its own: with one for all, the part that ended first stored only what it needed, and the others had to
+      # download the rest again every time.
       - uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.npm
-          key: gradle-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-
+          key: gradle-${{ matrix.part }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ matrix.part }}-
+            gradle-
 
       # What was compiled in earlier runs is used again where nothing it is made from has changed. Only that: tests, lint and
       # detekt really run every time.
