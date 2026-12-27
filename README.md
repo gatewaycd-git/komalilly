@@ -16,7 +16,8 @@ co-author.
 - **Read:** comics and manga page by page or as a continuous strip; EPUB books in two readers; PDF
   and folders of images.
 - **Komga:** Home shelves, Browse with filters and an A–Z strip, series and book pages, collections and read lists,
-  reading progress kept in step with the server.
+  reading progress kept in step with the server. A server behind a sign-in page (Cloudflare Access, Authelia,
+  Authentik) opens too: sign in on that page inside the app, or use a token.
 - **Offline:** download single books or whole series; offline the app keeps working with what is on the device and
   sends reading progress back when the server is reachable again.
 - **Local libraries:** pick a folder on the device and its series and books show up next to Komga's, read in place,
@@ -43,7 +44,7 @@ Each new feature raises the middle number of the version (1.1, 1.2…); fixes in
 | --- | --- | --- |
 | **1.0** | The first release: everything listed above. Here and on Google Play. | 1.0.809, released on 25 December 2026 |
 | **1.1** | Jump to another issue of the series without leaving the reader. CB7 and CBT comics. Ready for translations: every text in the app can be translated, so later versions can come in other languages. | 1.1.55, released on 26 December 2026 |
-| **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Planned |
+| **1.2** | Servers behind a sign-in page (such as Authelia, Authentik or Cloudflare Access): sign in on that page inside the app, or give the app the service's token, instead of being locked out. | Being built |
 
 What is new in each released version is in [CHANGELOG.md](CHANGELOG.md).
 
