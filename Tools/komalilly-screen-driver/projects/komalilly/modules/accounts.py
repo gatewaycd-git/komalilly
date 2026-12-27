@@ -102,7 +102,9 @@ def send_key_form(d, at, key, keep=True):
 def fill_service_token(d, service, id, secret):
     """Under Advanced on the sign-in form that is shown: Cloudflare Access chosen, and the two parts of its token."""
     box = '^Sign-in service in front of the server$'
-    if not d.reveal(box)[1]: d.tap('^Advanced$', expect=box)
+    if not d.reveal(box)[1]:
+        d.tap('^Advanced$', expect=None)    # on a low screen, what it opens is below the edge
+        if not d.reveal(box)[1]: d.stop('Advanced shows no sign-in service to choose')
     if not d.reveal('^Client ID$', test=lambda s: s.field('^Client ID$'))[1]:
         # on a low screen the fields come below its edge
         d.tap(box); d.tap(rx(service), i=-1, expect=None)
