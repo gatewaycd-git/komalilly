@@ -2,6 +2,13 @@
 
 What is new in each version, the newest at the top.
 
+## 1.2 (not out yet)
+
+- An API key stays with its server. Where a sign-in page stands in front of the server and sent the app on to its own
+  address, the key went along to it.
+- A reading place or an edit that a sign-in page in front of the server turned away is said to be that. It was an
+  unexplained error.
+
 ## 1.1.55 (26 December 2026)
 
 - **Jump to another issue without leaving the reader.** The covers of the series come up at the top together with the

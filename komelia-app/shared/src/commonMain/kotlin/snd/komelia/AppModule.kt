@@ -21,6 +21,7 @@ import snd.komelia.offline.server.ServerSignIn
 import snd.komelia.offline.sync.ServerClockWatch
 import snd.komelia.offline.tasks.toTheUser
 import snd.komelia.http.ServerSessions
+import snd.komelia.http.withSignIns
 import snd.komelia.api.DeviceProgressMirror
 import snd.komelia.api.ProgressMirror
 import coil3.ImageLoader
@@ -161,8 +162,10 @@ abstract class AppModule {
         // fork (19 Dec): each server's clock noted from its answers, so progress read offline goes up in the right
         // order even when this device's clock is wrong (ServerClocks)
         val watchClocks: HttpClient.() -> HttpClient = { config { install(ServerClockWatch) } }
-        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks()
-        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp().watchClocks()
+        // fork (several servers): each server's sign-in apart; a request gets those of the server it goes to
+        val sessions = ServerSessions(appRepositories.secretsRepository)
+        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks().withSignIns(sessions)
+        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp().watchClocks().withSignIns(sessions)
 
         val updateClient = UpdateClient(
             ktor = ktor.config {
@@ -178,8 +181,6 @@ abstract class AppModule {
         val komfEnabled = appRepositories.komfSettingsRepository.getKomfEnabled()
         val mangaBakaEnabled = appRepositories.komfSettingsRepository.getMangaBakaEnabled()
 
-        // fork (several servers): each server's sign-in apart; a request gets those of the server it goes to
-        val sessions = ServerSessions(appRepositories.secretsRepository)
         sessions.load(baseUrl.value)
         val cookiesStorage = sessions.cookiesByAddress { baseUrl.value }
         val apiKeyStore = ApiKeyStore(baseUrl, sessions)

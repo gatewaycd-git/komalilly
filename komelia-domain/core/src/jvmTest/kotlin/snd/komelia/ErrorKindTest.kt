@@ -4,6 +4,7 @@ package snd.komelia
 import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.patch
 import io.ktor.http.URLParserException
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.IOException
@@ -11,6 +12,7 @@ import kotlinx.serialization.SerializationException
 import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 /** What an error is said to be: never a request, a server's raw reply or a class name on screen. */
 class ErrorKindTest {
@@ -103,6 +105,34 @@ class ErrorKindTest {
         // a page at the API's own address isn't one: something else answers there (a wrong address)
         val notKomga = sentAway.replace("/sso/login?rd=/api/v2/users/me", "/komga/api/v2/users/me")
         assertEquals(ErrorKind.UNREADABLE_ANSWER, errorKindOfText(notKomga))
+    }
+
+    /** Reads are sent on to the page by the client, writes stop at the redirect. */
+    @Test
+    fun aWriteSentAwayToASignInPageIsSaidAsSuch() {
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo("https://auth.example/authorize/?to=/api/v1"))
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo("/login"))
+        // the same place, only asked for with https
+        assertNotEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo("https://books.example/api/v1/books/1/read-progress"))
+        assertNotEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo(null))
+    }
+
+    private fun kindOfWriteSentTo(address: String?): ErrorKind {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            address?.let { exchange.responseHeaders.add("Location", it) }
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        server.start()
+        try {
+            return runBlocking {
+                val client = HttpClient { expectSuccess = true }
+                errorKind(runCatching { client.patch("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!)
+            }
+        } finally {
+            server.stop(0)
+        }
     }
 
     @Test

@@ -2,8 +2,10 @@
 package snd.komelia.offline
 
 import io.ktor.client.call.NoTransformationFoundException
+import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.ContentConvertException
 import kotlinx.serialization.SerializationException
@@ -19,6 +21,8 @@ fun isUnreadableAnswer(e: Throwable): Boolean =
  * Not a refused sign-in: signing in again in the app can't help.
  */
 fun isSignInPageInFront(e: Throwable): Boolean = when (e) {
+    // a write (progress, an edit) is never sent on by Ktor: it stops at the redirect itself (Authentik, Cloudflare)
+    is RedirectResponseException -> e.response.headers[HttpHeaders.Location]?.let { !isInApi(it) } ?: false
     is ResponseException -> e.response.status.value in REFUSALS &&
         e.response.contentType()?.match(ContentType.Text.Html) == true
     is NoTransformationFoundException -> isRedirectedToAPage(e.message.orEmpty())
@@ -42,9 +46,12 @@ fun isSignInPageInFrontText(text: String): Boolean {
  */
 internal fun isRedirectedToAPage(message: String): Boolean {
     val answeredFrom = ANSWERED_FROM.find(message)?.groupValues?.get(1) ?: return false
-    val path = answeredFrom.substringAfter("://", "").substringAfter('/', "").substringBefore('?')
-    return "text/html" in message && !path.contains("api/")
+    return "text/html" in message && !isInApi(answeredFrom)
 }
+
+/** Whether [address] (its parameters aside: they often name the page asked for) is still the server's API. */
+private fun isInApi(address: String): Boolean =
+    "api/" in address.substringAfter("://").substringAfter('/', "").substringBefore('?')
 
 private val REFUSALS = setOf(401, 403)
 private val ANSWERED_FROM = Regex("In response from `([^`]*)`")
