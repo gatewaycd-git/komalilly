@@ -6,14 +6,11 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 NDK_VERSION=28.0.13004108 # as in cmake/android.Dockerfile
 OUT=${1:-build/rar}       # OUT/<abi>/libkomelia_rar.so and OUT/host/libkomelia_rar.so
+KIND=${2:-all}            # host: only the one for this computer, which doesn't need the NDK
 
 if ! command -v cmake > /dev/null || ! command -v ninja > /dev/null || ! command -v cc > /dev/null; then
     apt-get update -qq
     apt-get install -y -qq --no-install-recommends cmake ninja-build gcc libc6-dev > /dev/null
-fi
-NDK=$ANDROID_HOME/ndk/$NDK_VERSION
-if [ ! -d "$NDK" ]; then
-    sdkmanager "ndk;$NDK_VERSION" > /dev/null
 fi
 
 build() { # NAME, then what cmake needs for it
@@ -26,6 +23,15 @@ build() { # NAME, then what cmake needs for it
 }
 
 build host
+if [ "$KIND" = host ]; then
+    ls -l "$OUT"/*/
+    exit 0
+fi
+
+NDK=$ANDROID_HOME/ndk/$NDK_VERSION
+if [ ! -d "$NDK" ]; then
+    sdkmanager "ndk;$NDK_VERSION" > /dev/null
+fi
 for abi in arm64-v8a x86_64; do
     build "$abi" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
         -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26

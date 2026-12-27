@@ -1,9 +1,10 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
 # (or on demand). Work happens on short-lived branches that go into main.
-# It is done in five parts side by side, so the runner has to take five jobs at once (capacity: 5 in its config.yaml,
-# which it only reads when its environment has CONFIG_FILE with that file's path); with less, some wait for others. When one part fails, the others stop. More parts wouldn't be quicker: the UI tests are
-# the longest, and each part has the same four minutes of setting up.
+# It is done in four parts side by side, so the runner has to take four jobs at once (capacity: 4 or more in its
+# config.yaml, which it only reads when its environment has CONFIG_FILE with that file's path); with less, some wait for
+# others. When one part fails, the others stop. The jobs' containers run beside the runner's own, whose limits don't count
+# for them: each part has its own number of processors here, 24 in all, so the server has some left for the rest.
 # Each runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
 # komelia-jnilibs generic package (they are not in git).
 name: Android debug APK
@@ -23,7 +24,7 @@ jobs:
     name: ${{ matrix.part }}
     strategy:
       matrix:
-        part: [lint, tests, web and desktop, debug apps, release app]
+        part: [lint, tests, web and desktop, apps]
     runs-on: ubuntu-latest
     container:
       # the CI image (built from .gitea/ci/Dockerfile and pushed to your Gitea registry), set as the repository
@@ -32,6 +33,7 @@ jobs:
       credentials:
         username: ${{ gitea.actor }}
         password: ${{ gitea.token }}
+      options: --cpus=${{ matrix.part == 'tests' && 10 || matrix.part == 'apps' && 6 || 4 }}
     env:
       JNILIBS_VERSION: "0.20.0"
     steps:
@@ -51,25 +53,28 @@ jobs:
             | tar xz -C komelia-infra/jni/src/androidMain
           ls komelia-infra/jni/src/androidMain/jniLibs
 
-      # The one for CBR books is small and built here; kept until its sources change. With it the CBR tests run, too.
+      # The one for CBR books is small and built here; kept until its sources change. The tests and the desktop app only need
+      # the one for this computer (host), without the large Android tools. With it the CBR tests run, too.
       - name: What the CBR library is built from
         id: rar
-        run: echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "kind=${{ (matrix.part == 'lint' || matrix.part == 'apps') && 'all' || 'host' }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v4
         id: rar-kept
         with:
           path: build/rar
-          key: rar-${{ steps.rar.outputs.sources }}
+          key: rar-${{ steps.rar.outputs.kind }}-${{ steps.rar.outputs.sources }}
 
       - name: Native library for CBR books
         if: steps.rar-kept.outputs.cache-hit != 'true'
-        run: bash .gitea/ci/build-rar.sh build/rar
+        run: bash .gitea/ci/build-rar.sh build/rar ${{ steps.rar.outputs.kind }}
 
       - name: The CBR library in its places
         run: |
           for abi in arm64-v8a x86_64; do
-            cp build/rar/$abi/libkomelia_rar.so komelia-infra/jni/src/androidMain/jniLibs/$abi/
+            [ ! -d build/rar/$abi ] || cp build/rar/$abi/libkomelia_rar.so komelia-infra/jni/src/androidMain/jniLibs/$abi/
           done
           mkdir -p komelia-infra/rar/build/native
           cp build/rar/host/libkomelia_rar.so komelia-infra/rar/build/native/
@@ -82,7 +87,7 @@ jobs:
           cat > ~/.gradle/gradle.properties <<'PROPS'
           org.gradle.jvmargs=-Xmx12g -XX:MaxMetaspaceSize=2g
           org.gradle.daemon=false
-          org.gradle.workers.max=${{ matrix.part == 'tests' && 12 || 6 }}
+          org.gradle.workers.max=${{ matrix.part == 'tests' && 10 || matrix.part == 'apps' && 6 || 4 }}
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
@@ -164,30 +169,30 @@ jobs:
         run: ./gradlew --no-configuration-cache :komelia-app:desktopApp:releaseJarsTest
 
       - name: Build debug APK
-        if: matrix.part == 'debug apps'
+        if: matrix.part == 'apps'
         run: |
           ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug
           mkdir -p build/apks && cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-debug.apk
 
       # F-Droid's build leaves Find details out; the check fails the job if anything of it got in.
       - name: Build the F-Droid debug APK
-        if: matrix.part == 'debug apps'
+        if: matrix.part == 'apps'
         run: |
           ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug -Psnd.android.variant=fdroid
           cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-fdroid-debug.apk
 
       - name: Find details is not in the F-Droid build
-        if: matrix.part == 'debug apps'
+        if: matrix.part == 'apps'
         run: bash .gitea/ci/check-builds.sh build/apks/komalilly-debug.apk build/apks/komalilly-fdroid-debug.apk
 
       # The version people get is shrunk and obfuscated (R8), which can fail where the debug build doesn't. Google Play's,
       # as it has the most taken out and renamed. Not signed: the key never comes here. Built only, nothing is kept.
       - name: The release version builds
-        if: matrix.part == 'release app'
+        if: matrix.part == 'apps'
         run: ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleRelease -Psnd.android.variant=play
 
       - uses: actions/upload-artifact@v4
-        if: matrix.part == 'debug apps'
+        if: matrix.part == 'apps'
         with:
           name: komalilly-debug-apk
           path: build/apks/*.apk
