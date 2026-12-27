@@ -158,6 +158,15 @@ jobs:
             **/build/reports/tests/test
           retention-days: 14
 
+      # How long each test took, also when all pass: the UI tests take many times as long here as on a PC.
+      - name: Keep the times of the tests
+        if: always() && matrix.part == 'tests'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-times
+          path: "**/build/test-results/**/*.xml"
+          retention-days: 14
+
       # Compiled only: running or packaging it needs native libraries the CI image doesn't have.
       - name: Web app compiles
         if: matrix.part == 'web and desktop'
