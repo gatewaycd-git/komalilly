@@ -17,8 +17,13 @@ What is new in each version, the newest at the top.
   address, the key went along to it.
 - A reading place or an edit that a sign-in page in front of the server turned away is said to be that. It was an
   unexplained error.
-- **Skip** on the first page opens the app without a server or a library.
+- The sign-in form has an X at the top right. It opens the app without signing in, or goes back to where the form was
+  opened from. Adding a local library has one too.
 - The app could close by itself while covers were loading, on phones and tablets.
+- On devices with the three navigation buttons, the sign-in pages ran on behind them, and a message could be hidden there.
+- A check of a folder made by itself could remove the library of its loose books, with the places in them, when the
+  books couldn't be listed just then. The files themselves were never touched.
+- A server's name in the sidebar no longer breaks in the middle of a word.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there.
 
 ## 1.1.55 (26 December 2026)

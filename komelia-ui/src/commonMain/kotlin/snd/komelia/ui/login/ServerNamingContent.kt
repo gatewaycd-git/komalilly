@@ -1,6 +1,7 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,7 +46,7 @@ fun ServerNamingContent(
     val state = rememberNameColourState(currentName = null, currentColour = null, taken = taken)
     Column(
         verticalArrangement = Arrangement.spacedBy(18.dp),
-        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()
+        modifier = Modifier.navigationBarsPadding().widthIn(max = 480.dp).fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {

@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login.offline
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
@@ -34,7 +37,8 @@ fun OfflineLoginContent(
 
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.widthIn(max = 600.dp)
+        // fork (27 Dec): scrolls when there are many servers, clear of Android's navigation buttons
+        modifier = Modifier.navigationBarsPadding().widthIn(max = 600.dp).verticalScroll(rememberScrollState())
     ) {
         // fork: says what this is for: reading the downloads with nobody signed in to the server
         Text(stringResource(Res.string.offline_login_title), style = MaterialTheme.typography.headlineSmall)

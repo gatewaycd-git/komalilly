@@ -1,0 +1,60 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: The X on the sign-in form opens the app without a server or a library, or goes back to where the form came from
+steps:
+  - fresh start
+  - wait for: Welcome to Komalilly
+    within: 45
+  - do not see: Skip
+    check: the first page only introduces the app
+  - picture: welcome
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - picture: form
+  - back
+  - wait for: Welcome to Komalilly
+    within: 20
+    check: Back is still the way to the first page
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - tap: Close sign-in
+  - wait for: No libraries
+    within: 30
+    check: the X opens the app
+  - see: Set up a library
+    check: Home says that there are no libraries, with a button
+  - picture: home
+  - end app
+  - start app
+  - wait for: No libraries
+    within: 45
+    check: the next start opens there too
+  - tap: Set up a library
+    then: Accounts & libraries
+  - picture: set-up
+  - tap: Add
+    then: Komga account
+  - tap: Komga account
+    then: Sign in to Komga
+  - picture: form-from-inside
+  - tap: Close sign-in
+  - wait for: /^(Accounts & libraries|No libraries)$/
+    within: 30
+    check: opened from inside the app, the X goes back into it
+  - picture: back-inside
+  - shell: mkdir -p /sdcard/KomalillyChanged/outside
+  - settings page: Accounts & libraries
+  - tap: Add
+    then: Local library
+  - tap: Local library
+  - pick folder: KomalillyChanged/outside
+  - wait for: Close
+    within: 60
+    check: the sheet for a local library has its way out in sight
+  - picture: local-library
+  - tap: Close
+    then: Accounts & libraries
+  - do not see: outside
+    check: closed, nothing was added
+afterwards:
+  - fresh start
+  - run: parts/signed-in.yaml    # the tests after this one start signed in, also when this one stopped early

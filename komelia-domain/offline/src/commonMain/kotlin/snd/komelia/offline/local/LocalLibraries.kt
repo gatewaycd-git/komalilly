@@ -452,7 +452,7 @@ class LocalLibraries(
         val byKey = members.filterNot { it.rootFilesOnly }.associateBy { it.folder }
         val (known, newFolders) = children.filter { it.isDirectory }.partition { it.key in byKey }
         val unmatched = (byKey.values - known.map { byKey.getValue(it.key) }.toSet()).toMutableList()
-        val kept = listOfNotNull(syncLooseBooks(group, members.firstOrNull { it.rootFilesOnly }, looseBooks)) +
+        val kept = listOfNotNull(syncLooseBooks(group, members.firstOrNull { it.rootFilesOnly }, looseBooks, kind)) +
             known.map { byKey.getValue(it.key).libraryId }
         // the same folder under a new key: chosen again (the same name), or renamed (the same series in it)
         val chosenAgainOrNew = newFolders.map { folder ->
@@ -515,10 +515,16 @@ class LocalLibraries(
         group: LocalLibraryGroup,
         member: LocalLibrary?,
         looseBooks: Boolean,
+        kind: ScanKind,
     ): KomgaLibraryId? = when {
-        !looseBooks -> {
-            member?.let { removeMember(it) }
-            null
+        // as for a folder that isn't there ([staysWithoutFolder]): a check made by itself doesn't take the library, and
+        // the places in its books with it, because one listing missed the files
+        !looseBooks -> member?.let {
+            if (kind.isQuiet && series.findAllByLibraryId(it.libraryId).isNotEmpty()) it.libraryId
+            else {
+                removeMember(it)
+                null
+            }
         }
 
         member == null -> addMember(

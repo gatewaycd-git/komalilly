@@ -1117,6 +1117,7 @@
     <string name="login_subtitle"></string>
     <string name="login_server_address">Server address</string>
     <string name="login_back">Back</string>
+    <string name="login_close">Close sign-in</string>
     <string name="login_read_offline">Read downloads offline</string>
     <string name="login_plain_http_hint">Use https://, or turn on Allow insecure connections below.</string>
     <string name="login_still_on_device">Komalilly is still reading from this device, so it can't ask the server. Restart the app, then sign in.</string>
@@ -1255,7 +1256,6 @@
     <string name="welcome_intro">Read the comics and books on your Komga server, or download them to read offline.</string>
     <string name="welcome_connect">Connect to a server</string>
     <string name="welcome_use_offline">Use offline</string>
-    <string name="welcome_skip">Skip</string>
     <string name="welcome_whats_komga">What's Komga?</string>
     <string name="login_startup_unreachable_title">Can't reach your server</string>
     <string name="login_startup_unreachable_body">%1$s isn't answering. You can read your downloaded books until it's back.</string>

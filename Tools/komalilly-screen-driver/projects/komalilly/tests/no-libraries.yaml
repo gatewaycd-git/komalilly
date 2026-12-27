@@ -50,6 +50,12 @@ steps:
     check: Back returns to Accounts & libraries
   - tap: /^Sign in$/
     then: Sign in to Komga
+  - tap: Close sign-in
+  - wait for: Signed out
+    within: 45
+    check: so does the X
+  - tap: /^Sign in$/
+    then: Sign in to Komga
   - send sign-in form: ${host}
     user: ${KOMGA_USER}
     password: ${KOMGA_PASSWORD}

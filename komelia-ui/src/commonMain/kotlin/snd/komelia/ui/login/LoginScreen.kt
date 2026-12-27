@@ -220,8 +220,6 @@ class LoginScreen(
                             onAddLocalLibrary = addLocal,
                             onOpenLocalLibraries = openLocal,
                             otherServers = otherServers,
-                            // with libraries on this device, "Open local libraries" is that button
-                            onSkip = (viewModel::useThisDevice).takeIf { addLocal != null && openLocal == null },
                         )
                     }
 
@@ -271,7 +269,11 @@ class LoginScreen(
                         userLoginUnreachable = viewModel.userLoginUnreachable.collectAsState().value,
                         allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
-                        onBack = if (platform != WEB_KOMF) backToWelcome else null,
+                        // from inside the app, the X does the same
+                        onBack = backToWelcome.takeIf { platform != WEB_KOMF && returnTo == null },
+                        // without libraries of its own (the web version) there is no app to go into
+                        onClose = { viewModel.closeForm() }
+                            .takeIf { platform != WEB_KOMF && (viewModel.localLibraries != null || returnTo != null) },
                         onAddLocalLibrary = formAddLocal,
                         onOpenLocalLibraries = formOpenLocal,
                         otherServers = otherServers,

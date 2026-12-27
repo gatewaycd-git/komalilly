@@ -116,10 +116,11 @@ def service_session_runs_out(d, address, everywhere=False):
 @step('sign in on the page')
 def sign_in_on_the_page(d, user, password):
     """The stand-in service's page is shown: fills in its two fields and sends them."""
-    d.until(lambda s: s.find('^Let me in$'), 30, "the service's page") or d.stop("the service's page did not come")
-    for i, value in enumerate((user, password)):
-        fields = [n for n in d.still().nodes if n.cls == 'EditText']
-        if len(fields) < 2: d.stop('the page does not have its two fields')
-        d.touch(fields[i].box[0] + fields[i].w // 2, fields[i].y); time.sleep(1)
+    # by its heading and the Tab key: what an older Android tells of a page that came again lacks its fields (27 Dec)
+    heading = d.until(lambda s: s.find('^Example SSO$'), 30, "the service's page") and d.still().find('^Example SSO$')
+    if not heading: d.stop("the service's page did not come")
+    d.touch(heading.x, heading.y); time.sleep(1)
+    for value in (user, password):
+        d.sh('input keyevent 61'); time.sleep(.5)
         d.sh(f"input text '{value}'"); time.sleep(.5)
     d.sh('input keyevent 66')    # Enter sends the form

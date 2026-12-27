@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.foundation.layout.Arrangement
+import snd.komelia.ui.common.components.RoundIconButton
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,16 +46,21 @@ internal fun LoginPageContent(
     val control = remember(page) { SignInPageControl() }
     BackPressHandler { if (!control.back()) onClose() }
 
-    Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(Res.string.dialog_close)) }
+    Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(
                 siteOf(address),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 // the end of a long name is the part that says whose it is
                 overflow = TextOverflow.StartEllipsis,
+                modifier = Modifier.weight(1f),
             )
+            RoundIconButton(Icons.Default.Close, stringResource(Res.string.dialog_close), onClose)
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             SignInPage(

@@ -1,6 +1,10 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.material.icons.filled.Close
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_close
+import snd.komelia.ui.common.components.RoundIconButton
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.BorderStroke
 import snd.komelia.ui.theme.cornerShape
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_add_local_library
@@ -149,6 +153,8 @@ fun LoginContent(
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
+    /** fork (27 Dec, the user): the X at the top right: into the app without signing in */
+    onClose: (() -> Unit)? = null,
     /** fork: "No server? Add a local library"; null where local libraries aren't available. */
     onAddLocalLibrary: (() -> Unit)? = null,
     /** fork: opens the app on this device's local libraries; null when there are none */
@@ -181,6 +187,7 @@ fun LoginContent(
     } else {
         LoginLayout(
             onBack = onBack,
+            onClose = onClose,
             offlineIsAvailable = offlineIsAvailable,
             onOfflineSelect = onOfflineSelect,
             onAddLocalLibrary = onAddLocalLibrary,
@@ -222,6 +229,7 @@ fun LoginContent(
 @Composable
 private fun LoginLayout(
     onBack: (() -> Unit)?,
+    onClose: (() -> Unit)?,
     offlineIsAvailable: Boolean,
     onOfflineSelect: () -> Unit,
     onAddLocalLibrary: (() -> Unit)?,
@@ -230,12 +238,19 @@ private fun LoginLayout(
     form: @Composable ColumnScope.() -> Unit,
 ) {
     // the keyboard's room comes off what scrolls, not into it: the field typed in is then scrolled up above it
-    BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
+    // so does the room of Android's navigation buttons: on a low screen the message was brought into view behind them
+    BoxWithConstraints(
+        Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
+        contentAlignment = Alignment.Center,
+    ) {
         val wide = maxWidth >= 840.dp
         val scroll = rememberScrollState()
+        // the X has the corner to itself: where the form reaches under it, the form starts below it
+        val besideForm = (maxWidth - if (wide) WIDE_FORM else NARROW_FORM) / 2
+        val aboveForm = if (onClose != null && besideForm < CLOSE_ROOM) CLOSE_ROOM else 0.dp
         if (wide) {
             Row(
-                modifier = Modifier.verticalScroll(scroll).padding(24.dp),
+                modifier = Modifier.padding(top = aboveForm).verticalScroll(scroll).padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -250,10 +265,11 @@ private fun LoginLayout(
         } else {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 460.dp)
+                    .padding(top = aboveForm)
+                    .widthIn(max = NARROW_FORM)
                     .fillMaxWidth()
                     .verticalScroll(scroll)
-                    .padding(horizontal = 16.dp, vertical = 24.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = if (aboveForm > 0.dp) 0.dp else 24.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -264,8 +280,19 @@ private fun LoginLayout(
                 onAddLocalLibrary?.let { NoServerStrip(it, onOpenLocalLibraries) }
             }
         }
+        if (onClose != null) RoundIconButton(
+            Icons.Default.Close,
+            stringResource(Res.string.login_close),
+            onClose,
+            Modifier.align(Alignment.TopEnd).padding(12.dp),
+        )
     }
 }
+
+/** The sizes of [LoginLayout]: its columns with their edges, and the X with its own. */
+private val WIDE_FORM = 876.dp
+private val NARROW_FORM = 460.dp
+private val CLOSE_ROOM = 64.dp
 
 /**
  * fork: for reading without a server: a strip that adds a local library (a folder on this device), or opens the ones
@@ -493,9 +520,8 @@ fun ColumnScope.LoginForm(
     )
 
     if (lanRefused && !hasLanPermission) HomeNetworkRefused()
-    else if (errorMessage != null) SignInError(errorMessage, formGrows = extraHeaders?.entries?.isNotEmpty() == true)
-    if (errorMessage != null && onOpenPage != null) OutlinedButton(onOpenPage, Modifier.fillMaxWidth()) {
-        Text(stringResource(Res.string.login_page_open))
+    else if (errorMessage != null) {
+        SignInError(errorMessage, extraHeaders?.entries?.isNotEmpty() == true, onOpenPage)
     }
 
     // fork: says that it is trying: a server that doesn't answer took a quarter of a minute in which nothing showed
@@ -522,22 +548,26 @@ fun ColumnScope.LoginForm(
 
 /**
  * What went wrong, scrolled into view: it is under the fields, and Advanced opening by itself ([formGrows]) pushed it
- * off the screen (27 Dec).
+ * off the screen (27 Dec). With it the way on, if there is one: the service's page ([onOpenPage]).
  */
 @Composable
-private fun SignInError(message: String, formGrows: Boolean) {
+private fun SignInError(message: String, formGrows: Boolean, onOpenPage: (() -> Unit)?) {
     val view = remember { BringIntoViewRequester() }
-    LaunchedEffect(message, formGrows) {
+    LaunchedEffect(message, formGrows, onOpenPage != null) {
         // once the form has its new height
         repeat(2) { withFrameNanos { } }
         view.bringIntoView()
     }
-    Text(
-        message,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.bringIntoViewRequester(view),
-    )
+    Column(Modifier.bringIntoViewRequester(view), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (onOpenPage != null) OutlinedButton(onOpenPage, Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.login_page_open))
+        }
+    }
 }
 
 /** fork (19 Dec): what the form needs to offer signing in with an API key. */

@@ -104,7 +104,9 @@ def fill_service_token(d, service, id, secret):
     box = '^Sign-in service in front of the server$'
     if not d.reveal(box)[1]: d.tap('^Advanced$', expect=box)
     if not d.reveal('^Client ID$', test=lambda s: s.field('^Client ID$'))[1]:
-        d.tap(box); d.tap(rx(service), i=-1, expect='^Client ID$')
+        # on a low screen the fields come below its edge
+        d.tap(box); d.tap(rx(service), i=-1, expect=None)
+        if not d.reveal('^Client ID$', test=lambda s: s.field('^Client ID$'))[1]: d.stop('no field for the Client ID')
     d.cover(id)    # this field shows what is typed
     d.fill('^Client ID$', str(id)); d.fill('^Client Secret$', str(secret), secret=True)
 

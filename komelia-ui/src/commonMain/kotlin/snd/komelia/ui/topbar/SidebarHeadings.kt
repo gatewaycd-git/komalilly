@@ -119,7 +119,8 @@ fun SidebarHeading(group: LibraryMenuGroup, folded: Boolean, sidebar: SidebarSta
             group.name,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
+            // a single word would be broken in its middle
+            maxLines = if (' ' in group.name.trim()) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
