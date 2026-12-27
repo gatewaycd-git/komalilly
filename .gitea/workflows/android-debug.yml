@@ -33,7 +33,7 @@ jobs:
       credentials:
         username: ${{ gitea.actor }}
         password: ${{ gitea.token }}
-      options: --cpus=${{ matrix.part == 'tests' && 10 || matrix.part == 'apps' && 6 || 4 }}
+      options: --cpus=${{ matrix.part == 'tests' && 10 || matrix.part == 'apps' && 6 || 4 }} --tmpfs /test-temp:exec,size=12g
     env:
       JNILIBS_VERSION: "0.20.0"
     steps:
@@ -52,6 +52,10 @@ jobs:
             "${{ gitea.server_url }}/api/packages/${{ gitea.repository_owner }}/generic/komelia-jnilibs/${JNILIBS_VERSION}/jniLibs.tar.gz" \
             | tar xz -C komelia-infra/jni/src/androidMain
           ls komelia-infra/jni/src/androidMain/jniLibs
+
+      # What is installed here is gone after the run: it needn't be safely on the disk before the next file.
+      - name: Quicker installing
+        run: echo force-unsafe-io > /etc/dpkg/dpkg.cfg.d/ci-no-sync
 
       # The one for CBR books is small and built here; kept until its sources change. The tests and the desktop app only need
       # the one for this computer (host), without the large Android tools. With it the CBR tests run, too.
@@ -144,7 +148,7 @@ jobs:
       - name: Unit tests
         if: matrix.part == 'tests'
         run: >-
-          ./gradlew --no-configuration-cache -Pkomalilly.testForks=10
+          ./gradlew --no-configuration-cache -Pkomalilly.testForks=10 -Pkomalilly.testTemp=/test-temp
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-domain:finder:jvmTest :komelia-ui:jvmTest
           :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-app:desktopApp:test
 
@@ -158,14 +162,15 @@ jobs:
             **/build/reports/tests/test
           retention-days: 14
 
-      # How long each test took, also when all pass: the UI tests take many times as long here as on a PC.
-      - name: Keep the times of the tests
+      # In the log, as an upload can fail and would stop the job. A result file's second line starts with
+      # <testsuite name="..." tests="..." and has time="..." (seconds).
+      - name: The slowest tests
         if: always() && matrix.part == 'tests'
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-times
-          path: "**/build/test-results/**/*.xml"
-          retention-days: 14
+        run: |
+          find . -path '*/build/test-results/*' -name '*.xml' -exec grep -hm1 '<testsuite ' {} + \
+            | sed -E 's/.* name="([^"]*)" tests="([0-9]*)".* time="([0-9.]*)".*/\3 s  \1 (\2)/' | sort -rn > /tmp/times.txt || true
+          awk '{ s += $1 } END { print NR " classes, " s " s added up" }' /tmp/times.txt || true
+          head -25 /tmp/times.txt || true
 
       # Compiled only: running or packaging it needs native libraries the CI image doesn't have.
       - name: Web app compiles

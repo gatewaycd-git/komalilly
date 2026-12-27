@@ -57,7 +57,10 @@ subprojects {
         // -Pkomalilly.testForks=N sets how many, 1 runs them one after another as before
         maxParallelForks = providers.gradleProperty("komalilly.testForks").orNull?.toIntOrNull()
             ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 8)
-        val testTemp = layout.buildDirectory.dir("test-temp").get().asFile
+        // -Pkomalilly.testTemp=FOLDER puts those folders there, each module's in its own: the CI has one in memory, as the
+        // databases of the tests wait for the disk at every change
+        val testTemp = providers.gradleProperty("komalilly.testTemp").orNull?.let { File(it, path.replace(':', '_')) }
+            ?: layout.buildDirectory.dir("test-temp").get().asFile
         systemProperty("java.io.tmpdir", testTemp.absolutePath)
         doFirst {
             testTemp.deleteRecursively()
