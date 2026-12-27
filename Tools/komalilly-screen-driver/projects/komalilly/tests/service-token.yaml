@@ -22,7 +22,7 @@ steps:
     within: 30
     check: without a token, the form says what is in front and what helps
   - fill service token: Cloudflare Access
-    id: ${SERVICE_TOKEN_ID}
+    id: not-the-id.access
     secret: not-the-secret
   - picture: token
   - send sign-in form: ${KOMGA_FRONT_HOST}

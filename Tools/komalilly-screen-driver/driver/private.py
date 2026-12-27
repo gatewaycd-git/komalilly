@@ -1,7 +1,8 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """What is nobody else's business stays out of all a run writes down: logs, reasons, the names of pictures, what the app
 itself logged. Passwords and keys are known by the names of their values, or because a step typed them as a secret; the
-rest by what it looks like. A picture shows what was on the screen: it can't be hidden in there."""
+rest by what it looks like. A picture shows what was on the screen: a private value in a field that shows it is blacked
+out only when a step told so (Dev.cover)."""
 import base64
 import io
 import os

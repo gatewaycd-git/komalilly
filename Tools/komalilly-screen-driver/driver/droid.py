@@ -9,6 +9,7 @@
 """
 import html
 import contextlib
+import io
 import os
 import re
 import shutil
@@ -17,6 +18,8 @@ import struct
 import subprocess
 import time
 from pathlib import Path
+
+from PIL import Image
 
 from . import disk, private
 from .ear import SYSTEM, Ear
@@ -354,8 +357,28 @@ class Dev:
 
     def shot(self, name):
         p = f'{self.out}/{name}.png'
-        disk.write(p, self.picture())    # whole: a report or watch-out.py may open it the moment it is there
+        picture = self.picture()
+        if self.covered: picture = self.with_covered(picture)
+        disk.write(p, picture)    # whole: a report or watch-out.py may open it the moment it is there
         return p
+
+    covered = ()    # private values that stand readable on the screen
+
+    def cover(self, value):
+        """From now on this value is hidden in what is written down, and blacked out in every picture."""
+        private.know(value)
+        self.covered = (*self.covered, str(value))
+
+    def with_covered(self, picture):
+        """The picture without them. When the screen can't be read, nobody knows where they are: all of it is black."""
+        image = Image.open(io.BytesIO(picture)).convert('RGB')
+        try: boxes = [n.box for n in self.read_screen().nodes if any(v in f'{n.text} {n.label}' for v in self.covered)]
+        except Exception as e:
+            print(f'    a picture is black: the screen could not be read to cover what is private ({type(e).__name__})')
+            boxes = [(0, 0, *image.size)]
+        for box in boxes: image.paste('black', tuple(int(x) for x in box))
+        image.save(done := io.BytesIO(), 'PNG')
+        return done.getvalue()
 
     @contextlib.contextmanager
     def unstoppable(self):
