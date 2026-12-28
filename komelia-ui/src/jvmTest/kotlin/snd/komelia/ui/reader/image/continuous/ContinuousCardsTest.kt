@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -67,7 +68,7 @@ class ContinuousCardsTest {
             next = true, nextPages = 6, nextBook = left("after", 4),
         )
         runBlocking { list.initialize() }
-        waitForIdle()
+        waitForList()
     }
 
     private fun ComposeUiTest.scrollTo(page: Int) {
@@ -77,7 +78,23 @@ class ContinuousCardsTest {
 
     private fun ComposeUiTest.scrollBy(pixels: Float) {
         runOnIdle { runBlocking { list.lazyListState.scrollBy(pixels) } }
+        waitForList()
+    }
+
+    /** The list learns of the book that is open now in the background, which takes longer on a busy computer. */
+    private fun ComposeUiTest.waitForList() {
         waitForIdle()
+        waitUntil(timeoutMillis = 10_000) {
+            val open = list.pageIntervals.value.indexOfFirst { it.book.id.value == openedBook() }
+            !list.isAhead(open) && list.isAhead(open + 1)
+        }
+        waitForIdle()
+    }
+
+    /** A card's button opens the book in the background too. */
+    private fun ComposeUiTest.waitForPage(book: String, number: Int) {
+        waitUntil(timeoutMillis = 10_000) { list.pageOnTop() == book to number }
+        waitForList()
     }
 
     /** Not in the list yet is an error to isDisplayed. */
@@ -104,7 +121,7 @@ class ContinuousCardsTest {
         assertTrue(shows("Next up"))
         assertTrue(shows("after"))
         onNodeWithText("Continue from page 4").performClick()
-        waitForIdle()
+        waitForPage("after", 4)
         assertEquals("after", openedBook())
         assertEquals("after" to 4, list.pageOnTop())
         assertEquals(4, page)
@@ -118,7 +135,7 @@ class ContinuousCardsTest {
         assertTrue(shows("before"))
         assertTrue(shows("Continue from page 3"))
         onNodeWithText("Start from the cover").performClick()
-        waitForIdle()
+        waitForPage("before", 1)
         assertEquals("before", openedBook())
         assertEquals("before" to 1, list.pageOnTop())
         assertEquals(emptyList(), reader.saved.toList(), "its place is kept until a page is turned in it")
@@ -135,7 +152,7 @@ class ContinuousCardsTest {
         assertTrue(shows("Continue from page 3"))
 
         onNodeWithText("Start from the cover").performClick()
-        waitForIdle()
+        waitForPage("before", 1)
         assertEquals("before" to 1, list.pageOnTop())
         assertEquals(1, page)
         assertEquals(emptyList(), reader.saved.toList(), "its place is kept until a page is turned in it")
@@ -173,7 +190,7 @@ class ContinuousCardsTest {
         reader.reader.readProgressPage.value = 8
         reader.open(this, type = ReaderType.CONTINUOUS, next = true, nextPages = 1)
         runBlocking { list.initialize() }
-        waitForIdle()
+        waitForList()
         repeat(80) { if (openedBook() != "fourth") scrollBy(200f) }
         assertEquals("fourth", openedBook())
         assertEquals(1, page)
@@ -182,12 +199,39 @@ class ContinuousCardsTest {
         )
 
         // back over both of them at once: the pages between aren't seen
-        runOnIdle {
-            runBlocking { list.onCurrentPageChange(list.pageIntervals.value.first().pages.last()) }
+        val going = reader.scope.launch {
+            list.onCurrentPageChange(list.pageIntervals.value.first().pages.last())
         }
+        waitUntil(timeoutMillis = 10_000) { going.isCompleted }
         assertEquals("book", openedBook())
         assertEquals(8, page)
         assertEquals("fourth" to 1, reader.saved.last(), "nothing is saved of the books gone back over")
+    }
+
+    /** The list left one out, was at none of its books then, and nothing that waited for it went on. */
+    @Test
+    fun booksThatChangeFasterThanTheListAreAllGoneOver() = runComposeUiTest {
+        val books = listOf("book" to 8, "after" to 1, "third" to 1)
+        reader.series += books.map { (id, pages) -> TestData.book(id) to pages }
+        reader.reader.readProgressPage.value = 8
+        reader.open(this, type = ReaderType.CONTINUOUS, next = true, nextPages = 1)
+        runBlocking { list.initialize() }
+        waitForList()
+        repeat(50) {
+            runBlocking {
+                reader.reader.loadNextBook()
+                reader.reader.loadNextBook()
+            }
+            waitForList()
+            assertEquals("third", openedBook())
+            runBlocking {
+                reader.reader.loadPreviousBook()
+                reader.reader.loadPreviousBook()
+            }
+            waitForList()
+            assertEquals("book", openedBook())
+        }
+        assertEquals(listOf("book", "after", "third"), list.pageIntervals.value.map { it.book.id.value })
     }
 
     @Test
@@ -205,7 +249,7 @@ class ContinuousCardsTest {
         reader.reader.readProgressPage.value = 1
         reader.open(this, pages = 2, type = ReaderType.CONTINUOUS)
         runBlocking { list.initialize() }
-        waitForIdle()
+        waitForList()
         scrollUntil("There’s no previous book", -100f)
         scrollUntil("There's no next book", 100f)
     }
@@ -215,7 +259,7 @@ class ContinuousCardsTest {
         reader.reader.readProgressPage.value = 5
         reader.open(this, type = ReaderType.CONTINUOUS, previous = true)
         runBlocking { list.initialize() }
-        waitForIdle()
+        waitForList()
         assertEquals("book" to 5, list.pageOnTop())
         scrollTo(1)
         scrollUntil("Previous book", -50f)
