@@ -47,7 +47,6 @@ import snd.komelia.ui.reader.image.common.ProgressSlider
 import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 
 @Composable
 fun BoxScope.SettingsOverlay(
@@ -56,7 +55,6 @@ fun BoxScope.SettingsOverlay(
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
     panelsReaderState: PanelsReaderState?,
-    onnxRuntimeSettingsState: OnnxRuntimeSettingsState?,
     screenScaleState: ScreenScaleState,
     isColorCorrectionsActive: Boolean,
     onColorCorrectionClick: () -> Unit,
@@ -160,7 +158,6 @@ fun BoxScope.SettingsOverlay(
             pagedReaderState = pagedReaderState,
             continuousReaderState = continuousReaderState,
             panelsReaderState = panelsReaderState,
-            onnxRuntimeSettingsState = onnxRuntimeSettingsState,
 
             onBackPress = onBackPress,
             onShowHelpMenu = { ohShowHelpDialogChange(true) },

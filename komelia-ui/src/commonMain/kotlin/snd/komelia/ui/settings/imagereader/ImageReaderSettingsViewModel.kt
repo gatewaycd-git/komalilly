@@ -13,41 +13,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
 import snd.komelia.image.availableReduceKernels
 import snd.komelia.image.availableUpsamplingModes
-import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
-import snd.komelia.updates.OnnxModelDownloader
-import snd.komelia.updates.OnnxRuntimeInstaller
 
 class ImageReaderSettingsViewModel(
     private val settingsRepository: ImageReaderSettingsRepository,
     private val appNotifications: AppNotifications,
-    private val onnxRuntimeInstaller: OnnxRuntimeInstaller?,
-    private val onnxRuntime: OnnxRuntime?,
-    private val upscaler: KomeliaUpscaler?,
-    private val panelDetector: KomeliaPanelDetector?,
-    private val onnxModelDownloader: OnnxModelDownloader?,
     private val coilMemoryCache: MemoryCache?,
     private val readerDiskCache: DiskCache?,
 ) : ScreenModel {
-
-    val onnxRuntimeSettingsState = OnnxRuntimeSettingsState(
-        onnxRuntimeInstaller = onnxRuntimeInstaller,
-        onnxModelDownloader = onnxModelDownloader,
-
-        onnxRuntime = onnxRuntime,
-        panelDetector = panelDetector,
-        upscaler = upscaler,
-
-        settingsRepository = settingsRepository,
-        coroutineScope = screenModelScope
-    )
 
     val upsamplingMode = MutableStateFlow(UpsamplingMode.NEAREST)
     val downsamplingKernel = MutableStateFlow(ReduceKernel.NEAREST)
@@ -71,7 +48,6 @@ class ImageReaderSettingsViewModel(
         preloadDownloaded.value = settingsRepository.getPreloadDownloaded().first()
         swipeToTurnPages.value = settingsRepository.getSwipeToTurnPages().first()
         controlsByDoubleTap.value = settingsRepository.getControlsByDoubleTap().first()
-        onnxRuntimeSettingsState.initialize()
     }
 
     fun onUpsamplingModeChange(mode: UpsamplingMode) {
@@ -124,6 +100,5 @@ class ImageReaderSettingsViewModel(
     private fun clearImageCache() {
         coilMemoryCache?.clear()
         readerDiskCache?.clear()
-        upscaler?.clearCache()
     }
 }

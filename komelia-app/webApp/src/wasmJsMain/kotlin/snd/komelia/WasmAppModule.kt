@@ -26,22 +26,16 @@ import snd.komelia.db.repository.SettingsRepositoryWrapper
 import snd.komelia.db.settings.LocalStorageSettingsRepository
 import snd.komelia.db.settings.NoopFontsRepository
 import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.WasmReaderImageFactory
 import snd.komelia.image.processing.ImageProcessingPipeline
 import snd.komelia.image.wasm.client.WorkerImageDecoder
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.OfflineRepositories
-import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.WasmJsSecretsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.DependencyContainer
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.OnnxModelDownloader
-import snd.komelia.updates.OnnxRuntimeInstaller
-import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
 
 class WasmAppModule(
@@ -128,7 +122,6 @@ class WasmAppModule(
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,
         settings: ImageReaderSettingsRepository,
-        onnxRuntimeUpscaler: KomeliaUpscaler?
     ): ReaderImageFactory {
         return WasmReaderImageFactory(
             imageDecoder = imageDecoder,
@@ -148,33 +141,6 @@ class WasmAppModule(
         return PlatformContext.INSTANCE
     }
 
-    override fun createOnnxRuntimeInstaller(updateClient: UpdateClient): OnnxRuntimeInstaller? {
-        return null
-    }
-
-    override fun createOnnxModelDownloader(updateClient: UpdateClient): OnnxModelDownloader? {
-        return null
-    }
-
-    override fun createOnnxRuntime(): OnnxRuntime? {
-        return null
-    }
-
-    override suspend fun createUpscaler(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository
-    ): KomeliaUpscaler? {
-        return null
-    }
-
-    override suspend fun createPanelDetector(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository
-    ): KomeliaPanelDetector? {
-        return null
-    }
 
     override fun createCoilMemoryCache(): MemoryCache {
         return MemoryCache.Builder()

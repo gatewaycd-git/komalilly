@@ -74,7 +74,6 @@ import snd.komelia.ui.reader.image.panels.PanelsReaderState
 import snd.komelia.ui.reader.image.settings.SettingsOverlay
 import snd.komelia.ui.reader.issues.ReaderIssues
 import snd.komelia.ui.reader.issues.rememberIssueStripState
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komelia.ui.strings.AppStrings
 
 @Composable
@@ -83,7 +82,6 @@ fun ReaderContent(
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
     panelsReaderState: PanelsReaderState?,
-    onnxRuntimeSettingsState: OnnxRuntimeSettingsState?,
     screenScaleState: ScreenScaleState,
 
     isColorCorrectionActive: Boolean,
@@ -243,7 +241,6 @@ fun ReaderContent(
             pagedReaderState = pagedReaderState,
             continuousReaderState = continuousReaderState,
             panelsReaderState = panelsReaderState,
-            onnxRuntimeSettingsState = onnxRuntimeSettingsState,
             screenScaleState = screenScaleState,
             isColorCorrectionsActive = isColorCorrectionActive,
             onColorCorrectionClick = onColorCorrectionClick,

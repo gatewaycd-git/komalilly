@@ -92,7 +92,7 @@ class TypedTextTest {
 
         /** Not reachable in the app now (grayed out in Settings), the desktop's log window, and the web app. */
         val LEFT_OUT_FOLDERS =
-            listOf("komf", "mangabaka", "onnxruntime", "log", "wasmJsMain")
+            listOf("komf", "mangabaka", "log", "wasmJsMain")
                 .map { "${File.separator}$it${File.separator}" }
 
         /** Names of flowers and palettes; policies and markup of the EPUB pages; example files; keys. */

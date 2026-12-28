@@ -74,7 +74,6 @@ kotlin {
             api(projects.komeliaDomain.offline)
             api(projects.komeliaInfra.database.transaction)
             api(projects.komeliaInfra.imageDecoder.shared)
-            api(projects.komeliaInfra.onnxruntime.api)
 
             implementation(libs.kotlin.logging)
             implementation(libs.kotlinx.datetime)
@@ -100,18 +99,15 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.appcompat)
-            implementation(libs.commons.compress)
             api(libs.ktor.client.okhttp)
             api(libs.logback.android)
             api(libs.okhttp)
             api(libs.okhttp.logging.interceptor)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         jvmMain.dependencies {
-            implementation(libs.commons.compress)
             api(libs.directories)
             // fork: its types are in what LinuxSecretService calls; the version third_party/secret-service uses
             implementation(libs.dbus.java.core)
@@ -126,7 +122,6 @@ kotlin {
             implementation(libs.secret.service)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         jvmTest.dependencies {

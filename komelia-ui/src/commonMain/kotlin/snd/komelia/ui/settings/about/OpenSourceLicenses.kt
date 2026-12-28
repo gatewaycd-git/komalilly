@@ -283,7 +283,7 @@ private fun libraryScreen(library: LibraryEntry, data: LicensesData): LicenseTex
 
 /**
  * One licence (or several): the entry's details and links, then the texts, drawn paragraph by paragraph so even
- * very long notices (ONNX Runtime's) scroll smoothly. [files] are under files/licenses/; [packagesFile] is an EPUB
+ * very long notices scroll smoothly. [files] are under files/licenses/; [packagesFile] is an EPUB
  * reader's list of bundled npm packages, each shown with its licence.
  */
 class LicenseTextScreen(

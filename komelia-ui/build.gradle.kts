@@ -57,7 +57,6 @@ kotlin {
             api(projects.komeliaDomain.komgaApi)
             api(projects.komeliaDomain.offline)
             api(projects.komeliaInfra.imageDecoder.shared)
-            api(projects.komeliaInfra.onnxruntime.api)
             implementation(projects.komeliaInfra.webview)
             implementation(projects.komeliaInfra.database.transaction)
             implementation(projects.thirdParty.chipTextField.chiptextfieldM3)
@@ -110,7 +109,6 @@ kotlin {
             implementation(libs.okhttp.logging.interceptor)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         jvmMain.dependencies {
@@ -130,7 +128,6 @@ kotlin {
             implementation(libs.secret.service)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         // fork: theme contrast checks (ThemeContrastTest), Go online steps (GoOnlineTest), and screen pieces drawn

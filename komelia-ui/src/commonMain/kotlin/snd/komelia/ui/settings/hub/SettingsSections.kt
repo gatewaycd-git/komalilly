@@ -211,7 +211,6 @@ class ReadingSettingsScreen : Screen {
                 controlsByDoubleTap = imageVm.controlsByDoubleTap.collectAsState().value,
                 onControlsByDoubleTapChange = imageVm::onControlsByDoubleTapChange,
                 onCacheClear = imageVm::onClearImageCache,
-                onnxRuntimeSettingsState = imageVm.onnxRuntimeSettingsState,
             )
             if (epubVm != null) {
                 GroupLabel(stringResource(Res.string.settings_reading_epub))

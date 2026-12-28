@@ -25,14 +25,11 @@ import kotlinx.coroutines.flow.takeWhile
 import snd.komelia.AppNotifications
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.BookImageLoader
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.panels.PagePanels
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
-import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.ReaderType.CONTINUOUS
 import snd.komelia.settings.model.ReaderType.PAGED
@@ -42,7 +39,6 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.sse.KomgaEvent
@@ -64,12 +60,9 @@ class ReaderViewModel(
     currentBookId: MutableStateFlow<KomgaBookId?>,
     bookSiblingsContext: BookSiblingsContext,
     colorCorrectionRepository: BookColorCorrectionRepository,
-    private val onnxRuntime: OnnxRuntime?,
-    private val panelDetector: KomeliaPanelDetector?,
     private val pagePanels: PagePanels,
     /** Whether Panels mode is offered at all (Settings > Advanced, an experimental feature). */
     private val panelsMode: Flow<Boolean>,
-    private val upscaler: KomeliaUpscaler?,
     val colorCorrectionIsActive: Flow<Boolean>,
     komgaEvents: Flow<KomgaEvent> = emptyFlow(),
     isLocalLibrary: suspend (KomgaLibraryId) -> Boolean = { false },
@@ -79,18 +72,6 @@ class ReaderViewModel(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
-
-    val onnxRuntimeSettingsState = upscaler?.let {
-        OnnxRuntimeSettingsState(
-            onnxRuntimeInstaller = null,
-            onnxModelDownloader = null,
-            onnxRuntime = onnxRuntime,
-            upscaler = upscaler,
-            panelDetector = panelDetector,
-            settingsRepository = readerSettingsRepository,
-            coroutineScope = screenModelScope,
-        )
-    }
 
     val readerState: ReaderState = ReaderState(
         bookApi = bookApi,
@@ -152,7 +133,6 @@ class ReaderViewModel(
         val currentState = readerState.state.value
         if (currentState is LoadState.Success || currentState == LoadState.Loading) return
 
-        onnxRuntimeSettingsState?.initialize()
         if (panelsReaderState == null && panelsMode.first()) panelsReaderState = newPanelsReaderState()
         readerState.initialize(bookId)
         // failed: there is no reader on screen whose size could be waited for. Loading again comes back here
@@ -183,7 +163,5 @@ class ReaderViewModel(
     override fun onDispose() {
         stopAllReaderModeStates()
         readerState.onDispose()
-        panelDetector?.closeCurrentSession()
-        upscaler?.closeCurrentSession()
     }
 }

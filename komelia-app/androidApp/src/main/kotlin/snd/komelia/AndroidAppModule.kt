@@ -1,6 +1,8 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import snd.komelia.db.offline.ExposedItemOwnerRepository
 import snd.komelia.offline.mediacontainer.PdfCheck
 import snd.komelia.offline.server.ServerSignIn
@@ -70,12 +72,9 @@ import snd.komelia.db.settings.ExposedKomfSettingsRepository
 import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.fonts.fontsDirectory
 import snd.komelia.http.APP_USER_AGENT
-import snd.komelia.image.AndroidPanelDetector
 import snd.komelia.image.AndroidPdfPageDrawer
 import snd.komelia.image.AndroidReaderImageFactory
 import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.UpsamplingMode
@@ -85,17 +84,9 @@ import snd.komelia.image.processing.ImageProcessingPipeline
 import snd.komelia.offline.AndroidOfflineModule
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.OfflineRepositories
-import snd.komelia.onnxruntime.JvmOnnxRuntime
-import snd.komelia.onnxruntime.JvmOnnxRuntimeRfDetr
-import snd.komelia.onnxruntime.OnnxRuntime
-import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider
-import snd.komelia.onnxruntime.OnnxRuntimeSharedLibraries
 import snd.komelia.settings.AndroidSecretsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.AndroidOnnxModelDownloader
-import snd.komelia.updates.OnnxModelDownloader
-import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
 import snd.webview.EmbeddedBrowserContext
 import java.util.concurrent.TimeUnit
@@ -156,10 +147,8 @@ class AndroidAppModule(
             }
         }.also { logger.info { "completed vips libraries load in $it" } }
 
-        try {
-            OnnxRuntimeSharedLibraries.load()
-        } catch (e: UnsatisfiedLinkError) {
-            logger.error(e) { "Failed to load onnxruntime " }
+        initScope.launch(Dispatchers.IO) {
+            OnnxLeftovers.delete(listOf(context.filesDir.resolve("onnx"), context.dataDir.resolve("onnxruntime")))
         }
 
         fontsDirectory = Path(context.filesDir.resolve("fonts").absolutePath)
@@ -317,7 +306,6 @@ class AndroidAppModule(
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,
         settings: ImageReaderSettingsRepository,
-        onnxRuntimeUpscaler: KomeliaUpscaler?,
     ): ReaderImageFactory {
         return AndroidReaderImageFactory(
             imageDecoder = imageDecoder,
@@ -332,48 +320,6 @@ class AndroidAppModule(
     override fun createWindowState() = AndroidWindowState(mainActivity)
 
     override fun createCoilContext() = context
-
-    override fun createOnnxRuntimeInstaller(updateClient: UpdateClient) = null
-
-    override fun createOnnxModelDownloader(updateClient: UpdateClient) =
-        AndroidOnnxModelDownloader(
-            updateClient = updateClient,
-            appNotifications = appNotifications,
-            dataDir = context.filesDir.resolve("onnx").toPath().createDirectories()
-        )
-
-    override fun createOnnxRuntime(): OnnxRuntime? {
-        if (!OnnxRuntimeSharedLibraries.isAvailable) {
-            logger.warn { "OnnxRuntime is not available" }
-            return null
-        }
-        val dataDir = context.dataDir.resolve("onnxruntime").toPath().createDirectories()
-        return JvmOnnxRuntime.create(dataDir.toString())
-    }
-
-    override suspend fun createUpscaler(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaUpscaler? = null
-
-    override suspend fun createPanelDetector(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaPanelDetector {
-        val rfDetr = JvmOnnxRuntimeRfDetr.create(onnxRuntime as JvmOnnxRuntime)
-        val modelsDir = context.filesDir.resolve("onnx").toPath().createDirectories()
-        val panelDetector = AndroidPanelDetector(
-            rfDetr = rfDetr,
-            executionProvider = OnnxRuntimeExecutionProvider.CPU,
-            deviceId = MutableStateFlow(0),
-            updateFlow = modelDownloader.downloadCompletionEvents.filterIsInstance(),
-            dataDir = modelsDir,
-        ).also { it.initialize() }
-
-        return panelDetector
-    }
 
     override fun createCoilMemoryCache(): MemoryCache {
         return MemoryCache.Builder()

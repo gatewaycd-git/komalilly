@@ -30,7 +30,6 @@ class ImageReaderSettingsScreen : Screen {
                 onPreloadDownloadedChange = vm::onPreloadDownloadedChange,
 
                 onCacheClear = vm::onClearImageCache,
-                onnxRuntimeSettingsState = vm.onnxRuntimeSettingsState,
             )
         }
     }

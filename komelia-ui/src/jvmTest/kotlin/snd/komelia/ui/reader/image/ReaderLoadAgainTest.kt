@@ -71,11 +71,8 @@ class ReaderLoadAgainTest {
             currentBookId = MutableStateFlow(null),
             bookSiblingsContext = BookSiblingsContext.Series,
             colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
-            onnxRuntime = null,
-            panelDetector = null,
             pagePanels = PagePanels { ByteArray(0) },
             panelsMode = flowOf(false),
-            upscaler = null,
             colorCorrectionIsActive = flowOf(false),
         )
 

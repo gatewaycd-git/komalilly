@@ -67,7 +67,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_paged_sc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_pages_info
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_zoom
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_full_screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_help
 import kotlinx.coroutines.Dispatchers
@@ -95,11 +94,6 @@ import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
-import snd.komelia.ui.settings.imagereader.onnxruntime.DeviceSelector
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
-import snd.komelia.ui.settings.imagereader.onnxruntime.TileSizeSelector
-import snd.komelia.ui.settings.imagereader.onnxruntime.UpscaleModeSelector
-import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeInstalled
 import snd.komelia.ui.reader.BookSourceIcon
 import snd.komelia.ui.reader.image.common.FullScreenKeyCaps
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
@@ -146,7 +140,6 @@ fun SettingsSideMenuOverlay(
     pagedReaderState: PagedReaderState,
     panelsReaderState: PanelsReaderState?,
     continuousReaderState: ContinuousReaderState,
-    onnxRuntimeSettingsState: OnnxRuntimeSettingsState?,
 
     onBackPress: () -> Unit,
     onShowHelpMenu: () -> Unit,
@@ -266,46 +259,6 @@ fun SettingsSideMenuOverlay(
                         flashDuration = flashDuration,
                         onFlashDurationChange = onFlashDurationChange,
                     )
-                }
-            }
-            if (onnxRuntimeSettingsState != null && isOnnxRuntimeInstalled()) {
-                HorizontalDivider()
-                var showOnnxRuntimeSettings by remember { mutableStateOf(false) }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { showOnnxRuntimeSettings = !showOnnxRuntimeSettings }
-                        .cursorForHand()
-                        .padding(10.dp)
-                ) {
-                    Text(stringResource(Res.string.settings_image_onnxruntime))
-                    Spacer(Modifier.weight(1f))
-                    Icon(
-                        Icons.Filled.ArrowDropDown,
-                        null,
-                        Modifier.rotate(if (showOnnxRuntimeSettings) 180f else 0f)
-                    )
-                }
-                AnimatedVisibility(showOnnxRuntimeSettings) {
-                    Column(Modifier.padding(start = 10.dp)) {
-                        UpscaleModeSelector(
-                            currentMode = onnxRuntimeSettingsState.upscaleMode.collectAsState().value,
-                            onModeChange = onnxRuntimeSettingsState::onUpscaleModeChange,
-                            currentModelPath = onnxRuntimeSettingsState.upscaleModelPath.collectAsState().value,
-                            onModelPathChange = onnxRuntimeSettingsState::onUpscaleModelPathChange
-                        )
-                        DeviceSelector(
-                            availableDevices = onnxRuntimeSettingsState.availableDevices,
-                            executionProvider = onnxRuntimeSettingsState.currentExecutionProvider,
-                            currentDeviceId = onnxRuntimeSettingsState.deviceId.collectAsState().value,
-                            onDeviceIdChange = onnxRuntimeSettingsState::onDeviceIdChange
-                        )
-
-                        TileSizeSelector(
-                            tileSize = onnxRuntimeSettingsState.upscalerTileSize.collectAsState().value,
-                            onTileSizeChange = onnxRuntimeSettingsState::onTileSizeChange
-                        )
-                    }
                 }
             }
             HorizontalDivider()

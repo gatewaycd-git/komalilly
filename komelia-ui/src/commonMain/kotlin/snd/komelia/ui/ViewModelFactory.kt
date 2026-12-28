@@ -435,11 +435,8 @@ class ViewModelFactory(
             currentBookId = imageReaderCurrentBook,
             colorCorrectionRepository = appRepositories.bookColorCorrectionRepository,
             colorCorrectionIsActive = dependencies.colorCorrectionStep.isActive,
-            onnxRuntime = dependencies.onnxRuntime,
-            panelDetector = dependencies.panelDetector,
             pagePanels = pagePanels,
             panelsMode = appRepositories.settingsRepository.getPanelsMode(),
-            upscaler = dependencies.upscaler,
             bookSiblingsContext = bookSiblingsContext,
             markReadProgress = markReadProgress,
             komgaEvents = dependencies.komgaEvents.events,
@@ -1130,13 +1127,6 @@ class ViewModelFactory(
         return ImageReaderSettingsViewModel(
             settingsRepository = appRepositories.imageReaderSettingsRepository,
             appNotifications = dependencies.appNotifications,
-
-            onnxRuntime = dependencies.onnxRuntime,
-            upscaler = dependencies.upscaler,
-            panelDetector = dependencies.panelDetector,
-            onnxRuntimeInstaller = dependencies.onnxRuntimeInstaller,
-            onnxModelDownloader = dependencies.onnxModelDownloader,
-
             coilMemoryCache = dependencies.coilImageLoader.memoryCache,
             readerDiskCache = dependencies.bookImageLoader.diskCache,
         )

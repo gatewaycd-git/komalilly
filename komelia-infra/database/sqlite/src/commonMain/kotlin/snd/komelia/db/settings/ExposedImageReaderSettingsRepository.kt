@@ -1,7 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.settings
 
-import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.path
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -13,7 +12,6 @@ import snd.komelia.db.DEFAULT_BOOK_ID
 import snd.komelia.db.tables.ImageReaderSettingsTable
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
-import snd.komelia.image.UpscaleMode
 import snd.komelia.settings.model.ContinuousReadingDirection
 import snd.komelia.settings.model.LayoutScaleType
 import snd.komelia.settings.model.PageDisplayLayout
@@ -56,11 +54,6 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
                         preloadDownloaded = it[ImageReaderSettingsTable.preloadDownloaded],
                         swipeToTurnPages = it[ImageReaderSettingsTable.swipeToTurnPages],
                         controlsByDoubleTap = it[ImageReaderSettingsTable.controlsByDoubleTap],
-                        ortUpscalerMode = UpscaleMode.valueOf(it[ImageReaderSettingsTable.ortUpscalerMode]),
-                        ortUpscalerUserModelPath = it[ImageReaderSettingsTable.ortUpscalerUserModelPath]
-                            ?.let { PlatformFile(it) },
-                        ortUpscalerDeviceId = it[ImageReaderSettingsTable.ortDeviceId],
-                        ortUpscalerTileSize = it[ImageReaderSettingsTable.ortUpscalerTileSize],
                     )
                 }
         }
@@ -91,10 +84,6 @@ class ExposedImageReaderSettingsRepository(database: Database) : ExposedReposito
                 it[swipeToTurnPages] = settings.swipeToTurnPages
                 it[controlsByDoubleTap] = settings.controlsByDoubleTap
                 it[upsamplingMode] = settings.upsamplingMode.name
-                it[ortUpscalerMode] = settings.ortUpscalerMode.name
-                it[ortUpscalerUserModelPath] = settings.ortUpscalerUserModelPath?.path
-                it[ortDeviceId] = settings.ortUpscalerDeviceId
-                it[ortUpscalerTileSize] = settings.ortUpscalerTileSize
             }
         }
     }

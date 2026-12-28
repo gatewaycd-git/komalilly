@@ -53,8 +53,8 @@ you tap or click them. The browser's privacy practices apply from there.
 
 ### Not available in this version
 
-Komf metadata servers and image upscaling, which would download its parts from GitHub, are greyed out in this version.
-If a later version turns them on, this policy will say what they send first.
+Komf metadata servers are greyed out in this version. If a later version turns them on, this policy will say what they
+send first.
 
 ### What books cannot do
 

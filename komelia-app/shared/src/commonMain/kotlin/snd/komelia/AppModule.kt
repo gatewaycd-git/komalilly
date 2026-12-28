@@ -78,8 +78,6 @@ import snd.komelia.api.RemoteUserApi
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.coil.CoilAwareDecoder
@@ -110,14 +108,10 @@ import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.OfflineRepositories
 import snd.komelia.offline.opened.OpenedFilesSource
 import snd.komelia.offline.user.model.accountOf
-import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.error.notificationsWithWords
 import snd.komelia.ui.DependencyContainer
 import snd.komelia.ui.error.tellFailuresIn
-import snd.komelia.updates.OnnxModelDownloader
-import snd.komelia.updates.OnnxRuntimeInstaller
-import snd.komelia.updates.UpdateClient
 import snd.komf.client.KomfClientFactory
 import snd.komf.client.KomfMangaBakaClient
 import snd.komga.client.KomgaClientFactory
@@ -173,14 +167,6 @@ abstract class AppModule {
         val ktorWithoutCache =
             createKtorClientWithoutCache().guardPlainHttp().watchClocks().withSignIns(sessions, renewal)
 
-        val updateClient = UpdateClient(
-            ktor = ktor.config {
-                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-            },
-            ktorWithoutCache = ktorWithoutCache.config {
-                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-            }
-        )
 
         val baseUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
         val komfUrl = appRepositories.komfSettingsRepository.getKomfUrl().stateIn(initScope)
@@ -509,26 +495,6 @@ abstract class AppModule {
             cropBorders = appRepositories.imageReaderSettingsRepository.getCropBorders().stateIn(initScope),
             colorCorrectionStep = colorCorrectionStep
         )
-        val onnxRuntimeInstaller = createOnnxRuntimeInstaller(updateClient)
-        val onnxModelDownloader = createOnnxModelDownloader(updateClient)
-        val onnxRuntime = createOnnxRuntime()
-
-        val upscaler = if (onnxRuntime != null && onnxModelDownloader != null) {
-            createUpscaler(
-                onnxRuntime,
-                onnxModelDownloader,
-                appRepositories.imageReaderSettingsRepository
-            )
-        } else null
-
-        val panelDetector = if (onnxRuntime != null && onnxModelDownloader != null) {
-            createPanelDetector(
-                onnxRuntime,
-                onnxModelDownloader,
-                appRepositories.imageReaderSettingsRepository
-            )
-        } else null
-
         val coil = createCoil(
             komgaApi = komgaApi,
             komfMangaBaka = komfClientFactory.mangaBaka(),
@@ -547,7 +513,6 @@ abstract class AppModule {
             imageDecoder = imageDecoder,
             pipeline = imagePipeline,
             settings = appRepositories.imageReaderSettingsRepository,
-            onnxRuntimeUpscaler = upscaler,
         )
 
         val rememberedStart = RememberedStart(rememberedStartFile)
@@ -573,11 +538,6 @@ abstract class AppModule {
             readerImageFactory = readerImageFactory,
             windowState = createWindowState(),
             colorCorrectionStep = colorCorrectionStep,
-            onnxRuntimeInstaller = onnxRuntimeInstaller,
-            onnxModelDownloader = onnxModelDownloader,
-            onnxRuntime = onnxRuntime,
-            upscaler = upscaler,
-            panelDetector = panelDetector,
             offlineDependencies = offlineModule,
             serverHeartbeat = serverHeartbeat,
             serverDownFallback = serverDownFallback,
@@ -808,26 +768,10 @@ abstract class AppModule {
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,
         settings: ImageReaderSettingsRepository,
-        onnxRuntimeUpscaler: KomeliaUpscaler?,
     ): ReaderImageFactory
 
     protected abstract fun createWindowState(): AppWindowState
     protected abstract fun createCoilContext(): PlatformContext
-    protected abstract fun createOnnxRuntimeInstaller(updateClient: UpdateClient): OnnxRuntimeInstaller?
-    protected abstract fun createOnnxModelDownloader(updateClient: UpdateClient): OnnxModelDownloader?
-    protected abstract fun createOnnxRuntime(): OnnxRuntime?
-    protected abstract suspend fun createUpscaler(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaUpscaler?
-
-    protected abstract suspend fun createPanelDetector(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaPanelDetector?
-
     protected abstract fun createCoilMemoryCache(): MemoryCache?
     protected abstract fun getReaderCacheDirectory(): Path?
 

@@ -219,7 +219,6 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
                         pagedReaderState = paged,
                         continuousReaderState = continuous,
                         panelsReaderState = null,
-                        onnxRuntimeSettingsState = null,
                         screenScaleState = scale,
                         isColorCorrectionActive = false,
                         onColorCorrectionClick = {},

@@ -130,7 +130,7 @@ class KomeliaDataCopy(
         }
     }
 
-    /** Fonts and downloaded helper files: nice to have, the app works (or offers them again) without. */
+    /** Fonts: nice to have, the app works (or offers them again) without. */
     private fun copyFolder(name: String): Boolean {
         val source = old.resolve(name)
         val target = staging.resolve(name)
@@ -254,7 +254,7 @@ class KomeliaDataCopy(
         const val OFFLINE_DB = "offline.sqlite"
         const val FONTS = "fonts"
         const val DOWNLOADS = "offline_libraries"
-        val FOLDERS = listOf(FONTS, "onnxruntime", "onnx", "mangajanai")
+        val FOLDERS = listOf(FONTS)
         const val FIRST_OWN_MIGRATION = "V14__browse_default_books.sql"
         const val SPARE_BYTES = 50L * 1024 * 1024
     }

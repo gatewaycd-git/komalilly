@@ -47,7 +47,6 @@ dependencies {
     implementation(projects.komeliaInfra.database.sqlite)
     implementation(projects.komeliaInfra.imageDecoder.vips)
     implementation(projects.komeliaInfra.jni)
-    implementation(projects.komeliaInfra.onnxruntime.jvm)
     implementation(libs.kotlin.logging)
     implementation(libs.kotlinx.coroutines.core)
 

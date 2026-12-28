@@ -129,9 +129,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_app_th
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_app_theme_light
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_epub_reader_type_komga
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_epub_reader_type_ttsu
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_upscale_mode_mangajanai
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_upscale_mode_none
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime_upscale_mode_user_model
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_komf_connection
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_komf_jobs
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_komf_notifications
@@ -156,7 +153,6 @@ import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
-import snd.komelia.image.UpscaleMode
 import snd.komelia.settings.model.AppTheme
 import snd.komelia.settings.model.ContinuousReadingDirection
 import snd.komelia.settings.model.EpubReaderType
@@ -383,14 +379,6 @@ data object AppStrings {
             ReduceKernel.MKS2013 -> Res.string.reader_image_downsampling_kernel_default
             ReduceKernel.MKS2021 -> Res.string.reader_image_downsampling_kernel_default
             ReduceKernel.DEFAULT -> Res.string.reader_image_downsampling_kernel_default
-        }
-    }
-
-    fun forOnnxRuntimeUpscaleMode(mode: UpscaleMode): StringResource {
-        return when (mode) {
-            UpscaleMode.USER_SPECIFIED_MODEL -> Res.string.settings_image_onnxruntime_upscale_mode_user_model
-            UpscaleMode.MANGAJANAI_PRESET -> Res.string.settings_image_onnxruntime_upscale_mode_mangajanai
-            UpscaleMode.NONE -> Res.string.settings_image_onnxruntime_upscale_mode_none
         }
     }
 
