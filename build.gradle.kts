@@ -118,30 +118,18 @@ val linuxCommonLibs = setOf(
     "libz.so",
     "libkomelia_vips.so",
     "libkomelia_rar.so",
-    "libkomelia_onnxruntime.so",
 )
 val androidLibs = linuxCommonLibs + setOf(
     "libkomelia_android_bitmap.so",
     "libiconv.so",
-    "libomp.so",
-    "libonnxruntime.so",
-    "libonnxruntime_providers_shared.so",
 )
 val desktopLinuxLibs = linuxCommonLibs + setOf(
-    "libkomelia_onnxruntime.so",
-    "libkomelia_enumerate_devices_cuda.so",
-    "libkomelia_enumerate_devices_rocm.so",
-    "libkomelia_enumerate_devices_vulkan.so",
     "libkomelia_webview.so",
     "libkomelia_webkit_extension.so",
 )
 val desktopJniLibs = setOf(
     "libkomelia_vips.so",
     "libkomelia_rar.so",
-    "libkomelia_onnxruntime.so",
-    "libkomelia_enumerate_devices_cuda.so",
-    "libkomelia_enumerate_devices_rocm.so",
-    "libkomelia_enumerate_devices_vulkan.so",
     "libkomelia_skia.so",
     "libkomelia_webview.so",
     "libkomelia_webkit_extension.so",
@@ -180,13 +168,8 @@ val windowsLibs = setOf(
     "libstdc++-6.dll",
     "libwinpthread-1.dll",
     "libgcc_s_seh-1.dll",
-    "libgomp-1.dll",
     "libkomelia_vips.dll",
     "komelia_rar.dll",
-    "libkomelia_onnxruntime.dll",
-    "libkomelia_onnxruntime_dml.dll",
-    "libkomelia_enumerate_devices_dxgi.dll",
-    "libkomelia_enumerate_devices_cuda.dll",
     "libkomelia_webview.dll",
 )
 
@@ -276,7 +259,6 @@ tasks.register<Sync>("windows-x86_64_copyJniLibs") {
     include("libstdc++-6.dll")
     include("libwinpthread-1.dll")
     include("libgcc_s_seh-1.dll")
-    include("libgomp-1.dll")
     into(resourcesDir)
 }
 
@@ -294,7 +276,6 @@ tasks.register<Sync>("windows-x86_64_copyJniLibsComposeResources") {
     include("libstdc++-6.dll")
     include("libwinpthread-1.dll")
     include("libgcc_s_seh-1.dll")
-    include("libgomp-1.dll")
     into("$composeDistroResourcesDir/windows")
 }
 
@@ -416,14 +397,12 @@ tasks.register<Sync>("cmakeSystemDepsCopyJniLibs") {
     inputs.dir("$projectDir/cmake-build/komelia-infra/webview/native")
     inputs.dir("$projectDir/cmake-build/komelia-infra/image-decoder/vips/native")
     inputs.dir("$projectDir/cmake-build/komelia-infra/rar/native")
-    inputs.dir("$projectDir/cmake-build/komelia-infra/onnxruntime/native")
     outputs.dir(resourcesDir)
 
     from(
         "$projectDir/cmake-build/komelia-infra/image-decoder/vips/native",
         "$projectDir/cmake-build/komelia-infra/rar/native",
-        "$projectDir/cmake-build/komelia-infra/webview/native",
-        "$projectDir/cmake-build/komelia-infra/onnxruntime/native"
+        "$projectDir/cmake-build/komelia-infra/webview/native"
     )
     into(resourcesDir)
     val dependencies = desktopJniLibs

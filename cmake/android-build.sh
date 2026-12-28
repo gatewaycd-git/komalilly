@@ -25,7 +25,6 @@ MESON_CROSS_CPU_FAMILY=""
 MESON_CROSS_CPU=""
 CLANG_C_PATH=""
 CLANG_CPP_PATH=""
-CLANG_LIBOMP_PATH=""
 AUTOCONF_HOST=""
 case "$1" in
     armv7a)
@@ -35,7 +34,6 @@ case "$1" in
             MESON_CROSS_CPU="arm"
             CLANG_C_PATH="${TOOLCHAIN_PATH}/bin/armv7a-linux-androideabi26-clang"
             CLANG_CPP_PATH="${TOOLCHAIN_PATH}/bin/armv7a-linux-androideabi26-clang++"
-            CLANG_LIBOMP_PATH="${TOOLCHAIN_PATH}/lib/clang/19/lib/linux/arm/libomp.so"
             AUTOCONF_HOST="armv7a-linux-androideabi"
             ;;
     aarch64)
@@ -45,7 +43,6 @@ case "$1" in
             MESON_CROSS_CPU=$ARCH
             CLANG_C_PATH="${TOOLCHAIN_PATH}/bin/aarch64-linux-android26-clang"
             CLANG_CPP_PATH="${TOOLCHAIN_PATH}/bin/aarch64-linux-android26-clang++"
-            CLANG_LIBOMP_PATH="${TOOLCHAIN_PATH}/lib/clang/19/lib/linux/aarch64/libomp.so"
             AUTOCONF_HOST="aarch64-linux-android"
             ;;
     x86)
@@ -55,7 +52,6 @@ case "$1" in
             MESON_CROSS_CPU=$ARCH
             CLANG_C_PATH="${TOOLCHAIN_PATH}/bin/i686-linux-android26-clang"
             CLANG_CPP_PATH="${TOOLCHAIN_PATH}/bin/i686-linux-android26-clang++"
-            CLANG_LIBOMP_PATH="${TOOLCHAIN_PATH}/lib/clang/19/lib/linux/i386/libomp.so"
             AUTOCONF_HOST="i686-linux-android"
             ;;
     x86_64)
@@ -65,7 +61,6 @@ case "$1" in
             MESON_CROSS_CPU=$ARCH
             CLANG_C_PATH="${TOOLCHAIN_PATH}/bin/x86_64-linux-android26-clang"
             CLANG_CPP_PATH="${TOOLCHAIN_PATH}/bin/x86_64-linux-android26-clang++"
-            CLANG_LIBOMP_PATH="${TOOLCHAIN_PATH}/lib/clang/19/lib/linux/x86_64/libomp.so"
             AUTOCONF_HOST="x86_64-linux-android"
             ;;
     *)
@@ -138,7 +133,6 @@ cmake ../.. -G Ninja \
 
 cmake --build . -j $(nproc)
 
-cp "$CLANG_LIBOMP_PATH" ./sysroot/lib
 for lib in sysroot/lib/*so; do
     [[ -f $lib && ! -h $lib ]] && "$TOOLCHAIN_PATH"/bin/llvm-strip "$lib"
 done
