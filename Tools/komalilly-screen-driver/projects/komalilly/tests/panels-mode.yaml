@@ -1,0 +1,71 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: Panels mode goes from one panel to the next, and is only there with its switch
+values:
+  folder: /sdcard/KomalillyPanels    # the test's own: no server, and nothing else on the device is touched
+  red: "#aa1e1e"
+  green: "#145a3c"
+  blue: "#1e3c82"
+  purple: "#781e82"
+  ochre: "#965a14"
+steps:
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/Panel Comics"
+  - push: comics/panels/Frames    # not called Panels, as the reading mode is
+    to: ${folder}/Panel Comics/
+  - start point
+  - remove local library: Panel Comics    # left by a run that was cut off
+  - add local library: KomalillyPanels/Panel Comics
+  - settings page: Advanced
+  - switch: Enable experimental features
+    to: true
+  - switch: Panels mode
+    to: true
+  - picture: switch
+  - open series: Frames
+  - read: Frames 01
+  - reading mode: Panels
+  - mostly: ${red}
+    check: the first panel fills the screen
+  - picture: first-panel
+  - turn pages: 1
+  - mostly: ${green}
+    check: the one beside it is next
+  - picture: second-panel
+  - turn pages: 1
+  - mostly: ${blue}
+    check: then the row below
+  - turn pages: 1
+  - mostly: ${purple}
+    check: and its second one
+  - turn pages: -1
+  - mostly: ${blue}
+    check: a turn back goes back by a panel
+  - turn pages: 2
+  - mostly: ${ochre}
+    check: a page that is one picture is shown whole
+  - page is: 2 / 3
+  - turn pages: 1
+  - mostly: ${blue}
+    check: a page of two panels, the upper one
+  - turn pages: 1
+  - mostly: ${red}
+    check: and the lower one
+  - page is: 3 / 3
+  - leave reader
+  - settings page: Advanced
+  - switch: Panels mode
+    to: false
+  - open series: Frames
+  - read: Frames 01
+  - turn to page: 2
+    check: without the switch the book that was read by panels opens page by page
+  - page is: 2 / 3
+  - reader controls: open
+  - picture: without-the-switch
+  - leave reader
+  - start point
+afterwards:
+  - settings page: Advanced
+  - switch: Enable experimental features
+    to: false
+  - remove local library: Panel Comics
+  - shell: rm -rf ${folder}

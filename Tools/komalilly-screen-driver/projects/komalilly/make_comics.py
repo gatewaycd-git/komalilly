@@ -179,6 +179,36 @@ def epub(path, title, words, kind=''):
         for n, text in chapters.items(): file.writestr(f'c{n}.xhtml', random.Random(n).randbytes(4000) if kind == 'protected' else text)
 
 
+PANELS = (170, 30, 30), (20, 90, 60), (30, 60, 130), (120, 30, 130)
+
+
+def panels(path):
+    """For the reader's Panels mode: a page of four panels, each mostly in a colour of its own (PANELS, in the order they
+    are read from left to right), a page that is one picture, and a page of two panels."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    four = [(40, 40, 390, 590), (410, 40, 760, 590), (40, 610, 390, 1160), (410, 610, 760, 1160)]
+    pages = zip(four, PANELS), [((-10, -10, 810, 1210), (150, 90, 20))], [((40, 40, 760, 590), PANELS[2]), ((40, 610, 760, 1160), PANELS[0])]
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as comic:
+        for n, page in enumerate(pages, 1):
+            picture = Image.new('RGB', (800, 1200), 'white')
+            for i, (box, colour) in enumerate(page): panel(picture, box, colour, random.Random(10 * n + i))
+            data = io.BytesIO()
+            picture.save(data, 'JPEG', quality=90)
+            comic.writestr(f'{n:03}.jpg', data.getvalue())
+
+
+def panel(picture, box, colour, chance):
+    """A frame with something like a drawing in it: a few small shapes with outlines, on the colour."""
+    left, top, right, bottom = box
+    inside = Image.new('RGB', (right - left, bottom - top), colour)
+    draw = ImageDraw.Draw(inside)
+    for _ in range(9):
+        size, x, y = chance.randint(30, 80), chance.randint(0, inside.width), chance.randint(0, inside.height)
+        draw.ellipse((x, y, x + size, y + size), tuple(chance.randint(0, 255) for _ in range(3)), 'black', 3)
+    picture.paste(inside, (left, top))
+    ImageDraw.Draw(picture).rectangle(box, outline='black', width=4)
+
+
 for series, colour in (('Alpha', (20, 90, 60)), ('Beta', (30, 60, 130))):
     for n in (1, 2, 3):
         pages = 16 if (series, n) == ('Beta', 1) else 8    # long enough to have pages that aren't loaded ahead
@@ -207,4 +237,5 @@ scans(HERE / 'pdfs' / 'Scans')
 epub(HERE / 'epub' / 'Gate' / 'Gate 01.epub', 'Gate 01', 'The first version')
 epub(HERE / 'new' / 'Gate 01.epub', 'Gate 01', 'The second version')
 for n, kind in enumerate(('', 'old', 'fixed', 'leftwards', 'protected'), 1): epub(HERE / 'epubs' / 'Novels' / f'Novels 0{n}.epub', f'Novels 0{n}', f'Novel {n}', kind)
+panels(HERE / 'panels' / 'Frames' / 'Frames 01.cbz')
 print(f'made in {HERE}')
