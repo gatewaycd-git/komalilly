@@ -7,6 +7,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.runtime.remember
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_panels_mode
 import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.platform.PlatformType
@@ -329,6 +330,7 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.experimental_keep_next), stringResource(Res.string.settings_search_in_settings),
             stringResource(Res.string.settings_show_search_tab),
             stringResource(Res.string.experimental_separate_library_selectors),
+            stringResource(Res.string.experimental_panels_mode),
             stringResource(Res.string.experimental_add_local_library_in_menu),
             stringResource(Res.string.settings_advanced_logs), stringResource(Res.string.settings_advanced_about),
             stringResource(Res.string.faults_title), stringResource(Res.string.oss_title)))

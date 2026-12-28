@@ -18,7 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -33,10 +35,10 @@ import kotlinx.coroutines.launch
 import snd.komelia.AppNotifications
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.ImageRect
-import snd.komelia.image.KomeliaPanelDetector
+import snd.komelia.image.KomeliaImage
 import snd.komelia.image.ReaderImage.PageId
 import snd.komelia.image.ReaderImageResult
-import snd.komelia.onnxruntime.OnnxRuntimeException
+import snd.komelia.image.panels.PagePanels
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
@@ -64,7 +66,7 @@ class PanelsReaderState(
     private val readerState: ReaderState,
     private val imageLoader: BookImageLoader,
     private val pageChangeFlow: MutableSharedFlow<Unit>,
-    private val onnxRuntimeRfDetr: KomeliaPanelDetector,
+    private val pagePanels: PagePanels,
     val screenScaleState: ScreenScaleState,
 ) {
     private val stateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -491,41 +493,13 @@ class PanelsReaderState(
                 )
 
             val imageSize = IntSize(originalImage.width, originalImage.height)
-            val (panels, duration) = measureTimedValue {
-                try {
-                    logger.info { "rf detr before run" }
-                    onnxRuntimeRfDetr.detect(originalImage).map { it.boundingBox }
-                } catch (e: OnnxRuntimeException) {
-                    return@async PanelsPage(
-                        metadata = meta,
-                        imageResult = ReaderImageResult.Error(e),
-                        panelData = null
-                    )
-                }
-            }
-            logger.info { "page ${meta.pageNumber} panel detection completed in $duration" }
-
-
-            val panelsArea = areaOfRects(panels.map { it.toRect() })
-            val imageArea = originalImage.width * originalImage.height
-            val untrimmedRatio = panelsArea / imageArea
-
-            val panelRatio = if (untrimmedRatio < .8f) {
-                val trim = originalImage.findTrim()
-                val trimmedArea = trim.width * trim.height
-                // fork (24 Dec): a blank page is border all over
-                val ratio = if (trimmedArea <= 0) untrimmedRatio else panelsArea / trimmedArea
-                logger.info { "trimmed panels area coverage ${ratio * 100}%" }
-                ratio
-            } else {
-                logger.info { "untrimmed panels area coverage ${untrimmedRatio * 100}%" }
-                untrimmedRatio
-            }
+            val (panels, duration) = measureTimedValue { pagePanels.find(originalImage) }
+            logger.info { "page ${meta.pageNumber}: ${panels.size} panels in $duration" }
 
             val panelData = PanelData(
                 panels = panels,
                 originalImageSize = imageSize,
-                panelCoversMajorityOfImage = panelRatio > .8f
+                panelCoversMajorityOfImage = shareCovered(originalImage, panels) > .8f
             )
 
             return@async PanelsPage(
@@ -536,6 +510,23 @@ class PanelsReaderState(
         }
         imageCache.put(pageId, loadJob)
         return loadJob
+    }
+
+    /** How much of a page its panels cover, the blank border left out where that matters. */
+    private suspend fun shareCovered(image: KomeliaImage, panels: List<ImageRect>): Float {
+        if (panels.isEmpty()) return 0f
+        val panelsArea = areaOfRects(panels.map { it.toRect() })
+        val share = panelsArea / (image.width.toFloat() * image.height)
+        if (share >= .8f) return share
+        return try {
+            val trim = image.findTrim()
+            // fork (24 Dec): a blank page is border all over
+            if (trim.width <= 0 || trim.height <= 0) share else panelsArea / (trim.width.toFloat() * trim.height)
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            logger.warn(e) { "the page's border was not found" }
+            share
+        }
     }
 
     private suspend fun getScaleFor(

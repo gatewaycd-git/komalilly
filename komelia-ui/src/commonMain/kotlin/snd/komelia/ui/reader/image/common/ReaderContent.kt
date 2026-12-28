@@ -221,8 +221,8 @@ fun ReaderContent(
             }
 
             PANELS -> {
-                check(panelsReaderState != null)
-                PanelsReaderContent(
+                // null for a moment when Panels mode was switched off with it still chosen: the reader goes on to pages
+                if (panelsReaderState != null) PanelsReaderContent(
                     showHelpDialog = showHelpDialog,
                     onShowHelpDialogChange = { showHelpDialog = it },
                     showSettingsMenu = showSettingsMenu,
@@ -395,13 +395,15 @@ private fun ReaderTypeNotification(
 
             PANELS -> buildString {
                 append(getString(environment, Res.string.reader_type_panels))
-                append("\n")
-                append(
-                    getString(
-                        environment,
-                        AppStrings.forReadingDirection(panelsReaderState!!.readingDirection.value)
+                if (panelsReaderState != null) {
+                    append("\n")
+                    append(
+                        getString(
+                            environment,
+                            AppStrings.forReadingDirection(panelsReaderState.readingDirection.value)
+                        )
                     )
-                )
+                }
             }
 
             CONTINUOUS -> buildString {

@@ -13,6 +13,7 @@ object AppSettingsTable : Table("AppSettings") {
     val keepCoverCount = bool("keep_cover_count")
     val experimentalFeatures = bool("experimental_features")
     val gamerMode = bool("gamer_mode")
+    val panelsMode = bool("panels_mode")
     val pageTurnHintShown = bool("page_turn_hint_shown")
     val gamerModeHintShown = bool("gamer_mode_hint_shown")
     val chooseSeveralLibraries = bool("choose_several_libraries")

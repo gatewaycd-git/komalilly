@@ -17,6 +17,8 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_ad
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_add_local_library_in_menu
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_gamer_mode_desc
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_panels_mode
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.experimental_panels_mode_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.oss_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.faults_title
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.faults_row_desc
@@ -629,6 +631,13 @@ private fun ExperimentalFeatures(vm: SettingsNavigationViewModel, keepNext: Keep
             stringResource(Res.string.settings_show_search_tab_desc),
             vm.showSearchTab.collectAsState().value,
             { vm.setShowSearchTab(it) },
+        )
+        RowDivider()
+        HubSwitchRow(
+            stringResource(Res.string.experimental_panels_mode),
+            stringResource(Res.string.experimental_panels_mode_desc),
+            vm.panelsMode.collectAsState().value,
+            { vm.setPanelsMode(it) },
         )
         // fork (the user, 23 Dec): keys, so only on a computer
         if (LocalPlatform.current == PlatformType.DESKTOP) {

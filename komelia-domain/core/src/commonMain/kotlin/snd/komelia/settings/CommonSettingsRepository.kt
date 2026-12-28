@@ -31,6 +31,10 @@ interface CommonSettingsRepository {
     fun getGamerMode(): Flow<Boolean>
     suspend fun putGamerMode(enabled: Boolean)
 
+    /** Whether the comic reader offers its Panels mode; off by default, see [getExperimentalFeatures]. */
+    fun getPanelsMode(): Flow<Boolean>
+    suspend fun putPanelsMode(enabled: Boolean)
+
     /** fork: the reader on a computer explained how pages turn. It does so once, also after "Reset all settings". */
     fun getPageTurnHintShown(): Flow<Boolean>
     suspend fun putPageTurnHintShown(shown: Boolean)

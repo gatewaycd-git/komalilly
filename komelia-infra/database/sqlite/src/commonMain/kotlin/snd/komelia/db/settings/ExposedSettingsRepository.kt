@@ -50,6 +50,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
                 it[keepCoverCount] = settings.keepCoverCount
                 it[experimentalFeatures] = settings.experimentalFeatures
                 it[gamerMode] = settings.gamerMode
+                it[panelsMode] = settings.panelsMode
                 it[pageTurnHintShown] = settings.pageTurnHintShown
                 it[gamerModeHintShown] = settings.gamerModeHintShown
                 it[chooseSeveralLibraries] = settings.chooseSeveralLibraries
@@ -132,6 +133,7 @@ class ExposedSettingsRepository(database: Database) : ExposedRepository(database
             keepCoverCount = get(AppSettingsTable.keepCoverCount),
             experimentalFeatures = get(AppSettingsTable.experimentalFeatures),
             gamerMode = get(AppSettingsTable.gamerMode),
+            panelsMode = get(AppSettingsTable.panelsMode),
             pageTurnHintShown = get(AppSettingsTable.pageTurnHintShown),
             gamerModeHintShown = get(AppSettingsTable.gamerModeHintShown),
             chooseSeveralLibraries = get(AppSettingsTable.chooseSeveralLibraries),

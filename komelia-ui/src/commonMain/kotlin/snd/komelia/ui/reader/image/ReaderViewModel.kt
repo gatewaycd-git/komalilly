@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntSize
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.takeWhile
@@ -24,6 +28,7 @@ import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaPanelDetector
 import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.ReaderImageFactory
+import snd.komelia.image.panels.PagePanels
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
@@ -61,6 +66,9 @@ class ReaderViewModel(
     colorCorrectionRepository: BookColorCorrectionRepository,
     private val onnxRuntime: OnnxRuntime?,
     private val panelDetector: KomeliaPanelDetector?,
+    private val pagePanels: PagePanels,
+    /** Whether Panels mode is offered at all (Settings > Advanced, an experimental feature). */
+    private val panelsMode: Flow<Boolean>,
     private val upscaler: KomeliaUpscaler?,
     val colorCorrectionIsActive: Flow<Boolean>,
     komgaEvents: Flow<KomgaEvent> = emptyFlow(),
@@ -110,19 +118,22 @@ class ReaderViewModel(
         pageChangeFlow = pageChangeFlow,
         screenScaleState = screenScaleState,
     )
-    val panelsReaderState = panelDetector?.let { panelDetector ->
-        if (!panelDetector.isAvailable.value) null
-        else
-            PanelsReaderState(
-                cleanupScope = cleanupScope,
-                readerState = readerState,
-                appNotifications = appNotifications,
-                settingsRepository = readerSettingsRepository,
-                imageLoader = imageLoader,
-                pageChangeFlow = pageChangeFlow,
-                screenScaleState = screenScaleState,
-                onnxRuntimeRfDetr = panelDetector
-            )
+
+    /** null: Panels mode is not offered */
+    var panelsReaderState by mutableStateOf<PanelsReaderState?>(null)
+        private set
+
+    private val newPanelsReaderState = {
+        PanelsReaderState(
+            cleanupScope = cleanupScope,
+            readerState = readerState,
+            appNotifications = appNotifications,
+            settingsRepository = readerSettingsRepository,
+            imageLoader = imageLoader,
+            pageChangeFlow = pageChangeFlow,
+            screenScaleState = screenScaleState,
+            pagePanels = pagePanels,
+        )
     }
     val continuousReaderState = ContinuousReaderState(
         cleanupScope = cleanupScope,
@@ -142,6 +153,7 @@ class ReaderViewModel(
         if (currentState is LoadState.Success || currentState == LoadState.Loading) return
 
         onnxRuntimeSettingsState?.initialize()
+        if (panelsReaderState == null && panelsMode.first()) panelsReaderState = newPanelsReaderState()
         readerState.initialize(bookId)
         // failed: there is no reader on screen whose size could be waited for. Loading again comes back here
         if (readerState.state.value !is LoadState.Success) return
@@ -154,12 +166,8 @@ class ReaderViewModel(
                 PAGED -> pagedReaderState.initialize()
                 CONTINUOUS -> continuousReaderState.initialize()
                 PANELS -> {
-                    if (panelsReaderState == null) {
-                        logger.warn { "onnx runtime was not provided. Falling back to paged reader" }
-                        readerState.onReaderTypeChange(PAGED)
-                    } else {
-                        panelsReaderState.initialize()
-                    }
+                    // chosen before Panels mode was switched off
+                    panelsReaderState?.initialize() ?: readerState.onReaderTypeChange(PAGED)
                 }
             }
         }.launchIn(screenModelScope)

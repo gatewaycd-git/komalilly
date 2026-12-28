@@ -85,18 +85,21 @@ class SettingsSavedTest {
         settings.addOldServerTold("https://two.example.org")
         settings.putExperimentalFeatures(true)
         settings.putGamerMode(true)
+        settings.putPanelsMode(true)
         settings.putShowSearchTab(true)
         with(appSettings(temp)) {
             assertEquals(0.4f to 5, getCardSizing().first().let { it.position to it.count })
             assertTrue(getCardSizing().first().keepCount)
             assertEquals(setOf("https://one.example.org", "https://two.example.org"), getOldServersTold().first())
             assertTrue(getGamerMode().first())
+            assertTrue(getPanelsMode().first())
 
             putExperimentalFeatures(false)
         }
         with(appSettings(temp)) {
             assertEquals(false, getExperimentalFeatures().first())
             assertEquals(false, getGamerMode().first(), "experimental features go off with their switch")
+            assertEquals(false, getPanelsMode().first())
             assertEquals(false, getShowSearchTab().first())
             assertEquals(SettingsLayout.LIST, getSettingsLayout().first())
         }

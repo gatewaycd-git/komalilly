@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.image.panels.PagePanels
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import snd.komelia.offline.user.model.accountOf
 import kotlinx.coroutines.flow.flow
@@ -415,6 +416,8 @@ class ViewModelFactory(
     /** fork (23 Dec): "Gamer Mode", and the explanation that comes with the first book on a computer. */
     val pageTurning = PageTurning(appRepositories.settingsRepository)
 
+    private val pagePanels = PagePanels { Res.readBytes("files/panel-finder.bin") }
+
     fun getBookReaderViewModel(
         navigator: Navigator,
         markReadProgress: Boolean,
@@ -434,6 +437,8 @@ class ViewModelFactory(
             colorCorrectionIsActive = dependencies.colorCorrectionStep.isActive,
             onnxRuntime = dependencies.onnxRuntime,
             panelDetector = dependencies.panelDetector,
+            pagePanels = pagePanels,
+            panelsMode = appRepositories.settingsRepository.getPanelsMode(),
             upscaler = dependencies.upscaler,
             bookSiblingsContext = bookSiblingsContext,
             markReadProgress = markReadProgress,

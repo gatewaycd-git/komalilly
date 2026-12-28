@@ -25,6 +25,8 @@ What is new in each version, the newest at the top.
   books couldn't be listed just then. The files themselves were never touched.
 - A server's name in the sidebar no longer breaks in the middle of a word.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there.
+- **Panels mode** (Settings > Advanced, an experimental feature): the comic reader goes from one panel to the next.
+  A small panel finder of our own does it, nothing to download. Pages it can't make out are shown whole.
 
 ## 1.1.55 (26 December 2026)
 
