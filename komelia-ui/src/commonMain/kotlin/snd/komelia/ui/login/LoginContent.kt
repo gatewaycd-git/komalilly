@@ -79,7 +79,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -103,8 +102,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_page_open
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_hide
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_show
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_title
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_username
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_apikey
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_hint
@@ -124,7 +121,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.semantics.Role
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
@@ -132,7 +128,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_lib
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_libraries_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_open_local_libraries
 import snd.komelia.ui.common.components.withTextFieldNavigation
-import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.common.components.AgreeRow
 import snd.komelia.ui.platform.hasLanPermission
 import kotlin.time.Duration.Companion.seconds

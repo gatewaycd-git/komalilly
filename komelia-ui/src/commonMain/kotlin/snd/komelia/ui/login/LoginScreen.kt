@@ -37,7 +37,6 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_title
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Loading
@@ -52,11 +51,9 @@ import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.hasLanPermission
 import snd.komelia.ui.settings.MobileSettingsScreen
 import snd.komelia.ui.settings.SettingsScreen
-import snd.komelia.ui.settings.SettingsScreenContainer
 import snd.komelia.ui.settings.hub.SettingsSection
 
 /**
@@ -92,17 +89,10 @@ class LoginScreen(
         LaunchedEffect(vm) { vm.initialize(hasLanPermission, addingServer, signInTo) }
         Column {
             PlatformTitleBar { }
-            when (platform) {
-                MOBILE, DESKTOP ->
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) { ScreenContent(vm, rootNavigator) }
-
-                WEB_KOMF -> SettingsScreenContainer(title = stringResource(Res.string.login_title)) {
-                    ScreenContent(vm, rootNavigator)
-                }
-            }
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) { ScreenContent(vm, rootNavigator) }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
         }
     }
@@ -209,8 +199,7 @@ class LoginScreen(
             is Error -> {
                 val autoLoginError = viewModel.autoLoginError.collectAsState().value
                 when {
-                    platform != WEB_KOMF && showWelcome && autoLoginError == null &&
-                            formMessage == null -> FadeInFromBud {
+                    showWelcome && autoLoginError == null && formMessage == null -> FadeInFromBud {
                         WelcomeContent(
                             offlineIsAvailable = viewModel.offlineIsAvailable.collectAsState().value,
                             onConnect = { showWelcome = false },
@@ -223,7 +212,7 @@ class LoginScreen(
                         )
                     }
 
-                    platform == MOBILE || platform == DESKTOP -> {
+                    else -> {
                         // fork: also with the welcome page set to show (a message keeps the form up): Back did
                         // nothing then
                         if (viewModel.autoLoginError.collectAsState().value == null) {
@@ -270,28 +259,15 @@ class LoginScreen(
                         allowPlainHttp = viewModel.allowPlainHttp.collectAsState().value,
                         onAllowPlainHttpChange = viewModel::setAllowPlainHttp,
                         // from inside the app, the X does the same
-                        onBack = backToWelcome.takeIf { platform != WEB_KOMF && returnTo == null },
-                        // without libraries of its own (the web version) there is no app to go into
+                        onBack = backToWelcome.takeIf { returnTo == null },
+                        // without libraries of its own there is no app to go into
                         onClose = { viewModel.closeForm() }
-                            .takeIf { platform != WEB_KOMF && (viewModel.localLibraries != null || returnTo != null) },
+                            .takeIf { viewModel.localLibraries != null || returnTo != null },
                         onAddLocalLibrary = formAddLocal,
                         onOpenLocalLibraries = formOpenLocal,
                         otherServers = otherServers,
                         )
                     }
-
-                    else -> KomfLoginContent(
-                        url = viewModel.url.collectAsState().value,
-                        onUrlChange = { viewModel.url.value = it; viewModel.fieldChanged() },
-                        apiKey = viewModel.apiKey.collectAsState().value,
-                        onApiKeyChange = { viewModel.apiKey.value = it; viewModel.fieldChanged() },
-                        userLoginError = viewModel.userLoginError.collectAsState().value,
-                        autoLoginError = viewModel.autoLoginError.collectAsState().value,
-                        onAutoLoginRetry = viewModel::retryAutoLogin,
-                        onLogin = viewModel::loginWithApiKey,
-                        keepKey = viewModel.keepSignedIn.collectAsState().value,
-                        onKeepKeyChange = { viewModel.keepSignedIn.value = it },
-                    )
                 }
             }
 
@@ -317,5 +293,5 @@ internal fun screensAfterSignIn(platform: PlatformType, reopenAccounts: Boolean)
     if (!reopenAccounts) listOf(MainScreen())
     else when (platform) {
         MOBILE -> listOf(MainScreen(MobileSettingsScreen(initialSection = SettingsSection.ACCOUNT)))
-        DESKTOP, WEB_KOMF -> listOf(MainScreen(), SettingsScreen(initialSection = SettingsSection.ACCOUNT))
+        DESKTOP -> listOf(MainScreen(), SettingsScreen(initialSection = SettingsSection.ACCOUNT))
     }

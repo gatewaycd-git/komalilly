@@ -19,13 +19,13 @@ enum class KeyCheck { WORKS, REFUSED, NO_CONNECTION, COULD_NOT_CHECK }
 
 /**
  * "Find details" as the app sees it: whether it's on, which sources are used, the ComicVine key, and the [finder]
- * that searches them. Off by default, and while off nothing is sent anywhere. Not on the web app.
+ * that searches them. Off by default, and while off nothing is sent anywhere.
  */
 class FindDetails(
     private val settings: CommonSettingsRepository,
     private val secrets: SecretsRepository,
     httpClient: HttpClient,
-    /** Keeps ComicVine's request times so its hourly count survives a restart; null on the web app. */
+    /** Keeps ComicVine's request times so its hourly count survives a restart. */
     copies: FindDetailsCopiesRepository? = null,
 ) {
     private val http = SourceHttp(httpClient, APP_USER_AGENT)

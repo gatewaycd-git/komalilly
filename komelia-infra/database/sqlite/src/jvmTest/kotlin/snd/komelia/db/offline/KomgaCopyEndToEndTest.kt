@@ -4,7 +4,6 @@ package snd.komelia.db.offline
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import snd.komelia.api.LocalLibraryLookup
 import snd.komelia.api.LocalRoutingApi
@@ -70,12 +69,12 @@ class KomgaCopyEndToEndTest {
             actuatorApi = RemoteActuatorApi(clients.actuatorClient()),
             announcementsApi = RemoteAnnouncementsApi(clients.announcementClient()),
             bookApi = RemoteBookApi(clients.bookClient(), repos.bookRepository),
-            collectionsApi = RemoteCollectionsApi(clients.collectionClient(), flowOf(null)),
+            collectionsApi = RemoteCollectionsApi(clients.collectionClient()),
             fileSystemApi = RemoteFileSystemApi(clients.fileSystemClient()),
             libraryApi = RemoteLibraryApi(clients.libraryClient()),
             readListApi = RemoteReadListApi(clients.readListClient(), repos.bookRepository),
             referentialApi = RemoteReferentialApi(clients.referentialClient()),
-            seriesApi = RemoteSeriesApi(clients.seriesClient(), flowOf(null)),
+            seriesApi = RemoteSeriesApi(clients.seriesClient()),
             settingsApi = RemoteSettingsApi(clients.settingsClient()),
             tasksApi = RemoteTaskApi(clients.taskClient()),
             userApi = RemoteUserApi(clients.userClient()),

@@ -7,7 +7,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.input.key.KeyEvent
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
 import snd.komelia.AppNotifications
 import snd.komelia.AppWindowState
 import snd.komelia.KomgaAuthenticationState
@@ -21,8 +20,6 @@ val LocalViewModelFactory = compositionLocalOf<ViewModelFactory> { error("ViewMo
 
 val LocalNotifications = compositionLocalOf<AppNotifications> { error("Toaster is not set") }
 val LocalKomgaEvents = compositionLocalOf<SharedFlow<KomgaEvent>> { error("Komga events are not set") }
-val LocalKomfIntegration = compositionLocalOf { flowOf(false) }
-val LocalKomfMangaBakaIntegration = compositionLocalOf { flowOf(false) }
 val LocalKeyEvents = compositionLocalOf<SharedFlow<KeyEvent>> { error("Key events are not set") }
 val LocalWindowWidth = compositionLocalOf<WindowSizeClass> { error("Window size is not set") }
 val LocalWindowHeight = compositionLocalOf<WindowSizeClass> { error("Window size is not set") }
@@ -66,7 +63,7 @@ val LocalBookDownloadEvents =
     staticCompositionLocalOf<SharedFlow<DownloadEvent>?> { error("Book download event flow was not initialized") }
 val LocalOfflineAvailable = compositionLocalOf { false }
 
-/** fork: "Find details" exists in this app (desktop and Android, not the web app). */
+/** fork: "Find details" exists in this app. */
 val LocalFindDetailsAvailable = compositionLocalOf { false }
 val LocalOfflineMode = staticCompositionLocalOf<StateFlow<Boolean>> { error("offline mode flow was not initialized") }
 val LocalKomgaState = staticCompositionLocalOf<KomgaAuthenticationState> { error("komga state was not initialized") }

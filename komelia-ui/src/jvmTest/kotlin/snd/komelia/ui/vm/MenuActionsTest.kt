@@ -154,8 +154,8 @@ class MenuActionsTest {
                 isAdmin = true, canEdit = canEdit, offlineAvailable = true, coroutineScope = this,
             ).buttons,
             SeriesBulkActionsState(
-                listOf(series), SeriesBulkActions({}, {}, {}, {}, {}, {}), this,
-                isOffline = false, isKomfEnabled = false, isAdmin = true, canEdit = canEdit, offlineAvailable = true,
+                listOf(series), SeriesBulkActions({}, {}, {}, {}, {}), this,
+                isOffline = false, isAdmin = true, canEdit = canEdit, offlineAvailable = true,
             ).buttons,
         ).map { bar -> bar.map { it.description }.count { it == Res.string.book_edit || it == Res.string.series_edit } }
         assertEquals(listOf(0, 0), entries(canEdit = false))

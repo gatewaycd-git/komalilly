@@ -6,7 +6,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import snd.komelia.ui.common.components.ElevatedButton
 import snd.komelia.ui.common.components.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -310,15 +308,6 @@ fun DialogConfirmCancelButtons(
             else Text(confirmText)
         }
     }
-}
-
-@Composable
-fun DialogSimpleHeader(headerText: String) {
-    Column {
-        Text(headerText, style = MaterialTheme.typography.headlineMedium)
-        HorizontalDivider(Modifier.padding(vertical = 10.dp))
-    }
-
 }
 
 private enum class DialogSlots {

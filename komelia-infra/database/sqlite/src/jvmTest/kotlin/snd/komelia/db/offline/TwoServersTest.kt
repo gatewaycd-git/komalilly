@@ -5,7 +5,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.api.LocalLibraryLookup
@@ -104,12 +103,12 @@ abstract class TwoServersTest {
             offlineBookRepository = repos.bookRepository,
             preferLocal = MutableStateFlow(true),
         ),
-        collectionsApi = RemoteCollectionsApi(clients.collectionClient(), flowOf(null)),
+        collectionsApi = RemoteCollectionsApi(clients.collectionClient()),
         fileSystemApi = RemoteFileSystemApi(clients.fileSystemClient()),
         libraryApi = RemoteLibraryApi(clients.libraryClient()),
         readListApi = RemoteReadListApi(clients.readListClient(), repos.bookRepository),
         referentialApi = RemoteReferentialApi(clients.referentialClient()),
-        seriesApi = RemoteSeriesApi(clients.seriesClient(), flowOf(null), clients.ktor()),
+        seriesApi = RemoteSeriesApi(clients.seriesClient(), clients.ktor()),
         settingsApi = RemoteSettingsApi(clients.settingsClient()),
         tasksApi = RemoteTaskApi(clients.taskClient()),
         userApi = RemoteUserApi(clients.userClient()),

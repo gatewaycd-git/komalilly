@@ -51,11 +51,6 @@ books" below); never into the book files.
 Links in the app (to a source's page, the project's pages, or Komga's documentation) open in your browser only when
 you tap or click them. The browser's privacy practices apply from there.
 
-### Not available in this version
-
-Komf metadata servers are greyed out in this version. If a later version turns them on, this policy will say what they
-send first.
-
 ### What books cannot do
 
 The pages of an EPUB book cannot reach the internet or run their own code: the reader blocks both.

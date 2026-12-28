@@ -1,4 +1,3 @@
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -21,18 +20,12 @@ kotlin {
     }
 
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
-
     sourceSets {
         all {
             languageSettings.optIn("kotlin.time.ExperimentalTime")
         }
         commonMain.dependencies {
             api(libs.komga.client)
-            api(libs.komf.client)
             implementation(libs.kotlinx.serialization.core)
         }
 

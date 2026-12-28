@@ -25,7 +25,7 @@ class TypedTextTest {
 
     @Test
     fun `no list to pick from shows names from the code`() {
-        val found = sources().filterNot { "komf" in it.path }.flatMap { file ->
+        val found = sources().flatMap { file ->
             file.readLines().filter { NAMES_FROM_CODE.containsMatchIn(it) }.map { "${file.name}: ${it.trim()}" }
         }
         assertEquals(emptyList(), found.toList())
@@ -90,10 +90,9 @@ class TypedTextTest {
                 """Exception\("|const val|testTag|Regex\(|\.replace\(|\bname = "|getProperty"""
         )
 
-        /** Not reachable in the app now (grayed out in Settings), the desktop's log window, and the web app. */
+        /** The desktop's log window. */
         val LEFT_OUT_FOLDERS =
-            listOf("komf", "mangabaka", "log", "wasmJsMain")
-                .map { "${File.separator}$it${File.separator}" }
+            listOf("log").map { "${File.separator}$it${File.separator}" }
 
         /** Names of flowers and palettes; policies and markup of the EPUB pages; example files; keys. */
         val LEFT_OUT = setOf(
@@ -126,17 +125,12 @@ class TypedTextTest {
             "main.kt: %date %level [%thread] %logger{10} [%file:%line] %msg%n",
             // the names of the keys in code: keyName() has their texts
             "ReaderKeys.kt: Space", "ReaderKeys.kt: Alt", "ReaderKeys.kt: Enter",
-            *listOf("Home", "End", "Shift", "Ctrl", "Alt", "Esc").map { "ReaderNavigationHelpDialog.kt: $it" }
+            *listOf("Home", "End", "Ctrl", "Alt", "Esc").map { "ReaderNavigationHelpDialog.kt: $it" }
                 .toTypedArray(),
             *listOf("Home", "End", "Shift", "Ctrl", "Alt", "Esc", "Enter", "Space").map { "KeyName.kt: $it" }
                 .toTypedArray(),
             // a place that is never named on screen
             "OfflineDownloadsState.android.kt: Internal",
-            // Komf's menus, not reachable now
-            "SettingsNavigationMenu.kt: MangaBaka (Beta)",
-            *listOf(
-                "Komf actions", "Identify", "Link MangaBaka series", "Reset metadata", "Unlink MangaBaka Series",
-            ).map { "SeriesContent.kt: $it" }.toTypedArray(),
         )
     }
 }

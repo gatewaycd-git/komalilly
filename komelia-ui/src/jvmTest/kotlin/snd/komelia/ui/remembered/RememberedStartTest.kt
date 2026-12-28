@@ -201,7 +201,7 @@ class RememberedStartTest {
     }
 
     @Test
-    fun `nothing is kept without a file (the web app)`() = runTest {
+    fun `nothing is kept without a file`() = runTest {
         val store = RememberedStart(null)
 
         store.rememberSignIn(home, user("ann"), emptyList())

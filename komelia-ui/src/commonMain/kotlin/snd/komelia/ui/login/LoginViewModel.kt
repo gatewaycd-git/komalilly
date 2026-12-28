@@ -29,9 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import snd.komga.client.user.KomgaUser
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_not_kept
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_page_failed
@@ -66,9 +64,6 @@ import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.common.looks.TakenLook
 import snd.komelia.ui.platform.PlatformType
-import snd.komelia.ui.platform.PlatformType.DESKTOP
-import snd.komelia.ui.platform.PlatformType.MOBILE
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.user.KomgaUserId
 import snd.webview.compose.SignInPageEvent
@@ -322,11 +317,7 @@ class LoginViewModel(
 
     /** At start: signs in by itself with the kept sign-in (or offline), else shows the sign-in pages. */
     private suspend fun signInByItselfOrAsk(isOffline: Boolean, cookie: String?) {
-        val byItself = when (platform) {
-            MOBILE, DESKTOP -> isOffline || hasKeptSignIn(cookie)
-            WEB_KOMF -> apiKeyStore.apiKey != null
-        }
-        if (byItself) {
+        if (isOffline || hasKeptSignIn(cookie)) {
             if (!isOffline && openRemembered()) return
             mutableState.value = LoadState.Loading
             startAutoLogin()
@@ -345,7 +336,7 @@ class LoginViewModel(
      * so, as before). Returns whether it opened.
      */
     private suspend fun openRemembered(): Boolean {
-        if (platform == WEB_KOMF || refusesSignIn(url.value)) return false
+        if (refusesSignIn(url.value)) return false
         val remembered = rememberedStart?.server(url.value) ?: return false
         komgaAuthState.setRememberedValues(remembered.user, remembered.libraries)
         mutableState.value = LoadState.Success(Unit)
@@ -800,7 +791,7 @@ class LoginViewModel(
             rememberedStart?.rememberSignIn(settingsRepository.getServerUrl().first(), user, libraries)
         }
         // fork (several servers, step 1): the sign-in is kept for this server; a new one gets the naming step.
-        // Recording it never stops the sign-in (the offline data can be missing on the web app). Opening offline
+        // Recording it never stops the sign-in (the offline data can be missing). Opening offline
         // is reading downloads, not a sign-in
         val offline = offlineSettingsRepository?.getOfflineMode()?.first() == true
         val server = savedServers?.takeUnless { offline }?.let { saved ->

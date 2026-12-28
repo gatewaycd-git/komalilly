@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -35,7 +34,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,14 +53,12 @@ import snd.komelia.ui.LocalOfflineMode
 import snd.komelia.ui.heartbeat.isServerUnreachable
 import snd.komelia.ui.common.isLocalLibrary
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.offset
 import snd.komelia.ui.LocalDownloadingSeries
 import snd.komelia.ui.common.components.NoPaddingChip
 import snd.komelia.ui.common.images.SeriesThumbnail
 import snd.komelia.ui.common.menus.SeriesActionsMenu
 import snd.komelia.ui.common.menus.SeriesMenuActions
 import snd.komelia.ui.platform.cursorForHand
-import snd.komelia.ui.series.mangabaka.state.MangaBakaTitlesState
 
 @Composable
 fun SeriesImageCard(
@@ -259,13 +255,7 @@ private fun SeriesImageOverlay(
             verticalArrangement = Arrangement.Bottom
         ) {
             if (showTitle) {
-                val mangaBaka = series.mangaBakaMetadata
-                val title = if (mangaBaka != null) {
-                    remember(series) { MangaBakaTitlesState(mangaBaka).mainTitle.title }
-                } else {
-                    series.metadata.title
-                }
-                CardOutlinedText(text = title, maxLines = 4)
+                CardOutlinedText(text = series.metadata.title, maxLines = 4)
                 if (series.deleted || libraryIsDeleted) {
                     CardOutlinedText(
                         stringResource(Res.string.series_unavailable),

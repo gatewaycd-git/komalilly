@@ -198,8 +198,3 @@ SHA-256 fingerprint (app stores sign with keys of their own):
 emulators and checks what it does. It needs only `adb` and Python; tests are short YAML files, and its README says how
 to write and run them.
 
-### Komf web page
-
-The only web build is a page for [Komf](https://github.com/Snd-R/komf), a separate tool that finds book details. It is
-not a web version of Komalilly. After `./gradlew buildEpubReaders`, `./gradlew :komfWebUI` puts it in
-`build/komf-webui`.

@@ -18,7 +18,7 @@ fun isLocalLibrary(libraryId: KomgaLibraryId): Boolean = libraryId in LocalLibra
 
 /**
  * Whether you're an admin on the server [libraryId]'s library is on (several servers, step 7); null: on the one shown.
- * Without knowing who is signed in (the app's tests, the web app) yes, as before.
+ * Without knowing who is signed in (the app's tests) yes, as before.
  */
 @Composable
 fun isAdminOf(libraryId: KomgaLibraryId?): Boolean {

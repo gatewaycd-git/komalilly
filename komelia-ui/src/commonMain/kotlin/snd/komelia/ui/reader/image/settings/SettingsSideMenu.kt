@@ -39,7 +39,6 @@ import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -547,20 +546,17 @@ private fun SamplingModeSettings(
         }
 
 
-        val platform = LocalPlatform.current
-        if (platform != PlatformType.WEB_KOMF) {
-            SwitchWithLabel(
-                checked = linearLightDownsampling,
-                onCheckedChange = onLinearLightDownsamplingChange,
-                label = { Text(stringResource(Res.string.reader_image_linear_light_downsampling)) },
-                supportingText = {
-                    Text(
-                        stringResource(Res.string.reader_image_linear_light_downsampling_desc),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                },
-                contentPadding = PaddingValues(horizontal = 10.dp)
-            )
-        }
+        SwitchWithLabel(
+            checked = linearLightDownsampling,
+            onCheckedChange = onLinearLightDownsamplingChange,
+            label = { Text(stringResource(Res.string.reader_image_linear_light_downsampling)) },
+            supportingText = {
+                Text(
+                    stringResource(Res.string.reader_image_linear_light_downsampling_desc),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            },
+            contentPadding = PaddingValues(horizontal = 10.dp)
+        )
     }
 }

@@ -70,7 +70,7 @@ class KomgaSeriesDetailsTest {
         } as KomgaSeriesApi
 
         private fun answer(call: String, args: Array<Any?>): Any? = when (call) {
-            "getOneSeries" -> KomeliaSeries(json.decodeFromString<KomgaSeries>(SERIES).copy(metadata = metadata), null)
+            "getOneSeries" -> KomeliaSeries(json.decodeFromString<KomgaSeries>(SERIES).copy(metadata = metadata))
             "getThumbnails" -> thumbnails.toList()
             "update" -> { metadata = applied(metadata, args[1] as KomgaSeriesMetadataUpdateRequest); Unit }
             "uploadThumbnail" -> {

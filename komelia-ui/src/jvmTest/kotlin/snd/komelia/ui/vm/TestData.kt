@@ -51,7 +51,6 @@ object TestData {
                 "deleted":false,"oneshot":false}
                 """
             ),
-            mangaBakaMetadata = null,
         )
 
     /**

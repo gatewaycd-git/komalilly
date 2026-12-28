@@ -1,7 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import snd.komelia.api.ListOwners
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -19,7 +18,6 @@ import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.processing.ColorCorrectionStep
 import snd.komelia.komga.api.KomgaApi
 import snd.komelia.offline.OfflineDependencies
-import snd.komf.client.KomfClientFactory
 import snd.komelia.heartbeat.ServerHeartbeat
 
 data class DependencyContainer(
@@ -27,7 +25,6 @@ data class DependencyContainer(
     val apiKeyStore: ApiKeyStore,
     val komgaApi: StateFlow<KomgaApi>,
     val isOffline: StateFlow<Boolean>,
-    val komfClientFactory: KomfClientFactory,
     val appNotifications: AppNotifications,
     val komgaSharedState: KomgaAuthenticationState,
     val komgaEvents: ManagedKomgaEvents,
@@ -47,7 +44,7 @@ data class DependencyContainer(
     val serverHeartbeat: ServerHeartbeat? = null,
     /** Online, but the server is down and the app reads from the downloaded data until it's back. */
     val serverDownFallback: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
-    /** fork: "Find details" (null on the web app, where it isn't offered). */
+    /** fork: "Find details" (null where it isn't offered). */
     val findDetails: snd.komelia.finder.FindDetails? = null,
     /**
      * fork (several servers, step 1): makes [url] the server used, with the sign-in kept for it ([username] the
@@ -64,7 +61,7 @@ data class DependencyContainer(
     val rememberedStart: snd.komelia.remembered.RememberedStart? = null,
     /** fork: the faults no code caught, for Settings > Advanced > Problems */
     val faultLog: FaultLog = FaultLog(null),
-    /** fork: the language chosen in the app (null on the web app, which follows the browser) */
+    /** fork: the language chosen in the app */
     val languageChoice: LanguageChoice? = null,
 )
 

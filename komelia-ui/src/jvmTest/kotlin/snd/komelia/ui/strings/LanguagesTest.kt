@@ -11,8 +11,7 @@ import kotlin.test.assertTrue
 
 /**
  * A language is in the app once it is complete: every text of the strings file and of both EPUB readers, with the
- * same places for names and numbers as the English one. What is missing or different is listed here by its name. The
- * texts in later.xml, of pages that can't be opened now, may be left out.
+ * same places for names and numbers as the English one. What is missing or different is listed here by its name.
  */
 class LanguagesTest {
 

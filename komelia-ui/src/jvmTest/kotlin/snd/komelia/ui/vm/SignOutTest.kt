@@ -10,7 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -81,7 +80,6 @@ class SignOutTest {
                 seriesApi = fake<KomgaSeriesApi>(),
                 platformType = PlatformType.MOBILE,
                 user = MutableStateFlow(null),
-                komfEnabled = flowOf(false),
                 settingsRepository = settings.repo,
                 savedServers = saved,
                 switchServer = { url, _ -> switchedTo += url },

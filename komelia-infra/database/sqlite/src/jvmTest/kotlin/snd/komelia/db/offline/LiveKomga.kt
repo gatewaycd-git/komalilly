@@ -2,7 +2,6 @@
 package snd.komelia.db.offline
 
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import snd.komelia.api.RemoteActuatorApi
 import snd.komelia.api.RemoteAnnouncementsApi
@@ -47,12 +46,12 @@ internal class LiveKomga private constructor(
             actuatorApi = RemoteActuatorApi(clients.actuatorClient()),
             announcementsApi = RemoteAnnouncementsApi(clients.announcementClient()),
             bookApi = RemoteBookApi(clients.bookClient(), repos.bookRepository),
-            collectionsApi = RemoteCollectionsApi(clients.collectionClient(), flowOf(null)),
+            collectionsApi = RemoteCollectionsApi(clients.collectionClient()),
             fileSystemApi = RemoteFileSystemApi(clients.fileSystemClient()),
             libraryApi = RemoteLibraryApi(clients.libraryClient()),
             readListApi = RemoteReadListApi(clients.readListClient(), repos.bookRepository),
             referentialApi = RemoteReferentialApi(clients.referentialClient()),
-            seriesApi = RemoteSeriesApi(clients.seriesClient(), flowOf(null), clients.ktor()),
+            seriesApi = RemoteSeriesApi(clients.seriesClient(), clients.ktor()),
             settingsApi = RemoteSettingsApi(clients.settingsClient()),
             tasksApi = RemoteTaskApi(clients.taskClient()),
             userApi = RemoteUserApi(clients.userClient()),

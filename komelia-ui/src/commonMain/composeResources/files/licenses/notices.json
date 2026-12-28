@@ -249,7 +249,6 @@
  "licenseFiles": {
   "cafe.adriel.voyager:": "lib-adrielcafe_voyager.txt",
   "com.fleeksoft.ksoup:": "lib-fleeksoft_ksoup.txt",
-  "io.github.snd-r.komf:": "lib-Snd-R_komf.txt",
   "io.github.snd-r:komga-client": "lib-Snd-R_komga-client.txt",
   "io.github.vinceglb:filekit": "lib-vinceglb_FileKit.txt",
   "org.slf4j:": "lib-qos-ch_slf4j.txt",

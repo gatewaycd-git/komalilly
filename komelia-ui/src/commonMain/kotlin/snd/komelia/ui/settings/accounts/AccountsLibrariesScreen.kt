@@ -97,7 +97,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_naviga
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.ui.LocalHideLibraryTools
-import snd.komelia.ui.LocalKomfIntegration
 import snd.komelia.ui.LocalOfflineAvailable
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.common.components.OutlinedButton
@@ -270,7 +269,7 @@ private fun AccountsLibrariesContent(
                     val troubles = vm.troubles.collectAsState().value
                     val needsSignIn = vm.shownNeedsSignIn.collectAsState().value
                     val unreachable = LocalServerAvailability.current?.unreachable?.collectAsState()?.value ?: false
-                    // without the offline data (the web app) only the server shown is known
+                    // without the offline data only the server shown is known
                     val cards = signedIn.ifEmpty { listOfNotNull(current?.takeIf { !currentSignedOut }) }
                     // offline, the device knows its servers: none here means the last one was removed,
                     // and no card stands in for it
@@ -582,11 +581,10 @@ private fun KomgaCardLibraries(vm: AccountsLibrariesViewModel, state: KomgaCardS
     if (libraries.isEmpty()) return
     val hidden = vm.hidden.collectAsState().value
     val counts = vm.counts.collectAsState().value
-    val komf = LocalKomfIntegration.current.collectAsState(false).value
     val libraryActions = remember(vm) { vm.libraryActions() }
-    // the menu has something to offer: Komga's tools for admins, deleting downloads offline, Komf or Find details
+    // the menu has something to offer: Komga's tools for admins, deleting downloads offline or Find details
     val findDetails = snd.komelia.ui.LocalFindDetailsAvailable.current
-    val showMenu = state.offline || komf || (state.isAdmin && !LocalHideLibraryTools.current) || findDetails
+    val showMenu = state.offline || (state.isAdmin && !LocalHideLibraryTools.current) || findDetails
     val rows = if (wide) libraries.chunked(2) else libraries.map { listOf(it) }
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

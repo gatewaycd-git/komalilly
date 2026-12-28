@@ -10,16 +10,13 @@ import android.app.Activity
 import android.content.Context
 import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.github.snd_r.komelia.BuildConfig
 import io.github.vinceglb.filekit.PlatformFile
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeoutConfig
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path
 import okhttp3.Cache
@@ -32,7 +29,6 @@ import snd.komelia.db.EpubReaderSettings
 import snd.komelia.db.ExposedTransactionTemplate
 import snd.komelia.db.ImageReaderSettings
 import snd.komelia.db.KomeliaDatabase
-import snd.komelia.db.KomfSettings
 import snd.komelia.db.OfflineSettings
 import snd.komelia.db.SettingsStateWrapper
 import snd.komelia.db.color.ExposedBookColorCorrectionRepository
@@ -62,13 +58,11 @@ import snd.komelia.db.offline.dto.ExposedOfflineReferentialRepository
 import snd.komelia.db.offline.dto.ExposedSeriesDtoRepository
 import snd.komelia.db.repository.EpubReaderSettingsRepositoryWrapper
 import snd.komelia.db.repository.HomeScreenFilterRepositoryWrapper
-import snd.komelia.db.repository.KomfSettingsRepositoryWrapper
 import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
 import snd.komelia.db.repository.ReaderSettingsRepositoryWrapper
 import snd.komelia.db.repository.SettingsRepositoryWrapper
 import snd.komelia.db.settings.ExposedEpubReaderSettingsRepository
 import snd.komelia.db.settings.ExposedImageReaderSettingsRepository
-import snd.komelia.db.settings.ExposedKomfSettingsRepository
 import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.fonts.fontsDirectory
 import snd.komelia.http.APP_USER_AGENT
@@ -90,7 +84,6 @@ import snd.komelia.ui.home.edit.getDefaultFilters
 import snd.komga.client.KomgaClientFactory
 import snd.webview.EmbeddedBrowserContext
 import java.util.concurrent.TimeUnit
-import kotlin.io.path.createDirectories
 import kotlin.time.measureTime
 
 private val logger = KotlinLogging.logger("snd.komelia.AndroidAppModule")
@@ -195,14 +188,6 @@ class AndroidAppModule(
             colorLevelsPresetRepository = ExposedColorLevelsPresetRepository(databases.app),
             bookColorCorrectionRepository = ExposedBookColorCorrectionRepository(databases.app),
             secretsRepository = AndroidSecretsRepository(sharedPreferences),
-            komfSettingsRepository = ExposedKomfSettingsRepository(databases.app).let { repository ->
-                KomfSettingsRepositoryWrapper(
-                    SettingsStateWrapper(
-                        settings = repository.get() ?: KomfSettings(),
-                        saveSettings = repository::save
-                    )
-                )
-            },
             homeScreenFilterRepository = ExposedHomeScreenFilterRepository(databases.app).let { repository ->
                 HomeScreenFilterRepositoryWrapper(
                     SettingsStateWrapper(

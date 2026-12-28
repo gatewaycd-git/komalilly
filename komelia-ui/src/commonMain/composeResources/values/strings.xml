@@ -111,8 +111,6 @@
     <string name="library_delete_downloaded_confirm_body">The library %1$s will be removed from this device only.</string>
     <string name="library_scan_files">Scan library files</string>
     <string name="library_scan_files_deep">Scan library files (deep)</string>
-    <string name="library_auto_identify">Auto-Identify (Komf)</string>
-    <string name="library_reset_metadata">Reset metadata (Komf)</string>
 
     <string name="library_all_libraries">All libraries</string>
     <plurals name="library_several">
@@ -290,11 +288,6 @@
         <item quantity="one">Series %1$s will be removed from this device</item>
         <item quantity="other">%1$s series will be removed from this device</item>
     </plurals>
-    <string name="series_komf_auto_identify_title">Komf series auto-identify</string>
-    <plurals name="series_komf_auto_identify_body">
-        <item quantity="one">series will be auto-identified by Komf</item>
-        <item quantity="other">%1$s series will be auto-identified by Komf</item>
-    </plurals>
     <plurals name="series_bulk_download">
         <item quantity="one">Download %1$s?</item>
         <item quantity="other">Download %1$s series?</item>
@@ -329,9 +322,6 @@
     </plurals>
     <string name="series_download_confirm">Download series "%1$s"?</string>
     <string name="series_delete_downloaded">Delete downloaded series</string>
-    <string name="series_auto_identify">Auto-identify</string>
-    <string name="series_identify">Identify (Komf)</string>
-    <string name="series_reset_metadata">Reset metadata (Komf)</string>
     <string name="series_analyze">Analyze</string>
     <string name="series_refresh_metadata">Refresh metadata</string>
 
@@ -660,12 +650,8 @@
     <string name="color_correction_preset_override_existing">Override existing preset</string>
 
     <string name="settings_mobile_title">Settings</string>
-    <string name="settings_navigation_app_settings">App settings</string>
     <string name="settings_navigation_appearance">Appearance</string>
-    <string name="settings_navigation_image_reader">Image reader</string>
     <string name="settings_navigation_epub_reader">EPUB reader</string>
-    <string name="settings_navigation_offline_mode">Offline mode</string>
-    <string name="settings_navigation_user_settings">User settings</string>
     <string name="settings_navigation_my_account">My account</string>
     <string name="settings_navigation_my_auth_activity">My sign-in activity</string>
     <string name="settings_navigation_server_settings">Server settings</string>
@@ -674,12 +660,6 @@
     <string name="settings_navigation_server_auth_activity">Sign-in activity</string>
     <string name="settings_navigation_server_media_management">Media management</string>
     <string name="settings_navigation_announcements">Announcements</string>
-    <string name="settings_navigation_komf_settings">Komf settings</string>
-    <string name="settings_navigation_komf_connection">Connections</string>
-    <string name="settings_navigation_komf_processing">Processing</string>
-    <string name="settings_navigation_komf_providers">Providers</string>
-    <string name="settings_navigation_komf_notifications">Notifications</string>
-    <string name="settings_navigation_komf_jobs">Job history</string>
     <string name="settings_navigation_log_out">Sign out</string>
     <string name="settings_navigation_log_out_confirm">Sign out of this server? Your downloaded books stay on this device.</string>
 
@@ -917,20 +897,14 @@
     <string name="settings_server_requires_restart">Takes effect after Komga restarts.</string>
     <string name="settings_server_discard">Discard</string>
     <string name="settings_server_save">Save changes</string>
-    <string name="settings_epub_title">EPUB reader settings</string>
     <string name="settings_epub_reader_type_komga">Komga EPUB reader</string>
     <string name="settings_epub_reader_type_komga_desc">From Komga's web interface, adapted for this app.</string>
     <string name="settings_epub_reader_type_ttsu">ッツ Ebook Reader</string>
     <string name="settings_epub_reader_type_ttsu_desc">Loads the whole book at once, so big ones can open slowly. Adapted for this app, without its storage and statistics. Fixed-layout books, like picture books, open in the Komga EPUB reader if this device can run it.</string>
     <string name="settings_epub_reader_type_ttsu_github">Project on GitHub</string>
-    <string name="settings_image_title">Image reader</string>
     <string name="settings_image_volume_key_navigation">Volume keys navigation</string>
     <string name="settings_image_volume_key_navigation_desc">Volume down goes to the next page (or scrolls on), volume up to the previous one. They don't change the volume while you read comics.</string>
     <string name="settings_image_clear_cache">Clear image cache</string>
-    <string name="settings_offline_mode_title">Offline mode</string>
-    <string name="settings_offline_mode_users_tab">Users</string>
-    <string name="settings_offline_mode_downloads_tab">Downloads</string>
-    <string name="settings_offline_mode_logs_tab">Logs</string>
     <string name="settings_offline_mode_storage_location">Storage locations</string>
     <string name="settings_offline_location_in_library">That folder is part of your local library %1$s, so downloads there would be listed twice. Nothing was changed. Pick or create another, such as Documents/Komalilly.</string>
     <string name="settings_offline_location_holds_library">That folder holds your local library %1$s, so your downloads would mix with it. Nothing was changed. Pick or create another, such as Documents/Komalilly.</string>
@@ -1085,7 +1059,6 @@
     <string name="user_edit_age_restriction_allow_only">Allow only under</string>
     <string name="user_edit_age_restriction_exclude">Exclude over</string>
 
-    <string name="login_title">Sign in to Komga</string>
     <string name="login_heading">Sign in to Komga</string>
     <string name="login_subtitle"></string>
     <string name="login_server_address">Server address</string>
@@ -1857,7 +1830,6 @@
     <!-- fork: between two ways to do the same with the keyboard: "F11 or Alt + Enter" -->
     <string name="keys_or">or</string>
     <string name="button_libraries">Libraries</string>
-    <string name="button_komf_actions">Komf actions</string>
     <string name="button_previous_page">Previous page</string>
     <string name="button_next_page">Next page</string>
     <string name="button_scroll_back">Scroll back</string>
@@ -1924,7 +1896,6 @@
     <string name="server_management_shut_down_dialog_confirm">Shut down</string>
     <string name="settings_media_analysis_nothing_to_show_desc">Books Komga can't read or doesn't support are listed here.</string>
     <string name="settings_auth_activity_failed">Failed</string>
-    <string name="settings_komf_future">Komf (series details from online catalogs, through a separate Komf server) is under review for a future version.</string>
     <string name="settings_about_upstream_version">Version %1$s · commit %2$s · github.com/Snd-R/Komelia</string>
     <!-- fork: several servers, step 1: names and colours -->
     <string name="looks_colour">Color</string>

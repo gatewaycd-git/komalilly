@@ -110,7 +110,6 @@ class SeriesScreen(
                             FindDetailsPreview.state.collectAsState().value[s.id]
                                 ?.let { s.copy(metadata = it.metadata) } ?: s
                         },
-                        mangaBaka = vm.mangaBakaState.collectAsState().value,
                         library = vm.library.collectAsState().value,
                         onLibraryClick = { navigator.push(LibraryScreen(it.id)) },
                         seriesMenuActions = vm.seriesMenuActions(),

@@ -196,7 +196,7 @@ class OpenSourceLicensesScreen : Screen {
                 EntryGroup(notices.sourceIncluded) { navigator.push(noticeScreen(it)) }
             }
 
-            if (platform != PlatformType.WEB_KOMF && notices.epubReaders.isNotEmpty()) {
+            if (notices.epubReaders.isNotEmpty()) {
                 GroupLabel(stringResource(Res.string.oss_group_epub))
                 HubGroup {
                     notices.epubReaders.forEachIndexed { i, reader ->

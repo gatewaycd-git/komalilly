@@ -1,7 +1,6 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 // "Find details": looking up series details from AniList, MangaUpdates and ComicVine. Its own module so the F-Droid
 // build can leave it out entirely.
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -23,11 +22,6 @@ kotlin {
     }
 
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
-
     sourceSets {
         all {
             languageSettings.optIn("kotlin.time.ExperimentalTime")

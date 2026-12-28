@@ -53,7 +53,6 @@ import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.reader.issues.EpubIssues
 import snd.komelia.ui.reader.issues.IssueList
 import snd.komelia.ui.reader.readerScreen
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.KomgaBookReadProgressUpdateRequest
 import snd.komga.client.book.R2Device
@@ -329,8 +328,8 @@ class TtsuReaderState(
                 when {
                     urlString == "http://komelia/ttsu.html" -> {
                         val bytes = Res.readBytes("files/ttsu.html")
-                        // fork: nothing in a book runs or reaches out (the web app's page is made another way)
-                        val page = if (platformType == WEB_KOMF) bytes else withBookPolicy(bytes, serverUrl.first())
+                        // fork: nothing in a book runs or reaches out
+                        val page = withBookPolicy(bytes, serverUrl.first())
                         ResourceLoadResult(data = page, contentType = "text/html")
                     }
 
@@ -545,10 +544,6 @@ class TtsuReaderState(
      */
     private fun wrapChapter(chapter: Chapter, manifest: WPPublication, images: MutableList<Url>): Element {
         val chapterDocument = Ksoup.parse(chapter.data)
-        if (platformType == WEB_KOMF) {
-            addCrossOriginToElements(chapterDocument)
-        }
-
         val chapterBody = chapterDocument.body()
         cleanBookHtml(chapterBody)
         // fork (24 Dec): one blank page, or one with nothing but bare text, kept the whole book from opening
@@ -641,14 +636,6 @@ class TtsuReaderState(
                 res.href?.let { proxyResourceRequest(bookApi, it, serverUrl).data.decodeToString() }
             }
             .fold("") { acc, css -> acc + css }
-
-    private fun addCrossOriginToElements(body: Element) {
-        buildList {
-            addAll(body.getElementsByTag("link"))
-            addAll(body.getElementsByTag("img"))
-            addAll(body.getElementsByTag("image"))
-        }.forEach { it.attr("crossorigin", "use-credentials") }
-    }
 
     /**
      * Points each picture in [body] at its file in [manifest] (as an absolute address); returns those addresses,

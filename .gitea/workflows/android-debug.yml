@@ -1,7 +1,7 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
 # (or on demand). Work happens on short-lived branches that go into main.
-# It is done in seven parts side by side, so the runner has to take seven jobs at once (capacity: 7 or more in its
+# It is done in six parts side by side, so the runner has to take six jobs at once (capacity: 6 or more in its
 # config.yaml, which it only reads when its environment has CONFIG_FILE with that file's path); with less, some wait for
 # others. When one part fails, the others stop. The jobs' containers run beside the runner's own, whose limits don't count
 # for them: they may use every processor of the server, but have a small share, so its other apps go first.
@@ -24,7 +24,7 @@ jobs:
     name: ${{ matrix.part }}
     strategy:
       matrix:
-        part: [lint for Android, lint for computers, tests, web app, desktop app, debug app, release app]
+        part: [lint for Android, lint for computers, tests, desktop app, debug app, release app]
     runs-on: ubuntu-latest
     container:
       # the CI image (built from .gitea/ci/Dockerfile and pushed to your Gitea registry), set as the repository
@@ -64,7 +64,7 @@ jobs:
         id: rar
         run: |
           echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-          echo "kind=${{ (matrix.part == 'tests' || matrix.part == 'web app' || matrix.part == 'desktop app' || matrix.part == 'lint for computers') && 'host' || 'all' }}" >> "$GITHUB_OUTPUT"
+          echo "kind=${{ (matrix.part == 'tests' || matrix.part == 'desktop app' || matrix.part == 'lint for computers') && 'host' || 'all' }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v4
         id: rar-kept
@@ -206,11 +206,6 @@ jobs:
             | sed -E 's/.* name="([^"]*)" tests="([0-9]*)".* time="([0-9.]*)".*/\3 s  \1 (\2)/' | sort -rn > /tmp/times.txt || true
           awk '{ s += $1 } END { print NR " classes, " s " s added up" }' /tmp/times.txt || true
           head -25 /tmp/times.txt || true
-
-      # Compiled only: running or packaging it needs native libraries the CI image doesn't have.
-      - name: Web app compiles
-        if: matrix.part == 'web app'
-        run: ./gradlew --no-configuration-cache :komelia-app:webApp:compileKotlinWasmJs
 
       # its release jars too: what a library finds by name only is missing there unless desktop.pro keeps it
       - name: Desktop app compiles, and its release build opens PDFs and archives

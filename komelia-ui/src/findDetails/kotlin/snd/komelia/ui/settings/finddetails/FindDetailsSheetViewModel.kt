@@ -37,9 +37,9 @@ class FindDetailsSheetViewModel(
     private val findDetails: FindDetails,
     private val bookApi: KomgaBookApi,
     private val seriesApi: KomgaSeriesApi,
-    /** Saving on local series; null without the offline part (the web app). */
+    /** Saving on local series; null without the offline part. */
     private val localDetails: LocalSeriesDetails?,
-    /** Saving on Komga series; null without a place for its copies (the web app). */
+    /** Saving on Komga series; null without a place for its copies. */
     private val komgaDetails: DetailsSaver?,
     /** Why a Komga series can't be saved to right now (offline, not an admin), or null when it can. */
     private val komgaBlock: StateFlow<SaveBlock?>,

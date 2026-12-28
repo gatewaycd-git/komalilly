@@ -93,7 +93,6 @@ import snd.komelia.ui.library.LocalLibraryMenuActions
 import androidx.compose.runtime.remember
 import snd.komelia.ui.platform.PlatformType.DESKTOP
 import snd.komelia.ui.platform.PlatformType.MOBILE
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.platform.WindowSizeClass.FULL
 import snd.komelia.ui.platform.cursorForHand
@@ -173,7 +172,7 @@ class MainScreen(
                     FadeInFromBud {
                         when (platform) {
                             MOBILE -> MobileLayout(navigator, vm)
-                            DESKTOP, WEB_KOMF -> DesktopLayout(navigator, vm)
+                            DESKTOP -> DesktopLayout(navigator, vm)
                         }
                     }
                 } else {

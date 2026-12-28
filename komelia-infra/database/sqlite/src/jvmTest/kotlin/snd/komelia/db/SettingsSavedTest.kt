@@ -10,20 +10,17 @@ import kotlinx.serialization.json.JsonPrimitive
 import snd.komelia.db.offline.ExposedOfflineSettingsRepository
 import snd.komelia.db.offline.ExposedOfflineUserRepository
 import snd.komelia.db.repository.EpubReaderSettingsRepositoryWrapper
-import snd.komelia.db.repository.KomfSettingsRepositoryWrapper
 import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
 import snd.komelia.db.repository.ReaderSettingsRepositoryWrapper
 import snd.komelia.db.repository.SettingsRepositoryWrapper
 import snd.komelia.db.settings.ExposedEpubReaderSettingsRepository
 import snd.komelia.db.settings.ExposedImageReaderSettingsRepository
-import snd.komelia.db.settings.ExposedKomfSettingsRepository
 import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.offline.settings.OfflineSettingsRepository
 import snd.komelia.offline.user.model.OfflineUser
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.EpubReaderSettingsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
-import snd.komelia.settings.KomfSettingsRepository
 import snd.komelia.settings.model.BadgeKind
 import snd.komelia.settings.model.BadgeLook
 import snd.komelia.settings.model.BadgePosition
@@ -144,12 +141,6 @@ class SettingsSavedTest {
     fun everyEpubReaderSettingIsSaved() = everySettingIsSaved(EpubReaderSettingsRepository::class.java) { folder ->
         val store = ExposedEpubReaderSettingsRepository(KomeliaDatabase(folder.path).app)
         EpubReaderSettingsRepositoryWrapper(SettingsStateWrapper(store.get() ?: EpubReaderSettings(), store::save))
-    }
-
-    @Test
-    fun everyKomfSettingIsSaved() = everySettingIsSaved(KomfSettingsRepository::class.java) { folder ->
-        val store = ExposedKomfSettingsRepository(KomeliaDatabase(folder.path).app)
-        KomfSettingsRepositoryWrapper(SettingsStateWrapper(store.get() ?: KomfSettings(), store::save))
     }
 
     @Test

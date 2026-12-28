@@ -1,5 +1,4 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -38,10 +37,6 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
 
     sourceSets {
         all {
@@ -80,7 +75,6 @@ kotlin {
             implementation(libs.filekit.core)
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
-            implementation(libs.komf.client)
             implementation(libs.komga.client)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
@@ -139,10 +133,6 @@ kotlin {
             implementation(compose.uiTest)
         }
 
-        wasmJsMain.dependencies {
-            api(libs.ktor.client.js)
-            implementation(projects.komeliaInfra.imageDecoder.wasmImageWorker)
-        }
     }
 
     targets.configureEach {
