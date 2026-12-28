@@ -34,19 +34,22 @@ internal class PanelMapReader(map: FloatArray, private val busy: BusyMap) {
         var best = 0.0
         for (region in regions) for (isFlat in listOf(true, false)) {
             val depth = if (isFlat) region.height else region.width
-            val length = if (isFlat) region.width else region.height
             if (depth < 12) continue
-            for (position in 5..depth - 5) {
-                var sum = 0.0
-                for (i in 0 until length) {
-                    val at = if (isFlat) (region.top + position) * MAP_WIDTH + region.left + i
-                    else (region.top + i) * MAP_WIDTH + region.left + position
-                    sum += if (region.mask[at]) gap[at] else 1f
-                }
-                best = max(best, sum / length)
-            }
+            for (position in 5..depth - 5) best = max(best, emptiness(region, isFlat, position))
         }
         return best
+    }
+
+    /** How clear a straight line through a region is, from 0 to 1. */
+    private fun emptiness(region: Region, isFlat: Boolean, position: Int): Double {
+        val length = if (isFlat) region.width else region.height
+        var sum = 0.0
+        for (i in 0 until length) {
+            val at = if (isFlat) (region.top + position) * MAP_WIDTH + region.left + i
+            else (region.top + i) * MAP_WIDTH + region.left + position
+            sum += if (region.mask[at]) gap[at] else 1f
+        }
+        return sum / length
     }
 
     private fun boxesIn(region: Region): List<PanelBox> {
@@ -73,7 +76,7 @@ internal class PanelMapReader(map: FloatArray, private val busy: BusyMap) {
         var next = 0
         var end = 0
         fun visit(x: Int, y: Int) {
-            if (x < region.left || y < region.top || x >= region.right || y >= region.bottom) return
+            if (!region.contains(x, y)) return
             val at = y * MAP_WIDTH + x
             if (seen[at] || !isPanel(region, at)) return
             seen[at] = true
@@ -112,6 +115,8 @@ internal enum class CutLimits(val average: Float, val weakest: Float) {
 internal class Region(val left: Int, val top: Int, val right: Int, val bottom: Int, val mask: BooleanArray) {
     val width get() = right - left
     val height get() = bottom - top
+
+    fun contains(x: Int, y: Int) = x in left until right && y in top until bottom
 }
 
 private class Extent {
@@ -204,6 +209,7 @@ private class MapCutter(
         return bestCut(values, region, isFlat = false, best = flat)
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun bestCut(values: FloatArray, region: Region, isFlat: Boolean, best: Cut?): Cut? {
         var found = best
         val depth = if (isFlat) region.height else region.width
@@ -234,7 +240,8 @@ private class MapCutter(
                 if (average < limits.average) continue
                 val weakest = weakestStretch(sums, length, fifth)
                 if (weakest < limits.weakest) continue
-                val score = average + 0.3 * weakest - abs(slant) / length.toDouble() * 0.35 + if (isFlat) 0.03 else 0.0
+                val score = average + 0.3 * weakest - abs(slant) / length.toDouble() * 0.35 +
+                        if (isFlat) 0.03 else 0.0
                 if (found == null || score > found.score) found = Cut(isFlat, position, slant, score)
             }
         }
@@ -258,7 +265,7 @@ private class MapCutter(
             val across = if (cut.isFlat) y - region.top else x - region.left
             if ((across < cut.position + cut.slant * (along - 0.5)) != isFirst) continue
             mask[at] = true
-            if (x >= region.left && x < region.right && y >= region.top && y < region.bottom) extent.add(x, y)
+            if (region.contains(x, y)) extent.add(x, y)
         }
         return extent.toRegion(mask)
     }
@@ -268,7 +275,7 @@ private class MapCutter(
     }
 }
 
-/** Where on the page (at the network's size) there is something to see: the colors change from one pixel to the next. */
+/** Where there is something to see on the page at the network's size: colors change from one pixel to the next. */
 internal class BusyMap(page: FloatArray) {
     private val isBusy = BooleanArray(PAGE_WIDTH * PAGE_HEIGHT)
 
@@ -297,6 +304,7 @@ internal class BusyMap(page: FloatArray) {
     }
 
     /** The box drawn in to where there is something to see; null for a bit of margin. */
+    @Suppress("CyclomaticComplexMethod")
     fun drawnIn(box: PanelBox): PanelBox? {
         var left = (box.left * PAGE_WIDTH).toInt()
         var top = (box.top * PAGE_HEIGHT).toInt()
@@ -311,7 +319,7 @@ internal class BusyMap(page: FloatArray) {
             if (rightIsEmpty) right--
             if (topIsEmpty) top++
             if (bottomIsEmpty) bottom--
-            if (!(leftIsEmpty || rightIsEmpty || topIsEmpty || bottomIsEmpty)) break
+            if (listOf(leftIsEmpty, rightIsEmpty, topIsEmpty, bottomIsEmpty).none { it }) break
         }
         val drawn = PanelBox(
             left = max(box.left, (left - 2) / PAGE_WIDTH.toDouble()),

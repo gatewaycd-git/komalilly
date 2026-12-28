@@ -100,7 +100,7 @@ private class SmallPage(source: IntArray, sourceWidth: Int, sourceHeight: Int, v
         val sums = Array(3) { LongArray(4096) }
         val rim = max(6, min(width, height) * 7 / 100)
         for (y in 1 until height - 1) for (x in 1 until width - 1) {
-            if (x >= rim && x < width - rim && y >= rim && y < height - rim) continue
+            if (x in rim until width - rim && y in rim until height - rim) continue
             val color = pixels[y * width + x]
             val isFlat = difference(color, pixels[y * width + x + 1]) <= 14 &&
                     difference(color, pixels[(y + 1) * width + x]) <= 14
@@ -256,7 +256,7 @@ private class Paper(val isPaper: BooleanArray, val width: Int, val height: Int) 
         return if (right - left <= 3 || bottom - top <= 3) null else Box(left, top, right, bottom)
     }
 
-    /** Leaves out a scan's dark edge or a page number: what lies beyond a clear stripe of paper near the page's side. */
+    /** Leaves out a scan's dark edge or a page number: whatever is beyond a clear stripe of paper near the side. */
     fun withoutRim(): Box {
         var box = Box(0, 0, width, height)
         repeat(2) { box = withoutRim(box) }
@@ -270,7 +270,12 @@ private class Paper(val isPaper: BooleanArray, val width: Int, val height: Int) 
         val right = (width - besides until box.right).firstOrNull { isColumn(it, box.top, box.bottom) }
         val top = (box.top until above).lastOrNull { isRow(it, box.left, box.right) }
         val bottom = (height - above until box.bottom).firstOrNull { isRow(it, box.left, box.right) }
-        return Box(left ?: box.left, top ?: box.top, right?.plus(1) ?: box.right, bottom?.plus(1) ?: box.bottom)
+        return Box(
+            left = left ?: box.left,
+            top = top ?: box.top,
+            right = right?.plus(1) ?: box.right,
+            bottom = bottom?.plus(1) ?: box.bottom,
+        )
     }
 
     private companion object {
@@ -316,6 +321,7 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
     }
 
     /** Paper that joins up with the page's rim through stretches at least three wide. */
+    @Suppress("CyclomaticComplexMethod")
     private fun reachedFromRim(isPaper: BooleanArray): BooleanArray {
         val isWide = BooleanArray(isPaper.size)
         for (y in 0 until height) for (x in 0 until width) {
@@ -332,7 +338,7 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
 
         val rim = max(3, min(width, height) * 3 / 100)
         for (y in 0 until height) for (x in 0 until width) {
-            if (x < rim || y < rim || x >= width - rim || y >= height - rim) visit(y * width + x)
+            if (x !in rim until width - rim || y !in rim until height - rim) visit(y * width + x)
         }
         var next = 0
         while (next < end) {
@@ -445,6 +451,7 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
         return best
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun addGutters(box: Box, isFlat: Boolean, least: Int, output: MutableList<GutterCut>) {
         val length = if (isFlat) box.width else box.height
         val depth = if (isFlat) box.height else box.width
@@ -511,6 +518,7 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
         return bestLine(box, false, leastWidth, flat)
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun bestLine(box: Box, isFlat: Boolean, least: Int, best: GutterCut?): GutterCut? {
         val length = if (isFlat) box.width else box.height
         val depth = if (isFlat) box.height else box.width
@@ -608,13 +616,14 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
         val leastPoints = width * height * 4 / 1000
         val leastDepth = if (cut.isFlat) height * 4 / 100 else width * 6 / 100
         val leastLength = if (cut.isFlat) width * 8 / 100 else height * 5 / 100
-        return before.isPanel(leastPoints, leastDepth, leastLength) && after.isPanel(leastPoints, leastDepth, leastLength)
+        return listOf(before, after).all { it.isPanel(leastPoints, leastDepth, leastLength) }
     }
 
-    /** What isn't paper, by connected parts; only when they are few, big and hardly overlap. Otherwise the box itself. */
+    /** What isn't paper, by connected parts, when those are few, big and hardly overlap. Otherwise the box itself. */
     private fun freeStandingParts(box: Box): List<Box> {
         val big = connectedParts(box).filter {
-            it.area >= width.toLong() * height * 25 / 1000 && it.width > width * 8 / 100 && it.height > height * 5 / 100
+            it.area >= width.toLong() * height * 25 / 1000 &&
+                    it.width > width * 8 / 100 && it.height > height * 5 / 100
         }
         if (big.size < 2) return listOf(box)
         val parts = mutableListOf<Box>()
@@ -638,7 +647,7 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
             var right = 0
             var bottom = 0
             fun visit(x: Int, y: Int) {
-                if (x < 0 || y < 0 || x >= box.width || y >= box.height) return
+                if (x !in 0 until box.width || y !in 0 until box.height) return
                 val at = y * box.width + x
                 if (seen[at] || isOutside[(box.top + y) * width + box.left + x]) return
                 seen[at] = true
@@ -692,7 +701,8 @@ private class GutterCutter(private val page: SmallPage, private val lines: Borde
             val at = panelBeside(strip, others)
             if (at < 0) continue
             val panel = others[at]
-            val isAsWide = abs(panel.left - strip.left) < width * 3 / 100 && abs(panel.right - strip.right) < width * 3 / 100
+            val play = width * 3 / 100
+            val isAsWide = abs(panel.left - strip.left) < play && abs(panel.right - strip.right) < play
             if (panel.height <= strip.height || !isAsWide) continue
             panels.remove(strip)
             panels[at] = panel.around(strip)

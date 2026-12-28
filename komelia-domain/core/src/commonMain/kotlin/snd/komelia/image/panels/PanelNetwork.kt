@@ -150,7 +150,10 @@ private class FeatureMap(val values: FloatArray, val channels: Int, val height: 
 
 private class Layer(val weights: FloatArray, val bias: FloatArray, val outputs: Int, val inputs: Int)
 
-/** The file: per layer five numbers (outputs, inputs, height, width, two bytes a weight or one), scales, biases, weights. */
+/**
+ * The file: per layer five numbers (outputs, inputs, height, width, 1 for two bytes a weight),
+ * then scales, biases and weights.
+ */
 private fun readLayers(bytes: ByteArray): List<Layer> {
     val layers = mutableListOf<Layer>()
     var at = 0
@@ -252,7 +255,8 @@ private fun addWeighted(
 ) {
     var i = 0
     while (i + 3 < inputs) {
-        addFourScaled(output, at, input, starts.from(from + i * distance, distance), layer.weights, firstWeight + i, count)
+        val four = starts.from(from + i * distance, distance)
+        addFourScaled(output, at, input, four, layer.weights, firstWeight + i, count)
         i += 4
     }
     while (i < inputs) {
@@ -307,15 +311,15 @@ private fun gatherNeighbors(input: FeatureMap, y: Int, width: Int, output: Float
     for (channel in 0 until input.channels) for (dy in 0 until 3) for (dx in 0 until 3) {
         val at = (channel * 9 + dy * 3 + dx) * width
         val sourceY = y * 2 + dy - 1
-        if (sourceY !in 0 until input.height) {
-            output.fill(0f, at, at + width)
-            continue
-        }
-        val from = (channel * input.height + sourceY) * input.width
-        for (x in 0 until width) {
-            val sourceX = x * 2 + dx - 1
-            output[at + x] = if (sourceX in 0 until input.width) input.values[from + sourceX] else 0f
-        }
+        if (sourceY !in 0 until input.height) output.fill(0f, at, at + width)
+        else copyEverySecond(input, (channel * input.height + sourceY) * input.width, dx - 1, output, at, width)
+    }
+}
+
+private fun copyEverySecond(input: FeatureMap, from: Int, shift: Int, output: FloatArray, at: Int, count: Int) {
+    for (x in 0 until count) {
+        val sourceX = x * 2 + shift
+        output[at + x] = if (sourceX in 0 until input.width) input.values[from + sourceX] else 0f
     }
 }
 
@@ -351,7 +355,8 @@ private fun filterEach(input: FeatureMap, square: Layer, flat: Layer?, upright: 
             val at = (c * input.height + y) * width
             val from = padded.start(y)
             for (dy in 0 until 3) {
-                addRowOfThree(output, at, padded.values, from + (dy - 1) * padded.stride, square.weights, w + dy * 3, width)
+                val row = from + (dy - 1) * padded.stride
+                addRowOfThree(output, at, padded.values, row, square.weights, w + dy * 3, width)
             }
             if (flat != null) addRowOfNine(output, at, padded.values, from, flat.weights, w, width)
             if (upright != null) {
