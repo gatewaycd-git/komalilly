@@ -17,11 +17,15 @@ actual fun Modifier.mouseNavigation(onBack: () -> Unit, onForward: () -> Unit): 
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 if (event.type != PointerEventType.Press) continue
                 when (event.button) {
-                    PointerButton.Back -> onBack()
-                    PointerButton.Forward -> onForward()
+                    PointerButton.Back, linuxBack -> onBack()
+                    PointerButton.Forward, linuxForward -> onForward()
                     else -> continue
                 }
                 event.changes.forEach { it.consume() }
             }
         }
     }
+
+// on Linux Java also counts the wheel's directions as buttons: Back is its button 6, Forward 7 (tried on X11)
+private val linuxBack = PointerButton(5)
+private val linuxForward = PointerButton(6)
