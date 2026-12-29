@@ -143,9 +143,9 @@ class ScreenScaleState {
     }
 
     fun scrollTo(offset: Offset) {
-        val coroutineScope = composeScope
-        check(coroutineScope != null)
         scrollJob?.cancel()
+        // fork (29 Dec): with nothing on screen to scroll it is there at once, it was an error
+        val coroutineScope = composeScope ?: return setOffset(offset)
         scrollJob = coroutineScope.launch {
             logger.info { "current offset $currentOffset" }
             AnimationState(

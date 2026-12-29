@@ -50,7 +50,6 @@ import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
-import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -102,11 +101,7 @@ class PanelsReaderState(
     val readingDirection = MutableStateFlow(LEFT_TO_RIGHT)
 
     suspend fun initialize() {
-        readingDirection.value = when (readerState.series.value?.metadata?.readingDirection) {
-            KomgaReadingDirection.LEFT_TO_RIGHT -> LEFT_TO_RIGHT
-            KomgaReadingDirection.RIGHT_TO_LEFT -> RIGHT_TO_LEFT
-            else -> settingsRepository.getPagedReaderReadingDirection().first()
-        }
+        readingDirection.value = readerState.pagedReadingDirection()
 
         screenScaleState.setScrollState(null)
         screenScaleState.setScrollOrientation(Orientation.Vertical, false)
@@ -124,35 +119,29 @@ class PanelsReaderState(
             }
             .launchIn(stateScope)
 
-        readingDirection.drop(1).onEach { readingDirection ->
-            val page = currentPage.value
-            val panelData = page?.panelData
-            if (panelData != null) {
-                val sortedPanels = sortPanels(
-                    panels = panelData.panels,
-                    imageSize = panelData.originalImageSize,
-                    readingDirection = readingDirection
-                )
-                currentPage.value = page.copy(panelData = panelData.copy(panels = sortedPanels))
-                currentPageIndex.update { it.copy(panel = 0, isLastPanelZoomOutActive = false) }
-
-                if (sortedPanels.isNotEmpty()) {
-                    scrollToPanel(
-                        imageSize = page.panelData.originalImageSize,
-                        screenSize = screenScaleState.areaSize.value,
-                        targetSize = screenScaleState.targetSize.value.toIntSize(),
-                        panel = sortedPanels.first()
-                    )
-                }
-
-            }
-
-        }.launchIn(stateScope)
+        readingDirection.drop(1).onEach { startPageOver(it) }.launchIn(stateScope)
 
         readerState.booksState
             .filterNotNull()
             .onEach { newBook -> onNewBookLoaded(newBook) }
             .launchIn(stateScope)
+    }
+
+    /** Puts the panels of the page shown in the order of [direction] and goes to the first one. */
+    private fun startPageOver(direction: PagedReadingDirection) {
+        val page = currentPage.value ?: return
+        val panelData = page.panelData ?: return
+        val sortedPanels = sortPanels(panelData.panels, panelData.originalImageSize, direction)
+        currentPage.value = page.copy(panelData = panelData.copy(panels = sortedPanels))
+        currentPageIndex.update { it.copy(panel = 0, isLastPanelZoomOutActive = false) }
+
+        val firstPanel = sortedPanels.firstOrNull() ?: return
+        scrollToPanel(
+            imageSize = panelData.originalImageSize,
+            screenSize = screenScaleState.areaSize.value,
+            targetSize = screenScaleState.targetSize.value.toIntSize(),
+            panel = firstPanel
+        )
     }
 
     fun stop() {
@@ -231,7 +220,7 @@ class PanelsReaderState(
 
     fun onReadingDirectionChange(readingDirection: PagedReadingDirection) {
         this.readingDirection.value = readingDirection
-        stateScope.launch { settingsRepository.putPagedReaderReadingDirection(readingDirection) }
+        readerState.onPagedReadingDirectionChange(readingDirection)
     }
 
 
@@ -420,12 +409,9 @@ class PanelsReaderState(
         }
 
         val page = downloadJob.await()
+        val direction = readingDirection.value
         val sortedPanelsPage = if (page.panelData != null) {
-            val sortedPanels = sortPanels(
-                page.panelData.panels,
-                page.panelData.originalImageSize,
-                readingDirection.value
-            )
+            val sortedPanels = sortPanels(page.panelData.panels, page.panelData.originalImageSize, direction)
             page.copy(panelData = page.panelData.copy(panels = sortedPanels))
         } else page
 
@@ -437,6 +423,8 @@ class PanelsReaderState(
         currentPage.value = sortedPanelsPage
         screenScaleState.enableOverscrollArea(true)
         screenScaleState.apply(scale)
+        // the direction was changed while the page was being put on screen
+        if (readingDirection.value != direction) startPageOver(readingDirection.value)
     }
 
     private fun loadRange(pageIndex: Int): IntRange {
