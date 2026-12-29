@@ -40,7 +40,7 @@ What is new in each version, the newest at the top.
 - The menus of books and series no longer hold any call that deletes files on the server. No button ever led to it.
 - **Panels mode**, a switch in the comic reader: it goes from one panel to the next, and stays on until switched off.
   A small panel finder of our own does it, nothing to download. It also finds panels that lie on a larger picture.
-  Pages it can't make out are shown whole.
+  It reads them row by row, from the right in manga. Pages it can't make out are shown whole.
 - ONNX Runtime is gone, and with it the enlarging of pages. What the app had downloaded for it is deleted, which can
   free hundreds of MB.
 - Komf is gone from the app, with its entries in the menus and its line in Settings, greyed out until now. Komf itself
