@@ -36,6 +36,7 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_choose_
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_heading_local
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_on_this_device
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_tick
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_unavailable
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_getting_list
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_not_answering
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.server_sign_in_again
@@ -55,10 +56,6 @@ class LibraryMenuGroup(
     val kind: LibrarySource.Kind,
     val libraries: List<KomgaLibrary>,
     val trouble: Trouble? = null,
-    /** What it is remembered by (folded in the sidebar). */
-    val key: String = "",
-    /** A server's address. */
-    val serverUrl: String? = null,
 ) {
     val ids: List<KomgaLibraryId> = libraries.map { it.id }
 
@@ -81,7 +78,7 @@ fun libraryMenuGroups(libraries: List<KomgaLibrary>, kinds: LibraryKinds): List<
             LibrarySource.Kind.SERVER -> "server:" + kinds.urlOf(library.id)
         }
     }
-    return libraries.groupBy(keyOf).map { (key, group) ->
+    return libraries.groupBy(keyOf).values.map { group ->
         val first = group.first()
         val source = sources.getValue(first.id)
         val isServer = source.kind == LibrarySource.Kind.SERVER
@@ -91,14 +88,12 @@ fun libraryMenuGroups(libraries: List<KomgaLibrary>, kinds: LibraryKinds): List<
             kind = source.kind,
             libraries = if (isServer) group else group.sortedBy { it.name.lowercase() },
             trouble = if (isServer) kinds.troubles[kinds.urlOf(first.id)] else null,
-            key = key,
-            serverUrl = if (isServer) kinds.urlOf(first.id) else null,
         )
     }.inMenuOrder()
 }
 
 /** Servers, folders of libraries, single local libraries; each A-Z. */
-fun List<LibraryMenuGroup>.inMenuOrder(): List<LibraryMenuGroup> = sortedWith(
+private fun List<LibraryMenuGroup>.inMenuOrder(): List<LibraryMenuGroup> = sortedWith(
     compareBy(
         { group ->
             when (group.kind) {
@@ -158,6 +153,12 @@ fun LibraryMenuList(
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+                if (library.unavailable) Text(
+                    stringResource(Res.string.library_unavailable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
                 )
             }
         }

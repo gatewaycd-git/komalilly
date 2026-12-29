@@ -23,7 +23,8 @@ What is new in each version, the newest at the top.
 - On devices with the three navigation buttons, the sign-in pages ran on behind them, and a message could be hidden there.
 - A check of a folder made by itself could remove the library of its loose books, with the places in them, when the
   books couldn't be listed just then. The files themselves were never touched.
-- A server's name in the sidebar no longer breaks in the middle of a word.
+- On a computer, **Libraries** in the sidebar is now **Browse**, as on phones, with **Series** and **Books** under it.
+  Libraries are picked with the button on the Browse page. A server that needs you is shown by the Komalilly button.
 - A row just added to Home could be saved without a name when the editor was left at once.
 - Continuous mode: scrolled quickly past very short books on a slow device, the reader could lose track of the book it
   was in and no longer save your place.

@@ -1,7 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
-import snd.komelia.offline.server.ServerConnection
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -63,9 +62,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AppBar(
     onMenuButtonPress: suspend () -> Unit,
-    /** fork: the sidebar is slid away, and what there is to say about the servers while it is */
+    /** fork: the sidebar is slid away */
     sidebarHidden: Boolean,
-    serverTroubles: Map<String, ServerConnection.Trouble>,
     query: String,
     onQueryChange: (String) -> Unit,
     isLoading: Boolean,
@@ -94,7 +92,6 @@ fun AppBar(
 
         SidebarButton(
             hidden = sidebarHidden,
-            troubles = serverTroubles,
             onClick = { coroutineScope.launch { onMenuButtonPress() } },
             modifier = Modifier.align(Alignment.Start),
         )

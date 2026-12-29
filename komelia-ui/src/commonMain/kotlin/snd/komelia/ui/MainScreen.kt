@@ -88,7 +88,7 @@ import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.book.bookScreen
 import snd.komelia.ui.home.HomeScreen
 import snd.komelia.ui.library.LibraryScreen
-import snd.komelia.ui.library.LocalOpenLibrariesMenu
+import snd.komelia.ui.library.LocalBrowseTabs
 import snd.komelia.ui.library.LocalHomeLibraries
 import snd.komelia.ui.library.LocalSelectHomeLibraries
 import snd.komelia.ui.library.LocalLibraryMenuActions
@@ -104,10 +104,8 @@ import snd.komelia.ui.series.seriesScreen
 import snd.komelia.ui.settings.MobileSettingsScreen
 import snd.komelia.ui.settings.SettingsScreen
 import snd.komelia.ui.topbar.AppBar
-import snd.komelia.ui.topbar.LibrariesNavBarContent
 import snd.komelia.ui.topbar.NavBarContent
 import snd.komelia.ui.topbar.OfflineBanner
-import snd.komelia.ui.topbar.SidebarState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
@@ -131,15 +129,13 @@ class MainScreen(
         ) { navigator ->
 
             val vm = rememberScreenModel { viewModelFactory.getNavigationViewModel() }
-            val menuScope = rememberCoroutineScope()
             val homeStored = vm.homeLibrary.collectAsState().value
             val allLibraries = vm.libraries.collectAsState().value
             val homeLibraries = remember(homeStored, allLibraries) { vm.existingLibraries(homeStored, allLibraries) }
             val homeOnly = vm.libraryButtonHomeOnly.collectAsState().value
-            // Browse's hamburger opens the libraries drawer to pick the library
             CompositionLocalProvider(
-                LocalOpenLibrariesMenu provides { menuScope.launch { vm.toggleNavBar() } },
-                // Browse's library dropdown: same as picking a library in the drawer
+                LocalBrowseTabs provides vm.browseTabs,
+                // Browse's library button
                 LocalSelectLibraries provides { ids ->
                     vm.selectBrowseLibraries(ids)
                     navigator.replaceAll(libraryScreen(ids))
@@ -248,7 +244,6 @@ class MainScreen(
                 AppBar(
                     onMenuButtonPress = toggleSidebar,
                     sidebarHidden = vm.navBarState.targetValue != Open,
-                    serverTroubles = vm.sidebarTroubles.collectAsState().value,
                     query = vm.searchBarState.currentQuery(),
                     onQueryChange = vm.searchBarState::onQueryChange,
                     isLoading = vm.searchBarState.isLoading,
@@ -338,44 +333,25 @@ class MainScreen(
         ) { paddingValues ->
             val layoutDirection = LocalLayoutDirection.current
 
-            ModalNavigationDrawer(
-                drawerState = vm.navBarState,
-                // fork: the library is picked from the pill in Home's and Browse's header; no swipe-in drawer
-                gesturesEnabled = false,
-                drawerContent = {
-                    LibrariesNavBar(
-                        modifier = Modifier.padding(
-                            start = paddingValues.calculateStartPadding(layoutDirection),
-                            end = paddingValues.calculateEndPadding(layoutDirection),
-                            top = paddingValues.calculateTopPadding(),
-                            bottom = paddingValues.calculateBottomPadding(),
-                        ).consumeWindowInsets(paddingValues),
-                        vm = vm,
-                        navigator = navigator
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(
+                        start = paddingValues.calculateStartPadding(layoutDirection),
+                        end = paddingValues.calculateEndPadding(layoutDirection),
+                        top = paddingValues.calculateTopPadding(),
+                        bottom = paddingValues.calculateBottomPadding(),
                     )
-                },
-                content = {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .padding(
-                                start = paddingValues.calculateStartPadding(layoutDirection),
-                                end = paddingValues.calculateEndPadding(layoutDirection),
-                                top = paddingValues.calculateTopPadding(),
-                                bottom = paddingValues.calculateBottomPadding(),
-                            )
-                            .consumeWindowInsets(paddingValues)
-                    ) {
-                        CompositionLocalProvider(LocalBudStatus provides budStatus) {
-                            Row {
-                                if (railNavigation) SideNavigationRail(navigator, vm)
-                                Box(Modifier.weight(1f)) { CurrentScreen() }
-                            }
-                        }
-                        StatusMessage(budStatus, Modifier.align(Alignment.BottomCenter))
+                    .consumeWindowInsets(paddingValues)
+            ) {
+                CompositionLocalProvider(LocalBudStatus provides budStatus) {
+                    Row {
+                        if (railNavigation) SideNavigationRail(navigator, vm)
+                        Box(Modifier.weight(1f)) { CurrentScreen() }
                     }
                 }
-            )
+                StatusMessage(budStatus, Modifier.align(Alignment.BottomCenter))
+            }
         }
     }
 
@@ -454,12 +430,7 @@ class MainScreen(
             NavItem(
                 text = stringResource(Res.string.navbar_browse),
                 icon = Icons.Default.CollectionsBookmark,
-                // fork: also from a Browse opened on top of a series or book (a pill, a genre...): the bottom bar's
-                // Browse is always the one that follows Home, without that page's filter
-                onClick = {
-                    val rootBrowse = navigator.lastItem is LibraryScreen && !navigator.canPop
-                    if (!rootBrowse) navigator.replaceAll(vm.browseScreen())
-                },
+                onClick = { openBrowse(navigator, vm) },
                 isSelected = navigator.lastItem is LibraryScreen,
             )
         )
@@ -556,27 +527,18 @@ class MainScreen(
         val coroutineScope = rememberCoroutineScope()
         NavBarContent(
             currentScreen = navigator.lastItem,
-            libraries = vm.libraries.collectAsState().value,
-            libraryActions = vm.getLibraryActions(),
-            sidebar = SidebarState(
-                troubles = vm.sidebarTroubles.collectAsState().value,
-                folded = vm.sidebarFolded.collectAsState().value,
-                onFold = vm::toggleSidebarFold,
-                onTryAgain = vm.askServersAgain,
-                onSignIn = vm::signInAgainTo,
-            ),
+            browseTab = vm.browseTabs.shown,
             onHomeClick = {
                 navigator.replaceAll(HomeScreen())
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
-            onLibrariesClick = {
-                navigator.replaceAll(vm.browseScreen())
+            onBrowseClick = {
+                openBrowse(navigator, vm)
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
-
-            onLibraryClick = {
-                vm.selectBrowseLibraries(listOfNotNull(it))
-                navigator.replaceAll(LibraryScreen(it))
+            onBrowseTabClick = {
+                vm.browseTabs.asked = it
+                openBrowse(navigator, vm)
                 if (width != FULL) coroutineScope.launch { vm.navBarState.snapTo(Closed) }
             },
             onSettingsClick = { navigator.parent!!.push(SettingsScreen()) },
@@ -584,28 +546,12 @@ class MainScreen(
         )
     }
 
-    @Composable
-    private fun LibrariesNavBar(
-        modifier: Modifier,
-        vm: MainScreenViewModel,
-        navigator: Navigator,
-    ) {
-        val coroutineScope = rememberCoroutineScope()
-        LibrariesNavBarContent(
-            modifier = modifier,
-            currentScreen = navigator.lastItem,
-            libraries = vm.libraries.collectAsState().value,
-            libraryActions = vm.getLibraryActions(),
-            onLibrariesClick = {
-                navigator.replaceAll(vm.browseScreen())
-                coroutineScope.launch { vm.navBarState.snapTo(Closed) }
-            },
-
-            onLibraryClick = {
-                vm.selectBrowseLibraries(listOfNotNull(it))
-                navigator.replaceAll(LibraryScreen(it))
-                coroutineScope.launch { vm.navBarState.snapTo(Closed) }
-            },
-        )
+    /**
+     * fork: also from a Browse opened on top of a series or book (a pill, a genre...): the main Browse button always
+     * leads to the one that follows Home, without that page's filter.
+     */
+    private fun openBrowse(navigator: Navigator, vm: MainScreenViewModel) {
+        val rootBrowse = navigator.lastItem is LibraryScreen && !navigator.canPop
+        if (!rootBrowse) navigator.replaceAll(vm.browseScreen())
     }
 }

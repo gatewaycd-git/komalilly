@@ -22,12 +22,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +58,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_add_new
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_actions
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.library_all_libraries
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_libraries
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.LocalLibraries
 import snd.komelia.ui.LocalOfflineMode
@@ -69,9 +66,6 @@ import snd.komelia.ui.common.menus.LibraryMenuActions
 import snd.komelia.ui.dialogs.libraryedit.LibraryEditDialogs
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.library.KomgaLibraryId
-
-/** Opens the library picker (the libraries drawer); provided by MainScreen. */
-val LocalOpenLibrariesMenu = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** Switches Browse to some libraries (empty = all libraries); provided by MainScreen. */
 val LocalSelectLibraries = staticCompositionLocalOf<((List<KomgaLibraryId>) -> Unit)?> { null }
@@ -124,15 +118,6 @@ data class LibraryKinds(
 }
 
 val LocalLibraryKinds = compositionLocalOf { LibraryKinds() }
-
-/** Hamburger that opens the libraries drawer (desktop). */
-@Composable
-fun LibrariesMenuButton() {
-    val openMenu = LocalOpenLibrariesMenu.current ?: return
-    IconButton(onClick = openMenu) {
-        Icon(Icons.Rounded.Menu, contentDescription = stringResource(Res.string.button_libraries))
-    }
-}
 
 /**
  * The library button in Home's and Browse's header: an outlined pill with the chosen library's name (or how many there
