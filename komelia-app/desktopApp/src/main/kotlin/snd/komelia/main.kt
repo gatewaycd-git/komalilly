@@ -164,6 +164,8 @@ fun main(args: Array<String>) {
         faults.add(it, Fault.Outcome.CLOSED)
         exitProcess(1)
     }
+    // only now: it starts Java's window system, which the libraries above must come before
+    LinuxSideButtons.installOnLinux { faults.add(it, Fault.Outcome.WENT_ON) }
 
     val lastError = MutableStateFlow<Throwable?>(null)
     val dependencies = MutableStateFlow<DependencyContainer?>(null)

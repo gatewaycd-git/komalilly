@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.ui.platform.mouseNavigation
+import java.awt.Component
 import java.awt.EventQueue
 import java.awt.event.InputEvent
 import java.awt.event.MouseEvent
@@ -31,7 +32,8 @@ import kotlin.test.assertTrue
 
 /**
  * A real window, on the screen: only with KOMALILLY_WINDOW_TESTS=1 (see [FullScreenWindowTest]). The mouse's fourth and
- * fifth buttons as Java hands them on, and a popup that vanishes in the middle of a frame with the window going on.
+ * fifth buttons as Java hands them on (on Linux as the sixth and seventh), and a popup that vanishes in the middle of a
+ * frame with the window going on.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 class MouseButtonsWindowTest {
@@ -84,11 +86,16 @@ class MouseButtonsWindowTest {
             press(5)
             waitFor("the buttons") { said.size == 2 }
             assertEquals(listOf("back", "forward"), said.toList())
+            LinuxSideButtons.install()
+            repeat(2) { press(6); press(7) }
+            waitFor("the buttons as Linux numbers them") { said.size == 6 }
+            assertEquals(listOf("back", "forward", "back", "forward"), said.drop(2))
+            said.clear()
             EventQueue.invokeAndWait { popupShown.value = false }
             waitFor("the frame after") { sizeSeen.value == 2 && faults.isNotEmpty() }
             Thread.sleep(300)
             press(4)
-            waitFor("the window going on") { said.size == 3 }
+            waitFor("the window going on") { said.size == 1 }
             assertTrue(faults.size == 1, "one frame lost, not ${faults.size}")
         } finally {
             isOver.value = true
@@ -102,10 +109,14 @@ class MouseButtonsWindowTest {
         val target = java.awt.Container::class.java.cast(at).findComponentAt(200, 200) ?: at
         for (id in listOf(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED)) {
             val held = if (id == MouseEvent.MOUSE_PRESSED) InputEvent.getMaskForButton(button) else 0
-            target.dispatchEvent(
-                MouseEvent(target, id, System.currentTimeMillis(), held, 200, 200, 1, false, button),
-            )
+            target.dispatchEvent(ButtonEvent(target, id, held, button))
         }
+    }
+
+    /** Java makes no event for a button this computer's mouse doesn't have. */
+    private class ButtonEvent(at: Component, id: Int, held: Int, private val pressed: Int) :
+        MouseEvent(at, id, System.currentTimeMillis(), held, 200, 200, 1, false, NOBUTTON) {
+        override fun getButton() = pressed
     }
 
     private fun waitFor(what: String, isSo: () -> Boolean) {

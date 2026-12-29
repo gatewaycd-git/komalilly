@@ -8,6 +8,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 
+/** On Linux the desktop app first turns its buttons into these (`LinuxSideButtons`). */
 @OptIn(ExperimentalComposeUiApi::class)
 actual fun Modifier.mouseNavigation(onBack: () -> Unit, onForward: () -> Unit): Modifier =
     pointerInput(onBack, onForward) {
@@ -17,15 +18,11 @@ actual fun Modifier.mouseNavigation(onBack: () -> Unit, onForward: () -> Unit): 
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 if (event.type != PointerEventType.Press) continue
                 when (event.button) {
-                    PointerButton.Back, linuxBack -> onBack()
-                    PointerButton.Forward, linuxForward -> onForward()
+                    PointerButton.Back -> onBack()
+                    PointerButton.Forward -> onForward()
                     else -> continue
                 }
                 event.changes.forEach { it.consume() }
             }
         }
     }
-
-// on Linux Java also counts the wheel's directions as buttons: Back is its button 6, Forward 7 (tried on X11)
-private val linuxBack = PointerButton(5)
-private val linuxForward = PointerButton(6)

@@ -35,11 +35,9 @@ class MouseNavigationTest {
             }
             click(PointerButton.Back, PointerButtons(isBackPressed = true))
             click(PointerButton.Forward, PointerButtons(isForwardPressed = true))
-            // as Java numbers them on Linux
-            click(PointerButton(5), PointerButtons())
-            click(PointerButton(6), PointerButtons())
+            click(PointerButton.Back, PointerButtons(isBackPressed = true))
             click(PointerButton.Primary, PointerButtons(isPrimaryPressed = true))
-            assertEquals(listOf("back", "forward", "back", "forward", "card"), said)
+            assertEquals(listOf("back", "forward", "back", "card"), said)
         } finally {
             scene.close()
         }
