@@ -6,6 +6,7 @@ import kotlin.math.roundToLong
 /**
  * Finds the panels of a comic page. A small network looks first. Where it isn't sure, [GutterFinder] looks too,
  * and what the two don't agree on is shown as one bigger piece, so that nothing is cut off.
+ * A panel that lies on another one is found as one of its own.
  */
 class PanelFinder(weights: ByteArray) {
     private val network = PanelNetwork(weights)
@@ -14,14 +15,13 @@ class PanelFinder(weights: ByteArray) {
     fun find(pixels: IntArray, width: Int, height: Int): List<PanelBox> {
         require(width > 0 && height > 0 && pixels.size >= width * height) { "not a page: $width x $height" }
         val input = PanelNetwork.pageInput(pixels, width, height)
-        val reader = PanelMapReader(network.panelMap(input), BusyMap(input))
-        val sure = reader.read(CutLimits.STRICT)
-        if (sure.sureness >= SURE_ENOUGH) return sure.panels
-        return joined(reader.read(CutLimits.LOOSE).panels, GutterFinder(pixels, width, height).find())
+        val found = PanelMapReader(network.panelMaps(input), BusyMap(input)).read()
+        if (found.sureness >= SURE_ENOUGH || found.panels.isEmpty()) return found.panels
+        return joined(found.panels, GutterFinder(pixels, width, height).find())
     }
 
     private companion object {
-        const val SURE_ENOUGH = 0.8
+        const val SURE_ENOUGH = 0.4
     }
 }
 

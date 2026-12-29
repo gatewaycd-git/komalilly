@@ -36,7 +36,8 @@ What is new in each version, the newest at the top.
 - On a computer, the app could close with an error when a menu or tooltip went away at the wrong moment.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there.
 - **Panels mode** (Settings > Advanced, an experimental feature): the comic reader goes from one panel to the next.
-  A small panel finder of our own does it, nothing to download. Pages it can't make out are shown whole.
+  A small panel finder of our own does it, nothing to download. It also finds panels that lie on a larger picture.
+  Pages it can't make out are shown whole.
 - ONNX Runtime is gone, and with it the enlarging of pages. What the app had downloaded for it is deleted, which can
   free hundreds of MB.
 - Komf is gone from the app, with its entries in the menus and its line in Settings, greyed out until now. Komf itself

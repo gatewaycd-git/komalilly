@@ -6,17 +6,21 @@ import kotlin.math.min
 
 /**
  * The small trained network that marks where a page's panels are. It takes the page at [PAGE_WIDTH] x [PAGE_HEIGHT]
- * and answers with a map a quarter that size: above 0 is panel, below 0 is the space between.
+ * and answers with [MAPS] maps a quarter that size, one after another; [PanelMapReader] knows what they say.
  * Plain loops over arrays, no library.
  */
 class PanelNetwork(weights: ByteArray) {
     private val layers = readLayers(weights)
 
-    fun panelMap(page: FloatArray): FloatArray = Run(layers.iterator()).panelMap(page)
+    init {
+        require(layers.lastOrNull()?.outputs == MAPS) { "not the panel finder's weights" }
+    }
+
+    fun panelMaps(page: FloatArray): FloatArray = Run(layers.iterator()).panelMaps(page)
 
     /** One pass over a page. The layers are taken in the order they are stored in. */
     private class Run(private val layers: Iterator<Layer>) {
-        fun panelMap(page: FloatArray): FloatArray {
+        fun panelMaps(page: FloatArray): FloatArray {
             val half = halve(FeatureMap(page, 3, PAGE_HEIGHT, PAGE_WIDTH), layers.next())
             var quarter = halve(half, layers.next())
             repeat(2) { quarter = block(quarter) }
@@ -61,6 +65,7 @@ class PanelNetwork(weights: ByteArray) {
         const val PAGE_HEIGHT = 512
         const val MAP_WIDTH = 96
         const val MAP_HEIGHT = 128
+        const val MAPS = 7
 
         /**
          * A page of 0xRRGGBB pixels at the network's size, red, green and blue one after another, 0 to 1.

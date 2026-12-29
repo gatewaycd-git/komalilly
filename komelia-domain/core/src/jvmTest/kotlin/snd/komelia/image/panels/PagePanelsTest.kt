@@ -64,7 +64,8 @@ class PagePanelsTest {
         drawRect(panel.left, panel.top, panel.width, panel.height)
     }
 
-    private fun assertPanels(expected: List<ImageRect>, found: List<ImageRect>, play: Int = 14) {
+    /** @param play a box may take in the space up to the next panel, which is 20 wide on these pages, and no more */
+    private fun assertPanels(expected: List<ImageRect>, found: List<ImageRect>, play: Int = 20) {
         val inOrder = found.sortedWith(compareBy({ it.top / 100 }, { it.left }))
         assertEquals(expected.size, found.size, "$inOrder")
         expected.zip(inOrder).forEach { (a, b) ->
@@ -77,6 +78,21 @@ class PagePanelsTest {
     fun panelsOnWhitePaperAndOnBlack() = runBlocking {
         assertPanels(grid, panels.find(TestImage(page(Color.WHITE, grid))))
         assertPanels(grid, panels.find(TestImage(page(Color.BLACK, grid))))
+    }
+
+    @Test
+    fun aPanelThatLiesOnAnotherIsOneOfItsOwn() = runBlocking {
+        val large = ImageRect(40, 40, 760, 780)
+        val inset = ImageRect(420, 480, 700, 720)
+        val below = ImageRect(40, 800, 760, 1160)
+        val picture = page(Color.WHITE, listOf(large, below))
+        val canvas = picture.createGraphics()
+        canvas.color = Color.WHITE
+        canvas.fillRect(inset.left - 8, inset.top - 8, inset.width + 16, inset.height + 16)
+        canvas.drawPanel(inset, Random(7))
+        canvas.dispose()
+
+        assertPanels(listOf(large, inset, below), panels.find(TestImage(picture)))
     }
 
     @Test
@@ -111,7 +127,7 @@ class PagePanelsTest {
         val found = panels.find(image)
 
         val expected = grid.map { ImageRect(it.left * times, it.top * times, it.right * times, it.bottom * times) }
-        assertPanels(expected, found.sortedBy { it.top / 400 }, play = 14 * times)
+        assertPanels(expected, found.sortedBy { it.top / 400 }, play = 20 * times)
         assertEquals(0, image.timesRead, "never taken out in full size")
         assertEquals(1, image.smallerOnes.size)
         assertTrue(image.smallerOnes.single().isClosed)
