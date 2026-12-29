@@ -486,6 +486,9 @@ class MainScreenViewModel(
 
     val navBarState = DrawerState(DrawerValue.Closed)
 
+    /** fork: kept here, so a book read or Settings opened in between doesn't empty it. */
+    val pageHistory = PageHistory()
+
     suspend fun toggleNavBar() {
         if (navBarState.currentValue == DrawerValue.Closed) navBarState.open()
         else navBarState.close()
@@ -549,6 +552,7 @@ class MainScreenViewModel(
     }
 
     private fun onBookDeletedEvent(navigator: Navigator, event: BookDeleted) {
+        pageHistory.forget { it is BookScreen && it.bookId == event.bookId }
         val lastScreen = navigator.lastItem
         if (lastScreen is BookScreen && lastScreen.bookId == event.bookId)
             navigator.replaceAll(SeriesScreen(event.seriesId))
@@ -561,16 +565,21 @@ class MainScreenViewModel(
             is OneshotScreen -> lastScreen.seriesId
             else -> null
         }
+        pageHistory.forget {
+            it is SeriesScreen && it.seriesId == event.seriesId || it is OneshotScreen && it.seriesId == event.seriesId
+        }
         if (seriesOpen == event.seriesId) navigator.replaceAll(LibraryScreen(event.libraryId))
     }
 
     private fun onLibraryDeleted(navigator: Navigator, event: LibraryDeleted) {
+        pageHistory.forget { it is LibraryScreen && it.libraryId == event.libraryId }
         val lastScreen = navigator.lastItem
         if (lastScreen is LibraryScreen && lastScreen.libraryId == event.libraryId)
             navigator.replaceAll(HomeScreen())
     }
 
     private fun onCollectionDeleted(navigator: Navigator, event: CollectionDeleted) {
+        pageHistory.forget { it is CollectionScreen && it.collectionId == event.collectionId }
         val lastScreen = navigator.lastItem
         if (lastScreen is CollectionScreen && lastScreen.collectionId == event.collectionId) {
             val success = navigator.popUntil { it is LibraryScreen }
@@ -579,6 +588,7 @@ class MainScreenViewModel(
     }
 
     private fun onReadListDeleted(navigator: Navigator, event: ReadListDeleted) {
+        pageHistory.forget { it is ReadListScreen && it.readListId == event.readListId }
         val lastScreen = navigator.lastItem
         if (lastScreen is ReadListScreen && lastScreen.readListId == event.readListId) {
             val success = navigator.popUntil { it is LibraryScreen }

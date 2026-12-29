@@ -98,6 +98,7 @@ import snd.komelia.ui.platform.PlatformType.MOBILE
 import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.platform.WindowSizeClass.FULL
 import snd.komelia.ui.platform.cursorForHand
+import snd.komelia.ui.platform.mouseNavigation
 import snd.komelia.ui.search.SearchScreen
 import snd.komelia.ui.series.seriesScreen
 import snd.komelia.ui.settings.MobileSettingsScreen
@@ -111,6 +112,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.flow.first
 
@@ -231,13 +233,17 @@ class MainScreen(
         val page: @Composable () -> Unit = {
             CompositionLocalProvider(LocalPagesWork provides pagesWork) { CurrentScreen() }
         }
+        LaunchedEffect(navigator) { snapshotFlow { navigator.items }.collect { vm.pageHistory.seen(it) } }
+        val history = vm.pageHistory
+        val goBack: () -> Unit = remember(navigator) { { history.back()?.let(navigator::replaceAll) } }
+        val goForward: () -> Unit = remember(navigator) { { history.forward()?.let(navigator::replaceAll) } }
         val keyEvents = LocalKeyEvents.current
         LaunchedEffect(width) {
             keyEvents.collect { event ->
                 if (event.type == KeyUp && event.key == Key.B && event.isCtrlPressed) toggleSidebar()
             }
         }
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().mouseNavigation(onBack = goBack, onForward = goForward)) {
             Column {
                 AppBar(
                     onMenuButtonPress = toggleSidebar,

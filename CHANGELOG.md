@@ -27,6 +27,8 @@ What is new in each version, the newest at the top.
 - A row just added to Home could be saved without a name when the editor was left at once.
 - Continuous mode: scrolled quickly past very short books on a slow device, the reader could lose track of the book it
   was in and no longer save your place.
+- On a computer, the mouse's Back and Forward buttons go through the pages, also from one part of the sidebar to
+  another. In Settings, Back closes it. An open book leaves them alone.
 - On a computer, a second Komalilly button no longer comes up beside Customize while Home refreshes. The one in the top
   bar shows it.
 - On a computer, the app could close with an error when a menu or tooltip went away at the wrong moment.
