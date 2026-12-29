@@ -31,6 +31,8 @@ What is new in each version, the newest at the top.
   another. In Settings, Back closes it. An open book leaves them alone.
 - On a computer, a second Komalilly button no longer comes up beside Customize while Home refreshes. The one in the top
   bar shows it.
+- On a computer, the app starts faster: Home is there after about two thirds of the time. This goes for the installed
+  app (.msi, .deb, .rpm), left in the folder the installer puts it in.
 - On a computer, the app could close with an error when a menu or tooltip went away at the wrong moment.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there.
 - **Panels mode** (Settings > Advanced, an experimental feature): the comic reader goes from one panel to the next.

@@ -1,5 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.zip.ZipFile
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -105,6 +109,147 @@ compose.desktop {
             optimize.set(false)
             configurationFiles.from(project.file("desktop.pro"))
         }
+    }
+}
+
+// fork (29 Dec): the app starts in about half the time: see QuickStart
+tasks.withType<AbstractJPackageTask>().named { it == "createReleaseDistributable" }.configureEach {
+    val classes = layout.projectDirectory.file("quick-start-classes.txt")
+    inputs.file(classes)
+    val image = destinationDir.dir(packageName)
+    doLast { QuickStart(image.get().asFile, classes.asFile, temporaryDir).prepare() }
+}
+
+// the installer packs that app; by itself it would make one of its own, without the above
+tasks.withType<AbstractJPackageTask>().named { it == "packageReleaseMsi" }.configureEach {
+    dependsOn("createReleaseDistributable")
+    appImage.set(layout.buildDirectory.dir(packageName.map { "compose/binaries/main-release/app/$it" }))
+}
+
+/**
+ * What makes the packaged app start faster:
+ * - an archive of the classes it uses, ready to be mapped into memory (Java's class data sharing). Without one, Java
+ *   reads and checks some 15,000 classes at each start. The app runs without it too, only slower;
+ * - SQLite's library as a file of the app: its driver unpacked it into the temporary folder at every start, where a
+ *   virus scanner checks it each time.
+ *
+ * [classes]: the names of the classes, from runs of the app; packaging/quick-start-classes.py makes it again. One that
+ * is gone or new since is left out or loaded as before.
+ */
+class QuickStart(private val image: File, private val classes: File, private val temp: File) {
+    private val windows = File.separatorChar == '\\'
+    private val appDir = if (windows) image.resolve("app") else image.resolve("lib/app")
+    private val runtime = if (windows) image.resolve("runtime") else image.resolve("lib/runtime")
+    private val config = appDir.listFiles().orEmpty().single { it.extension == "cfg" }
+
+    fun prepare() {
+        val archive = appDir.resolve("classes.jsa")
+        unpackSqlite()
+        makeArchive(archive)
+        val options = listOf(
+            "-XX:SharedArchiveFile=\$APPDIR${File.separator}${archive.name}",
+            "-Dorg.sqlite.lib.path=\$APPDIR",
+            "-Dorg.sqlite.lib.name=${sqliteLibrary()}",
+        )
+        val marker = "[JavaOptions]"
+        val text = config.readText()
+        check(marker in text) { "no $marker in $config" }
+        config.setWritable(true)
+        config.writeText(text.replaceFirst(marker, marker + options.joinToString("") { "\njava-options=$it" }))
+    }
+
+    private fun sqliteLibrary() = if (windows) "sqlitejdbc.dll" else "libsqlitejdbc.so"
+
+    private fun unpackSqlite() {
+        val jar = appDir.listFiles().orEmpty().single { it.name.startsWith("sqlite-jdbc") }
+        val inJar = "org/sqlite/native/${if (windows) "Windows" else "Linux"}/x86_64/${sqliteLibrary()}"
+        ZipFile(jar).use { zip ->
+            val entry = checkNotNull(zip.getEntry(inJar)) { "no $inJar in $jar" }
+            appDir.resolve(sqliteLibrary()).outputStream().use { out -> zip.getInputStream(entry).copyTo(out) }
+        }
+    }
+
+    /**
+     * Java takes the archive only if the jars it was made from are still where they were, of the same size and date.
+     * So it is made from copies dated 1970, and then the folder where the package puts the app is written into it,
+     * without the dates: an .msi shifts them in another time zone. See [fitToInstalled].
+     */
+    private fun makeArchive(archive: File) {
+        val prefix = "app.classpath="
+        val jars = config.readLines().filter { it.startsWith(prefix) }
+            .map { appDir.resolve(it.removePrefix(prefix).substringAfterLast('\\').substringAfterLast('/')) }
+        val copies = temp.resolve("jars").apply { deleteRecursively(); mkdirs() }
+        val undated = jars.map { jar ->
+            jar.copyTo(copies.resolve(jar.name)).also { check(it.setLastModified(0)) { "the date of $it can't be set" } }
+        }
+        // the app's own Java, as only the very same one takes the archive; it has no "java" command, which is lent
+        val command = if (windows) "java.exe" else "java"
+        val java = runtime.resolve("bin/$command")
+        val lent = !java.exists()
+        if (lent) {
+            java.parentFile.mkdirs()
+            File(System.getProperty("java.home")).resolve("bin/$command").copyTo(java)
+            java.setExecutable(true)
+        }
+        try {
+            run(java, undated, "-Xshare:dump", "-XX:SharedClassListFile=${classes.path}", archiveOption(archive))
+            // whole, and taken with the app's jars where and as they are: ends with an error if not
+            run(java, jars, "-Xshare:on", "-XX:+VerifySharedSpaces", archiveOption(archive), "-version")
+            archive.setWritable(true) // Java leaves it read-only
+            fitToInstalled(archive, copies.path + File.separator, jars.size)
+        } finally {
+            if (lent) java.delete()
+            copies.deleteRecursively()
+        }
+    }
+
+    /**
+     * The jars' folder in the archive, [built], becomes the one of the installed app, made as long with "/" after it,
+     * which changes nothing; their date becomes 0, "none". An app put anywhere else (AppImage, .tar.gz) starts without
+     * the archive, as it did before.
+     */
+    private fun fitToInstalled(archive: File, built: String, jars: Int) {
+        val installed = if (windows) "C:\\Program Files\\Komalilly\\app\\" else "/opt/komalilly/lib/app/"
+        check(built.length >= installed.length) { "build in a folder with a longer path than $installed" }
+        val bytes = archive.readBytes()
+        val folders = bytes.replaceAll(
+            built.toByteArray(), installed.padEnd(built.toByteArray().size, File.separatorChar).toByteArray()
+        )
+        check(folders >= jars) { "only $folders of $jars jars found in the class archive" }
+        if (windows) {
+            // Java counts from 1601 there, so 1970 isn't 0 as on Linux but this many 100 ns
+            val year1970 = ByteBuffer.allocate(Long.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+                .putLong(116_444_736_000_000_000).array()
+            val dates = bytes.replaceAll(year1970, ByteArray(Long.SIZE_BYTES))
+            check(dates == jars) { "$dates dates for $jars jars found in the class archive" }
+        }
+        archive.writeBytes(bytes)
+    }
+
+    /** Puts [new] in the place of each [old], which is as long; how many there were. */
+    private fun ByteArray.replaceAll(old: ByteArray, new: ByteArray): Int {
+        var found = 0
+        var at = 0
+        while (at <= size - old.size) {
+            if (this[at] == old[0] && old.indices.all { this[at + it] == old[it] }) {
+                new.copyInto(this, at)
+                found++
+                at += old.size
+            } else at++
+        }
+        return found
+    }
+
+    private fun archiveOption(archive: File) = "-XX:SharedArchiveFile=${archive.path}"
+
+    private fun run(java: File, jars: List<File>, vararg options: String) {
+        val classpath = temp.resolve("classpath")
+        val paths = jars.joinToString(File.pathSeparator) { it.path }.replace("\\", "\\\\")
+        classpath.writeText("-cp \"$paths\"\n")
+        val log = temp.resolve("archive.log")
+        val ended = ProcessBuilder(java.path, "@${classpath.path}", *options)
+            .redirectErrorStream(true).redirectOutput(log).start().waitFor()
+        check(ended == 0) { "the class archive wasn't made or isn't taken (Java ended with $ended), see $log" }
     }
 }
 

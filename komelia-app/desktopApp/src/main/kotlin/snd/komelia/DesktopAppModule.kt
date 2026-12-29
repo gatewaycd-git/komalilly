@@ -2,6 +2,7 @@
 package snd.komelia
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import snd.komelia.db.offline.ExposedItemOwnerRepository
 import snd.komelia.offline.server.ServerSignIn
@@ -93,6 +94,13 @@ private val logger = KotlinLogging.logger("snd.komelia.DesktopAppModule")
 class DesktopAppModule(
     private val windowState: AwtWindowState
 ) : AppModule() {
+    // fork (29 Dec): beside the databases, not after them: the app is ready sooner. On Linux main() loads them first
+    private val libraries = if (DesktopPlatform.Current == DesktopPlatform.Linux) null
+    else initScope.async(Dispatchers.IO) {
+        loadVipsLibraries()
+        loadWebviewLibraries()
+    }
+
     private val databases = KomeliaDatabase(AppDirectories.databaseDirectory.toString())
 
     // fork (24 Dec): PDF books' pages are drawn here, not by Komga
@@ -121,10 +129,7 @@ class DesktopAppModule(
     }
 
     override suspend fun beforeInit() {
-        if (DesktopPlatform.Current != DesktopPlatform.Linux) {
-            loadVipsLibraries()
-            loadWebviewLibraries()
-        }
+        libraries?.await()
         checkVipsLibraries()
         initScope.launch(Dispatchers.IO) { OnnxLeftovers.delete(AppDirectories.onnxLeftovers) }
     }
