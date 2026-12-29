@@ -27,6 +27,7 @@ What is new in each version, the newest at the top.
 - A row just added to Home could be saved without a name when the editor was left at once.
 - Continuous mode: scrolled quickly past very short books on a slow device, the reader could lose track of the book it
   was in and no longer save your place.
+- On a computer, the app could close with an error when a menu or tooltip went away at the wrong moment.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there.
 - **Panels mode** (Settings > Advanced, an experimental feature): the comic reader goes from one panel to the next.
   A small panel finder of our own does it, nothing to download. Pages it can't make out are shown whole.

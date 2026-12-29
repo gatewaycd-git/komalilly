@@ -85,6 +85,7 @@ import snd.komelia.ui.platform.WindowSizeClass
 import snd.komelia.ui.platform.canIntegrateWithSystemBar
 import snd.komelia.ui.windowBorder
 import java.awt.Dimension
+import java.awt.EventQueue
 import java.nio.file.InvalidPathException
 import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.JOptionPane
@@ -128,6 +129,8 @@ internal val faults = FaultLog(
     file = Path(AppDirectories.databaseDirectory.resolve("faults.json").toString()),
     system = System.getProperty("os.name") + " " + System.getProperty("os.version"),
 )
+
+private val vanishedPopups = VanishedPopups()
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
@@ -193,17 +196,8 @@ fun main(args: Array<String>) {
 
 
             CompositionLocalProvider(
-                LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory { _ ->
-                    WindowExceptionHandler {
-                        logger.error(it) { it.message }
-                        faults.add(it, Fault.Outcome.CLOSED)
-                        lastError.value = it
-                        // fork (20 Dec, review): the error is shown now, not when the last other window is closed one
-                        // day: the whole app ends, as with one window before. The books' windows aren't opened again
-                        // by Restart (the one that failed would fail again); the main window is
-                        bookWindows.value = emptyList()
-                        exitApplication()
-                    }
+                LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory { window ->
+                    WindowExceptionHandler { onWindowFault(window, it, lastError, ::exitApplication) }
                 },
             ) {
 
@@ -231,6 +225,30 @@ fun main(args: Array<String>) {
     }
 
     exitProcess(0)
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun onWindowFault(
+    window: java.awt.Window,
+    fault: Throwable,
+    lastError: MutableStateFlow<Throwable?>,
+    exitApplication: () -> Unit,
+) {
+    // fork (29 Dec): a menu or tooltip gone in the middle of a frame: the window is drawn again, and the app goes on
+    if (vanishedPopups.isOnlyALostFrame(fault)) {
+        logger.warn(fault) { "a popup went away while its window was laid out: one frame is lost" }
+        faults.add(fault, Fault.Outcome.WENT_ON)
+        EventQueue.invokeLater { if (window.isDisplayable) (window as? ComposeWindow)?.renderImmediately() }
+        return
+    }
+    logger.error(fault) { fault.message }
+    faults.add(fault, Fault.Outcome.CLOSED)
+    lastError.value = fault
+    // fork (20 Dec, review): the error is shown now, not when the last other window is closed one
+    // day: the whole app ends, as with one window before. The books' windows aren't opened again
+    // by Restart (the one that failed would fail again); the main window is
+    bookWindows.value = emptyList()
+    exitApplication()
 }
 
 /** fork (24 Dec): the app ends: a book asked for from now on is for the next start. */
