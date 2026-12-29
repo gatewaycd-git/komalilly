@@ -424,7 +424,7 @@ pages:
     - Volume keys navigation
     - Volume down goes to the next page (or scrolls on), volume up to the previous one. They don't change the volume while you read comics.
     - Preload more pages for downloaded books
-    - Downloaded books load 4 pages ahead for instant page turns, streamed ones 2 to go easy on the server.
+    - Downloaded books load 4 pages ahead instead of 2. Streamed ones load 4, or 2 on mobile data.
     - Clear image cache
     - Covers and pages are fetched from the server again. Downloaded books aren't touched.
     - Clear

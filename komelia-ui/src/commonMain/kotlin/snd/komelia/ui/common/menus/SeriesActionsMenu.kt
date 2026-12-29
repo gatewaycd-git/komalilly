@@ -231,7 +231,6 @@ data class SeriesMenuActions(
     val addToCollection: (KomeliaSeries) -> Unit,
     val markAsRead: (KomeliaSeries) -> Unit,
     val markAsUnread: (KomeliaSeries) -> Unit,
-    val delete: (KomeliaSeries) -> Unit,
     val download: (KomeliaSeries) -> Unit,
     val deleteDownloaded: (KomeliaSeries) -> Unit,
     /** Downloads the series' books that aren't read yet (unread or in progress); null when not available. */
@@ -262,9 +261,6 @@ data class SeriesMenuActions(
         },
         markAsUnread = {
             notifications.runCatchingToNotifications(scope) { seriesApi.markAsUnread(it.id) }
-        },
-        delete = {
-            notifications.runCatchingToNotifications(scope) { seriesApi.delete(it.id) }
         },
         download = { scope.launch { checkNotNull(taskEmitter).downloadSeries(it.id) } },
         deleteDownloaded = { scope.launch { checkNotNull(taskEmitter).deleteSeries(it.id) } },

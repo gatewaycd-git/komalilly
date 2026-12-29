@@ -92,7 +92,6 @@ class MenuActionsTest {
         assertEquals("refreshMetadata b1", does { menu.refreshMetadata(book) })
         assertEquals(true, does { menu.markAsRead(book) }.let { "markReadProgress b1" in it && "completed=true" in it })
         assertEquals("deleteReadProgress b1", does { menu.markAsUnread(book) })
-        assertEquals("deleteBook b1", does { menu.delete(book) })
         assertEquals("queued DownloadBook(bookId=b1)", does { menu.download(book) })
         assertEquals("queued DeleteBook(bookId=b1)", does { menu.deleteDownloaded(book) })
     }
@@ -106,7 +105,6 @@ class MenuActionsTest {
         assertEquals("refreshMetadata s1", does { menu.refreshMetadata(series) })
         assertEquals("markAsRead s1", does { menu.markAsRead(series) })
         assertEquals("markAsUnread s1", does { menu.markAsUnread(series) })
-        assertEquals("delete s1", does { menu.delete(series) })
         assertEquals("queued DownloadSeries(seriesId=s1)", does { menu.download(series) })
         assertEquals("queued DeleteSeries(seriesId=s1)", does { menu.deleteDownloaded(series) })
         assertEquals(
@@ -140,7 +138,6 @@ class MenuActionsTest {
         }
         assertEquals("deleteReadProgress b1; deleteReadProgress b2", does { bar.markAsUnread(two) })
         assertEquals(2, does { bar.markAsRead(two) }.split("completed=true").size - 1)
-        assertEquals("deleteBook b1; deleteBook b2", does { bar.delete(two) })
         assertEquals("queued DownloadBook(bookId=b2)", does { bar.download(two) }, "the server has no file for b1")
         assertEquals("queued DeleteBook(bookId=b1); queued DeleteBook(bookId=b2)", does { bar.deleteDownloaded(two) })
     }
@@ -154,7 +151,7 @@ class MenuActionsTest {
                 isAdmin = true, canEdit = canEdit, offlineAvailable = true, coroutineScope = this,
             ).buttons,
             SeriesBulkActionsState(
-                listOf(series), SeriesBulkActions({}, {}, {}, {}, {}), this,
+                listOf(series), SeriesBulkActions({}, {}, {}, {}), this,
                 isOffline = false, isAdmin = true, canEdit = canEdit, offlineAvailable = true,
             ).buttons,
         ).map { bar -> bar.map { it.description }.count { it == Res.string.book_edit || it == Res.string.series_edit } }
@@ -186,7 +183,7 @@ class MenuActionsTest {
     @Test
     fun `a server that doesn't answer is said, and closes nothing`() = runTest {
         fails = true
-        BookMenuActions(server<KomgaBookApi>(), notifications, this, tasks).delete(book)
+        BookMenuActions(server<KomgaBookApi>(), notifications, this, tasks).markAsUnread(book)
         SeriesMenuActions(server<KomgaSeriesApi>(), notifications, tasks, this).markAsRead(series)
         LibraryMenuActions(server<KomgaLibraryApi>(), notifications, tasks, this).scan(library)
         BookBulkActions(server<KomgaBookApi>(), tasks, notifications).markAsRead(listOf(book))

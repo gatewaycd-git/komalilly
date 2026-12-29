@@ -1157,7 +1157,7 @@
         <item quantity="other">Delete the %1$d downloaded books you've already read (%2$s)? They stay on the server.</item>
     </plurals>
     <string name="settings_image_preload_downloaded">Preload more pages for downloaded books</string>
-    <string name="settings_image_preload_downloaded_description">Downloaded books load 4 pages ahead for instant page turns, streamed ones 2 to go easy on the server.</string>
+    <string name="settings_image_preload_downloaded_description">Downloaded books load 4 pages ahead instead of 2. Streamed ones load 4, or 2 on mobile data.</string>
     <string name="book_large_file_hint">This is a large book (%1$s). Streaming it can be slow and heavy on the server, so download it first.</string>
     <plurals name="series_keep_next">
         <item quantity="one">Keep next book downloaded</item>

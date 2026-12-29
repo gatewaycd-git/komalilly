@@ -215,7 +215,6 @@ data class BookBulkActionsState(
 data class BookBulkActions(
     val markAsRead: suspend (List<KomeliaBook>) -> Unit,
     val markAsUnread: suspend (List<KomeliaBook>) -> Unit,
-    val delete: suspend (List<KomeliaBook>) -> Unit,
     val download: suspend (List<KomeliaBook>) -> Unit,
     val deleteDownloaded: suspend (List<KomeliaBook>) -> Unit,
 ) {
@@ -235,11 +234,6 @@ data class BookBulkActions(
         markAsUnread = { books ->
             notifications.runCatchingToNotifications {
                 books.forEach { bookApi.deleteReadProgress(it.id) }
-            }
-        },
-        delete = { books ->
-            notifications.runCatchingToNotifications {
-                books.forEach { bookApi.deleteBook(it.id) }
             }
         },
         download = { books ->

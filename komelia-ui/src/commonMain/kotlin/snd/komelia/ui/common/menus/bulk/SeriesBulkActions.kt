@@ -242,7 +242,6 @@ data class SeriesBulkActionsState(
 data class SeriesBulkActions(
     val markAsRead: suspend (List<KomeliaSeries>) -> Unit,
     val markAsUnread: suspend (List<KomeliaSeries>) -> Unit,
-    val delete: suspend (List<KomeliaSeries>) -> Unit,
     val download: suspend (List<KomeliaSeries>) -> Unit,
     val deleteDownloaded: suspend (List<KomeliaSeries>) -> Unit,
 ) {
@@ -261,11 +260,6 @@ data class SeriesBulkActions(
         markAsUnread = { series ->
             notifications.runCatchingToNotifications {
                 series.forEach { seriesApi.markAsUnread(it.id) }
-            }
-        },
-        delete = { series ->
-            notifications.runCatchingToNotifications {
-                series.forEach { seriesApi.delete(it.id) }
             }
         },
         download = { series ->
