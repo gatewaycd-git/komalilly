@@ -86,6 +86,8 @@ fun AppBar(
     onGoOnline: () -> Unit,
     /** fork: the servers' state for the bud and its marks (the retrying and server-down chips before) */
     budStatus: BudStatus?,
+    /** fork: a page under the bar is refreshing: the bar's bud breathes for it */
+    pageRefreshing: Boolean = false,
 ) {
     PlatformTitleBar {
         val coroutineScope = rememberCoroutineScope()
@@ -143,7 +145,12 @@ fun AppBar(
         }
 
         // fork: the bud and its marks, at the bar's right end as on the pages under the top level (the user, 5 Dec)
-        StatusBud(status = budStatus, besideMenu = true, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
+        StatusBud(
+            status = budStatus,
+            refreshing = pageRefreshing,
+            besideMenu = true,
+            modifier = Modifier.align(Alignment.End).padding(end = 6.dp),
+        )
         if (showGoOnline) {
             GoOnlineButton(
                 isChecking = isCheckingServer,

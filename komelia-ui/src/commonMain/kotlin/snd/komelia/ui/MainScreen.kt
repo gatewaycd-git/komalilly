@@ -9,7 +9,9 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.startup_waiting
 import snd.komelia.ui.common.components.StartupMark
 import snd.komelia.ui.common.components.BudStatus
 import snd.komelia.ui.common.components.LocalBudStatus
+import snd.komelia.ui.common.components.LocalPagesWork
 import snd.komelia.ui.common.components.LocalRootBudStatus
+import snd.komelia.ui.common.components.PagesWork
 import snd.komelia.ui.common.components.StatusMessage
 import snd.komelia.ui.library.LocalSelectLibraries
 import snd.komelia.ui.library.libraryScreen
@@ -225,6 +227,10 @@ class MainScreen(
         }
         // fork: on the desktop the bud is the top bar's alone (the pages' headers don't get it: one bud, one card)
         val budStatus = rememberBudStatus(vm, navigator, mobile = false)
+        val pagesWork = remember { PagesWork() }
+        val page: @Composable () -> Unit = {
+            CompositionLocalProvider(LocalPagesWork provides pagesWork) { CurrentScreen() }
+        }
         val keyEvents = LocalKeyEvents.current
         LaunchedEffect(width) {
             keyEvents.collect { event ->
@@ -259,6 +265,7 @@ class MainScreen(
                     stillUnreachable = vm.stillUnreachable.collectAsState().value,
                     onGoOnline = vm::goOnline,
                     budStatus = budStatus,
+                    pageRefreshing = pagesWork.isUnderWay,
                 )
 
                 when (width) {
@@ -268,13 +275,13 @@ class MainScreen(
                             enter = expandHorizontally(expandFrom = Alignment.End),
                             exit = shrinkHorizontally(shrinkTowards = Alignment.End),
                         ) { NavBar(vm, navigator, width) }
-                        CurrentScreen()
+                        page()
                     }
 
                     else -> ModalNavigationDrawer(
                         drawerState = vm.navBarState,
                         drawerContent = { NavBar(vm, navigator, width) },
-                        content = { CurrentScreen() }
+                        content = page,
                     )
                 }
             }
