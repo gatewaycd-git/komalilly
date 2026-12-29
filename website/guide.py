@@ -4,12 +4,13 @@
 #
 # How guide.md is written:
 #   ## Topic {#id}            a part of the guide; {#id list} begins it with a list of its questions, {#id open} shows
-#                             its "More detail" unfolded
+#                             its "More detail" as part of the answer, not folded away
 #   ### Question {#id}        one question; its id is the end of its address (/guide/#id), so don't change it later
 #   words: a b c              right under a question: other words people may search for; not shown
+#   phrases: a b, c d         under that, if wanted: what is typed holds one of these? Then this question comes first
 #   +++ ... +++               "More detail", folded away
 #   ! text                    a note in a frame
-#   ![what it shows](x.jpg)   a picture from public/shots
+#   ![what it shows](x.jpg)   a picture from public/shots; (x.jpg not on phones) leaves it out on a narrow screen
 #   - item, 1. step, | a table |, ``` a drawing of folders ```
 #   [[Sign in]]               a button or setting, exactly as the app names it: checked against the app's strings.xml
 #   <<Esc>>                   a key
@@ -44,7 +45,7 @@ SIGNS = {
     "bud": ("flower bud", None),  # drawn from mark.svg
 }
 
-Question = namedtuple("Question", "id title words body")
+Question = namedtuple("Question", "id title words phrases body")
 Topic = namedtuple("Topic", "id title questions flag")
 
 
@@ -96,7 +97,10 @@ class Guide:
         found = re.match(r"\s*words: (.+)\n", rest)
         if not found:
             raise GuideError(f"the question {title!r} has no 'words:' line under it")
-        return Question(ident, title, found[1].strip(), rest[found.end():])
+        body = rest[found.end():]
+        phrases = re.match(r"phrases: (.+)\n", body)
+        return Question(ident, title, found[1].strip(), phrases[1].strip() if phrases else "",
+                        body[phrases.end():] if phrases else body)
 
     def check_ids(self, source):
         ids = [t.id for t in self.topics] + [q.id for t in self.topics for q in t.questions]
@@ -110,7 +114,6 @@ class Guide:
     # ---- writing
 
     def inline(self, text):
-        text = re.sub(r"\\(.)", lambda m: f"&#{ord(m[1])};", text)
         kept = []
 
         def keep(markup):
@@ -129,8 +132,10 @@ class Guide:
             label = SIGNS[found[1]][0]
             return keep(f'<svg class="sign" role="img" aria-label="{label}"><use href="#sign-{found[1]}"/></svg>')
 
-        text = re.sub(r"<<(.+?)>>", lambda m: keep(f"<kbd>{html.escape(m[1])}</kbd>"), text)
+        # code first: a backslash in it is one, as in a Windows path
         text = re.sub(r"`([^`]+)`", lambda m: keep(f"<code>{html.escape(m[1])}</code>"), text)
+        text = re.sub(r"\\(.)", lambda m: keep(html.escape(m[1])), text)
+        text = re.sub(r"<<(.+?)>>", lambda m: keep(f"<kbd>{html.escape(m[1])}</kbd>"), text)
         text = re.sub(r"\[\[(.+?)\]\]", ui, text)
         text = re.sub(r"\{sign:([a-z]+)\}", sign, text)
         text = html.escape(text, quote=False)
@@ -141,10 +146,13 @@ class Guide:
         return text
 
     def picture(self, alt, name):
+        name, _, where = name.partition(" ")
+        if where not in ("", "not on phones"):
+            raise GuideError(f"after the picture's name only 'not on phones' can stand, not {where!r}")
         if name not in self.pictures:
             raise GuideError(f"the picture {name} is not in public/shots, or its size isn't known")
         width, height = self.pictures[name]
-        kind = "tall" if height > width else "wide"
+        kind = ("tall" if height > width else "wide") + (" not-on-phones" if where else "")
         return (f'<img class="shot {kind}" src="../shots/{name}" width="{width}" height="{height}" loading="lazy"\n'
                 f'alt="{html.escape(alt)}">')
 
@@ -194,9 +202,11 @@ class Guide:
         if len(parts) not in (1, 3) or (len(parts) == 3 and parts[2].strip()):
             raise GuideError(f"{question.title!r}: '+++' opens and closes one 'More detail', at the end of the answer")
         out = self.blocks(parts[0])
-        if len(parts) == 3:
+        if len(parts) == 3 and is_open:
+            out += "\n" + self.blocks(parts[1])
+        elif len(parts) == 3:
             about = f'<span class="unseen">: {html.escape(question.title)}</span>'
-            out += f'\n<details class="more"{" open" if is_open else ""}><summary>More detail{about}</summary>\n{self.blocks(parts[1])}\n</details>'
+            out += f'\n<details class="more"><summary>More detail{about}</summary>\n{self.blocks(parts[1])}\n</details>'
         return out
 
     def signs(self):
@@ -232,7 +242,8 @@ class Guide:
                 out.append(f'<ul class="jump">{self.links(topic)}</ul>')
             for q in topic.questions:
                 title = html.escape(q.title, quote=False)
-                out.append(f'<section class="q" id="{q.id}" data-words="{html.escape(q.words)}">'
+                phrases = f' data-phrases="{html.escape(q.phrases)}"' if q.phrases else ""
+                out.append(f'<section class="q" id="{q.id}" data-words="{html.escape(q.words)}"{phrases}>'
                            f'<h3>{title}&nbsp;<a class="here" href="#{q.id}" aria-label="Link to: {html.escape(q.title)}">#</a>'
                            f"</h3>\n{self.answer(q, topic.flag == 'open')}\n</section>")
             out.append("</section>")

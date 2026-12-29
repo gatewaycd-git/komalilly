@@ -69,8 +69,9 @@ def markdown(source):
     return "\n".join(out)
 
 
-def page(title, current, body, description, root, head_extra=""):
-    """root: the way back to the site's top from this page ("" or "../"), so the files work opened from a folder too."""
+def page(title, current, body, description, root, head_extra="", skip=""):
+    """root: the way back to the site's top from this page ("" or "../"), so the files work opened from a folder too.
+    skip: a first link for those who use the keyboard, seen only when it has the focus."""
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
     links = [("index.html", "Home"), ("guide/index.html", "Guide"), ("privacy/index.html", "Privacy")]
     nav = "".join(
@@ -88,8 +89,8 @@ def page(title, current, body, description, root, head_extra=""):
 <link rel="preload" href="{root}fonts/literata-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}style.css">
 {head_extra}</head>
-<body>
-<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav>{nav}</nav></div></header>
+<body>{skip}
+<header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav aria-label="Site">{nav}</nav></div></header>
 <main>
 {body}
 </main>
@@ -275,11 +276,11 @@ def home_page(mark):
 GUIDE = """<div class="wrap guide">
 {signs}
 <div class="guide-top"><h1>How to use Komalilly</h1>
-<p class="lead">Each answer starts with what to do. <b>More detail</b> under it is for those who want to know more; you
-can leave it closed.</p>
+<p class="lead">Free, without ads, and it never deletes your own files. Don't have it yet?
+<a href="../index.html#get">Get the app</a>. You can leave <b>More detail</b> closed.</p>
 <div class="ways">
 <a class="way" href="#folder">{i_folder}<span><b>I have comics on this device</b><small>No server needed</small></span></a>
-<a class="way" href="#connect">{i_servers}<span><b>I have a Komga server</b><small>Sign in to it</small></span></a>
+<a class="way" href="#connect">{i_servers}<span><b>Someone gave me an address and a password</b><small>Sign in to a Komga server</small></span></a>
 <a class="way" href="#help">{i_help}<span><b>Something isn't working</b><small>What to try</small></span></a>
 </div></div>
 <div class="guide-in">
@@ -287,12 +288,14 @@ can leave it closed.</p>
 <!-- guide.js shows this and makes it search the page; without it the contents below lead to every answer. -->
 <div class="find" id="find" hidden><label for="q">Search this guide</label>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="password, folder, zoom">
-<p class="small" id="found" role="status"></p><ol id="results"></ol></div>
+<p class="small" id="found" role="status"></p><ol id="results"></ol>
+<p class="small" id="not-there" hidden>Not there? Try one word, such as password, or
+<a class="to-all" href="#contents">look through the contents</a>.</p></div>
 <nav class="contents" id="contents" aria-labelledby="contents-t"><h2 id="contents-t">Contents</h2>
 {contents}
 </nav></div>
-<div class="answers">
-<p class="small">For Komalilly {version} on Android, Windows and Linux.</p>
+<div class="answers" id="answers" tabindex="-1">
+<p class="small">For Komalilly {version} on Android, Windows and Linux. <a href="#reference">Formats, keys and defaults</a>.</p>
 {answers}
 <a class="to-contents" href="#contents">Contents</a>
 </div></div></div>"""
@@ -343,6 +346,7 @@ def main():
             "../",
             # guide.js searches the guide and opens the contents where you are. Without it everything is still there.
             '<script src="../guide.js" defer></script>\n',
+            '<a class="skip" href="#answers">Skip to the answers</a>',
         ),
         OUT / "privacy" / "index.html": page(
             "Komalilly privacy policy", "privacy/index.html", f'<div class="wrap page"><article class="doc">\n{markdown(policy)}\n</article></div>',

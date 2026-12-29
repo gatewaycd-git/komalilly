@@ -123,7 +123,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 .more summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 14px;font-weight:600;font-size:16px;color:var(--deep);cursor:pointer;list-style:none;border-radius:12px}
 .more summary:hover{background:var(--tint)}.more>:not(summary){margin-left:18px;margin-right:18px}.more>ul{padding-left:20px}.more>table{width:calc(100% - 36px)}.more>:last-child{margin-bottom:16px}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.to-contents{display:none}
+.to-contents{display:none}#not-there{margin:10px 0 0}#not-there[hidden]{display:none}#answers:focus{outline:none}
+.skip{position:absolute;left:12px;top:-80px;z-index:9;padding:11px 18px;border-radius:10px;background:var(--deep);color:var(--card);font-weight:600}.skip:focus{top:10px}
 
 @media(prefers-reduced-motion:reduce){html,.track{scroll-behavior:auto}.get{transition:none}}
 @media(max-width:900px){.features,.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -147,6 +148,8 @@ footer .wrap{flex-direction:column;gap:4px}}
 .guide{padding-top:30px}.guide-in{grid-template-columns:1fr;gap:26px}.guide-side{position:static;max-height:none;overflow:visible;padding:0;margin:0;scroll-margin-top:10px}
 .answers{margin-top:14px}.contents{scroll-margin-top:12px}
 .to-contents{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;position:sticky;bottom:16px;float:right;background:var(--deep);color:var(--card);font-weight:600;text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.25)}}
-@media(max-width:700px){.answers .jump{columns:1}.ways{grid-template-columns:1fr;gap:10px;margin:20px 0 28px}.way{padding:12px 14px}.part>h2{font-size:25px}.contents h2{margin-bottom:4px}.here{padding:0 4px}}
+@media(max-width:700px){.not-on-phones{display:none}.answers .jump{columns:1}.ways{grid-template-columns:1fr;gap:10px;margin:20px 0 28px}.way{padding:12px 14px}.part>h2{font-size:25px}.contents h2{margin-bottom:4px}.here{padding:0 4px}}
 @media(max-width:480px){header .wrap{gap:8px}.brand{gap:10px}.brand .mark{width:34px;height:34px}.brand b{font-size:20px}nav a{padding:8px 9px;font-size:15px}}
-@media(hover:none){.here{opacity:1;color:var(--mut)}}
+@media(hover:none){.here{display:none}}
+/* On paper: the answers alone. guide.js unfolds every "More detail" first. */
+@media print{header,footer,.ways,.guide-side,.to-contents,.skip,.here{display:none}.guide-in{display:block}.answers{max-width:none}.q h3,.part>h2{break-after:avoid}.shot,tr{break-inside:avoid}}
