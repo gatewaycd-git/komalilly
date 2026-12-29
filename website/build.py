@@ -1,11 +1,14 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-# Builds komalilly.app into website/public: the home page, and the privacy page made from PRIVACY_POLICY.MD so the
-# two never differ. Plain Python, nothing to install: python website/build.py (from anywhere). Run it after changing
-# the policy or the pages below, and commit what it writes.
+# Builds komalilly.app into website/public: the home page, the guide made from guide.md (see guide.py), and the privacy
+# page made from PRIVACY_POLICY.MD so the two never differ. Plain Python, nothing to install: python website/build.py
+# (from anywhere). Run it after changing the policy, the guide or the pages below, and commit what it writes.
 import html
 import re
 import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ beside the site's sources
+from guide import STRINGS, Guide, GuideError, app_names  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -69,7 +72,7 @@ def markdown(source):
 def page(title, current, body, description, root, head_extra=""):
     """root: the way back to the site's top from this page ("" or "../"), so the files work opened from a folder too."""
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
-    links = [("index.html", "Home"), ("privacy/index.html", "Privacy")]
+    links = [("index.html", "Home"), ("guide/index.html", "Guide"), ("privacy/index.html", "Privacy")]
     nav = "".join(
         f'<a href="{root}{href}"{" aria-current=page" if href == current else ""}>{label}</a>' for href, label in links
     )
@@ -116,6 +119,7 @@ ICONS = {
                  'a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/>'),
     "phone": icon('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'),
     "desktop": icon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+    "help": icon('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.8h.01"/>'),
     "terminal": icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>'),
 }
 
@@ -184,6 +188,7 @@ offline, and reads folders of files on the device itself, with no server at all.
 <div class="actions"><a class="get" href="{releases}">{github}<span><b>Download from GitHub</b>
 <small id="get-os">Android, Windows and Linux</small></span></a>
 <a class="also" href="{play}">or get it on Google Play</a></div>
+<p class="to-guide"><a href="guide/index.html">How to use it: the guide</a></p>
 </div>
 <div class="hero-art">{mark}</div>
 </div></section>
@@ -267,12 +272,61 @@ def home_page(mark):
     return body
 
 
+GUIDE = """<div class="wrap guide">
+{signs}
+<div class="guide-top"><h1>How to use Komalilly</h1>
+<p class="lead">Each answer starts with what to do. <b>More detail</b> under it is for those who want to know more; you
+can leave it closed.</p>
+<div class="ways">
+<a class="way" href="#folder">{i_folder}<span><b>I have comics on this device</b><small>No server needed</small></span></a>
+<a class="way" href="#connect">{i_servers}<span><b>I have a Komga server</b><small>Sign in to it</small></span></a>
+<a class="way" href="#help">{i_help}<span><b>Something isn't working</b><small>What to try</small></span></a>
+</div></div>
+<div class="guide-in">
+<div class="guide-side">
+<!-- guide.js shows this and makes it search the page; without it the contents below lead to every answer. -->
+<div class="find" id="find" hidden><label for="q">Search this guide</label>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="password, folder, zoom">
+<p class="small" id="found" role="status"></p><ol id="results"></ol></div>
+<nav class="contents" id="contents" aria-labelledby="contents-t"><h2 id="contents-t">Contents</h2>
+{contents}
+</nav></div>
+<div class="answers">
+<p class="small">For Komalilly {version} on Android, Windows and Linux.</p>
+{answers}
+<a class="to-contents" href="#contents">Contents</a>
+</div></div></div>"""
+
+# The app's version the guide was checked against: look through guide.md before raising it.
+GUIDE_VERSION = "1.1.55"
+
+
+def picture_sizes():
+    """The pictures in public/shots and their sizes, as SLIDES gives them."""
+    return {name: size for _, pictures in SLIDES for name, size, _ in pictures if (OUT / "shots" / name).is_file()}
+
+
+def guide_page(mark):
+    guide = Guide((HERE / "guide.md").read_text(encoding="utf-8"), app_names(REPO / STRINGS), mark, picture_sizes())
+    filled = {"{signs}": guide.signs(), "{i_folder}": ICONS["folder"], "{i_servers}": ICONS["servers"],
+              "{i_help}": ICONS["help"], "{version}": GUIDE_VERSION, "{contents}": guide.contents(),
+              "{answers}": guide.answers()}
+    body = GUIDE
+    for key, value in filled.items():
+        body = body.replace(key, value)
+    return body
+
+
 def main():
     policy = (REPO / "PRIVACY_POLICY.MD").read_text(encoding="utf-8")
     if not policy.lstrip().startswith("# "):
         sys.exit("PRIVACY_POLICY.MD should start with its '# ' title; nothing was written.")
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
     home = home_page(mark)
+    try:
+        guide = guide_page(mark)
+    except (GuideError, OSError) as wrong:
+        sys.exit(f"build.py: the guide can't be built: {wrong}; nothing was written.")
     pages = {
         OUT / "index.html": page(
             "Komalilly: a reader for comics, manga and books", "index.html", home,
@@ -281,6 +335,14 @@ def main():
             # get-os.js names the package for the visitor's system under the download button; carousel.js moves the
             # pictures. Without them the button still says which systems there are, and the pictures still swipe.
             '<script src="get-os.js" defer></script>\n<script src="carousel.js" defer></script>\n',
+        ),
+        OUT / "guide" / "index.html": page(
+            "How to use Komalilly: the guide", "guide/index.html", guide,
+            "How to read comics and books with Komalilly: from a folder or a Komga server, offline, and what to do when "
+            "something isn't working.",
+            "../",
+            # guide.js searches the guide and opens the contents where you are. Without it everything is still there.
+            '<script src="../guide.js" defer></script>\n',
         ),
         OUT / "privacy" / "index.html": page(
             "Komalilly privacy policy", "privacy/index.html", f'<div class="wrap page"><article class="doc">\n{markdown(policy)}\n</article></div>',

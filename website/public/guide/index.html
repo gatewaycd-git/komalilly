@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<!-- Added in this fork of Komelia (https://github.com/Snd-R/Komelia). Made by website/build.py: edit that, not this. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Komalilly: the guide</title>
+<meta name="description" content="How to read comics and books with Komalilly: from a folder or a Komga server, offline, and what to do when something isn&#x27;t working.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/literata-semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<script src="../guide.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 135.47 135.47" aria-hidden="true"><defs><clipPath id="disc"><circle cx="67.73" cy="67.73" r="67.68"/></clipPath></defs><g clip-path="url(#disc)"><circle cx="67.73" cy="67.73" r="67.68" fill="var(--lily)"/><path fill="var(--bg)" d="M66.96,77.69 L66.66,79.40 L66.38,81.13 L66.12,82.85 L65.86,84.59 L65.62,86.32 L65.39,88.07 L65.18,89.81 L64.98,91.56 L64.80,93.32 L64.63,95.08 L64.47,96.85 L64.33,98.62 L64.20,100.40 L64.08,102.18 L63.98,103.97 L63.89,105.76 L63.82,107.56 L63.76,109.36 L63.72,111.16 L63.68,112.98 L63.66,114.79 L63.66,116.61 L63.67,118.44 L63.69,120.27 L63.73,122.11 L63.78,123.95 L63.85,125.79 L63.92,127.64 L64.02,129.50 L64.12,131.36 L64.24,133.22 L64.38,135.10 L64.53,136.97 L64.69,138.85 L64.86,140.74 L65.05,142.63 L65.26,144.52 L65.47,146.42 L65.70,148.33 L65.95,150.23 L69.52,149.77 L69.28,147.88 L69.05,146.00 L68.83,144.12 L68.63,142.25 L68.45,140.39 L68.27,138.53 L68.11,136.67 L67.97,134.82 L67.84,132.98 L67.72,131.14 L67.61,129.31 L67.52,127.48 L67.44,125.65 L67.38,123.83 L67.33,122.02 L67.29,120.21 L67.27,118.41 L67.26,116.61 L67.26,114.81 L67.28,113.02 L67.31,111.24 L67.36,109.46 L67.42,107.69 L67.49,105.92 L67.58,104.16 L67.68,102.40 L67.79,100.65 L67.92,98.90 L68.06,97.15 L68.21,95.42 L68.38,93.68 L68.56,91.96 L68.76,90.23 L68.97,88.51 L69.19,86.80 L69.43,85.09 L69.67,83.39 L69.94,81.69 L70.22,80.00 L70.51,78.31 Z"/><path fill="var(--bg)" fill-rule="evenodd" d="M64.14,106.00 L61.71,107.94 L59.81,108.86 L58.05,109.53 L56.38,110.04 L54.76,110.44 L53.20,110.74 L51.68,110.96 L50.20,111.10 L48.75,111.18 L47.34,111.19 L45.96,111.14 L44.62,111.03 L43.30,110.86 L42.01,110.65 L40.75,110.38 L39.51,110.06 L38.30,109.70 L37.12,109.28 L35.96,108.83 L34.82,108.32 L33.70,107.78 L32.61,107.19 L31.54,106.57 L30.49,105.90 L29.46,105.19 L28.45,104.45 L27.46,103.67 L26.49,102.85 L25.54,102.00 L24.61,101.12 L23.69,100.20 L22.79,99.25 L21.91,98.27 L21.05,97.25 L20.20,96.21 L19.36,95.14 L18.54,94.03 L17.74,92.90 L16.95,91.74 L16.18,90.56 L15.42,89.34 L14.67,88.10 L13.94,86.84 L13.23,85.54 L12.53,84.21 L11.85,82.86 L11.18,81.47 L10.54,80.04 L9.93,78.54 L9.40,76.89 L9.40,76.89 L10.73,77.03 L11.99,77.30 L13.24,77.60 L14.47,77.92 L15.70,78.25 L16.92,78.59 L18.15,78.93 L19.37,79.27 L20.59,79.61 L21.82,79.96 L23.03,80.30 L24.25,80.65 L25.47,81.00 L26.69,81.36 L27.90,81.72 L29.11,82.08 L30.32,82.45 L31.53,82.82 L32.73,83.20 L33.93,83.58 L35.13,83.98 L36.32,84.38 L37.50,84.79 L38.68,85.21 L39.86,85.65 L41.02,86.09 L42.18,86.55 L43.34,87.02 L44.48,87.51 L45.62,88.02 L46.74,88.54 L47.86,89.08 L48.97,89.64 L50.06,90.23 L51.14,90.83 L52.21,91.46 L53.27,92.12 L54.31,92.80 L55.33,93.51 L56.34,94.26 L57.33,95.04 L58.30,95.86 L59.25,96.72 L60.17,97.63 L61.06,98.60 L61.91,99.64 L62.71,100.77 L63.44,102.03 L64.06,103.52 L64.14,106.00 Z M58.07,103.94 L56.84,103.62 L55.62,103.28 L54.41,102.93 L53.21,102.57 L52.01,102.20 L50.82,101.82 L49.64,101.42 L48.46,101.01 L47.29,100.58 L46.13,100.15 L44.97,99.70 L43.82,99.23 L42.67,98.76 L41.53,98.27 L40.40,97.77 L39.28,97.26 L38.16,96.73 L37.05,96.19 L35.94,95.64 L34.84,95.08 L33.75,94.50 L32.66,93.91 L31.58,93.31 L30.51,92.69 L29.44,92.06 L28.38,91.42 L27.33,90.77 L26.28,90.10 L25.24,89.42 L24.21,88.73 L23.18,88.02 L22.16,87.31 L21.15,86.58 L20.14,85.83 L19.85,86.22 L20.85,86.98 L21.85,87.73 L22.87,88.47 L23.89,89.19 L24.92,89.91 L25.95,90.61 L26.99,91.30 L28.04,91.97 L29.09,92.64 L30.16,93.29 L31.23,93.92 L32.30,94.55 L33.39,95.16 L34.48,95.76 L35.57,96.35 L36.68,96.92 L37.79,97.49 L38.91,98.04 L40.03,98.57 L41.17,99.10 L42.31,99.61 L43.45,100.11 L44.61,100.59 L45.77,101.07 L46.93,101.53 L48.11,101.97 L49.29,102.41 L50.48,102.83 L51.67,103.24 L52.87,103.64 L54.08,104.02 L55.30,104.39 L56.52,104.75 L57.75,105.10 Z"/><path fill="var(--bg)" d="M67.14,79.89 L67.19,79.16 L67.24,78.43 L67.28,77.69 L67.32,76.96 L67.36,76.23 L67.39,75.50 L67.41,74.76 L67.43,74.03 L67.44,73.29 L67.44,72.56 L67.43,71.82 L67.42,71.09 L67.40,70.35 L67.36,69.61 L67.32,68.87 L67.27,68.14 L67.21,67.40 L67.14,66.66 L67.07,65.92 L66.98,65.17 L66.88,64.43 L66.78,63.69 L66.67,62.95 L66.54,62.20 L66.42,61.46 L66.28,60.72 L66.14,59.97 L65.99,59.22 L65.83,58.48 L65.67,57.73 L65.50,56.99 L65.33,56.24 L65.15,55.49 L64.97,54.74 L64.79,54.00 L64.61,53.25 L64.42,52.50 L64.24,51.75 L64.05,51.00 L63.87,50.25 L63.68,49.51 L63.50,48.76 L63.32,48.01 L63.15,47.26 L62.98,46.52 L62.81,45.77 L62.65,45.02 L62.49,44.28 L62.35,43.53 L62.21,42.79 L62.07,42.04 L61.95,41.30 L61.84,40.56 L61.73,39.81 L61.64,39.07 L61.56,38.33 L61.49,37.59 L61.43,36.85 L61.38,36.11 L61.34,35.38 L61.32,34.64 L61.31,33.90 L61.31,33.17 L61.33,32.43 L61.36,31.70 L61.41,30.97 L61.47,30.24 L61.57,29.51 L61.72,28.79 L61.91,28.06 L62.15,27.35 L62.44,26.63 L62.77,25.92 L63.15,25.21 L63.56,24.50 L64.02,23.80 L64.52,23.10 L65.05,22.40 L65.62,21.71 L66.23,21.02 L66.87,20.32 L67.54,19.64 L68.23,18.95 L68.96,18.27 L69.71,17.58 L70.48,16.90 L71.27,16.22 L72.09,15.54 L72.93,14.87 L73.84,14.20 L73.84,14.20 L74.62,14.99 L75.34,15.77 L76.03,16.55 L76.70,17.34 L77.35,18.12 L77.97,18.90 L78.57,19.67 L79.15,20.45 L79.69,21.22 L80.21,21.99 L80.69,22.76 L81.14,23.53 L81.56,24.29 L81.93,25.05 L82.27,25.81 L82.56,26.57 L82.82,27.32 L83.03,28.07 L83.20,28.82 L83.32,29.56 L83.39,30.30 L83.42,31.04 L83.41,31.77 L83.35,32.50 L83.27,33.23 L83.19,33.96 L83.09,34.69 L82.97,35.42 L82.84,36.14 L82.71,36.87 L82.55,37.59 L82.39,38.32 L82.21,39.04 L82.02,39.76 L81.83,40.48 L81.62,41.20 L81.40,41.92 L81.17,42.64 L80.93,43.36 L80.68,44.08 L80.43,44.80 L80.17,45.51 L79.90,46.23 L79.62,46.95 L79.34,47.66 L79.06,48.38 L78.77,49.09 L78.48,49.81 L78.18,50.52 L77.89,51.24 L77.59,51.95 L77.29,52.66 L77.00,53.38 L76.70,54.09 L76.40,54.81 L76.11,55.52 L75.82,56.24 L75.54,56.95 L75.26,57.67 L74.98,58.38 L74.71,59.10 L74.44,59.82 L74.18,60.53 L73.93,61.25 L73.69,61.97 L73.45,62.69 L73.22,63.41 L73.00,64.13 L72.79,64.85 L72.58,65.57 L72.39,66.29 L72.20,67.01 L72.03,67.73 L71.86,68.46 L71.71,69.18 L71.56,69.91 L71.42,70.63 L71.29,71.36 L71.17,72.08 L71.06,72.81 L70.96,73.54 L70.86,74.27 L70.78,75.00 L70.70,75.73 L70.62,76.46 L70.55,77.19 L70.49,77.92 L70.43,78.65 L70.38,79.38 L70.33,80.11 Z"/></g></svg><b>Komalilly</b></a><nav><a href="../index.html">Home</a><a href="../guide/index.html" aria-current=page>Guide</a><a href="../privacy/index.html">Privacy</a></nav></div></header>
+<main>
+<div class="wrap guide">
+<svg class="signs" aria-hidden="true"><symbol id="sign-download" viewBox="0 0 24 24"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol><symbol id="sign-more" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol><symbol id="sign-device" viewBox="0 0 24 24"><path fill="currentColor" d="M18 0H6C4.34 0 3 1.34 3 3v18c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V3c0-1.66-1.34-3-3-3zm-4 22h-4v-1h4v1zm5.25-3H4.75V3h14.5v16z"/></symbol><symbol id="sign-cloud" viewBox="0 0 24 24"><path fill="currentColor" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></symbol><symbol id="sign-settings" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol><symbol id="sign-find" viewBox="0 0 24 24"><path fill="currentColor" d="M7 9H2V7h5v2zm0 3H2v2h5v-2zm13.59 7l-3.83-3.83c-.8.52-1.74.83-2.76.83-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5c0 1.02-.31 1.96-.83 2.75L22 17.59 20.59 19zM17 11c0-1.65-1.35-3-3-3s-3 1.35-3 3 1.35 3 3 3 3-1.35 3-3zM2 19h10v-2H2v2z"/></symbol><symbol id="sign-bud" viewBox="0 0 135.47 135.47"><path fill="currentColor" d="M66.96,77.69 L66.66,79.40 L66.38,81.13 L66.12,82.85 L65.86,84.59 L65.62,86.32 L65.39,88.07 L65.18,89.81 L64.98,91.56 L64.80,93.32 L64.63,95.08 L64.47,96.85 L64.33,98.62 L64.20,100.40 L64.08,102.18 L63.98,103.97 L63.89,105.76 L63.82,107.56 L63.76,109.36 L63.72,111.16 L63.68,112.98 L63.66,114.79 L63.66,116.61 L63.67,118.44 L63.69,120.27 L63.73,122.11 L63.78,123.95 L63.85,125.79 L63.92,127.64 L64.02,129.50 L64.12,131.36 L64.24,133.22 L64.38,135.10 L64.53,136.97 L64.69,138.85 L64.86,140.74 L65.05,142.63 L65.26,144.52 L65.47,146.42 L65.70,148.33 L65.95,150.23 L69.52,149.77 L69.28,147.88 L69.05,146.00 L68.83,144.12 L68.63,142.25 L68.45,140.39 L68.27,138.53 L68.11,136.67 L67.97,134.82 L67.84,132.98 L67.72,131.14 L67.61,129.31 L67.52,127.48 L67.44,125.65 L67.38,123.83 L67.33,122.02 L67.29,120.21 L67.27,118.41 L67.26,116.61 L67.26,114.81 L67.28,113.02 L67.31,111.24 L67.36,109.46 L67.42,107.69 L67.49,105.92 L67.58,104.16 L67.68,102.40 L67.79,100.65 L67.92,98.90 L68.06,97.15 L68.21,95.42 L68.38,93.68 L68.56,91.96 L68.76,90.23 L68.97,88.51 L69.19,86.80 L69.43,85.09 L69.67,83.39 L69.94,81.69 L70.22,80.00 L70.51,78.31 Z"/><path fill="currentColor" fill-rule="evenodd" d="M64.14,106.00 L61.71,107.94 L59.81,108.86 L58.05,109.53 L56.38,110.04 L54.76,110.44 L53.20,110.74 L51.68,110.96 L50.20,111.10 L48.75,111.18 L47.34,111.19 L45.96,111.14 L44.62,111.03 L43.30,110.86 L42.01,110.65 L40.75,110.38 L39.51,110.06 L38.30,109.70 L37.12,109.28 L35.96,108.83 L34.82,108.32 L33.70,107.78 L32.61,107.19 L31.54,106.57 L30.49,105.90 L29.46,105.19 L28.45,104.45 L27.46,103.67 L26.49,102.85 L25.54,102.00 L24.61,101.12 L23.69,100.20 L22.79,99.25 L21.91,98.27 L21.05,97.25 L20.20,96.21 L19.36,95.14 L18.54,94.03 L17.74,92.90 L16.95,91.74 L16.18,90.56 L15.42,89.34 L14.67,88.10 L13.94,86.84 L13.23,85.54 L12.53,84.21 L11.85,82.86 L11.18,81.47 L10.54,80.04 L9.93,78.54 L9.40,76.89 L9.40,76.89 L10.73,77.03 L11.99,77.30 L13.24,77.60 L14.47,77.92 L15.70,78.25 L16.92,78.59 L18.15,78.93 L19.37,79.27 L20.59,79.61 L21.82,79.96 L23.03,80.30 L24.25,80.65 L25.47,81.00 L26.69,81.36 L27.90,81.72 L29.11,82.08 L30.32,82.45 L31.53,82.82 L32.73,83.20 L33.93,83.58 L35.13,83.98 L36.32,84.38 L37.50,84.79 L38.68,85.21 L39.86,85.65 L41.02,86.09 L42.18,86.55 L43.34,87.02 L44.48,87.51 L45.62,88.02 L46.74,88.54 L47.86,89.08 L48.97,89.64 L50.06,90.23 L51.14,90.83 L52.21,91.46 L53.27,92.12 L54.31,92.80 L55.33,93.51 L56.34,94.26 L57.33,95.04 L58.30,95.86 L59.25,96.72 L60.17,97.63 L61.06,98.60 L61.91,99.64 L62.71,100.77 L63.44,102.03 L64.06,103.52 L64.14,106.00 Z M58.07,103.94 L56.84,103.62 L55.62,103.28 L54.41,102.93 L53.21,102.57 L52.01,102.20 L50.82,101.82 L49.64,101.42 L48.46,101.01 L47.29,100.58 L46.13,100.15 L44.97,99.70 L43.82,99.23 L42.67,98.76 L41.53,98.27 L40.40,97.77 L39.28,97.26 L38.16,96.73 L37.05,96.19 L35.94,95.64 L34.84,95.08 L33.75,94.50 L32.66,93.91 L31.58,93.31 L30.51,92.69 L29.44,92.06 L28.38,91.42 L27.33,90.77 L26.28,90.10 L25.24,89.42 L24.21,88.73 L23.18,88.02 L22.16,87.31 L21.15,86.58 L20.14,85.83 L19.85,86.22 L20.85,86.98 L21.85,87.73 L22.87,88.47 L23.89,89.19 L24.92,89.91 L25.95,90.61 L26.99,91.30 L28.04,91.97 L29.09,92.64 L30.16,93.29 L31.23,93.92 L32.30,94.55 L33.39,95.16 L34.48,95.76 L35.57,96.35 L36.68,96.92 L37.79,97.49 L38.91,98.04 L40.03,98.57 L41.17,99.10 L42.31,99.61 L43.45,100.11 L44.61,100.59 L45.77,101.07 L46.93,101.53 L48.11,101.97 L49.29,102.41 L50.48,102.83 L51.67,103.24 L52.87,103.64 L54.08,104.02 L55.30,104.39 L56.52,104.75 L57.75,105.10 Z"/><path fill="currentColor" d="M67.14,79.89 L67.19,79.16 L67.24,78.43 L67.28,77.69 L67.32,76.96 L67.36,76.23 L67.39,75.50 L67.41,74.76 L67.43,74.03 L67.44,73.29 L67.44,72.56 L67.43,71.82 L67.42,71.09 L67.40,70.35 L67.36,69.61 L67.32,68.87 L67.27,68.14 L67.21,67.40 L67.14,66.66 L67.07,65.92 L66.98,65.17 L66.88,64.43 L66.78,63.69 L66.67,62.95 L66.54,62.20 L66.42,61.46 L66.28,60.72 L66.14,59.97 L65.99,59.22 L65.83,58.48 L65.67,57.73 L65.50,56.99 L65.33,56.24 L65.15,55.49 L64.97,54.74 L64.79,54.00 L64.61,53.25 L64.42,52.50 L64.24,51.75 L64.05,51.00 L63.87,50.25 L63.68,49.51 L63.50,48.76 L63.32,48.01 L63.15,47.26 L62.98,46.52 L62.81,45.77 L62.65,45.02 L62.49,44.28 L62.35,43.53 L62.21,42.79 L62.07,42.04 L61.95,41.30 L61.84,40.56 L61.73,39.81 L61.64,39.07 L61.56,38.33 L61.49,37.59 L61.43,36.85 L61.38,36.11 L61.34,35.38 L61.32,34.64 L61.31,33.90 L61.31,33.17 L61.33,32.43 L61.36,31.70 L61.41,30.97 L61.47,30.24 L61.57,29.51 L61.72,28.79 L61.91,28.06 L62.15,27.35 L62.44,26.63 L62.77,25.92 L63.15,25.21 L63.56,24.50 L64.02,23.80 L64.52,23.10 L65.05,22.40 L65.62,21.71 L66.23,21.02 L66.87,20.32 L67.54,19.64 L68.23,18.95 L68.96,18.27 L69.71,17.58 L70.48,16.90 L71.27,16.22 L72.09,15.54 L72.93,14.87 L73.84,14.20 L73.84,14.20 L74.62,14.99 L75.34,15.77 L76.03,16.55 L76.70,17.34 L77.35,18.12 L77.97,18.90 L78.57,19.67 L79.15,20.45 L79.69,21.22 L80.21,21.99 L80.69,22.76 L81.14,23.53 L81.56,24.29 L81.93,25.05 L82.27,25.81 L82.56,26.57 L82.82,27.32 L83.03,28.07 L83.20,28.82 L83.32,29.56 L83.39,30.30 L83.42,31.04 L83.41,31.77 L83.35,32.50 L83.27,33.23 L83.19,33.96 L83.09,34.69 L82.97,35.42 L82.84,36.14 L82.71,36.87 L82.55,37.59 L82.39,38.32 L82.21,39.04 L82.02,39.76 L81.83,40.48 L81.62,41.20 L81.40,41.92 L81.17,42.64 L80.93,43.36 L80.68,44.08 L80.43,44.80 L80.17,45.51 L79.90,46.23 L79.62,46.95 L79.34,47.66 L79.06,48.38 L78.77,49.09 L78.48,49.81 L78.18,50.52 L77.89,51.24 L77.59,51.95 L77.29,52.66 L77.00,53.38 L76.70,54.09 L76.40,54.81 L76.11,55.52 L75.82,56.24 L75.54,56.95 L75.26,57.67 L74.98,58.38 L74.71,59.10 L74.44,59.82 L74.18,60.53 L73.93,61.25 L73.69,61.97 L73.45,62.69 L73.22,63.41 L73.00,64.13 L72.79,64.85 L72.58,65.57 L72.39,66.29 L72.20,67.01 L72.03,67.73 L71.86,68.46 L71.71,69.18 L71.56,69.91 L71.42,70.63 L71.29,71.36 L71.17,72.08 L71.06,72.81 L70.96,73.54 L70.86,74.27 L70.78,75.00 L70.70,75.73 L70.62,76.46 L70.55,77.19 L70.49,77.92 L70.43,78.65 L70.38,79.38 L70.33,80.11 Z"/></symbol></svg>
+<div class="guide-top"><h1>How to use Komalilly</h1>
+<p class="lead">Each answer starts with what to do. <b>More detail</b> under it is for those who want to know more; you
+can leave it closed.</p>
+<div class="ways">
+<a class="way" href="#folder"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span><b>I have comics on this device</b><small>No server needed</small></span></a>
+<a class="way" href="#connect"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span><b>I have a Komga server</b><small>Sign in to it</small></span></a>
+<a class="way" href="#help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.8h.01"/></svg><span><b>Something isn't working</b><small>What to try</small></span></a>
+</div></div>
+<div class="guide-in">
+<div class="guide-side">
+<!-- guide.js shows this and makes it search the page; without it the contents below lead to every answer. -->
+<div class="find" id="find" hidden><label for="q">Search this guide</label>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="password, folder, zoom">
+<p class="small" id="found" role="status"></p><ol id="results"></ol></div>
+<nav class="contents" id="contents" aria-labelledby="contents-t"><h2 id="contents-t">Contents</h2>
+<details class="topic"><summary>Getting started</summary><ul><li><a href="#need-a-server">Do I need a server?</a></li><li><a href="#folder">How do I read comics from a folder on my device?</a></li><li><a href="#connect">How do I sign in to my Komga server?</a></li><li><a href="#arrange">How should I arrange my folders?</a></li><li><a href="#one-file">Can I open one file without adding a library?</a></li><li><a href="#buttons">What are the main buttons, and what do the signs mean?</a></li></ul></details>
+<details class="topic"><summary>Reading</summary><ul><li><a href="#open">How do I open a book?</a></li><li><a href="#turn">How do I turn the page?</a></li><li><a href="#reader-buttons">How do I get the buttons back, or close the book?</a></li><li><a href="#zoom">How do I make the page bigger?</a></li><li><a href="#direction">How do I read right to left, or as one long strip?</a></li><li><a href="#two-pages">How do I see two pages at once?</a></li><li><a href="#epub-text">How do I change the text size in an EPUB book?</a></li><li><a href="#next-book">How do I go on to the next issue?</a></li><li><a href="#mark">How do I mark a book as read, or read without a trace?</a></li></ul></details>
+<details class="topic"><summary>Finding a book</summary><ul><li><a href="#search">How do I search for a book?</a></li><li><a href="#filter">How do I see only what I haven't read?</a></li><li><a href="#pick-library">How do I see only one of my libraries?</a></li><li><a href="#home">What is on Home, and can I change it?</a></li><li><a href="#badges">What do the marks on a cover mean?</a></li><li><a href="#new-books">I added new books. Why don't I see them?</a></li><li><a href="#select">Can I do something with many books at once?</a></li></ul></details>
+<details class="topic"><summary>Downloads and reading offline</summary><ul><li><a href="#download">How do I download a book?</a></li><li><a href="#no-connection">What happens when there is no connection?</a></li><li><a href="#go-offline">Can I go offline myself?</a></li><li><a href="#progress">Is my reading place the same on all my devices?</a></li><li><a href="#free-space">How do I remove downloads to free up space?</a></li><li><a href="#download-folder">Where are my downloads kept?</a></li><li><a href="#wifi">How do I keep downloads off mobile data?</a></li></ul></details>
+<details class="topic"><summary>Several servers and folders</summary><ul><li><a href="#add-more">How do I add another server or folder?</a></li><li><a href="#name-color">How do I change the name or color of a server or library?</a></li><li><a href="#sign-out">What is the difference between Sign out and Remove?</a></li><li><a href="#remove-folder">How do I remove a folder from the app?</a></li></ul></details>
+<details class="topic"><summary>Changing the look</summary><ul><li><a href="#dark">How do I turn on dark mode?</a></li><li><a href="#text-size">How do I make the app's text bigger?</a></li><li><a href="#colors">How do I change the colors, or the size of the covers?</a></li></ul></details>
+<details class="topic"><summary>Details and summaries</summary><ul><li><a href="#find-details">My series have no summary. Can Komalilly find one?</a></li><li><a href="#comicvine">Why does ComicVine ask for a key?</a></li><li><a href="#undo-details">The wrong details were saved. How do I undo it?</a></li></ul></details>
+<details class="topic"><summary>Privacy, passwords and your files</summary><ul><li><a href="#free">Does Komalilly cost anything or collect anything?</a></li><li><a href="#passwords">Does it save my password?</a></li><li><a href="#files-safe">Can Komalilly delete my files?</a></li><li><a href="#uninstall">What do I lose if I uninstall it or get a new phone?</a></li></ul></details>
+<details class="topic"><summary>Something isn&#x27;t working</summary><ul><li><a href="#cant-sign-in">It says the username or password isn't right</a></li><li><a href="#cant-reach">It can't reach the server</a></li><li><a href="#insecure">It says the connection isn't secure, or asks for https://</a></li><li><a href="#certificate">It says "Not a safe connection"</a></li><li><a href="#sign-in-again">I have to sign in every time</a></li><li><a href="#wont-open">A book won't open</a></li><li><a href="#password-book">A book asks for a password</a></li><li><a href="#epub-wont-open">EPUB books won't open</a></li><li><a href="#slow">A page doesn't load, or pages come slowly</a></li><li><a href="#nothing-found">My folder's books don't show up</a></li><li><a href="#folder-gone">It can't reach or find a folder</a></li><li><a href="#download-waiting">Downloads don't start</a></li><li><a href="#bud">The flower bud is moving or has changed color</a></li><li><a href="#still-stuck">Nothing here helps</a></li></ul></details>
+<details class="topic"><summary>Formats, keys and defaults</summary><ul><li><a href="#formats">Which file formats can it read?</a></li><li><a href="#keys">Which keys work in a comic?</a></li><li><a href="#keys-epub">Which keys work in an EPUB book and in the rest of the app?</a></li><li><a href="#defaults">What are the default settings?</a></li><li><a href="#systems">Which devices does it run on?</a></li></ul></details>
+</nav></div>
+<div class="answers">
+<p class="small">For Komalilly 1.1.55 on Android, Windows and Linux.</p>
+<section class="part" id="start" aria-labelledby="start-t"><h2 id="start-t">Getting started</h2>
+<section class="q" id="need-a-server" data-words="komga what is server account beginner new local without"><h3>Do I need a server?&nbsp;<a class="here" href="#need-a-server" aria-label="Link to: Do I need a server?">#</a></h3>
+<p>No. Komalilly can read the comics and books in a folder on your phone, tablet or computer. If that is what you have, go to <a href="#folder">reading from a folder</a>.</p>
+<p>A server is a computer, often one at home, that keeps a book collection and sends the books to your devices. Komalilly works with one kind, called <b>Komga</b>: a free program that you, or someone you know, runs. If you were given a server address and an account, go to <a href="#connect">signing in to a Komga server</a>.</p>
+<p>You can also use both at the same time.</p>
+<details class="more"><summary>More detail<span class="unseen">: Do I need a server?</span></summary>
+<ul><li>Downloading, and the same reading place on all your devices, come from Komga. A folder on the device needs neither a network nor an account.</li><li>Komga is a separate project: <a href="https://komga.org">komga.org</a>.</li></ul>
+</details>
+</section>
+<section class="q" id="folder" data-words="comics phone tablet computer local library add pick files sd card usb no server start android download"><h3>How do I read comics from a folder on my device?&nbsp;<a class="here" href="#folder" aria-label="Link to: How do I read comics from a folder on my device?">#</a></h3>
+<ol><li>Open Komalilly and choose <b>Add a local library</b>. If you are past the first screen, go to <b>Settings</b> › <b>Accounts &amp; libraries</b> › <b>Add</b> › <b>Local library</b>.</li><li>Pick the folder your comics or books are in. Android asks whether Komalilly may use it: allow it.</li><li>Komalilly shows what it found. Keep <b>One library</b> if each folder inside is a series. Choose <b>A library per folder</b> if the folders inside are whole collections, such as Comics and Manga.</li><li>Choose <b>Add and scan</b>.</li></ol>
+<p>Your books are now under Home and Browse. The files stay where they are: Komalilly never moves, changes or deletes them.</p>
+<p class="note"><b>Android won't let you pick the folder?</b> Newer versions of Android keep apps out of the top level of the storage and out of the Download folder itself. Make a folder inside Documents, for example Documents/Comics, move your files into it, and pick that one.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I read comics from a folder on my device?</span></summary>
+<ul><li>Komalilly sees only the folder you pick and what is inside it.</li><li>Next to your books it keeps a hidden <code>.komalilly</code> folder, and a <code>series.json</code> file for a series you edit. They hold the library's name and color, your edits and your reading place, so all of it comes back if you add the folder again, on another device too.</li><li>A folder can't be added when it overlaps a local library you already have, or when it is the one downloads are kept in.</li><li>What can be read: <a href="#formats">file formats</a>.</li></ul>
+</details>
+</section>
+<section class="q" id="connect" data-words="sign in login log in address url username password api key account port"><h3>How do I sign in to my Komga server?&nbsp;<a class="here" href="#connect" aria-label="Link to: How do I sign in to my Komga server?">#</a></h3>
+<p>You need three things from the person who runs the server: its <b>address</b>, a <b>username</b> and a <b>password</b>.</p>
+<ol><li>On the first screen choose <b>Connect to a server</b>. If you are past it, go to <b>Settings</b> › <b>Accounts &amp; libraries</b> › <b>Add</b> › <b>Komga account</b>.</li><li>Type the address in <b>Server address</b>. It looks like <code>https://komga.example.com</code> or <code>http://192.168.1.20:25600</code>.</li><li>Type your username and password.</li><li>Tick <b>Keep me signed in on this device</b> if you don't want to sign in every time.</li><li>Choose <b>Sign in</b>.</li></ol>
+<p>Komalilly then gives the server a flower name and a color, so you can tell its books apart. Keep them or choose your own.</p>
+<p>If it doesn't work, see <a href="#help">Something isn't working</a>.</p>
+<img class="shot wide" src="../shots/tablet-sign-in.jpg" width="1280" height="800" loading="lazy"
+alt="The sign-in page on a tablet, with fields for the server address, username and password">
+<details class="more"><summary>More detail<span class="unseen">: How do I sign in to my Komga server?</span></summary>
+<ul><li><b>API key:</b> a long code that Komga makes and that takes the place of a username and password. In Komga's web page, open your account menu, then API Keys. In Komalilly, switch from <b>Password</b> to <b>API key</b> and paste it.</li><li><b>http:// addresses</b> need <b>Allow insecure connections</b>. See <a href="#insecure">what that means</a>.</li><li>25600 is the port Komga uses unless it was set up otherwise.</li><li><b>Use Komga's newer lookups</b> (on) is for Komga 1.26.0 and newer; on an older server the app goes back to the older ones by itself. It is under <b>Settings</b> › <b>Accounts &amp; libraries</b> › <b>Account</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="arrange" data-words="structure series library name folders layout organize"><h3>How should I arrange my folders?&nbsp;<a class="here" href="#arrange" aria-label="Link to: How should I arrange my folders?">#</a></h3>
+<p>Give each series a folder of its own, and put its books in it. Then pick the folder that holds them all.</p>
+<pre>Comics                  the folder you pick
+    Space Patrol        a series
+        Space Patrol 1.cbz
+        Space Patrol 2.cbz
+    Moon Tales          another series
+        Moon Tales 1.pdf</pre>
+<p>Names come from your folders and files. Numbers sort the way you expect: 2 comes before 10.</p>
+<details class="more"><summary>More detail<span class="unseen">: How should I arrange my folders?</span></summary>
+<ul><li>Books lying loose in the library folder make one more series, named after the library.</li><li>A folder of pictures inside a series folder is read as one book, its pages in name order.</li><li>Folders deeper than that are skipped.</li><li>With <b>A library per folder</b> there is one level more: each folder inside is a library with its own series folders.</li><li>Details come from <code>ComicInfo.xml</code> inside a comic and from Mylar's <code>series.json</code> beside it, where there are any.</li></ul>
+</details>
+</section>
+<section class="q" id="one-file" data-words="open with double click file manager association default app"><h3>Can I open one file without adding a library?&nbsp;<a class="here" href="#one-file" aria-label="Link to: Can I open one file without adding a library?">#</a></h3>
+<p>Yes.</p>
+<ul><li><b>Android:</b> tap the file in your files app and choose Komalilly.</li><li><b>Windows and Linux:</b> double-click the file, or use Open with and choose Komalilly.</li></ul>
+<details class="more"><summary>More detail<span class="unseen">: Can I open one file without adding a library?</span></summary>
+<ul><li>Android: CBZ, CBR, CB7, CBT, PDF and EPUB. Windows and Linux: the same without PDF. To read a PDF on a computer, <a href="#folder">add its folder</a> as a local library.</li><li>The file isn't added to any library, but your place in it is remembered.</li><li>On a computer each file opens in a window of its own.</li></ul>
+</details>
+</section>
+<section class="q" id="buttons" data-words="menu navigation icons symbols flower bud browse home settings tabs sidebar"><h3>What are the main buttons, and what do the signs mean?&nbsp;<a class="here" href="#buttons" aria-label="Link to: What are the main buttons, and what do the signs mean?">#</a></h3>
+<p>On phones and tablets there are three buttons at the bottom of the screen. With a phone on its side they are on the left.</p>
+<ul><li><b>Browse</b>: all your series and books.</li><li><b>Home</b>: what you are reading, and what comes next.</li><li><b>Settings</b>: everything you can change.</li></ul>
+<p>On a computer, these are in the sidebar on the left. There, Browse is called <b>Libraries</b>.</p>
+<table><thead><tr><th scope="col">Sign</th><th scope="col">What it means</th></tr></thead>
+<tbody><tr><td><svg class="sign" role="img" aria-label="flower bud"><use href="#sign-bud"/></svg></td><td><b>What's happening.</b> Tells you when a server or a folder can't be reached, and what you can do.</td></tr>
+<tr><td><svg class="sign" role="img" aria-label="Download"><use href="#sign-download"/></svg></td><td><b>Download</b> the book or series to this device.</td></tr>
+<tr><td><svg class="sign" role="img" aria-label="lines and a magnifying glass"><use href="#sign-find"/></svg></td><td><b>Find details</b> for a series.</td></tr>
+<tr><td><svg class="sign" role="img" aria-label="three dots"><use href="#sign-more"/></svg></td><td><b>More:</b> other things you can do with this book or series.</td></tr>
+<tr><td><svg class="sign" role="img" aria-label="tablet"><use href="#sign-device"/></svg></td><td>The book is on this device.</td></tr>
+<tr><td><svg class="sign" role="img" aria-label="cloud"><use href="#sign-cloud"/></svg></td><td>The book comes from the server while you read.</td></tr>
+<tr><td><svg class="sign" role="img" aria-label="gear"><use href="#sign-settings"/></svg></td><td>In the reader: <b>Reading settings.</b></td></tr>
+</tbody></table>
+<img class="shot tall" src="../shots/phone-home.jpg" width="432" height="960" loading="lazy"
+alt="Home on a phone: the book being read, the next books in the series, and the Browse, Home and Settings buttons">
+</section>
+</section>
+<section class="part" id="reading" aria-labelledby="reading-t"><h2 id="reading-t">Reading</h2>
+<section class="q" id="open" data-words="start continue read button resume"><h3>How do I open a book?&nbsp;<a class="here" href="#open" aria-label="Link to: How do I open a book?">#</a></h3>
+<p>Tap a series, then the big button at the top. It says <b>Start reading</b>, <b>Start #1</b> or <b>Continue #4</b>, and opens the right book at the right page.</p>
+<p>To read another one, tap its cover in the list, then <b>Read</b>. The small round button with an open book on a cover opens it straight away.</p>
+<p>On Home, <b>Continue</b> goes on with the last book you read.</p>
+<img class="shot tall" src="../shots/phone-series.jpg" width="432" height="960" loading="lazy"
+alt="A series on a phone, with the Continue button under its cover">
+</section>
+<section class="q" id="turn" data-words="next previous swipe tap click arrow keys volume keys page"><h3>How do I turn the page?&nbsp;<a class="here" href="#turn" aria-label="Link to: How do I turn the page?">#</a></h3>
+<p>Tap the right side of the screen to go on and the left side to go back. Or swipe sideways.</p>
+<p>On a computer, click the right or left side of the page, or use the <kbd>←</kbd> and <kbd>→</kbd> keys.</p>
+<p>For a manga read right to left it is the other way round: the left side goes on.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I turn the page?</span></summary>
+<ul><li>The screen has three parts of equal width: left, middle and right. The middle opens the <a href="#reader-buttons">reader's buttons</a>.</li><li><b>Swipe to turn pages</b> is on. <b>Volume keys navigation</b> is off: turned on, the volume buttons of a phone or tablet turn the pages of comics instead of changing the volume. Both are in <b>Settings</b> › <b>Reading</b>.</li><li>With two pages side by side, each turn goes on by one page.</li><li>In <b>Continuous</b>, a tap on the side moves by a screen.</li><li>All the keys: <a href="#keys">keyboard</a>.</li></ul>
+</details>
+</section>
+<section class="q" id="reader-buttons" data-words="exit leave quit menu controls stuck full screen back hidden toolbar"><h3>How do I get the buttons back, or close the book?&nbsp;<a class="here" href="#reader-buttons" aria-label="Link to: How do I get the buttons back, or close the book?">#</a></h3>
+<p>Tap or click the middle of the page. The buttons appear; the arrow at the top left closes the book. Tap the page again to hide them.</p>
+<p>On a computer or a large tablet, the buttons are in a panel at the side: choose <b>Close book</b>. On a computer you can also press <kbd>Esc</kbd>.</p>
+<p>Your place is kept.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I get the buttons back, or close the book?</span></summary>
+<ul><li><kbd>Esc</kbd> closes the menu first, then leaves full screen, then closes the book.</li><li>If a tap in the middle opens the buttons when you don't want it to, turn on <b>Reader controls by double tap or swipe up</b> in <b>Settings</b> › <b>Reading</b>. It is for comics.</li></ul>
+</details>
+</section>
+<section class="q" id="zoom" data-words="zoom enlarge small text fit width pinch magnify"><h3>How do I make the page bigger?&nbsp;<a class="here" href="#zoom" aria-label="Link to: How do I make the page bigger?">#</a></h3>
+<p>In a comic, spread two fingers on the page, then drag to move around. On a computer, hold <kbd>Ctrl</kbd> and turn the mouse wheel.</p>
+<p>To have every page fill the width of the screen: tap the middle of the page, open <b>Reading settings</b> <svg class="sign" role="img" aria-label="gear"><use href="#sign-settings"/></svg>, and under <b>Scale type</b> choose <b>Fit width</b>.</p>
+<p>For the letters in an EPUB book, see <a href="#epub-text">text size</a>.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I make the page bigger?</span></summary>
+<ul><li><b>Scale type</b> is there when <b>Reader type</b> is <b>Paged</b>: <b>Screen</b> (at the start), <b>Fit width</b>, <b>Fit height</b> and <b>Original</b>.</li><li><b>Crop borders</b>, under <b>Image settings</b>, cuts away empty margins. It is off at the start.</li></ul>
+</details>
+</section>
+<section class="q" id="direction" data-words="rtl ltr manga webtoon continuous vertical scroll manhwa direction japanese"><h3>How do I read right to left, or as one long strip?&nbsp;<a class="here" href="#direction" aria-label="Link to: How do I read right to left, or as one long strip?">#</a></h3>
+<p>Open the book and tap the middle of the page. On a phone or a smaller tablet, open <b>Reading settings</b> <svg class="sign" role="img" aria-label="gear"><use href="#sign-settings"/></svg>; on a computer or a large tablet the settings are in a panel at the side.</p>
+<ul><li><b>Manga, right to left:</b> under <b>Reading direction</b> choose <b>Right to left</b>.</li><li><b>One long strip to scroll:</b> under <b>Reader type</b> choose <b>Continuous</b>.</li></ul>
+<img class="shot tall" src="../shots/phone-reader-settings.jpg" width="432" height="960" loading="lazy"
+alt="Reading settings on a phone: Paged or Continuous, and the reading direction">
+<details class="more"><summary>More detail<span class="unseen">: How do I read right to left, or as one long strip?</span></summary>
+<ul><li>What you choose is used for the next books too.</li><li>If a series' details name a reading direction, its books open that way instead: right to left, left to right, or, for a webtoon, as a strip.</li><li><b>Continuous</b> scrolls from top to bottom, left to right or right to left, with <b>Side padding</b> and <b>Page spacing</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="two-pages" data-words="double spread side by side landscape"><h3>How do I see two pages at once?&nbsp;<a class="here" href="#two-pages" aria-label="Link to: How do I see two pages at once?">#</a></h3>
+<p>Open a comic, tap the middle of the page, open the reading settings, and under <b>Page layout</b> choose <b>Double pages</b>. It suits a large screen, or a tablet held sideways.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I see two pages at once?</span></summary>
+<ul><li><b>Reader type</b> must be <b>Paged</b>.</li><li><b>Double pages (no cover)</b> pairs the first page with the second instead of showing the cover alone.</li><li>If facing pages come out in the wrong pairs, turn on <b>Offset pages</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="epub-text" data-words="font letters bigger ebook novel night theme sepia contents bookmark"><h3>How do I change the text size in an EPUB book?&nbsp;<a class="here" href="#epub-text" aria-label="Link to: How do I change the text size in an EPUB book?">#</a></h3>
+<p>Tap the middle of the page and choose <b>Settings</b>. There you can change the font size, the space between lines and the colors.</p>
+<p>The same bar opens the table of contents and sets a bookmark.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I change the text size in an EPUB book?</span></summary>
+<ul><li>There are two EPUB readers: <b>ッツ Ebook Reader</b> (at the start) and <b>Komga EPUB reader</b>. Choose in <b>Settings</b> › <b>Reading</b>.</li><li>The ッツ reader loads the whole book at once, so a big book can take a while to open. It scrolls at the start; its <b>View mode</b> can also show pages.</li><li>Books with a fixed page layout always open in the Komga EPUB reader.</li><li>A book can't run scripts or reach the internet.</li></ul>
+</details>
+</section>
+<section class="q" id="next-book" data-words="next chapter volume series following jump strip"><h3>How do I go on to the next issue?&nbsp;<a class="here" href="#next-book" aria-label="Link to: How do I go on to the next issue?">#</a></h3>
+<p>Turn the page once more after the last one. A card shows the next book: choose <b>Start from the cover</b>, or go on from the page you had reached in it.</p>
+<p>To jump to any other book of the series, tap the middle of the page. The covers are at the top: tap one, then <b>Open</b>.</p>
+</section>
+<section class="q" id="mark" data-words="unread finished incognito reset progress private"><h3>How do I mark a book as read, or read without a trace?&nbsp;<a class="here" href="#mark" aria-label="Link to: How do I mark a book as read, or read without a trace?">#</a></h3>
+<p>On the page of a book or series, open <svg class="sign" role="img" aria-label="three dots"><use href="#sign-more"/></svg> and choose <b>Mark as read</b> or <b>Mark as unread</b>.</p>
+<p>To look into a book without changing your place in it, tap the small arrow beside the <b>Read</b> button and choose <b>Read incognito</b>.</p>
+</section>
+</section>
+<section class="part" id="find" aria-labelledby="find-t"><h2 id="find-t">Finding a book</h2>
+<section class="q" id="search" data-words="find title name look for lookup"><h3>How do I search for a book?&nbsp;<a class="here" href="#search" aria-label="Link to: How do I search for a book?">#</a></h3>
+<ol><li>Open <b>Browse</b>. On a computer it is <b>Libraries</b> in the sidebar.</li><li>Choose <b>Series</b> or <b>Books</b>.</li><li>Type part of the name in the search box. On a phone, tap the magnifying glass first.</li></ol>
+<p>On a computer there is also a search box at the top of the window, on every page.</p>
+</section>
+<section class="q" id="filter" data-words="filters sort unread genre tag author letter alphabet order"><h3>How do I see only what I haven't read?&nbsp;<a class="here" href="#filter" aria-label="Link to: How do I see only what I haven&#x27;t read?">#</a></h3>
+<p>Open <b>Browse</b> and choose <b>Filters</b>. Under <b>Read status</b> choose <b>Unread</b>.</p>
+<p>You can also filter by genre, tag, author, publisher, language and more, and change the order. What you have chosen is shown above the covers: tap a filter there to remove it, or <b>Clear all</b>.</p>
+<img class="shot wide" src="../shots/tablet-browse.jpg" width="1280" height="800" loading="lazy"
+alt="Browse on a tablet: covers of series, with the search box and Filters at the top and the letters A to Z on the right">
+<details class="more"><summary>More detail<span class="unseen">: How do I see only what I haven&#x27;t read?</span></summary>
+<ul><li>The letters down the side jump to that place in the list, which is then sorted by title. Turn them off with <b>A–Z strip in Browse</b> in <b>Settings</b> › <b>Library &amp; browsing</b>.</li><li><b>Split by letter</b> puts a heading over each letter.</li><li><b>Endless scrolling</b> is on; turned off, the list has numbered pages.</li><li>Tabs for <b>Collections</b> and <b>Read lists</b> appear when your server has any.</li></ul>
+</details>
+</section>
+<section class="q" id="pick-library" data-words="library menu switch choose hide server several"><h3>How do I see only one of my libraries?&nbsp;<a class="here" href="#pick-library" aria-label="Link to: How do I see only one of my libraries?">#</a></h3>
+<p>Tap <b>All libraries</b> at the top of Home or Browse and choose one. To see a few together, tick the boxes beside them. The choice holds for Home and Browse.</p>
+<p>To hide a library for good, go to <b>Settings</b> › <b>Accounts &amp; libraries</b> and turn off its switch. Nothing is deleted.</p>
+<p>On a computer, your libraries are also in the sidebar.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I see only one of my libraries?</span></summary>
+<ul><li>No boxes in the menu? Turn on <b>Choose several libraries</b> at the end of it.</li></ul>
+</details>
+</section>
+<section class="q" id="home" data-words="shelves customize on deck keep reading order"><h3>What is on Home, and can I change it?&nbsp;<a class="here" href="#home" aria-label="Link to: What is on Home, and can I change it?">#</a></h3>
+<p>At the top is the book you are reading, with the next ones of its series. Below are shelves, such as <b>Keep reading</b> and <b>Recently added books</b>.</p>
+<p>Choose <b>Customize</b> to turn shelves on or off and to drag them into another order.</p>
+<details class="more"><summary>More detail<span class="unseen">: What is on Home, and can I change it?</span></summary>
+<ul><li><b>On deck</b>: the next unread book of a series you have started.</li><li><b>On device</b> shows only what can be read without a connection; <b>Everything</b> shows it all again.</li><li><b>Edit or add filters…</b> under <b>Customize</b> makes shelves of your own.</li><li>The other shelves: <b>Recently released books</b>, <b>Recently added series</b>, <b>Recently updated series</b> and <b>Recently read books</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="badges" data-words="badge number circle icon tablet red check count progress bar"><h3>What do the marks on a cover mean?&nbsp;<a class="here" href="#badges" aria-label="Link to: What do the marks on a cover mean?">#</a></h3>
+<ul><li><b>A number</b> on a series: how many of its books you have left to read.</li><li><b>New</b> or <b>Read</b>, in words: a book you haven't opened, or have finished.</li><li><b>An open book:</b> tap it to start reading.</li><li><b>A small tablet:</b> the book is on this device. In red: the book's file on the server has changed or is gone since you downloaded it.</li><li><b>An arrow pointing down in a ring:</b> it is being downloaded.</li><li><b>A line at the bottom:</b> how far you are in a book you have started.</li></ul>
+<details class="more"><summary>More detail<span class="unseen">: What do the marks on a cover mean?</span></summary>
+<ul><li>Turn marks off, move them or make them see-through: <b>Settings</b> › <b>Appearance</b> › <b>Badge options</b>.</li><li><b>Count shows total books</b> (off) shows how many books the series has instead.</li><li>A small tablet with a number, on a series: how many of its books are on the device.</li><li>To be asked about a newer version when you open a downloaded book, turn on <b>Check downloaded books for newer versions</b> in <b>Settings</b> › <b>Downloads &amp; offline</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="new-books" data-words="refresh missing rescan scan not showing new files"><h3>I added new books. Why don't I see them?&nbsp;<a class="here" href="#new-books" aria-label="Link to: I added new books. Why don&#x27;t I see them?">#</a></h3>
+<p><b>In a folder on the device:</b> Komalilly looks for new files when you come back to it, and once a minute while it is open. To look right away, go to <b>Settings</b> › <b>Accounts &amp; libraries</b> and choose <b>Rescan</b> on the library's card.</p>
+<p><b>On a Komga server:</b> Komga has to find them first. Then pull down the list on Android, or press <kbd>F5</kbd> on a computer.</p>
+<p>Still missing? See <a href="#nothing-found">my folder's books don't show up</a>.</p>
+<details class="more"><summary>More detail<span class="unseen">: I added new books. Why don&#x27;t I see them?</span></summary>
+<ul><li>If you are an administrator of the server: turn off <b>Hide Komga edit and library tools</b> in <b>Settings</b> › <b>Library &amp; browsing</b>. The server's card in <b>Accounts &amp; libraries</b> and its library menus then have <b>Scan library files</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="select" data-words="select multiple bulk several mark download all"><h3>Can I do something with many books at once?&nbsp;<a class="here" href="#select" aria-label="Link to: Can I do something with many books at once?">#</a></h3>
+<p>Yes. On a phone or tablet, hold your finger on a cover until it is selected, then tap the others. On a computer, point at a cover and click the round button in its corner.</p>
+<p>Then choose what to do, such as marking them as read or downloading them. <b>Select all</b> takes everything on the page.</p>
+</section>
+</section>
+<section class="part" id="offline" aria-labelledby="offline-t"><h2 id="offline-t">Downloads and reading offline</h2>
+<section class="q" id="download" data-words="save offline keep device series unread"><h3>How do I download a book?&nbsp;<a class="here" href="#download" aria-label="Link to: How do I download a book?">#</a></h3>
+<p>Open the book or series and tap the round button <svg class="sign" role="img" aria-label="Download"><use href="#sign-download"/></svg>.</p>
+<p>For a series you can choose <b>Download series</b> or <b>Download unread</b>. You can go on reading while they download.</p>
+<p>To see how far they are, go to <b>Settings</b> › <b>Downloads &amp; offline</b> › <b>Downloads</b>.</p>
+<p class="note">Downloading is for books on a Komga server. Books in a folder on your device are there already.</p>
+</section>
+<section class="q" id="no-connection" data-words="offline airplane travel plane train internet wifi down server gone gray grey"><h3>What happens when there is no connection?&nbsp;<a class="here" href="#no-connection" aria-label="Link to: What happens when there is no connection?">#</a></h3>
+<p>Komalilly goes on by itself with what is on the device: the books you downloaded, and the folders you added. When the server answers again, everything else is back too.</p>
+<p>Your reading place is kept, and sent to the server later.</p>
+<details class="more"><summary>More detail<span class="unseen">: What happens when there is no connection?</span></summary>
+<ul><li>The switch comes when a server hasn't answered for 15 seconds. Change that, or have the app ask first, with <b>Go offline automatically when the server is unreachable</b> in <b>Settings</b> › <b>Downloads &amp; offline</b>.</li><li>With several servers, the others carry on. Books of the one that doesn't answer are gray if they aren't on the device.</li><li><b>Keep a copy of the Komga library list</b> is on, and <b>Keep more covers</b> is off.</li></ul>
+</details>
+</section>
+<section class="q" id="go-offline" data-words="offline mode manual save data go online stuck"><h3>Can I go offline myself?&nbsp;<a class="here" href="#go-offline" aria-label="Link to: Can I go offline myself?">#</a></h3>
+<p>Yes, once something from your server is on the device. Go to <b>Settings</b> › <b>Accounts &amp; libraries</b>, choose <b>Account</b> on the server's card, and turn on <b>Offline mode</b>. Komalilly then shows only what is on the device.</p>
+<p>It stays that way until you choose <b>Go online</b> or turn the switch off.</p>
+</section>
+<section class="q" id="progress" data-words="sync progress synchronize devices page kept another phone"><h3>Is my reading place the same on all my devices?&nbsp;<a class="here" href="#progress" aria-label="Link to: Is my reading place the same on all my devices?">#</a></h3>
+<p>Yes, for books on a Komga server: sign in to the same account on each device.</p>
+<p>For a folder on the device, your place is kept next to the books, in that folder.</p>
+<details class="more"><summary>More detail<span class="unseen">: Is my reading place the same on all my devices?</span></summary>
+<ul><li>What you read offline is sent when the server answers again.</li><li>The place of a local library is in its hidden <code>.komalilly</code> folders. It isn't sent anywhere.</li></ul>
+</details>
+</section>
+<section class="q" id="free-space" data-words="delete downloaded storage full space remove"><h3>How do I remove downloads to free up space?&nbsp;<a class="here" href="#free-space" aria-label="Link to: How do I remove downloads to free up space?">#</a></h3>
+<ul><li><b>One book:</b> open its page and tap the red round button with a trash can, <b>Delete downloaded</b>.</li><li><b>A whole series:</b> on its page tap <svg class="sign" role="img" aria-label="Download"><use href="#sign-download"/></svg>, then <b>Delete downloaded series</b>.</li><li><b>All the books you have finished:</b> <b>Settings</b> › <b>Downloads &amp; offline</b> › <b>Storage</b> › <b>Free up space</b>.</li></ul>
+<p>This deletes only the copy on this device. The book stays on the server and can be downloaded again.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I remove downloads to free up space?</span></summary>
+<ul><li>Books in a local library can't be deleted in Komalilly at all. Use your files app for that.</li></ul>
+</details>
+</section>
+<section class="q" id="download-folder" data-words="location folder path sd card storage change uninstall"><h3>Where are my downloads kept?&nbsp;<a class="here" href="#download-folder" aria-label="Link to: Where are my downloads kept?">#</a></h3>
+<p>At the start they are in the app's own storage. <b>On Android that is deleted together with the app.</b> To keep them, choose a folder of your own:</p>
+<ol><li>Go to <b>Settings</b> › <b>Downloads &amp; offline</b> and find <b>Storage locations</b>.</li><li>Choose <b>Change location</b> and pick or make a folder, for example Documents/Komalilly.</li></ol>
+<p>Books you have already downloaded move there too.</p>
+<details class="more"><summary>More detail<span class="unseen">: Where are my downloads kept?</span></summary>
+<ul><li><b>Move downloads when the location changes</b> is on. Turned off, only new downloads go to the new folder.</li><li>The folder can't be part of a local library, or hold one.</li></ul>
+</details>
+</section>
+<section class="q" id="wifi" data-words="cellular data plan wifi metered roaming"><h3>How do I keep downloads off mobile data?&nbsp;<a class="here" href="#wifi" aria-label="Link to: How do I keep downloads off mobile data?">#</a></h3>
+<p>You don't have to do anything: on Android, books are only downloaded over Wi-Fi. Elsewhere they wait until you are back on Wi-Fi.</p>
+<p>To change that, turn off <b>Download over Wi-Fi only</b> in <b>Settings</b> › <b>Downloads &amp; offline</b>.</p>
+<p>Reading a book that isn't downloaded does use mobile data.</p>
+</section>
+</section>
+<section class="part" id="servers" aria-labelledby="servers-t"><h2 id="servers-t">Several servers and folders</h2>
+<section class="q" id="add-more" data-words="second multiple two servers more libraries"><h3>How do I add another server or folder?&nbsp;<a class="here" href="#add-more" aria-label="Link to: How do I add another server or folder?">#</a></h3>
+<p>Go to <b>Settings</b> › <b>Accounts &amp; libraries</b> and choose <b>Add</b> at the bottom. Then choose <b>Another Komga server</b> or <b>Local library</b>.</p>
+<p>The ones you have stay as they are, and Home and Browse show all of them together.</p>
+<img class="shot tall" src="../shots/phone-libraries.jpg" width="432" height="960" loading="lazy"
+alt="Accounts &amp; libraries on a phone: a Komga server and a folder on the device">
+<details class="more"><summary>More detail<span class="unseen">: How do I add another server or folder?</span></summary>
+<ul><li>One account per server.</li><li>Each library has a switch that hides or shows it in this app.</li></ul>
+</details>
+</section>
+<section class="q" id="name-color" data-words="rename flower colour nickname"><h3>How do I change the name or color of a server or library?&nbsp;<a class="here" href="#name-color" aria-label="Link to: How do I change the name or color of a server or library?">#</a></h3>
+<p>In <b>Settings</b> › <b>Accounts &amp; libraries</b>, choose <b>Name &amp; color</b> on its card. Choose <b>Spin again</b> for another flower name, or <b>Name it yourself</b>.</p>
+</section>
+<section class="q" id="sign-out" data-words="logout log out delete account server leave"><h3>What is the difference between Sign out and Remove?&nbsp;<a class="here" href="#sign-out" aria-label="Link to: What is the difference between Sign out and Remove?">#</a></h3>
+<p><b>Sign out</b> stops using a server for now. Its card stays, and the books you downloaded from it can still be read. Sign in again whenever you like.</p>
+<p><b>Remove</b> appears after signing out, and takes the card away. If you have downloads from that server, Komalilly asks what to do with them:</p>
+<ul><li><b>Keep them as local libraries</b>: they stay on the device and can be read.</li><li><b>Delete them</b>: the downloaded files are deleted from this device.</li></ul>
+<p>Nothing changes on the server either way.</p>
+</section>
+<section class="q" id="remove-folder" data-words="delete local library take away"><h3>How do I remove a folder from the app?&nbsp;<a class="here" href="#remove-folder" aria-label="Link to: How do I remove a folder from the app?">#</a></h3>
+<p>In <b>Settings</b> › <b>Accounts &amp; libraries</b>, choose <b>Remove</b> on its card. It only leaves the app: nothing in the folder is deleted.</p>
+<p>If you add the folder again, your edits and your reading places are back.</p>
+</section>
+</section>
+<section class="part" id="look" aria-labelledby="look-t"><h2 id="look-t">Changing the look</h2>
+<section class="q" id="dark" data-words="night black theme light system"><h3>How do I turn on dark mode?&nbsp;<a class="here" href="#dark" aria-label="Link to: How do I turn on dark mode?">#</a></h3>
+<p>Go to <b>Settings</b> › <b>Appearance</b>. At the top choose <b>Light</b>, <b>Dark</b>, <b>Black</b> or <b>System</b>. <b>System</b> follows your device.</p>
+<details class="more"><summary>More detail<span class="unseen">: How do I turn on dark mode?</span></summary>
+<ul><li>The start is <b>Light</b>.</li><li>The space around a comic's pages is black in every theme. Turn on <b>Reader follows the theme</b> to change that.</li><li>The EPUB readers have themes of their own, in their settings.</li></ul>
+</details>
+</section>
+<section class="q" id="text-size" data-words="large font small read eyes"><h3>How do I make the app's text bigger?&nbsp;<a class="here" href="#text-size" aria-label="Link to: How do I make the app&#x27;s text bigger?">#</a></h3>
+<p>Go to <b>Settings</b> › <b>Appearance</b> › <b>Text size</b> and choose <b>Large</b>.</p>
+<p>This is for the app's menus and lists. For a book, see <a href="#zoom">making the page bigger</a> or <a href="#epub-text">text in an EPUB</a>.</p>
+</section>
+<section class="q" id="colors" data-words="palette accent colour covers bigger smaller corners typeface grid row"><h3>How do I change the colors, or the size of the covers?&nbsp;<a class="here" href="#colors" aria-label="Link to: How do I change the colors, or the size of the covers?">#</a></h3>
+<p>Go to <b>Settings</b> › <b>Appearance</b>. A preview with your own books shows each change.</p>
+<ul><li><b>Colors:</b> tap one of the circles under <b>Palette</b>.</li><li><b>Cover size:</b> move the slider under <b>Card layout</b>. Fewer in a row means bigger covers.</li></ul>
+<img class="shot wide" src="../shots/tablet-appearance.jpg" width="1280" height="800" loading="lazy"
+alt="Appearance settings on a tablet, with a preview beside the themes and palettes">
+<details class="more"><summary>More detail<span class="unseen">: How do I change the colors, or the size of the covers?</span></summary>
+<ul><li>There are 13 palettes, and custom colors of your own. <b>Palette strength</b> makes them stronger, and <b>Second accent</b> adds another color.</li><li>Also here: <b>Heading typeface</b>, <b>Corners</b>, <b>Badge options</b> and <b>Series and book details</b>.</li></ul>
+</details>
+</section>
+</section>
+<section class="part" id="details" aria-labelledby="details-t"><h2 id="details-t">Details and summaries</h2>
+<section class="q" id="find-details" data-words="metadata find details anilist mangaupdates comicvine publisher genre tags information scrape"><h3>My series have no summary. Can Komalilly find one?&nbsp;<a class="here" href="#find-details" aria-label="Link to: My series have no summary. Can Komalilly find one?">#</a></h3>
+<p>Yes. It can look a series up on the internet and fill in its summary, publisher, tags and more. This is off until you turn it on.</p>
+<ol><li>In <b>Settings</b> › <b>Find details</b>, turn on <b>Find details online</b> and choose where to look.</li><li>Open the series and tap <svg class="sign" role="img" aria-label="lines and a magnifying glass"><use href="#sign-find"/></svg>, or choose <b>Find details…</b> under <svg class="sign" role="img" aria-label="three dots"><use href="#sign-more"/></svg>.</li><li>Pick the right series from the list.</li><li>Take away the ticks from what you don't want, and choose <b>Save</b>.</li></ol>
+<p>Your book files are not changed.</p>
+<img class="shot tall" src="../shots/phone-find-details.jpg" width="432" height="960" loading="lazy"
+alt="Find details on a phone: a summary and a publisher that were found, each with a tick">
+<details class="more"><summary>More detail<span class="unseen">: My series have no summary. Can Komalilly find one?</span></summary>
+<ul><li><b>AniList:</b> manga, manhwa and light novels. <b>MangaUpdates:</b> manga, manhwa and manhua. <b>ComicVine:</b> Western comics, with <a href="#comicvine">a free key of your own</a>.</li><li>Only the name searched for goes to the sources you chose, and only when you search.</li><li>For a series on a Komga server you must be an administrator of it, because the details are saved there. For a local library they are saved next to the books.</li><li>To go through a whole library, choose <b>Find details</b> on a local library's card, or, with one Komga library chosen at the top of Browse, open that menu again and choose <b>Library actions…</b> › <b>Find details for this library…</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="comicvine" data-words="api key comics marvel dc western"><h3>Why does ComicVine ask for a key?&nbsp;<a class="here" href="#comicvine" aria-label="Link to: Why does ComicVine ask for a key?">#</a></h3>
+<p>ComicVine gives each person a key: a long code, free, that shows who is asking. In <b>Settings</b> › <b>Find details</b>, <b>How do I get a key?</b> shows the steps. Paste the key under <b>ComicVine key</b> and choose <b>Save and check</b>.</p>
+<details class="more"><summary>More detail<span class="unseen">: Why does ComicVine ask for a key?</span></summary>
+<ul><li>The key is kept on your device and only ever sent to ComicVine, which limits how many searches you can do per hour.</li></ul>
+</details>
+</section>
+<section class="q" id="undo-details" data-words="revert restore edit wrong mistake correct metadata"><h3>The wrong details were saved. How do I undo it?&nbsp;<a class="here" href="#undo-details" aria-label="Link to: The wrong details were saved. How do I undo it?">#</a></h3>
+<p>Open the series, choose <b>Find details…</b> under <svg class="sign" role="img" aria-label="three dots"><use href="#sign-more"/></svg>, and choose <b>Undo</b>.</p>
+<p>To correct something by hand, choose <b>Edit</b> under <svg class="sign" role="img" aria-label="three dots"><use href="#sign-more"/></svg>. For a series on a Komga server you must be an administrator, and <b>Hide Komga edit and library tools</b> in <b>Settings</b> › <b>Library &amp; browsing</b> must be off.</p>
+</section>
+</section>
+<section class="part" id="privacy" aria-labelledby="privacy-t"><h2 id="privacy-t">Privacy, passwords and your files</h2>
+<section class="q" id="free" data-words="price free ads tracking account data analytics"><h3>Does Komalilly cost anything or collect anything?&nbsp;<a class="here" href="#free" aria-label="Link to: Does Komalilly cost anything or collect anything?">#</a></h3>
+<p>No. It is free, without ads, and there is no Komalilly account. It sends nothing to its makers.</p>
+<p>The app talks only to the servers and services you choose. The <a href="../privacy/index.html">privacy policy</a> says exactly what goes where.</p>
+</section>
+<section class="q" id="passwords" data-words="secure safe store credentials remember encrypted keychain"><h3>Does it save my password?&nbsp;<a class="here" href="#passwords" aria-label="Link to: Does it save my password?">#</a></h3>
+<p>Your Komga password is never saved. If you tick <b>Keep me signed in on this device</b>, only the sign-in your server gives back is kept, so you don't have to sign in each time.</p>
+<p>The password of a protected book is only kept if you tick <b>Remember this password</b>. To take that back: <b>Settings</b> › <b>Accounts &amp; libraries</b> › <b>Passwords of protected books</b> › <b>Forget</b>.</p>
+<details class="more"><summary>More detail<span class="unseen">: Does it save my password?</span></summary>
+<ul><li>What is kept is the session cookie, or the API key if you signed in with one.</li><li><b>Android:</b> encrypted with AES-256 and a key held by the Android Keystore. <b>Windows:</b> in the Credential Manager. <b>Linux:</b> in GNOME Keyring or KWallet; without either, sign-ins last until Komalilly is closed.</li></ul>
+</details>
+</section>
+<section class="q" id="files-safe" data-words="safe delete lose local library original"><h3>Can Komalilly delete my files?&nbsp;<a class="here" href="#files-safe" aria-label="Link to: Can Komalilly delete my files?">#</a></h3>
+<p>Not the ones in your own folders. Komalilly reads them where they are and has no delete button for them.</p>
+<p>What it can delete is the copies it downloaded from a server itself, and only when you tell it to. The books stay on the server.</p>
+<p>The app's own files, <code>.komalilly</code> and <code>series.json</code>, are the only ones it writes in your folders.</p>
+</section>
+<section class="q" id="uninstall" data-words="reinstall backup move transfer reset"><h3>What do I lose if I uninstall it or get a new phone?&nbsp;<a class="here" href="#uninstall" aria-label="Link to: What do I lose if I uninstall it or get a new phone?">#</a></h3>
+<p class="note">Uninstalling on Android deletes the app's settings, your sign-ins, and the downloads kept in the app's own storage. To keep the downloads, first <a href="#download-folder">choose a folder of your own</a> for them.</p>
+<p>Your own folders of books stay, with your reading places in them. Add the folder again and they are back. Your reading places on a Komga server are safe on the server.</p>
+<details class="more"><summary>More detail<span class="unseen">: What do I lose if I uninstall it or get a new phone?</span></summary>
+<ul><li>Android's backup doesn't carry the app's data to a new phone.</li></ul>
+</details>
+</section>
+</section>
+<section class="part" id="help" aria-labelledby="help-t"><h2 id="help-t">Something isn&#x27;t working</h2>
+<ul class="jump"><li><a href="#cant-sign-in">It says the username or password isn't right</a></li><li><a href="#cant-reach">It can't reach the server</a></li><li><a href="#insecure">It says the connection isn't secure, or asks for https://</a></li><li><a href="#certificate">It says "Not a safe connection"</a></li><li><a href="#sign-in-again">I have to sign in every time</a></li><li><a href="#wont-open">A book won't open</a></li><li><a href="#password-book">A book asks for a password</a></li><li><a href="#epub-wont-open">EPUB books won't open</a></li><li><a href="#slow">A page doesn't load, or pages come slowly</a></li><li><a href="#nothing-found">My folder's books don't show up</a></li><li><a href="#folder-gone">It can't reach or find a folder</a></li><li><a href="#download-waiting">Downloads don't start</a></li><li><a href="#bud">The flower bud is moving or has changed color</a></li><li><a href="#still-stuck">Nothing here helps</a></li></ul>
+<section class="q" id="cant-sign-in" data-words="cant sign in login failed wrong invalid credentials cannot refused forgot"><h3>It says the username or password isn't right&nbsp;<a class="here" href="#cant-sign-in" aria-label="Link to: It says the username or password isn&#x27;t right">#</a></h3>
+<ol><li>Tap the eye beside the password to see what you typed. Look for capital letters and spaces.</li><li>Check that these are your <b>Komga</b> username and password, not those of your email or your computer.</li><li>Try them in a web browser, at the same address. If they fail there too, ask the person who runs the server to give you a new password.</li></ol>
+<p>If you use an API key and Komga doesn't accept it, it may have been copied only in part, or deleted. Make a new one in Komga: your account menu, then API Keys.</p>
+</section>
+<section class="q" id="cant-reach" data-words="connection failed timeout unreachable offline network vpn address wrong not answering home"><h3>It can't reach the server&nbsp;<a class="here" href="#cant-reach" aria-label="Link to: It can&#x27;t reach the server">#</a></h3>
+<ol><li>Is this device connected? For a server at home you often have to be on the home Wi-Fi.</li><li>Is the server on? Open its address in a web browser on the same device. If nothing comes there either, the server is off or the address is wrong.</li><li>Check the address letter by letter, with the number after the colon if there is one.</li><li><b>Android 17 and newer:</b> if Android asks about your home network or nearby devices, allow it. If you said no before: Android's settings › Apps › Komalilly › Permissions › Nearby devices.</li></ol>
+<p>Meanwhile you can read what you have downloaded.</p>
+<details class="more"><summary>More detail<span class="unseen">: It can&#x27;t reach the server</span></summary>
+<ul><li>The start page has <b>Try again</b>, <b>Read downloaded books</b> and <b>Use another server or account</b>, and shows the technical reason.</li><li><code>localhost</code> means the device you are holding. On a phone, use the address of the computer Komga runs on.</li><li>"There doesn't seem to be a Komga server" means something answered at that address, but not Komga. Check the port.</li><li>The app speaks to the server only over HTTP or HTTPS.</li></ul>
+</details>
+</section>
+<section class="q" id="insecure" data-words="allow insecure connections http ssl encryption plain not secure"><h3>It says the connection isn't secure, or asks for https://&nbsp;<a class="here" href="#insecure" aria-label="Link to: It says the connection isn&#x27;t secure, or asks for https://">#</a></h3>
+<p>Your server's address begins with <code>http://</code>, without the s. What you send, the password too, could be read by others on the same network.</p>
+<ul><li><b>Server at home, and you are at home:</b> turn on <b>Allow insecure connections</b> on the sign-in page.</li><li><b>Over the internet or on public Wi-Fi:</b> don't. Ask the person who runs the server for an <code>https://</code> address.</li></ul>
+<details class="more"><summary>More detail<span class="unseen">: It says the connection isn&#x27;t secure, or asks for https://</span></summary>
+<ul><li>The switch is off at the start, and is set for each server.</li><li>It allows <code>http://</code> only. It never makes the app accept a bad certificate.</li><li>Turning it off later, on the server's card, signs you out of a server with an <code>http://</code> address. Downloads stay.</li></ul>
+</details>
+</section>
+<section class="q" id="certificate" data-words="certificate expired self-signed ssl tls untrusted https wrong date"><h3>It says "Not a safe connection"&nbsp;<a class="here" href="#certificate" aria-label="Link to: It says &quot;Not a safe connection&quot;">#</a></h3>
+<p>The server's proof of who it is, its <b>certificate</b>, didn't pass. Komalilly doesn't connect then, to protect your password.</p>
+<ol><li>Check that the date and time on your device are right.</li><li>If they are, tell the person who runs the server. The message says what is wrong, for example that the certificate has expired.</li></ol>
+<details class="more"><summary>More detail<span class="unseen">: It says &quot;Not a safe connection&quot;</span></summary>
+<ul><li>The reasons it names: expired, not valid yet, for another name, self-signed, or from an authority this device doesn't trust.</li><li>There is no way to skip the check. On Android, a certificate authority of your own works once it is installed in Android's settings as a CA certificate.</li></ul>
+</details>
+</section>
+<section class="q" id="sign-in-again" data-words="keep signed in remember logged out session expired"><h3>I have to sign in every time&nbsp;<a class="here" href="#sign-in-again" aria-label="Link to: I have to sign in every time">#</a></h3>
+<p>Tick <b>Keep me signed in on this device</b> when you sign in. It isn't ticked beforehand.</p>
+<p>If it says <b>Its sign-in has run out</b>, the server has ended your sign-in: choose <b>Sign in</b> on the server's card in <b>Settings</b> › <b>Accounts &amp; libraries</b>.</p>
+<details class="more"><summary>More detail<span class="unseen">: I have to sign in every time</span></summary>
+<ul><li>On Linux, sign-ins are kept in GNOME Keyring or KWallet. Without either, they last until Komalilly is closed.</li></ul>
+</details>
+</section>
+<section class="q" id="wont-open" data-words="cannot open error damaged corrupt format unsupported broken drm"><h3>A book won't open&nbsp;<a class="here" href="#wont-open" aria-label="Link to: A book won&#x27;t open">#</a></h3>
+<p>The page says why. What to do:</p>
+<table><thead><tr><th scope="col">What it says</th><th scope="col">What helps</th></tr></thead>
+<tbody><tr><td>The file may be damaged, or only partly copied</td><td>Copy or download the book again.</td></tr>
+<tr><td>It is protected with a password</td><td>See <a href="#password-book">a book asks for a password</a>.</td></tr>
+<tr><td>It has copy protection (DRM)</td><td>Only the app of the store it came from can open it.</td></tr>
+<tr><td>It is only one part of a comic that was split</td><td>On a computer, unpack it with all its parts in one folder, and save it again as one CBZ.</td></tr>
+<tr><td>It is packed in a way Komalilly can't open, or takes too much memory</td><td>Unpack it on a computer and save it again as an ordinary CBZ.</td></tr>
+<tr><td>Komga can't open the file, or can't read this kind</td><td>The trouble is on the server. Tell the person who runs it.</td></tr>
+</tbody></table>
+<p>Choose <b>Try again</b> after you have fixed it.</p>
+<p>If only EPUB books fail, see <a href="#epub-wont-open">EPUB books</a>.</p>
+<details class="more"><summary>More detail<span class="unseen">: A book won&#x27;t open</span></summary>
+<ul><li>A CBZ is a ZIP file of pictures with another ending: zip the pictures, then rename <code>.zip</code> to <code>.cbz</code>.</li><li>Komga itself can't open solid RAR files or protected ones. In a local library, Komalilly can.</li><li><a href="#formats">All the formats</a>.</li></ul>
+</details>
+</section>
+<section class="q" id="password-book" data-words="protected locked encrypted archive"><h3>A book asks for a password&nbsp;<a class="here" href="#password-book" aria-label="Link to: A book asks for a password">#</a></h3>
+<p>Type the password you were given with the book and choose <b>Open</b>. Komalilly can't find it out for you.</p>
+<p>Tick <b>Remember this password</b> and you won't be asked again. The password is also tried on your other protected books.</p>
+<p class="note">Protected PDFs open on Windows, Linux, and Android 15 or newer. On older Android they can't be opened.</p>
+<details class="more"><summary>More detail<span class="unseen">: A book asks for a password</span></summary>
+<ul><li>This works for protected CBZ, CBR, CB7 and PDF files in local libraries. Protected books on a Komga server can't be read, because Komga itself can't open them.</li></ul>
+</details>
+</section>
+<section class="q" id="epub-wont-open" data-words="webview epub blank white ebook edge webkit"><h3>EPUB books won't open&nbsp;<a class="here" href="#epub-wont-open" aria-label="Link to: EPUB books won&#x27;t open">#</a></h3>
+<p>EPUB books are shown with a small browser that is part of your system.</p>
+<ul><li><b>Android:</b> open the Play Store and update <b>Android System WebView</b>, or Chrome. If it is turned off, turn it on in Android's settings › Apps.</li><li><b>Windows:</b> check that <b>Microsoft Edge WebView2 Runtime</b> is installed. It is free from Microsoft.</li><li><b>Windows and Linux:</b> one EPUB can be open at a time. Close the other one first.</li></ul>
+<p>Then open the book again.</p>
+<details class="more"><summary>More detail<span class="unseen">: EPUB books won&#x27;t open</span></summary>
+<ul><li>Linux uses WebKitGTK 4.1.</li><li>If only some books fail, try the other reader: <b>Settings</b> › <b>Reading</b> › <b>EPUB books</b>.</li></ul>
+</details>
+</section>
+<section class="q" id="slow" data-words="slow loading lag blank page missing try again buffering"><h3>A page doesn't load, or pages come slowly&nbsp;<a class="here" href="#slow" aria-label="Link to: A page doesn&#x27;t load, or pages come slowly">#</a></h3>
+<ul><li>Choose <b>Try again</b> on the page.</li><li>With a slow connection, <a href="#download">download the book</a> first. Pages then come from the device.</li><li>If one page of a downloaded book fails, delete the download and download the book again.</li></ul>
+<details class="more"><summary>More detail<span class="unseen">: A page doesn&#x27;t load, or pages come slowly</span></summary>
+<ul><li>The next 2 pages of a streamed book are fetched ahead, and 4 of a downloaded one with <b>Preload more pages for downloaded books</b> (on).</li><li><b>Clear image cache</b> in <b>Settings</b> › <b>Reading</b> empties the store of covers and pages from the server. Downloads stay.</li><li>Not shown: some kinds of BMP pictures, and, on computers, PDF scans saved as JPEG 2000.</li></ul>
+</details>
+</section>
+<section class="q" id="nothing-found" data-words="empty library no books found missing folder scan not showing"><h3>My folder's books don't show up&nbsp;<a class="here" href="#nothing-found" aria-label="Link to: My folder&#x27;s books don&#x27;t show up">#</a></h3>
+<ol><li>Check <a href="#arrange">how the folders are arranged</a>. Books more than one folder deep are skipped.</li><li>Check the ending of the files: CBZ, CBR, CB7, CBT, PDF and EPUB work. <a href="#formats">All of them</a>.</li><li>Check that the library's switch is on in <b>Settings</b> › <b>Accounts &amp; libraries</b>, and choose <b>Rescan</b>.</li><li>At the top of Home and Browse, choose <b>All libraries</b>.</li></ol>
+</section>
+<section class="q" id="folder-gone" data-words="sd card usb drive unplugged access permission removed moved choose again"><h3>It can't reach or find a folder&nbsp;<a class="here" href="#folder-gone" aria-label="Link to: It can&#x27;t reach or find a folder">#</a></h3>
+<p>The card or drive may be out, the folder may have been moved, or Android has taken back Komalilly's permission. Your books are not lost, and neither is your place in them.</p>
+<ol><li>Put the card or drive back.</li><li>Go to <b>Settings</b> › <b>Accounts &amp; libraries</b>. On the library's card choose <b>Rescan</b>, or <b>Choose folder again</b> and pick the folder.</li></ol>
+</section>
+<section class="q" id="download-waiting" data-words="waiting wifi queue stuck failed download"><h3>Downloads don't start&nbsp;<a class="here" href="#download-waiting" aria-label="Link to: Downloads don&#x27;t start">#</a></h3>
+<p>If it says <b>Waiting for Wi-Fi</b>, you are on mobile data. The download starts when you are back on Wi-Fi. To start it now, turn off <b>Download over Wi-Fi only</b> in <b>Settings</b> › <b>Downloads &amp; offline</b>.</p>
+<p>If a download failed, try it again under <b>Settings</b> › <b>Downloads &amp; offline</b> › <b>Downloads</b>.</p>
+</section>
+<section class="q" id="bud" data-words="breathing ring icon status round button warning red"><h3>The flower bud is moving or has changed color&nbsp;<a class="here" href="#bud" aria-label="Link to: The flower bud is moving or has changed color">#</a></h3>
+<p>While it moves, the app is fetching something or asking a server again. When something stays wrong, such as a server that doesn't answer or a folder that can't be found, a colored ring appears around it. Tap <svg class="sign" role="img" aria-label="flower bud"><use href="#sign-bud"/></svg> to read what it is and what you can do, for example <b>Try now</b> or <b>Sign in</b>.</p>
+</section>
+<section class="q" id="still-stuck" data-words="update version contact support report bug crash problem email help reset"><h3>Nothing here helps&nbsp;<a class="here" href="#still-stuck" aria-label="Link to: Nothing here helps">#</a></h3>
+<ol><li>Close Komalilly completely and open it again.</li><li>Make sure you have the newest version. The <a href="https://github.com/gatewaycd-git/komalilly/releases/latest">downloads page</a> has it, or Google Play if you got it there.</li><li>Write to <a href="mailto:gatewaycd@justatheory.me">gatewaycd@justatheory.me</a>. Say what you did, what happened, and whether you use Android, Windows or Linux.</li></ol>
+<p>It helps to copy what the app noted: <b>Settings</b> › <b>Advanced</b> › <b>Problems</b>. Read it through first, because it can contain names of files or the address of your server. Nothing is sent by itself.</p>
+<details class="more"><summary>More detail<span class="unseen">: Nothing here helps</span></summary>
+<ul><li><b>Reset all to system defaults</b> in <b>Settings</b> › <b>Advanced</b> puts the settings back as they were at the start. Accounts, libraries, downloads and reading places stay.</li><li><b>Download and sync logs</b>, also there, lists what happened to downloads.</li></ul>
+</details>
+</section>
+</section>
+<section class="part" id="reference" aria-labelledby="reference-t"><h2 id="reference-t">Formats, keys and defaults</h2>
+<section class="q" id="formats" data-words="cbz cbr cb7 cbt zip rar 7z tar pdf epub jpg png webp avif jxl heic supported format types"><h3>Which file formats can it read?&nbsp;<a class="here" href="#formats" aria-label="Link to: Which file formats can it read?">#</a></h3>
+<p>Comics, manga, PDFs and EPUB books: <b>CBZ, CBR, CB7, CBT, PDF and EPUB</b>. Also folders of pictures.</p>
+<details class="more" open><summary>More detail<span class="unseen">: Which file formats can it read?</span></summary>
+<table><thead><tr><th scope="col">In a local library</th><th scope="col">Files</th></tr></thead>
+<tbody><tr><td>Comics</td><td>CBZ, ZIP, CBR, RAR, CB7, 7Z, CBT, TAR</td></tr>
+<tr><td>Documents</td><td>PDF</td></tr>
+<tr><td>Books</td><td>EPUB</td></tr>
+<tr><td>Pictures in them, or in a folder</td><td>JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, GIF, BMP</td></tr>
+</tbody></table>
+<ul><li>RAR 1.5 to 7, solid ones too. Not the parts of a split archive.</li><li>With a password: CBZ, CBR, CB7 and PDF (on Android from version 15).</li><li>EPUBs without DRM.</li><li>From a Komga server: whatever that server can read. Komga unpacks those files itself.</li><li>Metadata: <code>ComicInfo.xml</code> and Mylar's <code>series.json</code>.</li></ul>
+</details>
+</section>
+<section class="q" id="keys" data-words="keyboard shortcuts hotkeys arrows computer desktop"><h3>Which keys work in a comic?&nbsp;<a class="here" href="#keys" aria-label="Link to: Which keys work in a comic?">#</a></h3>
+<p>On a computer, <kbd>→</kbd> and <kbd>←</kbd> turn the page and <kbd>Esc</kbd> closes the book. Press <kbd>H</kbd> in the reader to see all the keys.</p>
+<details class="more" open><summary>More detail<span class="unseen">: Which keys work in a comic?</span></summary>
+<table><thead><tr><th scope="col">Key</th><th scope="col"><b>Paged</b></th><th scope="col"><b>Continuous</b></th></tr></thead>
+<tbody><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Page to the left, to the right</td><td>Back and on by a screen, or scroll sideways when reading sideways</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td></td><td>Scroll, or back and on by a screen when reading sideways</td></tr>
+<tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First, last page</td><td>First, last page</td></tr>
+<tr><td><kbd>Ctrl</kbd> + wheel</td><td>Zoom</td><td>Zoom</td></tr>
+<tr><td><kbd>L</kbd> <kbd>R</kbd></td><td>Left to right, right to left</td><td>Left to right, right to left</td></tr>
+<tr><td><kbd>V</kbd></td><td></td><td>Top to bottom</td></tr>
+<tr><td><kbd>C</kbd></td><td>Next scale type</td><td></td></tr>
+<tr><td><kbd>D</kbd></td><td>Next page layout</td><td></td></tr>
+<tr><td><kbd>O</kbd></td><td>Offset double pages</td><td></td></tr>
+<tr><td><kbd>U</kbd></td><td>Stretch small images</td><td>Stretch small images</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>C</kbd></td><td>Color correction off</td><td>Color correction off</td></tr>
+<tr><td><kbd>M</kbd></td><td>Show or hide the menu</td><td>Show or hide the menu</td></tr>
+<tr><td><kbd>H</kbd></td><td>Show or hide the keys</td><td>Show or hide the keys</td></tr>
+<tr><td><kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd></td><td>Full screen</td><td>Full screen</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>←</kbd></td><td>Back to the series</td><td>Back to the series</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Closes the menu, then full screen, then the book</td><td>The same</td></tr>
+</tbody></table>
+<p>With <b>Volume keys navigation</b> on, and reading from left to right, volume down on a phone or tablet goes on and volume up goes back.</p>
+</details>
+</section>
+<section class="q" id="keys-epub" data-words="keyboard shortcuts hotkeys ttsu epub sidebar refresh full screen"><h3>Which keys work in an EPUB book and in the rest of the app?&nbsp;<a class="here" href="#keys-epub" aria-label="Link to: Which keys work in an EPUB book and in the rest of the app?">#</a></h3>
+<p>The arrow keys move through the book and <kbd>Esc</kbd> closes it.</p>
+<details class="more" open><summary>More detail<span class="unseen">: Which keys work in an EPUB book and in the rest of the app?</span></summary>
+<p><b><b>ッツ Ebook Reader</b></b></p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><kbd>Page Down</kbd> <kbd>Page Up</kbd></td><td>On, back</td></tr>
+<tr><td><kbd>N</kbd> <kbd>M</kbd></td><td>Previous, next chapter</td></tr>
+<tr><td><kbd>B</kbd> <kbd>R</kbd></td><td>Set the bookmark, go back to it</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Start or stop scrolling by itself; <kbd>A</kbd> faster, <kbd>D</kbd> slower</td></tr>
+</tbody></table>
+<p><b><b>Komga EPUB reader</b></b></p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Turn the page</td></tr>
+<tr><td><kbd>Space</kbd>, <kbd>Ctrl</kbd> + <kbd>Space</kbd></td><td>On, back</td></tr>
+<tr><td><kbd>V</kbd></td><td>Scroll or pages</td></tr>
+<tr><td><kbd>P</kbd></td><td>Number of columns</td></tr>
+<tr><td><kbd>A</kbd></td><td>Viewing theme</td></tr>
+<tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Text size</td></tr>
+<tr><td><kbd>T</kbd> <kbd>S</kbd> <kbd>M</kbd> <kbd>H</kbd></td><td>Contents, settings, toolbars, help</td></tr>
+<tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
+</tbody></table>
+<p><b>The app, on a computer</b></p>
+<table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><kbd>F5</kbd></td><td>Refresh</td></tr>
+<tr><td><kbd>F11</kbd></td><td>Full screen</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>Hide or show the sidebar</td></tr>
+<tr><td><kbd>Alt</kbd> + <kbd>←</kbd></td><td>Back</td></tr>
+</tbody></table>
+</details>
+</section>
+<section class="q" id="defaults" data-words="default initial reset standard options start"><h3>What are the default settings?&nbsp;<a class="here" href="#defaults" aria-label="Link to: What are the default settings?">#</a></h3>
+<p>The app is ready to use as it comes: light, pages turned from left to right, and nothing sent to anyone but your server.</p>
+<details class="more" open><summary>More detail<span class="unseen">: What are the default settings?</span></summary>
+<table><thead><tr><th scope="col">Setting</th><th scope="col">At the start</th></tr></thead>
+<tbody><tr><td>Theme, <b>Palette</b></td><td><b>Light</b>, Komalilly</td></tr>
+<tr><td><b>Text size</b>, <b>Heading typeface</b></td><td><b>Automatic</b>, Literata</td></tr>
+<tr><td><b>Reader type</b>, <b>Reading direction</b></td><td><b>Paged</b>, <b>Left to right</b></td></tr>
+<tr><td><b>Page layout</b>, <b>Scale type</b></td><td><b>Single page</b>, <b>Screen</b></td></tr>
+<tr><td><b>Stretch small images</b></td><td>On</td></tr>
+<tr><td><b>Crop borders</b></td><td>Off</td></tr>
+<tr><td><b>Previews on the page slider</b></td><td>On</td></tr>
+<tr><td><b>Swipe to turn pages</b></td><td>On</td></tr>
+<tr><td><b>Volume keys navigation</b></td><td>Off</td></tr>
+<tr><td><b>Reader follows the theme</b></td><td>Off</td></tr>
+<tr><td>EPUB reader</td><td><b>ッツ Ebook Reader</b></td></tr>
+<tr><td><b>Endless scrolling</b></td><td>On (off: 20 to a page)</td></tr>
+<tr><td><b>A–Z strip in Browse</b></td><td>On</td></tr>
+<tr><td><b>Show unavailable books</b>, <b>Show file details</b></td><td>Off</td></tr>
+<tr><td><b>Hide Komga edit and library tools</b></td><td>On</td></tr>
+<tr><td><b>Prefer downloaded files when online</b></td><td>On</td></tr>
+<tr><td><b>Check downloaded books for newer versions</b></td><td>Off</td></tr>
+<tr><td><b>Download over Wi-Fi only</b> (Android)</td><td>On</td></tr>
+<tr><td><b>Go offline automatically when the server is unreachable</b></td><td>On, after 15 seconds</td></tr>
+<tr><td><b>Move downloads when the location changes</b></td><td>On</td></tr>
+<tr><td><b>Allow insecure connections</b></td><td>Off</td></tr>
+<tr><td><b>Find details online</b></td><td>Off</td></tr>
+</tbody></table>
+</details>
+</section>
+<section class="q" id="systems" data-words="install get app requirements android version windows linux iphone ipad mac arm chromebook"><h3>Which devices does it run on?&nbsp;<a class="here" href="#systems" aria-label="Link to: Which devices does it run on?">#</a></h3>
+<p><b>Android</b> 8.0 or newer, phones and tablets. <b>Windows</b> 10 or 11, 64-bit. <b>Linux</b>, 64-bit Intel or AMD. <a href="../index.html#get">Get Komalilly</a>.</p>
+<details class="more" open><summary>More detail<span class="unseen">: Which devices does it run on?</span></summary>
+<ul><li>Linux: glibc 2.36 or newer (Debian 12, Ubuntu 23.04, Fedora 37 and later), and OpenGL. The Flatpak runs on older systems too.</li><li>Windows: EPUB books need Microsoft Edge WebView2 Runtime.</li><li>Google Play's version and the one from the downloads page are two apps that can sit side by side. Each has its own settings and downloads, and updates only from where it came.</li></ul>
+</details>
+</section>
+</section>
+<a class="to-contents" href="#contents">Contents</a>
+</div></div></div>
+</main>
+<footer><div class="wrap"><span>© 2026 justatheory.me llc</span><a href="../privacy/index.html">Privacy policy</a>
+<a href="mailto:gatewaycd@justatheory.me">gatewaycd@justatheory.me</a><span>Built on <a href="https://github.com/Snd-R/Komelia">Komelia</a> by Snd-R</span></div></footer>
+</body>
+</html>

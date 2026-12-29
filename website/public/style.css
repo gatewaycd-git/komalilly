@@ -80,6 +80,51 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 .doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px clamp(18px,4vw,40px) 30px;max-width:78ch}
 .doc h1{margin-bottom:10px}.doc h2{font-size:22px;margin:30px 0 8px}.doc h3{margin:22px 0 6px}
 
+/* The guide: contents beside the answers on a wide screen, above them on a narrow one */
+.to-guide{margin:16px 0 0;font-weight:600}
+.guide{padding-top:44px;padding-bottom:72px}
+.guide-top h1{font-size:clamp(30px,4.4vw,44px)}.guide-top .lead{font-size:18px;margin-top:12px;max-width:60ch}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 38px}
+.way{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 2px var(--shadow)}
+.way:hover{background:var(--tint)}.way .icon{flex:none;margin:0}.way span{display:flex;flex-direction:column;line-height:1.35}.way small{color:var(--mut);font-size:14.5px}
+.guide-in{display:grid;grid-template-columns:282px minmax(0,1fr);gap:36px;align-items:start}
+.guide-side{position:sticky;top:0;max-height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:14px 6px 24px 2px;margin-top:-14px}
+.find{margin:0 0 18px}.find label{display:block;font-weight:600;margin:0 0 6px}
+.find input{width:100%;height:48px;padding:0 14px;font:17px system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:12px}
+.find input::placeholder{color:var(--mut);opacity:1}#found{margin:8px 0 0}#found:empty{display:none}
+#results{list-style:none;margin:6px 0 0;padding:0}#results:empty{display:none}#results li{margin:0;border-bottom:1px solid var(--line)}
+#results a{display:block;padding:10px 8px;text-decoration:none;font-weight:600;line-height:1.35}#results small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+#results a:hover,.contents a:hover,.topic summary:hover{background:var(--tint)}
+.contents{display:block}.contents[hidden]{display:none}.contents h2{font-size:19px;margin:0 0 6px}.contents ul{list-style:none;margin:0 0 8px;padding:0}.contents li{margin:0}
+.topic{border-bottom:1px solid var(--line)}
+.topic summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 6px;font-weight:600;cursor:pointer;list-style:none;border-radius:8px}
+.topic summary::-webkit-details-marker,.more summary::-webkit-details-marker{display:none}
+.topic summary::after,.more summary::before{content:"";flex:none;width:8px;height:8px;border:solid var(--deep);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px}
+.topic summary::after{margin-left:auto}
+.topic[open] summary::after,.more[open] summary::before{transform:rotate(45deg)}
+.contents a{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:8px;text-decoration:none;line-height:1.35;font-size:15.5px;font-weight:400}
+.contents a[aria-current]{background:var(--tint);color:var(--ink);font-weight:600}
+.answers{max-width:74ch;font-size:17px}.answers>.small{margin-top:0}
+.part{border-top:1px solid var(--line);padding-top:30px;margin-top:44px}.part:first-of-type{border:0;padding-top:0;margin-top:14px}
+.part>h2{font-size:29px;margin:0 0 8px}.part,.q{scroll-margin-top:14px}
+.answers .jump{list-style:none;margin:12px 0 18px;padding:0;columns:2;column-gap:28px}.answers .jump li{margin:0;break-inside:avoid;border-bottom:1px solid var(--line)}.jump a{display:flex;align-items:center;min-height:46px;padding:6px 0;line-height:1.35;font-size:16px}
+.q{padding:14px 0 12px}.q h3{font-size:20px;line-height:1.35;margin:0 0 6px}
+.q:target h3{background:var(--tint);border-radius:8px;box-shadow:0 0 0 7px var(--tint)}
+.here{text-decoration:none;font-weight:400;padding:0 8px;opacity:0}.q h3:hover .here,.here:focus-visible{opacity:1}
+.answers ol{padding-left:26px;margin:8px 0}.answers li{margin:7px 0}
+.answers kbd{display:inline-block;margin:1px 0;min-width:26px;padding:0 7px;border:1px solid var(--mut);border-bottom-width:2px;border-radius:6px;background:var(--card);font:600 14.5px/1.55 system-ui,sans-serif;text-align:center;white-space:nowrap}
+.signs{position:absolute;width:0;height:0}.sign{width:1.3em;height:1.3em;vertical-align:-.28em;color:var(--deep)}
+.note{border:1px solid var(--line);border-left:4px solid var(--lily);border-radius:10px;background:var(--card);padding:12px 16px;margin:14px 0}
+.answers pre{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:14.5px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.answers table{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px;line-height:1.5}
+.answers th,.answers td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);overflow-wrap:break-word}.answers th{color:var(--mut);font-size:14.5px}
+.shot{display:block;height:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;margin:18px 0}.shot.tall{width:250px}
+.more{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--side)}
+.more summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 14px;font-weight:600;font-size:16px;color:var(--deep);cursor:pointer;list-style:none;border-radius:12px}
+.more summary:hover{background:var(--tint)}.more>:not(summary){margin-left:18px;margin-right:18px}.more>ul{padding-left:20px}.more>table{width:calc(100% - 36px)}.more>:last-child{margin-bottom:16px}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.to-contents{display:none}
+
 @media(prefers-reduced-motion:reduce){html,.track{scroll-behavior:auto}.get{transition:none}}
 @media(max-width:900px){.features,.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Phones: the download button in the first screen, compact cards with the icon beside the words, a square
@@ -87,7 +132,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 @media(max-width:700px){
 .hero-in{grid-template-columns:1fr;gap:0;padding-top:36px;padding-bottom:40px}.hero-art{display:none}
 .eyebrow{font-size:12.5px}.lead{font-size:17px}
-.actions{flex-direction:column;align-items:stretch;gap:12px;margin-top:24px}.get{justify-content:center}.also{text-align:center;padding:4px}
+.actions{flex-direction:column;align-items:stretch;gap:12px;margin-top:24px}.get{justify-content:center}.also{text-align:center;padding:4px}.to-guide{text-align:center;margin-top:10px}
 .features,.platforms,.closing{grid-template-columns:1fr}.features,.platforms{gap:12px}
 .block{padding-top:40px;padding-bottom:40px}h2{font-size:23px;margin-bottom:14px}
 .card{padding:16px 18px;border-radius:14px}
@@ -97,3 +142,11 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 .carousel{--ratio:1/1}.frame{background:none;border:0}.arrow{width:36px;height:36px;font-size:20px}.arrows{padding:0 6px}
 .closing{gap:20px;padding-top:32px}.closing h2{font-size:20px}
 footer .wrap{flex-direction:column;gap:4px}}
+/* The guide on anything narrower than a computer: contents first, and a button that leads back to them */
+@media(max-width:999px){
+.guide{padding-top:30px}.guide-in{grid-template-columns:1fr;gap:26px}.guide-side{position:static;max-height:none;overflow:visible;padding:0;margin:0;scroll-margin-top:10px}
+.answers{margin-top:14px}.contents{scroll-margin-top:12px}
+.to-contents{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;position:sticky;bottom:16px;float:right;background:var(--deep);color:var(--card);font-weight:600;text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.25)}}
+@media(max-width:700px){.answers .jump{columns:1}.ways{grid-template-columns:1fr;gap:10px;margin:20px 0 28px}.way{padding:12px 14px}.part>h2{font-size:25px}.contents h2{margin-bottom:4px}.here{padding:0 4px}}
+@media(max-width:480px){header .wrap{gap:8px}.brand{gap:10px}.brand .mark{width:34px;height:34px}.brand b{font-size:20px}nav a{padding:8px 9px;font-size:15px}}
+@media(hover:none){.here{opacity:1;color:var(--mut)}}
