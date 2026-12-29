@@ -31,7 +31,13 @@ object TestData {
         """
     )
 
-    fun series(id: String, library: String = "l1", title: String = id, tags: List<String> = emptyList()) =
+    fun series(
+        id: String,
+        library: String = "l1",
+        title: String = id,
+        tags: List<String> = emptyList(),
+        direction: String = "LEFT_TO_RIGHT",
+    ) =
         KomeliaSeries(
             json.decodeFromString<KomgaSeries>(
                 """
@@ -40,7 +46,7 @@ object TestData {
                 "booksCount":3,"booksReadCount":0,"booksUnreadCount":3,"booksInProgressCount":0,
                 "metadata":{"status":"ONGOING","statusLock":false,"title":"$title","titleLock":false,
                 "titleSort":"$title","titleSortLock":false,"summary":"","summaryLock":false,
-                "readingDirection":"LEFT_TO_RIGHT","readingDirectionLock":false,"publisher":"","publisherLock":false,
+                "readingDirection":"$direction","readingDirectionLock":false,"publisher":"","publisherLock":false,
                 "ageRating":null,"ageRatingLock":false,"language":"en","languageLock":false,"genres":[],
                 "genresLock":false,"tags":${tags.joinToString(",", "[", "]") { "\"$it\"" }},"tagsLock":false,
                 "totalBookCount":null,"totalBookCountLock":false,

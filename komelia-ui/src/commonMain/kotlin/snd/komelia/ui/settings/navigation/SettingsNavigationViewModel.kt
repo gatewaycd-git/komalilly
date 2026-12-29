@@ -105,8 +105,6 @@ class SettingsNavigationViewModel(
         screenModelScope.launch { settingsRepository.putExperimentalFeatures(enabled) }
     val gamerMode = settingsRepository.getGamerMode().stateIn(screenModelScope, Eagerly, false)
     fun setGamerMode(enabled: Boolean) = screenModelScope.launch { settingsRepository.putGamerMode(enabled) }
-    val panelsMode = settingsRepository.getPanelsMode().stateIn(screenModelScope, Eagerly, false)
-    fun setPanelsMode(enabled: Boolean) = screenModelScope.launch { settingsRepository.putPanelsMode(enabled) }
 
     fun setLayout(layout: SettingsLayout) = screenModelScope.launch { settingsRepository.putSettingsLayout(layout) }
 

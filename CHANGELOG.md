@@ -37,7 +37,7 @@ What is new in each version, the newest at the top.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there, or how
   many pages are loaded ahead.
 - The menus of books and series no longer hold any call that deletes files on the server. No button ever led to it.
-- **Panels mode** (Settings > Advanced, an experimental feature): the comic reader goes from one panel to the next.
+- **Panels mode**, a switch in the comic reader: it goes from one panel to the next, and stays on until switched off.
   A small panel finder of our own does it, nothing to download. It also finds panels that lie on a larger picture.
   Pages it can't make out are shown whole.
 - ONNX Runtime is gone, and with it the enlarging of pages. What the app had downloaded for it is deleted, which can

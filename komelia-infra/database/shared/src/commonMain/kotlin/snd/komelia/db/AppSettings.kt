@@ -64,8 +64,6 @@ data class AppSettings(
     /** fork: Experimental "Gamer Mode" (V54): A, D and the spacebar in the comic reader on a computer. */
     val gamerMode: Boolean = false,
 
-    /** The reader's Panels mode; one of the experimental features. */
-    val panelsMode: Boolean = false,
     /** fork: the reader on a computer explained how pages turn (V54); it does so once. */
     val pageTurnHintShown: Boolean = false,
     /** fork: the same for the keys of Gamer Mode (V55), once too. */

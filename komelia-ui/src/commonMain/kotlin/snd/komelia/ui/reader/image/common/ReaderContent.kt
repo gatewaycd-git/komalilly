@@ -81,7 +81,7 @@ fun ReaderContent(
     commonReaderState: ReaderState,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
     screenScaleState: ScreenScaleState,
 
     isColorCorrectionActive: Boolean,
@@ -219,8 +219,7 @@ fun ReaderContent(
             }
 
             PANELS -> {
-                // null for a moment when Panels mode was switched off with it still chosen: the reader goes on to pages
-                if (panelsReaderState != null) PanelsReaderContent(
+                PanelsReaderContent(
                     showHelpDialog = showHelpDialog,
                     onShowHelpDialogChange = { showHelpDialog = it },
                     showSettingsMenu = showSettingsMenu,
@@ -369,7 +368,7 @@ private fun ReaderTypeNotification(
     commonReaderState: ReaderState,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
 ) {
     val notifications = LocalNotifications.current
     val environment = rememberResourceEnvironment()
@@ -392,15 +391,13 @@ private fun ReaderTypeNotification(
 
             PANELS -> buildString {
                 append(getString(environment, Res.string.reader_type_panels))
-                if (panelsReaderState != null) {
-                    append("\n")
-                    append(
-                        getString(
-                            environment,
-                            AppStrings.forReadingDirection(panelsReaderState.readingDirection.value)
-                        )
+                append("\n")
+                append(
+                    getString(
+                        environment,
+                        AppStrings.forReadingDirection(panelsReaderState.readingDirection.value)
                     )
-                }
+                )
             }
 
             CONTINUOUS -> buildString {

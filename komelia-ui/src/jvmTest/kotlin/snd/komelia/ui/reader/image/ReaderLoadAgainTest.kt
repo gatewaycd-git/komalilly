@@ -72,7 +72,6 @@ class ReaderLoadAgainTest {
             bookSiblingsContext = BookSiblingsContext.Series,
             colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
             pagePanels = PagePanels { ByteArray(0) },
-            panelsMode = flowOf(false),
             colorCorrectionIsActive = flowOf(false),
         )
 

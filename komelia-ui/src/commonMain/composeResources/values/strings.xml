@@ -563,6 +563,7 @@
     <string name="reader_type">Reader type</string>
     <string name="reader_type_paged">Paged</string>
     <string name="reader_type_panels">Panels</string>
+    <string name="reader_panels_mode">Panels mode</string>
     <string name="reader_type_continuous">Continuous</string>
     <string name="reader_settings_reading_mode">Reading mode</string>
     <string name="reader_settings_image_settings">Image settings</string>
@@ -1169,8 +1170,6 @@
     <string name="experimental_intro">Still being tried out: off by default, and may change or be removed.</string>
     <string name="experimental_enable">Enable experimental features</string>
     <string name="experimental_enable_desc">Shows their switches. Turning this off turns all of them off.</string>
-    <string name="experimental_panels_mode">Panels mode</string>
-    <string name="experimental_panels_mode_desc">A reading mode for comics that goes from one panel to the next. Pages it can't make out are shown whole.</string>
     <string name="experimental_gamer_mode">Gamer Mode</string>
     <string name="experimental_gamer_mode_desc">In the comic reader, A and D turn pages, the spacebar opens the controls, F is full screen, and P changes the page layout instead of D. The arrow keys, M and F11 still work.</string>
     <string name="reader_turn_previous_page">Previous page</string>

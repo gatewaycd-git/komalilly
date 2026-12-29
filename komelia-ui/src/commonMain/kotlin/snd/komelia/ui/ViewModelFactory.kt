@@ -409,7 +409,6 @@ class ViewModelFactory(
             colorCorrectionRepository = appRepositories.bookColorCorrectionRepository,
             colorCorrectionIsActive = dependencies.colorCorrectionStep.isActive,
             pagePanels = pagePanels,
-            panelsMode = appRepositories.settingsRepository.getPanelsMode(),
             bookSiblingsContext = bookSiblingsContext,
             markReadProgress = markReadProgress,
             komgaEvents = dependencies.komgaEvents.events,

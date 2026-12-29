@@ -54,7 +54,7 @@ fun BoxScope.SettingsOverlay(
     commonReaderState: ReaderState,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
     screenScaleState: ScreenScaleState,
     isColorCorrectionsActive: Boolean,
     onColorCorrectionClick: () -> Unit,
@@ -184,7 +184,6 @@ fun BoxScope.SettingsOverlay(
         }
 
         PANELS -> {
-            check(panelsReaderState != null) { "panels reader is not initialized" }
             val readingDirection = panelsReaderState.readingDirection.collectAsState().value
             val layoutDirection = remember(readingDirection) {
                 when (readingDirection) {

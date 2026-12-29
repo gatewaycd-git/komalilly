@@ -230,11 +230,15 @@ class ReaderState(
 
             val currentSeries = opened.series
             series.value = currentSeries
+            val keptType = readerSettingsRepository.getReaderType().first()
             readerType.value = when (currentSeries.metadata.readingDirection) {
-                KomgaReadingDirection.LEFT_TO_RIGHT -> ReaderType.PAGED
-                KomgaReadingDirection.RIGHT_TO_LEFT -> ReaderType.PAGED
+                // Panels mode is a way of reading pages too: once on, it stays on for these
+                KomgaReadingDirection.LEFT_TO_RIGHT,
+                KomgaReadingDirection.RIGHT_TO_LEFT ->
+                    if (keptType == ReaderType.PANELS) ReaderType.PANELS else ReaderType.PAGED
+
                 KomgaReadingDirection.WEBTOON -> ReaderType.CONTINUOUS
-                KomgaReadingDirection.VERTICAL, null -> readerSettingsRepository.getReaderType().first()
+                KomgaReadingDirection.VERTICAL, null -> keptType
             }
 
             state.value = LoadState.Success(Unit)

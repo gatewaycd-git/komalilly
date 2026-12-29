@@ -137,7 +137,7 @@ fun SettingsSideMenuOverlay(
     onFlashDurationChange: (Long) -> Unit,
 
     pagedReaderState: PagedReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
     continuousReaderState: ContinuousReaderState,
 
     onBackPress: () -> Unit,
@@ -184,28 +184,26 @@ fun SettingsSideMenuOverlay(
             Text(stringResource(Res.string.reader_zoom, zoomPercentage))
 
             Column {
-                val readerTypes = stringLabels(ReaderType.entries) { AppStrings.forReaderType(it) }
+                val chosenType = chosenReaderType(readerType)
                 DropdownChoiceMenu(
                     selectedOption = LabeledEntry(
-                        readerType,
-                        stringResource(AppStrings.forReaderType(readerType))
+                        chosenType,
+                        stringResource(AppStrings.forReaderType(chosenType))
                     ),
-                    options = if (panelsReaderState == null) readerTypes.filter { it.value != PANELS } else readerTypes,
-                    onOptionChange = { onReaderTypeChange(it.value) },
+                    options = stringLabels(readerTypeChoices) { AppStrings.forReaderType(it) },
+                    // the chosen one again changes nothing, so it doesn't switch Panels mode off either
+                    onOptionChange = { if (it.value != chosenType) onReaderTypeChange(it.value) },
                     inputFieldModifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(Res.string.reader_type)) },
                     inputFieldColor = MaterialTheme.colorScheme.surfaceVariant
                 )
+                PanelsModeSwitch(readerType, onReaderTypeChange)
                 when (readerType) {
                     PAGED -> PagedReaderSettingsContent(pagedReaderState)
-                    PANELS -> {
-                        if (panelsReaderState != null) {
-                            PanelsReaderSettingsContent(
-                                readingDirection = panelsReaderState.readingDirection.collectAsState().value,
-                                onReadingDirectionChange = panelsReaderState::onReadingDirectionChange
-                            )
-                        }
-                    }
+                    PANELS -> PanelsReaderSettingsContent(
+                        readingDirection = panelsReaderState.readingDirection.collectAsState().value,
+                        onReadingDirectionChange = panelsReaderState::onReadingDirectionChange
+                    )
 
                     CONTINUOUS -> ContinuousReaderSettingsContent(continuousReaderState)
                 }
@@ -270,14 +268,12 @@ fun SettingsSideMenuOverlay(
                 }
 
                 PANELS -> {
-                    if (panelsReaderState != null) {
-                        val panelsPage = panelsReaderState.currentPage.collectAsState().value
-                        val pages = remember(panelsPage) {
-                            panelsPage?.let { listOf(PagedReaderState.Page(it.metadata, it.imageResult)) }
-                                ?: emptyList()
-                        }
-                        PagedReaderPagesInfo(pages, modifier = Modifier.padding(start = 10.dp))
+                    val panelsPage = panelsReaderState.currentPage.collectAsState().value
+                    val pages = remember(panelsPage) {
+                        panelsPage?.let { listOf(PagedReaderState.Page(it.metadata, it.imageResult)) }
+                            ?: emptyList()
                     }
+                    PagedReaderPagesInfo(pages, modifier = Modifier.padding(start = 10.dp))
                 }
 
                 CONTINUOUS -> {

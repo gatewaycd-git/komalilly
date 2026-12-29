@@ -1,9 +1,6 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db
 
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import snd.komelia.settings.model.ReaderType
-import snd.komelia.db.settings.ExposedImageReaderSettingsRepository
 import snd.komelia.settings.model.CornerStyle
 import snd.komelia.settings.model.DetailsLayout
 import snd.komelia.settings.model.ThemeSettings
@@ -143,23 +140,6 @@ class DatabaseSetupTest {
         settings.putExperimentalFeatures(false)
 
         assertFalse(ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!.gamerMode)
-    }
-
-    /** V57: the update itself, on a database as it was before. */
-    @Test
-    fun panelsModeStaysOnForWhoeverReadsInIt() = runBlocking {
-        val update = File("src/commonMain/composeResources/files/migrations/app/V57__panels_mode.sql").readText()
-            .substringAfter("DEFAULT 0;")
-        for ((readerType, isOn) in listOf(ReaderType.PANELS to true, ReaderType.PAGED to false)) {
-            val database = KomeliaDatabase(temp.path).app
-            ExposedSettingsRepository(database).save(AppSettings())
-            ExposedImageReaderSettingsRepository(database).save(ImageReaderSettings(readerType = readerType))
-            transaction(database) { exec(update) }
-
-            val settings = ExposedSettingsRepository(database).get()!!
-            assertEquals(isOn, settings.panelsMode, "$readerType")
-            assertEquals(isOn, settings.experimentalFeatures, "the switch can be seen: $readerType")
-        }
     }
 
     @Test

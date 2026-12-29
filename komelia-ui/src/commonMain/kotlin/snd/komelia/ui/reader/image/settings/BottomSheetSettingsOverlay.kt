@@ -75,9 +75,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_settings_image_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_settings_reading_mode
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type_continuous
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type_paged
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type_panels
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_zoom
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.stringResource
@@ -139,7 +136,7 @@ fun BottomSheetSettingsOverlay(
 
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
     onBackPress: () -> Unit,
     /** fork (25 Dec, 1.1): the covers of the other issues, under the title */
     issues: @Composable () -> Unit = {},
@@ -307,32 +304,25 @@ private fun BottomSheetReadingModeSettings(
     onReaderTypeChange: (ReaderType) -> Unit,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
 ) {
     Column {
         Text(stringResource(Res.string.reader_type))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            InputChip(
-                selected = readerType == PAGED,
-                onClick = { onReaderTypeChange(PAGED) },
-                label = { Text(stringResource(Res.string.reader_type_paged)) }
-            )
-            InputChip(
-                selected = readerType == CONTINUOUS,
-                onClick = { onReaderTypeChange(CONTINUOUS) },
-                label = { Text(stringResource(Res.string.reader_type_continuous)) }
-            )
-            if (panelsReaderState != null)
+            readerTypeChoices.forEach {
                 InputChip(
-                    selected = readerType == PANELS,
-                    onClick = { onReaderTypeChange(PANELS) },
-                    label = { Text(stringResource(Res.string.reader_type_panels)) }
+                    selected = it == chosenReaderType(readerType),
+                    // the chosen one again changes nothing, so it doesn't switch Panels mode off either
+                    onClick = { if (it != chosenReaderType(readerType)) onReaderTypeChange(it) },
+                    label = { Text(stringResource(AppStrings.forReaderType(it))) }
                 )
+            }
         }
+        PanelsModeSwitch(readerType, onReaderTypeChange)
 
         when (readerType) {
             PAGED -> PagedModeSettings(pageState = pagedReaderState)
-            PANELS -> if (panelsReaderState != null) PanelsModeSettings(state = panelsReaderState)
+            PANELS -> PanelsModeSettings(state = panelsReaderState)
             CONTINUOUS -> ContinuousModeSettings(state = continuousReaderState)
         }
     }
@@ -498,7 +488,7 @@ private fun BottomSheetImageSettings(
     readerType: ReaderType,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
     availableUpsamplingModes: List<UpsamplingMode>,
     upsamplingMode: UpsamplingMode,
     onUpsamplingModeChange: (UpsamplingMode) -> Unit,
@@ -565,16 +555,14 @@ private fun BottomSheetImageSettings(
                 )
 
             PANELS -> {
-                if (panelsReaderState != null) {
-                    val panelsPage = panelsReaderState.currentPage.collectAsState().value
-                    val pages = remember(panelsPage) {
-                        panelsPage?.let { listOf(PagedReaderState.Page(it.metadata, it.imageResult)) } ?: emptyList()
-                    }
-                    PagedReaderPagesInfo(
-                        pages = pages,
-                        modifier = Modifier.animateContentSize()
-                    )
+                val panelsPage = panelsReaderState.currentPage.collectAsState().value
+                val pages = remember(panelsPage) {
+                    panelsPage?.let { listOf(PagedReaderState.Page(it.metadata, it.imageResult)) } ?: emptyList()
                 }
+                PagedReaderPagesInfo(
+                    pages = pages,
+                    modifier = Modifier.animateContentSize()
+                )
             }
 
             CONTINUOUS -> ContinuousReaderPagesInfo(

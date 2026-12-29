@@ -62,7 +62,6 @@ class SettingsRepositoryWrapper(
                 addLocalLibraryInMenu = false,
                 showSearchTab = false,
                 gamerMode = false,
-                panelsMode = false,
             )
         }
     }
@@ -70,10 +69,6 @@ class SettingsRepositoryWrapper(
     override fun getGamerMode(): Flow<Boolean> = wrapper.state.map { it.gamerMode }.distinctUntilChanged()
 
     override suspend fun putGamerMode(enabled: Boolean) = wrapper.transform { it.copy(gamerMode = enabled) }
-
-    override fun getPanelsMode(): Flow<Boolean> = wrapper.state.map { it.panelsMode }.distinctUntilChanged()
-
-    override suspend fun putPanelsMode(enabled: Boolean) = wrapper.transform { it.copy(panelsMode = enabled) }
 
     override fun getPageTurnHintShown(): Flow<Boolean> =
         wrapper.state.map { it.pageTurnHintShown }.distinctUntilChanged()

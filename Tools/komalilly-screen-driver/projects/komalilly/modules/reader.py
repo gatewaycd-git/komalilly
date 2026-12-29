@@ -7,6 +7,7 @@ import time
 from PIL import Image, ImageChops
 
 from driver.kit import step
+from driver.steps import switch, switch_of
 
 
 def read_on(d):
@@ -167,19 +168,23 @@ def page_is(d, expected, within=5):
 def reading_mode(d, mode):
     """Paged, Panels or Continuous, for the open book; the app keeps it for the next ones. It is in a panel beside the
     page on a tablet, and in a sheet behind a button on a phone."""
-    chosen, panel = '^' + mode + '$', '^Reader type$'
+    chosen, panel, panels = '^' + mode + '$', '^Reader type$', re.compile('^Panels mode$')
     for _ in range(3):    # the first tap can go to the hint shown as a book opens
         middle(d)
         if d.until(lambda s: s.find('^Reading settings$') or s.find(panel), 4, ''): break
     if d.look().find('^Reading settings$'):
         d.tap('^Reading settings$', expect='^Reading mode$')
         d.tap('^Reading mode$', expect=panel)
-    elif not d.still().find(chosen): d.tap(panel, expect=chosen)    # opens the list, where it isn't chosen already
-    if not d.reveal(chosen)[1]: d.stop(f'there is no reading mode {mode}')
-    d.tap(chosen, i=-1, expect=None)
+    is_on = (its := switch_of(d.still(), panels)) and its.on('checked')
+    if mode == 'Panels': switch(d, 'Panels mode', True)
+    elif mode == 'Paged' and is_on: switch(d, 'Panels mode', False)    # it goes back to Paged
+    else:
+        if not d.still().find(chosen): d.tap(panel, expect=chosen)    # opens the list, where it isn't chosen already
+        if not d.reveal(chosen)[1]: d.stop(f'there is no reading mode {mode}')
+        d.tap(chosen, i=-1, expect=None)
     d.go(lambda s: not s.find(panel) and not s.find(d.COUNT), [
         ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
-        ('the list in the panel', lambda s: s.find(chosen) and s.find('^Panels$') and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
+        ('the list in the panel', lambda s: s.find(chosen) and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
         ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
 
 
