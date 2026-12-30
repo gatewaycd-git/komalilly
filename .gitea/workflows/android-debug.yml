@@ -36,7 +36,7 @@ jobs:
       # in memory: the folders of the tests, and Gradle's own, which is unpacked from the cache at every start
       options: --cpu-shares=256 --tmpfs /test-temp:exec,size=12g --tmpfs /root/.gradle:exec,size=16g
     env:
-      JNILIBS_VERSION: "0.20.0"
+      JNILIBS_VERSION: "1.2"
     steps:
       - uses: actions/checkout@v4
 
