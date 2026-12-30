@@ -37,7 +37,7 @@ steps:
   - open series: Papers
   - tap: Papers 03
   - tap: /^(Start|Read|Start reading)$/
-    then: ~is protected with a password
+    then: /is protected with a password|Password-protected/i    # the second from before Android 15
     check: one with a password says that it has one
   - go:    # Android opens those from 15 on
     until: /Android 15 or newer|^(Continue|Read again|Read|Start reading)$/
