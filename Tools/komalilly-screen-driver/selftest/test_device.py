@@ -185,6 +185,15 @@ class AfterACrash(Quiet):
 
 
 class Fitness(Quiet):
+    def test_a_fast_reader_with_nothing_for_a_moment_is_asked_again(self):
+        """While it runs Android refuses the slow one, so only it can say what is there (30 Dec: 20 looks in vain)."""
+        full = '<hierarchy><node text="Home" bounds="[0,0][10,10]"/></hierarchy>'
+        self.d.halt, self.d.alive, self.d.size = None, mock.Mock(), lambda: (10, 10)
+        self.d.quirk, self.d.adb = lambda *a: 20, mock.Mock(return_value='cat: /sdcard/u.xml: No such file or directory')
+        self.d.reader = mock.Mock(); self.d.reader.dump_hierarchy.side_effect = ['<hierarchy/>'] * 5 + [full]
+        with mock.patch('driver.droid.time.sleep'), mock.patch('driver.droid.fast_reader', return_value=self.d.reader), mock.patch('driver.droid.Screen', side_effect=lambda x, size: x):
+            self.assertEqual(type(self.d).read_screen(self.d), full)
+
     def test_a_jammed_device_is_unfit(self):
         self.d.ear.jammed = 'Android hangs'
         self.assertEqual(self.d.unfit(), 'the device jammed: Android hangs')

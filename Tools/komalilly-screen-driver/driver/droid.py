@@ -617,6 +617,11 @@ class Dev:
                             + '/sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
             if '<node' in said: return Screen(said, self.size())
             time.sleep(.7)
+            # the fast one had nothing for a moment, as the screen turned (30 Dec): Android lets no other read while that runs
+            if self.reader:
+                with contextlib.suppress(Exception):
+                    xml = self.reader.dump_hierarchy()
+                    if '<node' in xml: return Screen(xml, self.size())
         raise Stuck('the screen can not be read: ' + said.strip()[:200])
 
     def still(self, tries=10):
