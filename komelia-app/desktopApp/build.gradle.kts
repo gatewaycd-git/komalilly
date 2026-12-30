@@ -120,6 +120,10 @@ tasks.withType<AbstractJPackageTask>().named { it == "createReleaseDistributable
     doLast { QuickStart(image.get().asFile, classes.asFile, temporaryDir).prepare() }
 }
 
+// the Java that goes into the app is the one the build runs with. Gradle keeps the last one it made and doesn't see by itself
+// that this one is another patch version, so an installer could go out with an older Java
+tasks.named { it == "createRuntimeImage" }.configureEach { inputs.property("java", System.getProperty("java.runtime.version")) }
+
 // the installer packs that app; by itself it would make one of its own, without the above
 tasks.withType<AbstractJPackageTask>().named { it == "packageReleaseMsi" }.configureEach {
     dependsOn("createReleaseDistributable")
