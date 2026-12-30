@@ -162,6 +162,13 @@ class ScreenScaleState {
         }
     }
 
+    /** fork (30 Dec): all of the page (or what is in its place) in the middle, at once. */
+    fun showWhole() {
+        scrollJob?.cancel()
+        setZoom(0f)
+        setOffset(Offset.Zero)
+    }
+
     suspend fun performFling(spec: DecayAnimationSpec<Offset>) {
         val scale = transformation.value.scale
         val velocity = (gestureVelocity.finish() ?: return).div(scale)

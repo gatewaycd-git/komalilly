@@ -134,14 +134,30 @@ class PanelsReaderState(
         val sortedPanels = sortPanels(panelData.panels, panelData.originalImageSize, direction)
         currentPage.value = page.copy(panelData = panelData.copy(panels = sortedPanels))
         currentPageIndex.update { it.copy(panel = 0, isLastPanelZoomOutActive = false) }
+        if (transitionPage.value == null) scrollToCurrentPanel()
+    }
 
-        val firstPanel = sortedPanels.firstOrNull() ?: return
+    private fun scrollToCurrentPanel() {
+        val panelData = currentPage.value?.panelData ?: return
+        val panel = panelData.panels.getOrNull(currentPageIndex.value.panel) ?: return
         scrollToPanel(
             imageSize = panelData.originalImageSize,
             screenSize = screenScaleState.areaSize.value,
             targetSize = screenScaleState.targetSize.value.toIntSize(),
-            panel = firstPanel
+            panel = panel
         )
+    }
+
+    /** The card before or after a book is seen in full, also when a panel was zoomed in on. */
+    private fun showCard(card: TransitionPage) {
+        transitionPage.value = card
+        screenScaleState.showWhole()
+    }
+
+    /** Back from the card to where the page was left. */
+    private fun putCardAway() {
+        transitionPage.value = null
+        if (!currentPageIndex.value.isLastPanelZoomOutActive) scrollToCurrentPanel()
     }
 
     fun stop() {
@@ -234,7 +250,7 @@ class PanelsReaderState(
     fun nextPanel() {
         val pageIndex = currentPageIndex.value
         val currentPage = currentPage.value
-        if (currentPage == null || currentPage.panelData == null) {
+        if (currentPage?.panelData == null || transitionPage.value != null) {
             nextPage()
             return
         }
@@ -272,20 +288,17 @@ class PanelsReaderState(
         val currentTransitionPage = transitionPage.value
         when {
             currentPageIndex < pageMetadata.value.size - 1 -> {
-                if (currentTransitionPage != null) this.transitionPage.value = null
+                if (currentTransitionPage != null) putCardAway()
                 else onPageChange(currentPageIndex + 1)
             }
 
             currentTransitionPage == null -> {
                 val bookState = readerState.booksState.value ?: return
-                this.transitionPage.value = BookEnd(
-                    currentBook = bookState.currentBook,
-                    nextBook = bookState.nextBook
-                )
+                showCard(BookEnd(bookState.currentBook, bookState.nextBook))
             }
 
             // fork (23 Dec): a book of one page: back to it from "previous book"
-            currentTransitionPage is BookStart -> this.transitionPage.value = null
+            currentTransitionPage is BookStart -> putCardAway()
 
             currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> goToBook { loadNextBook() }
         }
@@ -294,7 +307,7 @@ class PanelsReaderState(
     fun previousPanel() {
         val pageIndex = currentPageIndex.value
         val currentPage = currentPage.value
-        if (currentPage == null || currentPage.panelData == null) {
+        if (currentPage?.panelData == null || transitionPage.value != null) {
             previousPage()
             return
         }
@@ -328,20 +341,17 @@ class PanelsReaderState(
         val currentTransitionPage = transitionPage.value
         when {
             currentPgeIndex != 0 -> {
-                if (currentTransitionPage != null) this.transitionPage.value = null
+                if (currentTransitionPage != null) putCardAway()
                 else onPageChange(currentPgeIndex - 1)
             }
 
             currentTransitionPage == null -> {
                 val bookState = readerState.booksState.value ?: return
-                this.transitionPage.value = BookStart(
-                    currentBook = bookState.currentBook,
-                    previousBook = bookState.previousBook
-                )
+                showCard(BookStart(bookState.currentBook, bookState.previousBook))
             }
 
             // fork (23 Dec): a book of one page: back to it from its end
-            currentTransitionPage is BookEnd -> this.transitionPage.value = null
+            currentTransitionPage is BookEnd -> putCardAway()
 
             currentTransitionPage is BookStart && currentTransitionPage.previousBook != null ->
                 goToBook { loadPreviousBook() }
@@ -423,6 +433,8 @@ class PanelsReaderState(
         currentPage.value = sortedPanelsPage
         screenScaleState.enableOverscrollArea(true)
         screenScaleState.apply(scale)
+        // the card was gone to while the page was being put on screen
+        if (transitionPage.value != null) screenScaleState.showWhole()
         // the direction was changed while the page was being put on screen
         if (readingDirection.value != direction) startPageOver(readingDirection.value)
     }

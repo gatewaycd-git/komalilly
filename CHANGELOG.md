@@ -41,6 +41,7 @@ What is new in each version, the newest at the top.
 - **Panels mode**, a switch in the comic reader: it goes from one panel to the next, and stays on until switched off.
   A small panel finder of our own does it, nothing to download. It also finds panels that lie on a larger picture.
   It reads them row by row, from the side the reading direction says. Pages it can't make out are shown whole.
+- In Panels mode, going back from the first panel of a book left the screen black.
 - A reading direction picked in the reader stays while the book is open. For a series with one of its own, it was lost
   when the reader type changed.
 - ONNX Runtime is gone, and with it the enlarging of pages. What the app had downloaded for it is deleted, which can
