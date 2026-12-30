@@ -1065,6 +1065,8 @@ The tool looks after its devices before and during a run (`driver/health.py`):
 | the notification shade is down | it is closed at once, before the next look; the log says so |
 | the device asks about an install (Play Protect: "Send app for a security check?") | the run says so at once, in its window and `watch-out.py`: somebody answers it on the device. The install waits for that, 200 s at most; nothing in the driver answers for you |
 | a phone on Wi-Fi answers by another name, or port | adb names it anew each time Wi-Fi debugging starts again. After 10 s without an answer the driver looks for it (adb's list, and adb's search for phones on the network), connects to it, and goes on with it under its new name; the run's record says so. `devices.yaml` needs only one of its names |
+| an emulator freezes: Android on it gives no answer three times in a row, asked every ten seconds | notices it after about a minute, starts the emulator again, and does the test it was in again |
+| an emulator is slow to answer, worn out or jammed as a test ends | starts it again before the next test, so that none is spoiled |
 | a device's process gives no sign for four minutes, or ends by itself | starts it again, with the test it was in and those after it; after four minutes without a sign an emulator is started again first. The second time in the same test that one is `STUCK` and the device goes on with the next; a device that doesn't even get to a test is given up, and the others go on |
 
 What is on an emulator stays. A real device is only connected again, unless the run has `--autopilot`: then it is

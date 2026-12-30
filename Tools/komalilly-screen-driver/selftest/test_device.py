@@ -200,7 +200,7 @@ class Fitness(Quiet):
 
     def test_wifi_that_is_on_and_not_connected_makes_it_unfit(self):
         """23 Dec, Android 8: its access point had failed as it started, and no download came."""
-        self.d.worn_out, self.d.alive = mock.Mock(return_value=''), mock.Mock()
+        self.d.sluggish, self.d.worn_out, self.d.alive = mock.Mock(return_value=''), mock.Mock(return_value=''), mock.Mock()
         self.d.sh = mock.Mock(return_value='1\n3: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500')
         with mock.patch.object(droid.time, 'time', side_effect=[0, 10, 30]):
             self.assertEqual(self.d.unfit(), 'its Wi-Fi is on, but not connected')

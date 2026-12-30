@@ -166,6 +166,7 @@ TOO_SLOW = 4    # seconds for one look: a notice can come and go in between, so 
 SLOW_LOOKS = 4    # so many slow ones in a row, and the test goes no further
 SLUGGISH = 2    # the same for one look while a late step is looked into; mostly it takes a tenth of that
 LATE = 30    # seconds until a step is looked into whose usual time isn't known, and between two such looks
+SLUGGISH_ANSWER = 1.5    # seconds for a simple question before a test; mostly it takes a tenth of one
 AT_REST = .4    # a device that is well is under a tenth with nothing to do, a worn-out one over half
 
 
@@ -499,8 +500,18 @@ class Dev:
     def unfit(self):
         """Why it should be started again before the next test, or ''."""
         if self.ear.jammed: return f'the device jammed: {self.ear.jammed}'
-        try: return self.worn_out() or self.without_wifi()
+        try: return self.sluggish() or self.worn_out() or self.without_wifi()
         except Stuck as e: return str(e)
+
+    def sluggish(self):
+        """Why its next test would better wait for a restart, or '': Android takes seconds for the simplest question. An
+        emulator is often like that for a while before it freezes for good."""
+        took = []
+        for _ in range(3):
+            at = time.time()
+            if hangs(self.adb('shell', ASK_ANDROID, timeout=15)): return 'the device jammed: Android itself hangs'
+            took.append(time.time() - at)
+        return f'the device is slow to answer: {sorted(took)[1]:.0f} s for a simple question' if sorted(took)[1] > SLUGGISH_ANSWER else ''
 
     def without_wifi(self, secs=20):
         """Why its Wi-Fi is of no use although it is turned on, or ''. 23 Dec: an emulator's own access point can fail as
