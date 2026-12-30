@@ -80,7 +80,7 @@ internal class BusyMap(page: FloatArray) {
 
     private companion object {
         const val EMPTY = 0.012
-        const val MOST_LEFT_OUT = 0.4
-        const val MOST_BUSY_LEFT_OUT = 0.15
+        const val MOST_LEFT_OUT = 0.6
+        const val MOST_BUSY_LEFT_OUT = 0.2
     }
 }

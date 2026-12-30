@@ -106,6 +106,12 @@ class PagePanelsTest {
     }
 
     @Test
+    fun threePanelsWithWideMarginsAreFound() = runBlocking {
+        val panels = listOf(120, 480, 840).map { ImageRect(100, it, 700, it + 280) }
+        assertPanels(panels, this@PagePanelsTest.panels.find(TestImage(page(Color.WHITE, panels))), play = 30)
+    }
+
+    @Test
     fun aPageWithoutPanelsIsShownWhole() = runBlocking {
         for (paper in listOf(Color.WHITE, Color.BLACK, Color(240, 225, 190))) {
             assertEquals(emptyList(), panels.find(TestImage(page(paper, emptyList()))))
@@ -119,12 +125,13 @@ class PagePanelsTest {
         val busy = BusyMap(input)
         assertTrue(busy.isMissedBy(emptyList()))
         assertTrue(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5))))
-        assertTrue(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.8))), "a fifth of the drawing is in no panel")
+        assertTrue(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.75))), "a quarter of the drawing is in no panel")
+        assertFalse(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.85))))
         assertFalse(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5), PanelBox(0.0, 0.5, 1.0, 1.0))))
 
         val blank = BusyMap(FloatArray(input.size) { 1f })
-        assertFalse(blank.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.7))), "only paper is left out")
-        assertTrue(blank.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5))))
+        assertFalse(blank.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5))), "only paper is left out")
+        assertTrue(blank.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.3))))
     }
 
     @Test
