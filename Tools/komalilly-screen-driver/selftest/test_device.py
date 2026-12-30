@@ -194,6 +194,18 @@ class Fitness(Quiet):
         with mock.patch('driver.droid.time.sleep'), mock.patch('driver.droid.fast_reader', return_value=self.d.reader), mock.patch('driver.droid.Screen', side_effect=lambda x, size: x):
             self.assertEqual(type(self.d).read_screen(self.d), full)
 
+    def test_an_app_that_is_just_starting_is_waited_for(self):
+        bar, app, other = (types.SimpleNamespace(pkg=p) for p in ('com.android.systemui', self.d.pkg, 'com.example.other'))
+        self.d.until = lambda test, secs, what: app if test(app) else None
+        self.d.stop = mock.Mock()
+        type(self.d).guard(self.d, bar)
+        self.d.stop.assert_not_called()
+        type(self.d).guard(self.d, other)
+        self.d.stop.assert_called_once()
+        self.d.until = lambda *a: None    # the bar and nothing else, for good: that is said
+        type(self.d).guard(self.d, bar)
+        self.assertEqual(self.d.stop.call_count, 2)
+
     def test_a_jammed_device_is_unfit(self):
         self.d.ear.jammed = 'Android hangs'
         self.assertEqual(self.d.unfit(), 'the device jammed: Android hangs')

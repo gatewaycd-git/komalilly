@@ -660,6 +660,9 @@ class Dev:
 
     # --- touching it
     def guard(self, s):
+        if s.pkg == 'com.android.systemui':
+            # an app that is just starting shows an empty window, and only the status bar has something to read (30 Dec)
+            s = self.until(lambda s: s.pkg != 'com.android.systemui', 10, 'the app in front') or s
         if s.pkg not in (self.pkg, *PICKERS, *CHOOSERS): self.stop(f'{s.pkg} is in front, not the test app', s)
 
     def touch(self, x, y):
