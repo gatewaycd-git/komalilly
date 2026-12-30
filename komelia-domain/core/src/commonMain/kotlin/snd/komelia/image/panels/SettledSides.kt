@@ -4,27 +4,27 @@ import kotlin.math.abs
 
 /**
  * The second look knows best where a side is, but now and then it is far off and cuts a panel short. So each side has
- * three opinions: the second look's, the one of the reading it started from, and the one of the page cut along its
- * gutters. The middle one is taken, which leaves out the one that is far off, whichever it is.
+ * three opinions: the second look's, the one of the reading it started from, and another reading's. The middle one is
+ * taken, which leaves out the one that is far off, whichever it is.
  */
-internal class SettledSides(startedFrom: List<PanelBox>, cutAlongGutters: List<PanelBox>) {
+internal class SettledSides(startedFrom: List<PanelBox>, another: List<PanelBox>) {
     private val startedFrom = startedFrom.map { it.grown(-SPARE_MARGIN) }
-    private val cutAlongGutters = cutAlongGutters.map { it.grown(-SPARE_MARGIN) }
+    private val another = another.map { it.grown(-SPARE_MARGIN) }
 
     fun of(panels: List<PanelBox>): List<PanelBox> {
-        if (startedFrom.isEmpty() || cutAlongGutters.isEmpty()) return panels
+        if (startedFrom.isEmpty() || another.isEmpty()) return panels
         return panels.map { settled(it, panels - it) }
     }
 
     private fun settled(panel: PanelBox, others: List<PanelBox>): PanelBox {
         val started = startedFrom.maxBy { it.likeness(panel) }
-        val cut = cutAlongGutters.maxBy { it.likeness(panel) }
-        val isSamePanel = minOf(started.likeness(panel), cut.likeness(panel), started.likeness(cut)) > SAME_PANEL
+        val other = another.maxBy { it.likeness(panel) }
+        val isSamePanel = minOf(started.likeness(panel), other.likeness(panel), started.likeness(other)) > SAME_PANEL
         if (!isSamePanel) return panel
 
         val sides = DoubleArray(4) { side ->
             val now = panel.side(side)
-            val middle = listOf(now, started.side(side), cut.side(side)).sorted()[1]
+            val middle = listOf(now, started.side(side), other.side(side)).sorted()[1]
             val isOutward = if (side < 2) middle < now else middle > now
             when {
                 abs(middle - now) <= SMALL_DIFFERENCE -> now

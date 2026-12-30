@@ -27,18 +27,23 @@ class PanelFinder(weights: ByteArray) {
         if (readings.all { it.isEmpty() }) return emptyList()
 
         val secondLook = SecondLook(borderNetwork, CutoutSource(pixels, width, height))
-        val chosen = mostAlike(readings)
+        val ranked = mostAlikeFirst(readings)
+        val chosen = ranked.first()
         val corrected = secondLook.corrected(chosen)
         // the margin ends where there is only paper
         val panels = secondLook.finished(corrected).map { busy.drawnIn(it) ?: it }
         if (panels.isWholePage() || busy.isMissedBy(panels)) return emptyList()
-        return SettledSides(startedFrom = chosen, cutAlongGutters = readings.first()).of(panels)
+        val cutAlongGutters = readings.first()
+        // an opinion of its own, not the chosen one twice
+        val another = if (chosen != cutAlongGutters) cutAlongGutters else ranked.drop(1).firstOrNull { it.isNotEmpty() }
+        return SettledSides(startedFrom = chosen, another = another ?: chosen).of(panels)
     }
 }
 
-/** The reading that is most like all the others; of equals the first. */
-private fun mostAlike(readings: List<List<PanelBox>>): List<PanelBox> =
-    readings.maxBy { one -> (readings.sumOf { likeness(one, it) } * 1000).roundToInt() }
+/** The reading that is most like all the others comes first; of equals the earlier one. The same boxes only once. */
+private fun mostAlikeFirst(readings: List<List<PanelBox>>): List<List<PanelBox>> =
+    readings.distinctBy { it.toSet() }
+        .sortedByDescending { one -> (readings.sumOf { likeness(one, it) } * 1000).roundToInt() }
 
 /** How much of two readings is the same, 0 to 1: boxes in pairs, each box in one at most. */
 private fun likeness(first: List<PanelBox>, second: List<PanelBox>): Double {
