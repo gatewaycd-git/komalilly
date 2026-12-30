@@ -116,7 +116,8 @@ class BaselineProfileGenerator {
     }
 
     private fun MacrobenchmarkScope.scrollDown() {
-        val list = device.findObject(By.scrollable(true))
+        // the page itself: on a narrow screen the row of tabs above it scrolls too, sideways
+        val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
         val x = device.displayWidth / 2
         val h = device.displayHeight
         if (list != null) list.scroll(Direction.DOWN, 0.8f)
