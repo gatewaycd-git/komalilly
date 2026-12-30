@@ -27,3 +27,13 @@ data class PanelBox(val left: Double, val top: Double, val right: Double, val bo
 
 /** One box over most of the page says no more than the page itself. */
 internal fun List<PanelBox>.isWholePage() = size == 1 && first().width * first().height > 0.6
+
+/** Left, top, right and bottom, from 0 to 3. */
+internal fun PanelBox.side(side: Int) = when (side) {
+    0 -> left
+    1 -> top
+    2 -> right
+    else -> bottom
+}
+
+internal fun DoubleArray.toBox() = PanelBox(this[0], this[1], this[2], this[3])

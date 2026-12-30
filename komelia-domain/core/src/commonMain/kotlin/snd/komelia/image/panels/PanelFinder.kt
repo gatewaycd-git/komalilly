@@ -5,6 +5,7 @@ import kotlin.math.roundToInt
 /**
  * Finds the panels of a comic page. A small network looks at the whole page, and what it says is read in several ways.
  * The reading most like the others is taken, and a second network looks at each of its boxes close up ([SecondLook]).
+ * Where that is far off, the readings have the last word ([SettledSides]).
  * A panel that lies on another one is found as one of its own.
  */
 class PanelFinder(weights: ByteArray) {
@@ -26,10 +27,12 @@ class PanelFinder(weights: ByteArray) {
         if (readings.all { it.isEmpty() }) return emptyList()
 
         val secondLook = SecondLook(borderNetwork, CutoutSource(pixels, width, height))
-        val corrected = secondLook.corrected(mostAlike(readings))
+        val chosen = mostAlike(readings)
+        val corrected = secondLook.corrected(chosen)
         // the margin ends where there is only paper
         val panels = secondLook.finished(corrected).map { busy.drawnIn(it) ?: it }
-        return if (panels.isWholePage() || busy.isMissedBy(panels)) emptyList() else panels
+        if (panels.isWholePage() || busy.isMissedBy(panels)) return emptyList()
+        return SettledSides(startedFrom = chosen, cutAlongGutters = readings.first()).of(panels)
     }
 }
 

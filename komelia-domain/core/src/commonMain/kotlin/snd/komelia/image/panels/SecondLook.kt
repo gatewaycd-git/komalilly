@@ -136,15 +136,6 @@ private fun FloatArray.centerNear(at: Int): Double {
     return weighted / sum / size
 }
 
-private fun PanelBox.side(side: Int) = when (side) {
-    0 -> left
-    1 -> top
-    2 -> right
-    else -> bottom
-}
-
-private fun DoubleArray.toBox() = PanelBox(this[0], this[1], this[2], this[3])
-
 /** Larger on every side, also beyond the page. */
 private fun PanelBox.unlimited(margin: Double) = PanelBox(left - margin, top - margin, right + margin, bottom + margin)
 private fun PanelBox.center() = Spot((left + right) / 2, (top + bottom) / 2)

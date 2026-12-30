@@ -24,7 +24,7 @@ internal class PanelMapReader(private val maps: FloatArray, private val busy: Bu
         }
     }
 
-    /** The page's panels, read in several ways. No panels in one: the whole page. */
+    /** The page's panels, read in several ways, first cut along the gutters. No panels in one: the whole page. */
     fun readings(): List<List<PanelBox>> {
         val upperParts = regionsOf(gapOf(onTop), CutLimits.ON_TOP).flatMap { partsOf(it, onTop, SMALLEST_ON_TOP) }
         val upper = upperBoxes(upperParts, SURE_ON_TOP)

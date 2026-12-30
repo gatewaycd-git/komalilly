@@ -203,6 +203,40 @@ class PagePanelsTest {
     }
 
     @Test
+    fun aSideThatOneOpinionPutsFarOffIsPutBack() {
+        val panel = PanelBox(0.1, 0.1, 0.9, 0.5)
+        val readings = SettledSides(listOf(panel.grown(0.01)), listOf(panel.grown(0.01)))
+        fun assertAbout(expected: PanelBox, found: PanelBox) =
+            repeat(4) { assertEquals(expected.side(it), found.side(it), 1e-9, "side $it of $found") }
+
+        assertAbout(panel, readings.of(listOf(panel.copy(bottom = 0.35))).single())
+        assertAbout(panel, readings.of(listOf(panel.copy(left = 0.0))).single())
+        val nearly = panel.copy(right = 0.91)
+        assertEquals(nearly, readings.of(listOf(nearly)).single(), "too little to matter")
+
+        val oneIsOff = SettledSides(listOf(panel.grown(0.01)), listOf(PanelBox(0.0, 0.0, 1.0, 0.7)))
+        assertAbout(panel, oneIsOff.of(listOf(panel)).single())
+    }
+
+    @Test
+    fun aSideIsNotPutBackOverThePanelBeside() {
+        val upper = PanelBox(0.1, 0.1, 0.9, 0.4)
+        val lower = PanelBox(0.1, 0.4, 0.9, 0.9)
+        val overlapping = listOf(upper.copy(bottom = 0.55), lower)
+        assertEquals(listOf(upper, lower), SettledSides(overlapping, overlapping).of(listOf(upper, lower)))
+    }
+
+    @Test
+    fun panelsNoReadingHasStayAsTheyAre() {
+        val panels = listOf(PanelBox(0.1, 0.1, 0.5, 0.4))
+        val elsewhere = listOf(PanelBox(0.6, 0.6, 0.9, 0.9))
+        assertEquals(panels, SettledSides(elsewhere, elsewhere).of(panels))
+        assertEquals(panels, SettledSides(panels, emptyList()).of(panels))
+        assertEquals(panels, SettledSides(emptyList(), panels).of(panels))
+        assertEquals(emptyList(), SettledSides(panels, panels).of(emptyList()))
+    }
+
+    @Test
     fun pixelsOfEveryKindOfPicture() {
         fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
         assertContentEquals(intArrayOf(0xC8C8C8, 0x010101), pixelsOf(bytes(200, 1), 2, 1, 1))
