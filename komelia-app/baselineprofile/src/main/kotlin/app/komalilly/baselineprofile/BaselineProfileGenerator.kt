@@ -105,7 +105,7 @@ class BaselineProfileGenerator {
     private fun MacrobenchmarkScope.need(selector: BySelector): UiObject2 =
         device.wait(Until.findObject(selector), WAIT) ?: error("not on the screen: $selector")
 
-    /** Scrolls the page until it shows, a few times at most: down, then up, as the page stays where the last part left it. */
+    /** Scrolls the page until it shows: down, then up, as the page stays where the last part left it. */
     private fun MacrobenchmarkScope.reveal(selector: BySelector): UiObject2 {
         device.wait(Until.findObject(selector), 5_000)?.let { return it }
         for (direction in listOf(Direction.DOWN, Direction.UP)) repeat(6) {
