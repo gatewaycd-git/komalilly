@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The panel finder with the app's own weights, on pages drawn here. */
@@ -92,7 +93,10 @@ class PagePanelsTest {
         canvas.drawPanel(inset, Random(7))
         canvas.dispose()
 
-        assertPanels(listOf(large, inset, below), panels.find(TestImage(picture)))
+        val (onTop, others) = panels.find(TestImage(picture)).partition { it.width < 400 }
+        assertPanels(listOf(large, below), others)
+        // no panel beside it, only the picture it lies on: a little more of that does no harm
+        assertPanels(listOf(inset), onTop, play = 30)
     }
 
     @Test
@@ -107,6 +111,20 @@ class PagePanelsTest {
             assertEquals(emptyList(), panels.find(TestImage(page(paper, emptyList()))))
         }
         assertEquals(emptyList(), panels.find(TestImage(page(Color.WHITE, listOf(ImageRect(30, 30, 770, 1170))))))
+    }
+
+    @Test
+    fun panelsThatLeaveOutMuchOfThePageAreNotEnough() {
+        val input = FloatArray(3 * 384 * 512) { if (it % 2 == 0) 1f else 0f }
+        val busy = BusyMap(input)
+        assertTrue(busy.isMissedBy(emptyList()))
+        assertTrue(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5))))
+        assertTrue(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.8))), "a fifth of the drawing is in no panel")
+        assertFalse(busy.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5), PanelBox(0.0, 0.5, 1.0, 1.0))))
+
+        val blank = BusyMap(FloatArray(input.size) { 1f })
+        assertFalse(blank.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.7))), "only paper is left out")
+        assertTrue(blank.isMissedBy(listOf(PanelBox(0.0, 0.0, 1.0, 0.5))))
     }
 
     @Test

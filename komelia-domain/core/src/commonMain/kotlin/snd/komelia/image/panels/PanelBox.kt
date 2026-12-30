@@ -19,8 +19,9 @@ data class PanelBox(val left: Double, val top: Double, val right: Double, val bo
         return if (shared <= 0) 0.0 else shared / (area + other.area - shared)
     }
 
-    fun around(other: PanelBox) = PanelBox(
-        min(left, other.left), min(top, other.top), max(right, other.right), max(bottom, other.bottom)
+    /** Larger by [margin] on every side, but not beyond the page; smaller where that is negative. */
+    fun grown(margin: Double) = PanelBox(
+        max(0.0, left - margin), max(0.0, top - margin), min(1.0, right + margin), min(1.0, bottom + margin)
     )
 }
 

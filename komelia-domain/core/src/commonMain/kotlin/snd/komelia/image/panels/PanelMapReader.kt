@@ -5,12 +5,11 @@ import snd.komelia.image.panels.PanelNetwork.Companion.MAP_WIDTH
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.round
 
 /**
- * Turns the network's maps into boxes: cuts along the gutters first, then parts that stand free.
- * Panels that lie on another one have a map of their own, and so has how far each side of a panel is away,
- * which tells where art goes out over its frame.
+ * Turns the network's maps into boxes, in several ways: most cut along the gutters first, then take out parts that
+ * stand free; the others are [PanelVotes]. Panels that lie on another one have a map of their own, and so has how far
+ * each side of a panel is away, which tells where art goes out over its frame.
  */
 internal class PanelMapReader(private val maps: FloatArray, private val busy: BusyMap) {
     private val panel = shares(PANEL_MAP)
@@ -25,29 +24,32 @@ internal class PanelMapReader(private val maps: FloatArray, private val busy: Bu
         }
     }
 
-    /**
-     * @param panels rows from the top, left to right; what lies on a panel comes right after it
-     * @param sureness 1 minus the best straight cut that was not taken: low when a gutter may have been missed
-     */
-    class Result(val panels: List<PanelBox>, val sureness: Double)
+    /** The page's panels, read in several ways. No panels in one: the whole page. */
+    fun readings(): List<List<PanelBox>> {
+        val upperParts = regionsOf(gapOf(onTop), CutLimits.ON_TOP).flatMap { partsOf(it, onTop, SMALLEST_ON_TOP) }
+        val upper = upperBoxes(upperParts, SURE_ON_TOP)
+        val lower = lowerBoxes(CutLimits.SIDE_BY_SIDE)
+        val cut = listOf(
+            reading(lower, upper),
+            reading(lowerBoxes(CutLimits.SIDE_BY_SIDE_EAGER), upper),
+            reading(lowerBoxes(CutLimits.SIDE_BY_SIDE_CAREFUL), upper),
+            reading(lower, upperBoxes(upperParts, VERY_SURE_ON_TOP)),
+        )
+        return cut + PanelVotes(panel, onTop, sides).readings()
+    }
 
-    /** No panels: show the whole page. */
-    fun read(): Result {
-        val gap = gapOf(panel)
-        val regions = regionsOf(gap, CutLimits.SIDE_BY_SIDE)
-        val lower = regions.flatMap { partsOf(it, panel, SMALLEST_PANEL) }.mapNotNull { lowerBox(it) }
-        val upper = regionsOf(gapOf(onTop), CutLimits.ON_TOP)
-            .flatMap { partsOf(it, onTop, SMALLEST_ON_TOP) }
-            .mapNotNull { upperBox(it) }
+    private fun lowerBoxes(limits: CutLimits): List<PanelBox> = regionsOf(gapOf(panel), limits)
+        .flatMap { partsOf(it, panel, SMALLEST_PANEL) }
+        .mapNotNull { part -> lowerBox(part)?.let { busy.drawnIn(it) } }
 
-        val top = upper.mapNotNull { busy.drawnIn(it) }.filter { it.width * it.height < LARGEST_ON_TOP }
+    private fun upperBoxes(parts: List<Part>, sureness: Double): List<PanelBox> = parts
+        .mapNotNull { part -> upperBox(part, sureness)?.let { busy.drawnIn(it) } }
+        .filter { it.area < LARGEST_ON_TOP }
+
+    private fun reading(lower: List<PanelBox>, upper: List<PanelBox>): List<PanelBox> {
         // no more than a rim around a panel that lies on top: that one's own frame
-        val base = lower.mapNotNull { busy.drawnIn(it) }
-            .filterNot { box -> top.any { box.overlap(it) > MOSTLY_COVERED * box.area } }
-
-        val isWholePage = (top.isEmpty() && base.isWholePage()) || (base.isEmpty() && top.isWholePage())
-        val panels = if (isWholePage) emptyList() else inOrder(base, top)
-        return Result(panels, sureness = 1 - bestCutNotTaken(gap, regions))
+        val panels = upper + lower.filterNot { box -> upper.any { box.overlap(it) > MOSTLY_COVERED * box.area } }
+        return if (panels.isWholePage()) emptyList() else panels
     }
 
     private fun shares(map: Int): FloatArray {
@@ -68,9 +70,9 @@ internal class PanelMapReader(private val maps: FloatArray, private val busy: Bu
         return if (visible.size < 8) null else boxOf(part, visible)
     }
 
-    private fun upperBox(part: Part): PanelBox? {
+    private fun upperBox(part: Part, sureness: Double): PanelBox? {
         val average = part.points.sumOf { onTop[it].toDouble() } / part.points.size
-        return if (average < SURE_ON_TOP) null else boxOf(part, part.points)
+        return if (average < sureness) null else boxOf(part, part.points)
     }
 
     /** The box around a part. A side goes further out where the part's [visible] points say that the panel does. */
@@ -91,14 +93,6 @@ internal class PanelMapReader(private val maps: FloatArray, private val busy: Bu
 
     private fun furtherOut(distance: Double): Double = if (distance > 0.012) min(distance, 0.12) else 0.0
 
-    /** What half of the points lie below and half above. */
-    private fun middleOf(places: FloatArray, points: List<Int>): Double {
-        val sorted = FloatArray(points.size) { places[points[it]] }
-        sorted.sort()
-        val half = sorted.size / 2
-        return (if (sorted.size % 2 == 1) sorted[half] else (sorted[half - 1] + sorted[half]) / 2).toDouble()
-    }
-
     private companion object {
         // the network's maps, in their order; the second one was only for its training
         const val PANEL_MAP = 0
@@ -111,39 +105,17 @@ internal class PanelMapReader(private val maps: FloatArray, private val busy: Bu
         const val LARGEST_ON_TOP = 0.75
         const val MOSTLY_COVERED = 0.85
         const val SURE_ON_TOP = 0.75
-        const val MARGIN = 0.02
+        const val VERY_SURE_ON_TOP = 0.9
+        const val MARGIN = 0.03
     }
 }
 
-private fun bestCutNotTaken(gap: FloatArray, regions: List<Region>): Double {
-    var best = 0.0
-    for (region in regions) for (isFlat in listOf(true, false)) {
-        val depth = if (isFlat) region.height else region.width
-        if (depth < 12) continue
-        for (position in 5..depth - 5) best = max(best, emptiness(gap, region, isFlat, position))
-    }
-    return best
-}
-
-/** How clear a straight line through a region is, from 0 to 1. */
-private fun emptiness(gap: FloatArray, region: Region, isFlat: Boolean, position: Int): Double {
-    val length = if (isFlat) region.width else region.height
-    var sum = 0.0
-    for (i in 0 until length) {
-        val at = if (isFlat) (region.top + position) * MAP_WIDTH + region.left + i
-        else (region.top + i) * MAP_WIDTH + region.left + position
-        sum += if (region.mask[at]) gap[at] else 1f
-    }
-    return sum / length
-}
-
-private fun inOrder(base: List<PanelBox>, top: List<PanelBox>): List<PanelBox> {
-    val byRow = compareBy<PanelBox>({ round(it.top * 12) }, { it.left })
-    val lower = base.sortedWith(byRow)
-    val upper = top.sortedWith(byRow)
-    if (lower.isEmpty()) return upper
-    val liesOn = upper.groupBy { box -> lower.indices.maxBy { lower[it].overlap(box) } }
-    return lower.flatMapIndexed { i, box -> listOf(box) + liesOn[i].orEmpty() }
+/** What half of the points lie below and half above. */
+internal fun middleOf(places: FloatArray, points: List<Int>): Double {
+    val sorted = FloatArray(points.size) { places[points[it]] }
+    sorted.sort()
+    val half = sorted.size / 2
+    return (if (sorted.size % 2 == 1) sorted[half] else (sorted[half - 1] + sorted[half]) / 2).toDouble()
 }
 
 /** Points of the map that belong together. */

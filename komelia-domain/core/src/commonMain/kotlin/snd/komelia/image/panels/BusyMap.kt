@@ -65,7 +65,22 @@ internal class BusyMap(page: FloatArray) {
         return drawn.takeUnless { isTooSmall || filled < 0.02 || isThinAndEmpty }
     }
 
+    /** Whether the panels leave out so much of the page that some must be missing. */
+    fun isMissedBy(panels: List<PanelBox>): Boolean {
+        val isOutside = BooleanArray(isBusy.size) { true }
+        for (panel in panels) {
+            val columns = (panel.left * PAGE_WIDTH).toInt() until ceil(panel.right * PAGE_WIDTH).toInt()
+            val rows = (panel.top * PAGE_HEIGHT).toInt() until ceil(panel.bottom * PAGE_HEIGHT).toInt()
+            for (y in rows) for (x in columns) isOutside[y * PAGE_WIDTH + x] = false
+        }
+        val busyOutside = isBusy.indices.count { isBusy[it] && isOutside[it] }
+        return isOutside.count { it } > MOST_LEFT_OUT * isOutside.size ||
+                busyOutside > MOST_BUSY_LEFT_OUT * isBusy.count { it }
+    }
+
     private companion object {
         const val EMPTY = 0.012
+        const val MOST_LEFT_OUT = 0.4
+        const val MOST_BUSY_LEFT_OUT = 0.15
     }
 }

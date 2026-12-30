@@ -1,61 +1,61 @@
 package snd.komelia.image.panels
 
-import kotlin.math.min
-import kotlin.math.roundToLong
+import kotlin.math.roundToInt
 
 /**
- * Finds the panels of a comic page. A small network looks first. Where it isn't sure, [GutterFinder] looks too,
- * and what the two don't agree on is shown as one bigger piece, so that nothing is cut off.
+ * Finds the panels of a comic page. A small network looks at the whole page, and what it says is read in several ways.
+ * The reading most like the others is taken, and a second network looks at each of its boxes close up ([SecondLook]).
  * A panel that lies on another one is found as one of its own.
  */
 class PanelFinder(weights: ByteArray) {
-    private val network = PanelNetwork(weights)
+    private val pageNetwork: PanelNetwork
+    private val borderNetwork: BorderNetwork
+
+    init {
+        val layers = readLayers(weights)
+        pageNetwork = PanelNetwork(layers.take(PanelNetwork.LAYERS))
+        borderNetwork = BorderNetwork(layers.drop(PanelNetwork.LAYERS))
+    }
 
     /** @param pixels 0xRRGGBB, row by row. None found: show the whole page. In no reading order. */
-    fun find(pixels: IntArray, width: Int, height: Int): List<PanelBox> {
+    suspend fun find(pixels: IntArray, width: Int, height: Int): List<PanelBox> {
         require(width > 0 && height > 0 && pixels.size >= width * height) { "not a page: $width x $height" }
         val input = PanelNetwork.pageInput(pixels, width, height)
-        val found = PanelMapReader(network.panelMaps(input), BusyMap(input)).read()
-        if (found.sureness >= SURE_ENOUGH || found.panels.isEmpty()) return found.panels
-        return joined(found.panels, GutterFinder(pixels, width, height).find())
-    }
+        val busy = BusyMap(input)
+        val readings = PanelMapReader(pageNetwork.panelMaps(input), busy).readings()
+        if (readings.all { it.isEmpty() }) return emptyList()
 
-    private companion object {
-        const val SURE_ENOUGH = 0.4
+        val secondLook = SecondLook(borderNetwork, CutoutSource(pixels, width, height))
+        val corrected = secondLook.corrected(mostAlike(readings))
+        // the margin ends where there is only paper
+        val panels = secondLook.finished(corrected).map { busy.drawnIn(it) ?: it }
+        return if (panels.isWholePage() || busy.isMissedBy(panels)) emptyList() else panels
     }
 }
 
-private class Piece(val box: PanelBox, val isAgreedOn: Boolean)
+/** The reading that is most like all the others; of equals the first. */
+private fun mostAlike(readings: List<List<PanelBox>>): List<PanelBox> =
+    readings.maxBy { one -> (readings.sumOf { likeness(one, it) } * 1000).roundToInt() }
 
-private fun joined(first: List<PanelBox>, second: List<PanelBox>): List<PanelBox> {
-    if (first.isEmpty() || second.isEmpty()) return emptyList()
-    val left = second.toMutableList()
-    val pieces = first.mapTo(mutableListOf()) { box ->
-        val alike = second.maxBy { box.likeness(it) }
-        if (box.likeness(alike) > 0.8 && left.removeSame(alike)) Piece(box.around(alike), true) else Piece(box, false)
+/** How much of two readings is the same, 0 to 1: boxes in pairs, each box in one at most. */
+private fun likeness(first: List<PanelBox>, second: List<PanelBox>): Double {
+    if (first.isEmpty() && second.isEmpty()) return 1.0
+    val partners = arrayOfNulls<Int>(second.size)
+    fun findPartner(box: Int, tried: BooleanArray): Boolean {
+        for (other in second.indices) {
+            if (tried[other] || first[box].likeness(second[other]) <= SAME_BOX) continue
+            tried[other] = true
+            val taken = partners[other]
+            if (taken == null || findPartner(taken, tried)) {
+                partners[other] = box
+                return true
+            }
+        }
+        return false
     }
-    left.mapTo(pieces) { Piece(it, false) }
-    while (joinOnePair(pieces)) Unit
-    val panels = pieces.map { it.box }
-    if (panels.isWholePage()) return emptyList()
-    return panels.sortedWith(compareBy({ (it.top * 12).roundToLong() }, { it.left }))
+
+    val pairs = first.indices.count { findPartner(it, BooleanArray(second.size)) }
+    return 2.0 * pairs / (first.size + second.size)
 }
 
-private fun MutableList<PanelBox>.removeSame(box: PanelBox): Boolean {
-    val at = indexOfFirst { it === box }
-    if (at >= 0) removeAt(at)
-    return at >= 0
-}
-
-private fun joinOnePair(pieces: MutableList<Piece>): Boolean {
-    for (i in pieces.indices) for (j in i + 1 until pieces.size) {
-        val a = pieces[i]
-        val b = pieces[j]
-        if (a.isAgreedOn && b.isAgreedOn) continue
-        if (a.box.overlap(b.box) <= 0.12 * min(a.box.area, b.box.area)) continue
-        pieces[i] = Piece(a.box.around(b.box), false)
-        pieces.removeAt(j)
-        return true
-    }
-    return false
-}
+private const val SAME_BOX = 0.85

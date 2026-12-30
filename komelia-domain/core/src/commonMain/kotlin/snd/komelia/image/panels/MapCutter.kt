@@ -10,6 +10,8 @@ import kotlin.math.round
 /** How clear a gutter must be to cut along it: on average, and in its weakest fifth. */
 internal enum class CutLimits(val average: Double, val weakest: Double) {
     SIDE_BY_SIDE(0.7, 0.45),
+    SIDE_BY_SIDE_EAGER(0.55, 0.35),
+    SIDE_BY_SIDE_CAREFUL(0.85, 0.55),
 
     /** Between panels that lie on others. */
     ON_TOP(0.6, 0.35),
@@ -120,7 +122,10 @@ internal class MapCutter(
         val fifth = max(2, length / 5)
         val offsets = IntArray(length)
         val sums = FloatArray(length + 1)
-        for (slant in -steepest..steepest step if (length < 50) 1 else 2) {
+        val step = if (length < 50) 1 else 2
+        // a straight cut is always among them
+        val slants = steepest / step
+        for (slant in -slants * step..slants * step step step) {
             for (i in 0 until length) offsets[i] = round(slant * (i.toDouble() / (length - 1) - 0.5)).toInt()
             val from = -min(0, offsets.min())
             val until = depth - max(0, offsets.max())
