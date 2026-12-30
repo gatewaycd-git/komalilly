@@ -167,7 +167,10 @@ class App(Dev):
             if not row: self.stop(f'the picker gave {asked}, not {path[-1]}, and shows no {path[-1]}')
             self.touch(row.x, row.y); time.sleep(1.5)
 
+        # on a phone the menu of places slides over the folder, and the button under it can't be tapped (Android 10, 30 Dec)
+        covered = lambda s: picker(s) and s.find('^Open from$') and s.find('^Show roots$') and deepest(s) == len(path)
         self.go(lambda s: not picker(s) and s.pkg == self.pkg, self.anywhere + [
+            ('the menu of places over that folder', covered, self.back),
             ('that folder', lambda s: picker(s) and deepest(s) == len(path), lambda: (self.tap(use), time.sleep(1.5))),
             ('access is asked', lambda s: s.find('^(ALLOW|Allow)$'), answer),
             ('the list of places', lambda s: picker(s) and (s.find('^Open from$') or not s.find('^(List view|Grid view)$')) and roots(s), choose_root),

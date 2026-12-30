@@ -8,7 +8,7 @@ import threading
 import time
 import urllib.parse
 
-from driver.kit import step
+from driver.kit import free_port, step
 
 KINDS = ('sends to its page', 'answers 401 with a page')
 PAGE = (b'<!DOCTYPE html><html><head><title>Sign in - Example SSO</title></head><body><form method="post">'
@@ -44,7 +44,7 @@ def sign_in_page_server(d, kind):
     that "answers 401 with a page" (as Authelia does a program). Gives its address, 127.0.0.1:port, for "save as"."""
     if kind not in KINDS: d.stop(f'no such sign-in page: {kind} (one of {", ".join(KINDS)})')
     if kind not in running:
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler(kind))
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', free_port()), handler(kind))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         running[kind] = server.server_address[1]
     return f'127.0.0.1:{running[kind]}'
@@ -97,7 +97,7 @@ GATE_PAGE = (b'<!DOCTYPE html><html><head><title>Sign in</title><meta name="view
 def sign_in_service(d, komga, user, password):
     """A sign-in service before the Komga at this address (host:port): its page, at an address of its own, lets this made-up
     account in. The first way back from it fails, so the app has to start over by itself. Gives the address of the server behind it, 127.0.0.1:port, for "save as"."""
-    server, page = (http.server.ThreadingHTTPServer(('127.0.0.1', 0), Gate) for _ in range(2))
+    server, page = (http.server.ThreadingHTTPServer(('127.0.0.1', free_port()), Gate) for _ in range(2))
     at, page_at = (f'http://127.0.0.1:{s.server_address[1]}' for s in (server, page))
     for s in (server, page): s.is_page, s.server_at, s.page_at, s.komga, s.account = s is page, at, page_at, str(komga), (str(user), str(password))
     server.was_late, server.session, page.knows = False, 1, True; services[at.removeprefix('http://')] = server, page

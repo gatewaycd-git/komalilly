@@ -820,7 +820,7 @@ together, never one without the other. `hooks`: the hooks it has; when the file 
 
 | | |
 | --- | --- |
-| from `driver.kit` | `step` (names a step), `rx` (a label as tests write it, as a pattern), `Stuck`, `web` (asks a server), `do`, and `App` for an `app.py` |
+| from `driver.kit` | `step` (names a step), `rx` (a label as tests write it, as a pattern), `Stuck`, `web` (asks a server), `do`, `free_port` (for a server on this computer that a device reaches), and `App` for an `app.py` |
 | of the device, `d` | finding: `look()`, `still()` (once nothing moves), `until(what, seconds, its name)`, `reveal(label)` (scrolls to it), `main(screen)` (whether it is a main page), `where()` |
 | | doing: `tap(label, expect=...)`, `fill(label, text)`, `back()`, `xy(x, y)`, `go(goal, ways)` (with `anywhere`, what can come at any time), `home()`, `reach(address)`, `pick_folder(...)`, `sh(command)` on the device, `adb(...)`, `pause(seconds)`, `stop(why)` |
 | | knowing: `pkg`, `serial`, `out` (its folder of results), `test.file(name)`, `at_end` (what is put back after the test) |

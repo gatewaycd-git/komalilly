@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
-from driver.kit import step
+from driver.kit import free_port, step
 
 KINDS = ('expired', 'wrong name', 'self-signed')
 EXPIRED_ON = datetime.datetime(2026, 3, 14, 12, tzinfo=datetime.timezone.utc)    # the tests look for 2026-03-14
@@ -57,7 +57,7 @@ def bad_certificate_server(d, kind):
         (folder / 'cert.pem').write_bytes(cert); (folder / 'key.pem').write_bytes(key)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(folder / 'cert.pem', folder / 'key.pem')
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Nothing)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', free_port()), Nothing)
         server.socket = context.wrap_socket(server.socket, server_side=True)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         running[kind] = server.server_address[1]
