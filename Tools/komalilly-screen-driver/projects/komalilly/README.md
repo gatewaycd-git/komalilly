@@ -114,6 +114,9 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `sign-in-after-offline` | signing in after offline mode, with downloads and a sign-in that wasn't kept |
 | `sign-in-from-settings` | the sign-in page offers local libraries at the first start only, not when opened from Settings |
 | `sign-in-page` | a sign-in page in front of the server (Authelia, Authentik) is said as such, not as a wrong password |
+| `sign-in-on-the-page` | a server behind a sign-in service is signed in to on the service's own page |
+| `service-session-runs-out` | the session of such a service ends: it is renewed unseen, or signed in to again, and reading goes on |
+| `closed-sign-in` | the X on the sign-in form opens the app without a server, or goes back to where the form came from |
 
 The lists say what to run after which change. Each can be given further tests while it runs.
 

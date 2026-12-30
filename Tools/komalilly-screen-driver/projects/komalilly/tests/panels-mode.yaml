@@ -8,12 +8,12 @@ values:
   purple: "#781e82"
   ochre: "#965a14"
 steps:
-  - shell: rm -rf ${folder}; mkdir -p "${folder}/Panel Comics"
+  - shell: rm -rf ${folder}; mkdir -p "${folder}/Gutter Comics"
   - push: comics/panels/Frames    # not called Panels, as the reading mode is
-    to: ${folder}/Panel Comics/
+    to: ${folder}/Gutter Comics/
   - start point
-  - remove local library: Panel Comics    # left by a run that was cut off
-  - add local library: KomalillyPanels/Panel Comics
+  - remove local library: Gutter Comics    # left by a run that was cut off
+  - add local library: KomalillyPanels/Gutter Comics
   - open series: Frames
   - read: Frames 01
   - reading mode: Panels
@@ -58,5 +58,5 @@ steps:
   - leave reader
   - start point
 afterwards:
-  - remove local library: Panel Comics
+  - remove local library: Gutter Comics
   - shell: rm -rf ${folder}

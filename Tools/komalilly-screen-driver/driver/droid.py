@@ -16,6 +16,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -52,18 +53,27 @@ class Over(Stuck):
     """Nothing more can come of this step: the app is gone, the device hangs, its time is over. Not to be tried again."""
 
 
-def fast_reader(serial):
-    """uiautomator2 for this device, or None where it isn't installed or doesn't work."""
+def fast_reader(serial, secs=90):
+    """uiautomator2 for this device, or None where it isn't installed or doesn't work. It has no time limit of its own:
+    with a device that hangs it waited for good, before the first step and without a word (30 Dec, Android 10)."""
     os.environ.setdefault('ADBUTILS_ADB_PATH', ADB)
-    try:
-        import uiautomator2
-        leave_no_ports(uiautomator2.core.AdbHTTPConnection)
-        reader = uiautomator2.connect(serial)
-        reader.dump_hierarchy()
-        return reader
-    except Exception as e:
-        print(f'reading screens the slow way: {type(e).__name__}: {e}')
-        return None
+    found = []
+
+    def connect():
+        try:
+            import uiautomator2
+            leave_no_ports(uiautomator2.core.AdbHTTPConnection)
+            reader = uiautomator2.connect(serial)
+            reader.dump_hierarchy()
+            found.append((reader, None))
+        except Exception as e: found.append((None, f'{type(e).__name__}: {e}'))
+
+    waiting = threading.Thread(target=connect, daemon=True)
+    waiting.start()
+    waiting.join(secs)
+    reader, why = found[0] if found else (None, f'the device did not answer within {secs} s')
+    if why: print(f'reading screens the slow way: {why}')
+    return reader
 
 
 def leave_no_ports(connection):
