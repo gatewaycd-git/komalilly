@@ -1,0 +1,9 @@
+Servers behind a sign-in page (Cloudflare Access, Authelia, Authentik): sign in on that page in the app, or use the service's token.
+
+Panels mode in the comic reader goes from one panel to the next. Nothing to download.
+
+Fixed: the app could close while covers were loading, and Continuous mode could stop saving your place.
+
+ONNX Runtime and Komf are out of the app. What was downloaded for ONNX is deleted.
+
+All of it is in CHANGELOG.md in the source.
