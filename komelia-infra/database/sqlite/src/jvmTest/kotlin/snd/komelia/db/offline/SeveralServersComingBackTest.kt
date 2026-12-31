@@ -65,14 +65,19 @@ class SeveralServersComingBackTest : SeveralServersFixture() {
     @Test
     fun aNetworkThatComesAndGoesSettlesWithoutDoubleSends() = runBlocking<Unit> {
         bothReady()
+        // found down once: a place saved past the app is only sent when its server comes back, and all five gaps
+        // below can be too short to count as down, each a single missed answer
+        friend.switchOff()
+        env.eventually("down") { status(friend) == Status.DOWN }
         readOffline(friendBook, "friend-user", page = 3)
 
         repeat(5) {
-            friend.switchOff()
-            delay(120)
             friend.switchOn()
             delay(120)
+            friend.switchOff()
+            delay(120)
         }
+        friend.switchOn()
 
         env.eventually("settled") { status(friend) == Status.ONLINE && friendBook.pageRead == 3 }
         delay(400)
