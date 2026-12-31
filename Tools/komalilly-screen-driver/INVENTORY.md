@@ -11,7 +11,7 @@ every function's syntax tree before and after; the one change is `brief` reading
 as). A name in this inventory is now found in: `run.py` (`main`, `parser`); `actions/prepare.py` (`its_folder`); `parts/tests.py`
 (`Test`, `run_test`, `steps_of`, `whether_it_crashed`, `longest_wait`, `STEP`); `parts/device.py` (`work`, `get_ready`, `install`,
 `asking`, `quoted`, `build`, `trouble_of`, `left_alone`, `stop_with_run`, `REST`, `ASKS`); `running/worker.py`
-(`Worker`, `QUIET`); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`, `cut_off`,
+(`Worker`, `QUIET`); `running/pulse.py` (`Pulse`, 30 Dec); `running/runner.py` (`run`, `before_run`, `take_fix`, `finish`, `in_words`, `manifest_takes`, `cut_off`,
 `MANIFEST`); `running/told.py` (`fixes_in`, `put_off`, `tell_run`, `taken`, `jobs_of`, `FIXES`, `LATER`);
 `running/handover.py` (`carry_on`, `changed_since`); `frame.py` (`took_over`, `still_alive`); `running/choosing.py`
 (`excluded`, `absent`, `chosen`, `last_run`, `plan`); `actions/` one file per command (`fixed`, `add`, `remove`,
@@ -94,7 +94,8 @@ everything (argparse), as agreed for the frame.
 `SCREEN_DRIVER_BUILD`, `SCREEN_DRIVER_NEVER`, `SCREEN_DRIVER_STAY`, `SCREEN_DRIVER_FILE`; and between the driver's own
 programs: `SCREEN_DRIVER_HOME`, `SCREEN_DRIVER_CORE`, `SCREEN_DRIVER_LAUNCHER`, `SCREEN_DRIVER_BUILT` (built already:
 not again in the snapshot). Values whose names look secret (`PASSWORD`, `SECRET`, `TOKEN`, `KEY`) are never written
-down; only the names of the project's settings that were set are.
+down; only the names of the project's settings that were set are. Everything a run writes goes through
+`driver/private.py` for that (26 December; self-test: `test_private`).
 
 **Where flags come from (step 3a, 21 December; `gather_flags.py`, "gather-flags"):** the flags are declared there
 (`parser`, with `Parser`, which adds the nearest known flag to argparse's "unrecognized arguments"), and gathered
@@ -220,6 +221,10 @@ one-at-a-time test).
   `restart`); a real device only with `--autopilot` (`restart_real`); `--no-restart` never. Self-test: `test_health`.
 - **An emulator whose program is gone** is started again from `emulator.json`; a vanished one gets **60 s** to come
   back before that. Self-test: `test_health`.
+- **An emulator that freezes during a test** (`Pulse`, 30 Dec): Android is asked every `EVERY` (10 s) beside the tests;
+  `MISSES` (3) looks in a row without an answer, while adb still lists the device, and it is started again and does its
+  test again. One that never answered yet is still starting. Slow as a test ends (over 1.5 s for a simple question,
+  `sluggish`): started again before the next one. Self-tests: `test_pulse`, `test_device`; frozen on purpose on Android 10.
 - **An emulator worn out after hours** (busy with no app running) is restarted between tests; not again within
   `REST` (1,200 s) of its last restart (`worn_out`, `unfit`). The same for one whose Wi-Fi is on but not connected
   (`without_wifi`, 23 Dec). Self-test: `test_device`.

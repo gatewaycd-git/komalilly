@@ -4,6 +4,7 @@ package snd.komelia.ui.common.components
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsNotDisplayed
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import snd.komelia.ui.heartbeat.ServerMark
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -67,6 +69,31 @@ class BudTitleRowTest {
         }
         onNodeWithTag("title").assertExists()
         assertEquals(384f, bounds("end").right.value, 0.5f)
+    }
+
+    @Test
+    fun `under a top bar with the bud a page that refreshes shows none, and the bar's breathes`() = runComposeUiTest {
+        // on a computer one came up beside Customize whenever Home refreshed (the user, 29 Dec)
+        val work = PagesWork()
+        val refreshing = mutableStateOf(true)
+        setContent {
+            CompositionLocalProvider(LocalPagesWork provides work) {
+                BudTitleRow(
+                    Modifier.width(400.dp),
+                    endInset = 16.dp,
+                    refreshing = refreshing.value,
+                    refreshingDescription = "Refreshing",
+                    end = { Text("Customize", Modifier.testTag("end")) },
+                ) { Text("Home") }
+            }
+        }
+        mainClock.advanceTimeBy(5_000)
+        onNodeWithContentDescription("Refreshing").assertDoesNotExist()
+        assertEquals(384f, bounds("end").right.value, 0.5f)
+        assertTrue(work.isUnderWay)
+        refreshing.value = false
+        waitForIdle()
+        assertFalse(work.isUnderWay)
     }
 
     @Test

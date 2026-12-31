@@ -40,13 +40,8 @@ import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.KomgaUserApi
 import snd.komelia.offline.settings.OfflineSettingsRepository
-import snd.komelia.ui.komf.KomfMainScreen
 import snd.komelia.ui.login.LoginScreen
 import snd.komelia.ui.platform.PlatformType
-import snd.komelia.ui.platform.PlatformType.DESKTOP
-import snd.komelia.ui.platform.PlatformType.MOBILE
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
-import snd.komelia.updates.AppVersion
 import snd.komga.client.book.KomgaMediaStatus
 import snd.komga.client.common.KomgaPageRequest
 import snd.komga.client.search.allOfBooks
@@ -67,7 +62,6 @@ class SettingsNavigationViewModel(
     private val seriesApi: KomgaSeriesApi,
     private val platformType: PlatformType,
     val user: StateFlow<KomgaUser?>,
-    komfEnabled: Flow<Boolean>,
     private val settingsRepository: CommonSettingsRepository,
     private val localLibraries: LocalLibraries? = null,
     /** fork (several servers, step 1): the servers a sign-in is kept for, and switching between them */
@@ -120,6 +114,8 @@ class SettingsNavigationViewModel(
     fun setHideLibraryTools(hide: Boolean) = screenModelScope.launch { settingsRepository.putHideLibraryTools(hide) }
     val useNewLookups = settingsRepository.getUseNewLookups().stateIn(screenModelScope, Eagerly, true)
     fun setUseNewLookups(use: Boolean) = screenModelScope.launch { settingsRepository.putUseNewLookups(use) }
+    val renewSignIns = settingsRepository.getRenewSignIns().stateIn(screenModelScope, Eagerly, true)
+    fun setRenewSignIns(renew: Boolean) = screenModelScope.launch { settingsRepository.putRenewSignIns(renew) }
     val allowPlainHttp = settingsRepository.getAllowPlainHttp().stateIn(screenModelScope, Eagerly, false)
     fun setAllowPlainHttp(allow: Boolean) = screenModelScope.launch { settingsRepository.putAllowPlainHttp(allow) }
     val showSearchTab = settingsRepository.getShowSearchTab().stateIn(screenModelScope, Eagerly, false)
@@ -146,7 +142,6 @@ class SettingsNavigationViewModel(
 
     var hasMediaErrors by mutableStateOf(false)
         private set
-    val komfEnabledFlow = komfEnabled.stateIn(screenModelScope, Eagerly, false)
 
     suspend fun initialize() {
         appNotifications.runCatchingToNotifications {
@@ -188,17 +183,12 @@ class SettingsNavigationViewModel(
             // fork (several servers, step 6): the app goes on with another server signed in to
             val next = savedServers?.all?.value?.firstOrNull { it.signedIn }
             val wentOn = next != null && switchServer != null
-            val staysOpen = !wentOn && platformType != WEB_KOMF && stayOnThisDevice(url)
+            val staysOpen = !wentOn && stayOnThisDevice(url)
             if (!staysOpen) offlineSettingsRepository?.putOfflineMode(false)
             next?.let { switchServer?.invoke(it.url, it.username) }
 
-            when (platformType) {
-                // fork (the user, 6 Dec): going on with another server lands on Accounts & libraries again, not Home
-                MOBILE, DESKTOP -> rootNavigator.replaceAll(LoginScreen(reopenAccounts = wentOn || staysOpen))
-                WEB_KOMF -> rootNavigator.replaceAll(KomfMainScreen())
-            }
-
-
+            // fork (the user, 6 Dec): going on with another server lands on Accounts & libraries again, not Home
+            rootNavigator.replaceAll(LoginScreen(reopenAccounts = wentOn || staysOpen))
         }
     }
 

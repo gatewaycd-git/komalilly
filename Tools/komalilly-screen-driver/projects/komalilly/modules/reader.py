@@ -6,7 +6,7 @@ import time
 
 from PIL import Image, ImageChops
 
-from driver.kit import step
+from driver.kit import do, step
 
 
 def read_on(d):
@@ -174,12 +174,15 @@ def reading_mode(d, mode):
     if d.look().find('^Reading settings$'):
         d.tap('^Reading settings$', expect='^Reading mode$')
         d.tap('^Reading mode$', expect=panel)
-    elif not d.still().find(chosen): d.tap(panel, expect=chosen)    # opens the list, where it isn't chosen already
-    if not d.reveal(chosen)[1]: d.stop(f'there is no reading mode {mode}')
-    d.tap(chosen, i=-1, expect=None)
+    if mode == 'Panels': do(d, 'switch', 'Panels mode', to=True)
+    else:
+        if d.still().find('^Panels mode$'): do(d, 'switch', 'Panels mode', to=False)    # it goes back to Paged
+        if not d.still().find(chosen): d.tap(panel, expect=chosen)    # opens the list, where it isn't chosen already
+        if not d.reveal(chosen)[1]: d.stop(f'there is no reading mode {mode}')
+        d.tap(chosen, i=-1, expect=None)
     d.go(lambda s: not s.find(panel) and not s.find(d.COUNT), [
         ('the sheet', lambda s: s.find(panel) and s.find('^Reading mode$'), d.back),
-        ('the list in the panel', lambda s: s.find(chosen) and s.find('^Panels$') and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
+        ('the list in the panel', lambda s: s.find(chosen) and s.find('^Continuous$') and s.find('^Paged$'), lambda: d.tap(chosen, i=-1, expect=None)),
         ('the controls', lambda s: s.find(d.COUNT) or s.find(panel), lambda: middle(d))])
 
 

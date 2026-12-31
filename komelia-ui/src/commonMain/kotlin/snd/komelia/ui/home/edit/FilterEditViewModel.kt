@@ -159,6 +159,7 @@ class FilterEditViewModel(
     suspend fun onEditEnd(): Boolean {
         if (state.value !is LoadState.Success) return true // fork: the rows weren't read: nothing to save
         return appNotifications.runCatchingToNotifications {
+            filters.value.forEach { it.naming?.join() }
             filterRepository.putFilters(filters.value.mapIndexed { index, row -> row.toFilter(index + 1) })
         }.isSuccess
     }

@@ -72,6 +72,8 @@ class ServerHeartbeat(
      * picked the next dead one (seen on the phone emulator: switched to the downloads with the server fine).
      */
     private val dropIdleConnections: () -> Unit = {},
+    /** Whether a sign-in page that answers for the server is one to sign in on, not a Wi-Fi's own. */
+    private val canSignInOnPage: suspend () -> Boolean = { false },
 ) {
     private val tracker = HeartbeatTracker()
     private val autoOffline = MutableStateFlow(false)
@@ -296,11 +298,12 @@ class ServerHeartbeat(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Throwable) {
-        signInRefused = isSignInRefused(e)
+        // fork (27 Dec): a sign-in service's page: signing in there again helps, as with Komga's own sign-in
+        signInRefused = isSignInRefused(e) || (isSignInPageInFront(e) && canSignInOnPage())
         certificateRefused = isCertificateFailure(e)
-        // fork (19 Dec): a sign-in page in front keeps the app from Komga as surely as a server that's away: offline,
+        // fork (19 Dec): any other page in front keeps the app from Komga as surely as a server that's away: offline,
         // the downloads read on (it was "server up", and every request then failed)
-        val unreachable = isServerUnreachable(e) || isSignInPageInFront(e)
+        val unreachable = isServerUnreachable(e) || (isSignInPageInFront(e) && !signInRefused)
         if (!unreachable && !signInRefused) {
             logger.warn(e) { "Unexpected heartbeat error, treating server as up" }
         }

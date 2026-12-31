@@ -43,22 +43,49 @@ class KeyringSecretsRepository(private val keyring: AppKeyring) : SecretsReposit
     }
 
     override suspend fun getSecret(name: String): String? {
-        return try {
-            keyring.getPassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name)
-        } catch (ignored: PasswordAccessException) {
-            null
-        }
+        val first = read(SECRET_PREFIX + name) ?: return null
+        val pieces = first.removePrefix(IN_PIECES).takeIf { it != first }?.toIntOrNull() ?: return first
+        // one with a piece missing is none
+        return (1..pieces).map { read(pieceName(name, it)) ?: return null }.joinToString("")
     }
 
+    /**
+     * fork (27 Dec): a long one in pieces: Windows keeps 1,280 characters at most under one name, and the session of a
+     * sign-in service is longer. The pieces come first, so that one cut short is never taken for a whole one.
+     */
     override suspend fun setSecret(name: String, value: String) {
-        keyring.setPassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name, value)
+        deletePieces(name)
+        if (value.length <= PIECE && !value.startsWith(IN_PIECES)) {
+            keyring.setPassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name, value)
+            return
+        }
+        val pieces = value.chunked(PIECE)
+        pieces.forEachIndexed { i, piece -> keyring.setPassword(KEYRING_SERVICE_NAME, pieceName(name, i + 1), piece) }
+        keyring.setPassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name, IN_PIECES + pieces.size)
     }
 
     override suspend fun deleteSecret(name: String) {
+        deletePieces(name)
         keyring.deletePassword(KEYRING_SERVICE_NAME, SECRET_PREFIX + name)
     }
+
+    /** Every piece in a row, so that none is left behind, also of one that was cut short while it was written. */
+    private fun deletePieces(name: String) {
+        var i = 1
+        while (read(pieceName(name, i)) != null) keyring.deletePassword(KEYRING_SERVICE_NAME, pieceName(name, i++))
+    }
+
+    private fun read(account: String): String? = try {
+        keyring.getPassword(KEYRING_SERVICE_NAME, account)
+    } catch (ignored: PasswordAccessException) {
+        null
+    }
+
+    private fun pieceName(name: String, number: Int) = "$SECRET_PREFIX$name#$number"
 }
 
+private const val PIECE = 1000
+private const val IN_PIECES = "in-pieces:"
 private const val SECRET_PREFIX = "secret:"
 
 /** As Android names them (AndroidSecretsRepository). */

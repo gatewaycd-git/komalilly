@@ -1,5 +1,4 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -38,10 +37,6 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
 
     sourceSets {
         all {
@@ -57,7 +52,6 @@ kotlin {
             api(projects.komeliaDomain.komgaApi)
             api(projects.komeliaDomain.offline)
             api(projects.komeliaInfra.imageDecoder.shared)
-            api(projects.komeliaInfra.onnxruntime.api)
             implementation(projects.komeliaInfra.webview)
             implementation(projects.komeliaInfra.database.transaction)
             implementation(projects.thirdParty.chipTextField.chiptextfieldM3)
@@ -81,7 +75,6 @@ kotlin {
             implementation(libs.filekit.core)
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
-            implementation(libs.komf.client)
             implementation(libs.komga.client)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
@@ -110,7 +103,6 @@ kotlin {
             implementation(libs.okhttp.logging.interceptor)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         jvmMain.dependencies {
@@ -130,7 +122,6 @@ kotlin {
             implementation(libs.secret.service)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         // fork: theme contrast checks (ThemeContrastTest), Go online steps (GoOnlineTest), and screen pieces drawn
@@ -142,10 +133,6 @@ kotlin {
             implementation(compose.uiTest)
         }
 
-        wasmJsMain.dependencies {
-            api(libs.ktor.client.js)
-            implementation(projects.komeliaInfra.imageDecoder.wasmImageWorker)
-        }
     }
 
     targets.configureEach {

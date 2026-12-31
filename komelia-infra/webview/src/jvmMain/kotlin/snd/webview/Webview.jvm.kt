@@ -147,6 +147,21 @@ actual class KomeliaWebview private constructor(
     /** fork: the keyboard to the page, as if it had been clicked. Only while its window is the one in use. */
     external fun focus()
 
+    /**
+     * fork (27 Dec): makes this a browser for the pages of a sign-in service, which go where they like: it starts at
+     * [address] with these [cookies] and no others. Each is a host, "secure" or "", its name and its value.
+     */
+    external fun openPages(address: String, cookies: Array<String>, listener: PageListener)
+
+    /** After [openPages]: goes to [address]. */
+    external fun loadPage(address: String)
+
+    /** After [openPages]: the cookies the browser would send to [address], to the listener as [request]. */
+    external fun readCookies(request: Int, address: String, listener: PageListener)
+
+    /** After [openPages]: no cookies are left, nor what these [origins] kept. */
+    external fun forgetPages(origins: Array<String>)
+
     external fun bind(name: String, callback: WebviewCallback)
 
     external fun bindReturn(id: String, result: String)
@@ -180,6 +195,19 @@ actual class KomeliaWebview private constructor(
 
         /** One that is being closed is gone well before. */
         private const val THREAD_WAIT_SECONDS = 5L
+
+        /** Whether the library this was built with has [openPages]. */
+        val hasPages: Boolean by lazy {
+            WebviewSharedLibraries.isAvailable && try {
+                canOpenPages()
+            } catch (e: UnsatisfiedLinkError) {
+                logger.warn(e) { "an older library: no sign-in pages" }
+                false
+            }
+        }
+
+        @JvmStatic
+        private external fun canOpenPages(): Boolean
 
         @JvmStatic
         private external fun create(window: Component): NativePointer

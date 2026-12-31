@@ -386,6 +386,34 @@ class LocalLibrariesTest {
         assertTrue(runBlocking { repos.localLibraryRepository.findAll() }.all { it.status == LocalLibraryStatus.READY })
     }
 
+    /** One listing that missed the files used to take the library, and the places in its books with it (27 Dec). */
+    @Test
+    fun aQuietCheckKeepsTheLibraryOfLooseBooksThatAreNotListed() {
+        shelfOfLibraries()
+        val shelfId = addShelf()
+        val loose = runBlocking { repos.localLibraryRepository.findAll() }.single { it.rootFilesOnly }.libraryId
+        fun looseLibraries() =
+            runBlocking { repos.localLibraryRepository.findAll() }.filter { it.rootFilesOnly }.map { it.libraryId }
+        val seriesBefore = runBlocking { repos.seriesRepository.findAllByLibraryId(loose) }.map { it.id }
+        val away = temp.resolve("Oneshot.cbz")
+        assertTrue(shelf.resolve("Oneshot.cbz").renameTo(away))
+
+        runBlocking { local.checkQuietly() }
+        assertEquals(listOf(loose), looseLibraries())
+
+        assertTrue(away.renameTo(shelf.resolve("Oneshot.cbz")))
+        runBlocking { local.checkQuietly() }
+        assertEquals(listOf(loose), looseLibraries())
+        val series = runBlocking { repos.seriesRepository.findAllByLibraryId(loose) }
+        assertEquals(seriesBefore, series.map { it.id })
+        assertTrue(series.none { it.deleted })
+
+        // asked for, a scan takes what isn't there any more
+        assertTrue(shelf.resolve("Oneshot.cbz").renameTo(away))
+        runBlocking { local.rescanGroup(shelfId).join() }
+        assertEquals(emptyList(), looseLibraries())
+    }
+
     @Test
     fun aMissingFolderOfLibrariesIsSaidOnce() {
         shelfOfLibraries()

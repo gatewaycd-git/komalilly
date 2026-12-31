@@ -127,6 +127,8 @@ class ServerConnection(
     parent: CoroutineScope,
     /** fork: closes the HTTP client's idle kept-alive connections (see `ServerHeartbeat`), before asking again. */
     private val dropIdleConnections: () -> Unit = {},
+    /** Whether a sign-in page that answers for this server is one to sign in on, not a Wi-Fi's own. */
+    private val canSignInOnPage: suspend () -> Boolean = { false },
 ) {
     enum class Status { CONNECTING, ONLINE, DOWN, SIGN_IN_NEEDED, CONNECTED_ELSEWHERE, OFFLINE }
 
@@ -345,14 +347,16 @@ class ServerConnection(
         Answer.SignedIn(clients.userClient().getMe())
     } catch (e: CancellationException) {
         throw e
-    } catch (e: ClientRequestException) {
-        // fork (19 Dec): a sign-in page in front isn't Komga refusing the sign-in: the server is out of reach
-        val refused = (e.response.status == HttpStatusCode.Unauthorized ||
-            e.response.status == HttpStatusCode.Forbidden) && !isSignInPageInFront(e)
-        if (refused) Answer.Refused else Answer.None
     } catch (e: Exception) {
-        logger.info { "$url doesn't answer: ${e::class.simpleName}: ${e.message}" }
-        Answer.None
+        val refused = when {
+            isSignInPageInFront(e) -> canSignInOnPage()
+            e is ClientRequestException ->
+                e.response.status == HttpStatusCode.Unauthorized || e.response.status == HttpStatusCode.Forbidden
+
+            else -> false
+        }
+        if (!refused) logger.info { "$url doesn't answer: ${e::class.simpleName}: ${e.message}" }
+        if (refused) Answer.Refused else Answer.None
     }
 
     /** This server's live events, and now and then a look for missed ones, for as long as it answers. */

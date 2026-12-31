@@ -56,20 +56,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.NavigatorDisposeBehavior
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.launch
 import snd.komelia.KomgaAuthenticationState
 import snd.komelia.KomgaAuthenticationState.DataState.AuthenticationRequired
 import snd.komelia.KomgaAuthenticationState.DataState.Loaded
@@ -85,15 +82,11 @@ import snd.komelia.ui.error.sayStartedAgain
 import snd.komelia.ui.heartbeat.LocalServerAvailability
 import snd.komelia.ui.heartbeat.ServerAvailabilityDialog
 import snd.komelia.ui.heartbeat.ServerHeartbeatDialogs
-import snd.komelia.ui.komf.KomfMainScreen
 import snd.komelia.ui.login.LoginScreen
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.ConfigurePlatformTheme
 import snd.komelia.ui.platform.PlatformTitleBar
 import snd.komelia.ui.platform.PlatformType
-import snd.komelia.ui.platform.PlatformType.DESKTOP
-import snd.komelia.ui.platform.PlatformType.MOBILE
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.platform.WindowSizeClass
 
 private val vmFactory = MutableStateFlow<ViewModelFactory?>(null)
@@ -239,9 +232,6 @@ fun MainView(
                 LocalCardTurns provides rememberCardTurns(platformType),
                 LocalNotifications provides dependencies.appNotifications,
                 LocalKomgaEvents provides dependencies.komgaEvents.events,
-                LocalKomfIntegration provides dependencies.appRepositories.komfSettingsRepository.getKomfEnabled(),
-                LocalKomfMangaBakaIntegration provides dependencies.appRepositories.komfSettingsRepository
-                    .getMangaBakaEnabled(),
                 LocalKeyEvents provides keyEvents,
                 LocalPlatform provides platformType,
                 LocalLanguageChoice provides dependencies.languageChoice,
@@ -311,12 +301,7 @@ private fun MainContent(
     platformType: PlatformType,
     komgaSharedState: KomgaAuthenticationState
 ) {
-    val loginScreen = remember(platformType) {
-        when (platformType) {
-            MOBILE, DESKTOP -> LoginScreen()
-            WEB_KOMF -> KomfMainScreen()
-        }
-    }
+    val loginScreen = remember(platformType) { LoginScreen() }
 
     Navigator(
         screen = loginScreen,

@@ -118,14 +118,11 @@ class DatabaseSetupTest {
         val repository = ExposedSettingsRepository(KomeliaDatabase(temp.path).app)
         val settings = SettingsRepositoryWrapper(SettingsStateWrapper(AppSettings(), repository::save))
         assertTrue(settings.getSidebarOpen().first(), "open at first")
-        val folded = setOf("server:http://one:25600", "server:http://two:25600", "local")
         settings.putSidebarOpen(false)
-        settings.putSidebarFolded(folded)
 
         val restarted = ExposedSettingsRepository(KomeliaDatabase(temp.path).app).get()!!
 
         assertFalse(restarted.sidebarOpen)
-        assertEquals(folded, restarted.sidebarFolded)
     }
 
     @Test

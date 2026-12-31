@@ -22,7 +22,7 @@ class SteadyLayoutTest {
         "MissingDownloadsDialog.kt" to 1, "RemoveServerDialog.kt" to 1,
         // tags, links, roles, filters in use: as many as there are
         "DescriptionChips.kt" to 1, "DropdownChoiceMenu.kt" to 1, "BrowseSearch.kt" to 1, "AccountContent.kt" to 1,
-        "UsersContent.kt" to 1, "MangaBakaLinks.kt" to 1, "MangaBakaMeta.kt" to 4, "MangaBakaTags.kt" to 1,
+        "UsersContent.kt" to 1,
         // fields that are as wide as their row or have a set width, and icons
         "BookConditionsContent.kt" to 1, "SeriesConditionsContent.kt" to 1, "CommonConditionsContent.kt" to 1,
         "FilterEditContent.kt" to 1, "SeriesFilterContent.kt" to 1, "BookScreenContent.kt" to 1,
@@ -35,7 +35,7 @@ class SteadyLayoutTest {
     @Test
     fun `buttons and chips keep their row in every language`() {
         val found = source.walk()
-            .filter { it.extension == "kt" && !it.invariantSeparatorsPath.contains("/settings/komf/") }
+            .filter { it.extension == "kt" }
             .associate { it.name to wrappingRows(it.readText()) }
             .filterValues { it > 0 }
         assertEquals(allowed.toSortedMap(), found.toSortedMap(), "use SteadyRow, or say here why it may wrap")

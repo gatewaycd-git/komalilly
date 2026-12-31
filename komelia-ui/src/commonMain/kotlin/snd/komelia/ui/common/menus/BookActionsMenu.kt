@@ -222,7 +222,6 @@ data class BookMenuActions(
     val refreshMetadata: (KomeliaBook) -> Unit,
     val markAsRead: (KomeliaBook) -> Unit,
     val markAsUnread: (KomeliaBook) -> Unit,
-    val delete: (KomeliaBook) -> Unit,
     val download: (KomeliaBook) -> Unit,
     val deleteDownloaded: (KomeliaBook) -> Unit,
 ) {
@@ -254,9 +253,6 @@ data class BookMenuActions(
         },
         markAsUnread = {
             notifications.runCatchingToNotifications(scope) { bookApi.deleteReadProgress(it.id) }
-        },
-        delete = {
-            notifications.runCatchingToNotifications(scope) { bookApi.deleteBook(it.id) }
         },
         download = { scope.launch { checkNotNull(taskEmitter).downloadBook(it.id) } },
         deleteDownloaded = { scope.launch { checkNotNull(taskEmitter).deleteBook(it.id) } }

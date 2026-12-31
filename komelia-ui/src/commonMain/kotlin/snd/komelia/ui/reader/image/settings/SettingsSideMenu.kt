@@ -39,7 +39,6 @@ import androidx.compose.material3.Text
 import snd.komelia.ui.common.components.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +66,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_paged_sc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_pages_info
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_type
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.reader_zoom
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_onnxruntime
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_full_screen
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.button_help
 import kotlinx.coroutines.Dispatchers
@@ -95,11 +93,6 @@ import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
 import snd.komelia.ui.reader.image.panels.PanelsReaderState
-import snd.komelia.ui.settings.imagereader.onnxruntime.DeviceSelector
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
-import snd.komelia.ui.settings.imagereader.onnxruntime.TileSizeSelector
-import snd.komelia.ui.settings.imagereader.onnxruntime.UpscaleModeSelector
-import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeInstalled
 import snd.komelia.ui.reader.BookSourceIcon
 import snd.komelia.ui.reader.image.common.FullScreenKeyCaps
 import snd.komelia.ui.reader.image.common.LocalReaderKeys
@@ -144,9 +137,8 @@ fun SettingsSideMenuOverlay(
     onFlashDurationChange: (Long) -> Unit,
 
     pagedReaderState: PagedReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
     continuousReaderState: ContinuousReaderState,
-    onnxRuntimeSettingsState: OnnxRuntimeSettingsState?,
 
     onBackPress: () -> Unit,
     onShowHelpMenu: () -> Unit,
@@ -192,28 +184,26 @@ fun SettingsSideMenuOverlay(
             Text(stringResource(Res.string.reader_zoom, zoomPercentage))
 
             Column {
-                val readerTypes = stringLabels(ReaderType.entries) { AppStrings.forReaderType(it) }
+                val chosenType = chosenReaderType(readerType)
                 DropdownChoiceMenu(
                     selectedOption = LabeledEntry(
-                        readerType,
-                        stringResource(AppStrings.forReaderType(readerType))
+                        chosenType,
+                        stringResource(AppStrings.forReaderType(chosenType))
                     ),
-                    options = if (panelsReaderState == null) readerTypes.filter { it.value != PANELS } else readerTypes,
-                    onOptionChange = { onReaderTypeChange(it.value) },
+                    options = stringLabels(readerTypeChoices) { AppStrings.forReaderType(it) },
+                    // the chosen one again changes nothing, so it doesn't switch Panels mode off either
+                    onOptionChange = { if (it.value != chosenType) onReaderTypeChange(it.value) },
                     inputFieldModifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(Res.string.reader_type)) },
                     inputFieldColor = MaterialTheme.colorScheme.surfaceVariant
                 )
+                PanelsModeSwitch(readerType, onReaderTypeChange)
                 when (readerType) {
                     PAGED -> PagedReaderSettingsContent(pagedReaderState)
-                    PANELS -> {
-                        if (panelsReaderState != null) {
-                            PanelsReaderSettingsContent(
-                                readingDirection = panelsReaderState.readingDirection.collectAsState().value,
-                                onReadingDirectionChange = panelsReaderState::onReadingDirectionChange
-                            )
-                        }
-                    }
+                    PANELS -> PanelsReaderSettingsContent(
+                        readingDirection = panelsReaderState.readingDirection.collectAsState().value,
+                        onReadingDirectionChange = panelsReaderState::onReadingDirectionChange
+                    )
 
                     CONTINUOUS -> ContinuousReaderSettingsContent(continuousReaderState)
                 }
@@ -268,46 +258,6 @@ fun SettingsSideMenuOverlay(
                     )
                 }
             }
-            if (onnxRuntimeSettingsState != null && isOnnxRuntimeInstalled()) {
-                HorizontalDivider()
-                var showOnnxRuntimeSettings by remember { mutableStateOf(false) }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { showOnnxRuntimeSettings = !showOnnxRuntimeSettings }
-                        .cursorForHand()
-                        .padding(10.dp)
-                ) {
-                    Text(stringResource(Res.string.settings_image_onnxruntime))
-                    Spacer(Modifier.weight(1f))
-                    Icon(
-                        Icons.Filled.ArrowDropDown,
-                        null,
-                        Modifier.rotate(if (showOnnxRuntimeSettings) 180f else 0f)
-                    )
-                }
-                AnimatedVisibility(showOnnxRuntimeSettings) {
-                    Column(Modifier.padding(start = 10.dp)) {
-                        UpscaleModeSelector(
-                            currentMode = onnxRuntimeSettingsState.upscaleMode.collectAsState().value,
-                            onModeChange = onnxRuntimeSettingsState::onUpscaleModeChange,
-                            currentModelPath = onnxRuntimeSettingsState.upscaleModelPath.collectAsState().value,
-                            onModelPathChange = onnxRuntimeSettingsState::onUpscaleModelPathChange
-                        )
-                        DeviceSelector(
-                            availableDevices = onnxRuntimeSettingsState.availableDevices,
-                            executionProvider = onnxRuntimeSettingsState.currentExecutionProvider,
-                            currentDeviceId = onnxRuntimeSettingsState.deviceId.collectAsState().value,
-                            onDeviceIdChange = onnxRuntimeSettingsState::onDeviceIdChange
-                        )
-
-                        TileSizeSelector(
-                            tileSize = onnxRuntimeSettingsState.upscalerTileSize.collectAsState().value,
-                            onTileSizeChange = onnxRuntimeSettingsState::onTileSizeChange
-                        )
-                    }
-                }
-            }
             HorizontalDivider()
             when (readerType) {
                 PAGED -> {
@@ -318,14 +268,12 @@ fun SettingsSideMenuOverlay(
                 }
 
                 PANELS -> {
-                    if (panelsReaderState != null) {
-                        val panelsPage = panelsReaderState.currentPage.collectAsState().value
-                        val pages = remember(panelsPage) {
-                            panelsPage?.let { listOf(PagedReaderState.Page(it.metadata, it.imageResult)) }
-                                ?: emptyList()
-                        }
-                        PagedReaderPagesInfo(pages, modifier = Modifier.padding(start = 10.dp))
+                    val panelsPage = panelsReaderState.currentPage.collectAsState().value
+                    val pages = remember(panelsPage) {
+                        panelsPage?.let { listOf(PagedReaderState.Page(it.metadata, it.imageResult)) }
+                            ?: emptyList()
                     }
+                    PagedReaderPagesInfo(pages, modifier = Modifier.padding(start = 10.dp))
                 }
 
                 CONTINUOUS -> {
@@ -594,20 +542,17 @@ private fun SamplingModeSettings(
         }
 
 
-        val platform = LocalPlatform.current
-        if (platform != PlatformType.WEB_KOMF) {
-            SwitchWithLabel(
-                checked = linearLightDownsampling,
-                onCheckedChange = onLinearLightDownsamplingChange,
-                label = { Text(stringResource(Res.string.reader_image_linear_light_downsampling)) },
-                supportingText = {
-                    Text(
-                        stringResource(Res.string.reader_image_linear_light_downsampling_desc),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                },
-                contentPadding = PaddingValues(horizontal = 10.dp)
-            )
-        }
+        SwitchWithLabel(
+            checked = linearLightDownsampling,
+            onCheckedChange = onLinearLightDownsamplingChange,
+            label = { Text(stringResource(Res.string.reader_image_linear_light_downsampling)) },
+            supportingText = {
+                Text(
+                    stringResource(Res.string.reader_image_linear_light_downsampling_desc),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            },
+            contentPadding = PaddingValues(horizontal = 10.dp)
+        )
     }
 }

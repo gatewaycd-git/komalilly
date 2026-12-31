@@ -63,19 +63,21 @@ data class AppSettings(
     val experimentalFeatures: Boolean = false,
     /** fork: Experimental "Gamer Mode" (V54): A, D and the spacebar in the comic reader on a computer. */
     val gamerMode: Boolean = false,
+
     /** fork: the reader on a computer explained how pages turn (V54); it does so once. */
     val pageTurnHintShown: Boolean = false,
     /** fork: the same for the keys of Gamer Mode (V55), once too. */
     val gamerModeHintShown: Boolean = false,
     /** fork: the library menu has boxes to show several libraries at once (V51). */
     val chooseSeveralLibraries: Boolean = true,
-    /** fork: the desktop sidebar is shown, and the servers and folders folded in it (V52). */
+    /** fork: the desktop sidebar is shown (V52). */
     val sidebarOpen: Boolean = true,
-    val sidebarFolded: Set<String> = emptySet(),
     // fork: the last book opened in a reader, for Appearance's preview (V41)
     val lastOpenedBookId: String? = null,
     /** Lookups (genres, tags, publishers...) use Komga's /api/v2 endpoints; needs Komga 1.26.0 or later. */
     val useNewLookups: Boolean = true,
+    /** fork: a sign-in service's session that ran out is renewed by itself (V56). */
+    val renewSignIns: Boolean = true,
     val oldServersTold: Set<String> = emptySet(),
     /** Plain (unencrypted) http:// addresses may be used. Off by default; see PlainHttpGuard. */
     val allowPlainHttp: Boolean = false,

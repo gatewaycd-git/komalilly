@@ -1,9 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-import org.apache.commons.io.IOUtils
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.gradle.api.file.DuplicatesStrategy.EXCLUDE
-import java.io.FileOutputStream
-import java.util.zip.GZIPOutputStream
 
 plugins {
     // this is necessary to avoid the plugins to be loaded multiple times
@@ -28,7 +25,7 @@ detekt {
     source.setFrom(
         fileTree(projectDir) {
             include("komelia-app/**/src/**/*.kt", "komelia-domain/**/src/**/*.kt", "komelia-infra/**/src/**/*.kt")
-            include("komelia-ui/src/**/*.kt", "komelia-komf-extension/**/src/**/*.kt")
+            include("komelia-ui/src/**/*.kt")
             exclude("**/build/**", "**/node_modules/**")
         }
     )
@@ -57,7 +54,10 @@ subprojects {
         // -Pkomalilly.testForks=N sets how many, 1 runs them one after another as before
         maxParallelForks = providers.gradleProperty("komalilly.testForks").orNull?.toIntOrNull()
             ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 8)
-        val testTemp = layout.buildDirectory.dir("test-temp").get().asFile
+        // -Pkomalilly.testTemp=FOLDER puts those folders there, each module's in its own: the CI has one in memory, as the
+        // databases of the tests wait for the disk at every change
+        val testTemp = providers.gradleProperty("komalilly.testTemp").orNull?.let { File(it, path.replace(':', '_')) }
+            ?: layout.buildDirectory.dir("test-temp").get().asFile
         systemProperty("java.io.tmpdir", testTemp.absolutePath)
         doFirst {
             testTemp.deleteRecursively()
@@ -115,30 +115,18 @@ val linuxCommonLibs = setOf(
     "libz.so",
     "libkomelia_vips.so",
     "libkomelia_rar.so",
-    "libkomelia_onnxruntime.so",
 )
 val androidLibs = linuxCommonLibs + setOf(
     "libkomelia_android_bitmap.so",
     "libiconv.so",
-    "libomp.so",
-    "libonnxruntime.so",
-    "libonnxruntime_providers_shared.so",
 )
 val desktopLinuxLibs = linuxCommonLibs + setOf(
-    "libkomelia_onnxruntime.so",
-    "libkomelia_enumerate_devices_cuda.so",
-    "libkomelia_enumerate_devices_rocm.so",
-    "libkomelia_enumerate_devices_vulkan.so",
     "libkomelia_webview.so",
     "libkomelia_webkit_extension.so",
 )
 val desktopJniLibs = setOf(
     "libkomelia_vips.so",
     "libkomelia_rar.so",
-    "libkomelia_onnxruntime.so",
-    "libkomelia_enumerate_devices_cuda.so",
-    "libkomelia_enumerate_devices_rocm.so",
-    "libkomelia_enumerate_devices_vulkan.so",
     "libkomelia_skia.so",
     "libkomelia_webview.so",
     "libkomelia_webkit_extension.so",
@@ -177,23 +165,10 @@ val windowsLibs = setOf(
     "libstdc++-6.dll",
     "libwinpthread-1.dll",
     "libgcc_s_seh-1.dll",
-    "libgomp-1.dll",
     "libkomelia_vips.dll",
     "komelia_rar.dll",
-    "libkomelia_onnxruntime.dll",
-    "libkomelia_onnxruntime_dml.dll",
-    "libkomelia_enumerate_devices_dxgi.dll",
-    "libkomelia_enumerate_devices_cuda.dll",
     "libkomelia_webview.dll",
 )
-
-interface Injected {
-    @get:Inject
-    val objectFactory: ObjectFactory
-
-    @get:Inject
-    val fs: FileSystemOperations
-}
 
 tasks.register<Sync>("linux-x86_64_copyJniLibs") {
     group = "komelia-build"
@@ -273,7 +248,6 @@ tasks.register<Sync>("windows-x86_64_copyJniLibs") {
     include("libstdc++-6.dll")
     include("libwinpthread-1.dll")
     include("libgcc_s_seh-1.dll")
-    include("libgomp-1.dll")
     into(resourcesDir)
 }
 
@@ -291,7 +265,6 @@ tasks.register<Sync>("windows-x86_64_copyJniLibsComposeResources") {
     include("libstdc++-6.dll")
     include("libwinpthread-1.dll")
     include("libgcc_s_seh-1.dll")
-    include("libgomp-1.dll")
     into("$composeDistroResourcesDir/windows")
 }
 
@@ -413,14 +386,12 @@ tasks.register<Sync>("cmakeSystemDepsCopyJniLibs") {
     inputs.dir("$projectDir/cmake-build/komelia-infra/webview/native")
     inputs.dir("$projectDir/cmake-build/komelia-infra/image-decoder/vips/native")
     inputs.dir("$projectDir/cmake-build/komelia-infra/rar/native")
-    inputs.dir("$projectDir/cmake-build/komelia-infra/onnxruntime/native")
     outputs.dir(resourcesDir)
 
     from(
         "$projectDir/cmake-build/komelia-infra/image-decoder/vips/native",
         "$projectDir/cmake-build/komelia-infra/rar/native",
-        "$projectDir/cmake-build/komelia-infra/webview/native",
-        "$projectDir/cmake-build/komelia-infra/onnxruntime/native"
+        "$projectDir/cmake-build/komelia-infra/webview/native"
     )
     into(resourcesDir)
     val dependencies = desktopJniLibs
@@ -467,102 +438,4 @@ tasks.register("androidRelease") {
     description = "build release apk"
     group = "komelia-package"
     dependsOn(projects.komeliaApp.androidApp.path + ":assembleRelease")
-}
-
-tasks.register("komfExtensionChrome") {
-    description = "build komf extension for chrome"
-    group = "komelia-package"
-    dependsOn(projects.komeliaKomfExtension.app.path + ":packageExtension_prod_chrome")
-}
-
-tasks.register("komfExtensionFirefox") {
-    description = "build komf extension for firefox"
-    group = "komelia-package"
-    dependsOn(projects.komeliaKomfExtension.app.path + ":packageExtension_prod_firefox")
-}
-
-tasks.register<DefaultTask>("komfWebUI") {
-    description = "build and package webapp"
-    group = "komelia-package"
-    dependsOn(projects.komeliaApp.webApp.path + ":wasmJsBrowserDistribution")
-    dependsOn(projects.komeliaInfra.imageDecoder.wasmImageWorker.path + ":wasmJsBrowserDistribution")
-
-    val appInput = "${project.layout.projectDirectory}/komelia-app/webApp/build/dist/wasmJs/productionExecutable/"
-    val appResourcesInput =
-        "${project.layout.projectDirectory}/komelia-app/webApp/build/dist/wasmJs/productionExecutable/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/"
-    val webWorkerInput =
-        "${project.layout.projectDirectory}/komelia-infra/image-decoder/wasm-image-worker/build/dist/wasmJs/productionExecutable/"
-
-    val output = "${project.layout.buildDirectory.get()}/komf-webui"
-    val outputResourcesFiles =
-        "${project.layout.buildDirectory.get()}/komf-webui/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/files"
-    val outputResourcesValues =
-        "${project.layout.buildDirectory.get()}/komf-webui/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/values"
-    val outputResourcesDrawables =
-        "${project.layout.buildDirectory.get()}/komf-webui/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/drawable"
-    delete(output)
-    mkdir(output)
-    mkdir(outputResourcesFiles)
-    mkdir(outputResourcesValues)
-    mkdir(outputResourcesDrawables)
-    inputs.dir(appInput)
-    inputs.dir(appResourcesInput)
-    inputs.dir(webWorkerInput)
-    outputs.dir(output)
-    outputs.dir(outputResourcesFiles)
-    outputs.dir(outputResourcesValues)
-    outputs.dir(outputResourcesDrawables)
-    val injected = project.objects.newInstance<Injected>()
-
-    doLast {
-        fun gzipFiles(files: FileCollection, outputDir: String) {
-            files.forEach { file ->
-                val input = file.inputStream()
-                val output = FileOutputStream("$outputDir/${file.name}.gz")
-                val gzip = GZIPOutputStream(output)
-                IOUtils.copyLarge(input, gzip)
-                gzip.close()
-                output.close()
-                input.close()
-            }
-        }
-
-        gzipFiles(
-            injected.objectFactory.fileTree().from(appInput).matching {
-                include("*.wasm")
-                include("*.js")
-                include("*.css")
-            },
-            output
-        )
-        injected.fs.copy {
-            from(appInput)
-            into(output)
-            include("index.html")
-        }
-        gzipFiles(
-            injected.objectFactory.fileTree().from(webWorkerInput).matching {
-                include("*.wasm")
-                include("*.js")
-            },
-            output
-        )
-
-        gzipFiles(
-            injected.objectFactory.fileTree().from("$appResourcesInput/files").matching {
-                include("*.html")
-            },
-            "$output/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/files"
-        )
-        gzipFiles(
-            injected.objectFactory.fileTree().from("$appResourcesInput/values").matching {
-                include("*.cvr")
-            },
-            "$output/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/values"
-        )
-        gzipFiles(
-            injected.objectFactory.fileTree().from("$appResourcesInput/drawable"),
-            "$output/composeResources/io.github.snd_r.komelia.ui.komelia_ui.generated.resources/drawable"
-        )
-    }
 }

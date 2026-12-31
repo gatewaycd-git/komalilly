@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="screen_error">Ошибка %1$s</string>
     <string name="home_filter_all">Все</string>
     <string name="home_filter_default_keep_reading">Продолжить чтение</string>
     <string name="home_filter_default_on_deck">На очереди</string>
@@ -62,7 +61,5 @@
     <string name="library_delete_downloaded_confirm_body">Библиотека %1$s будет удалена только с этого устройства.</string>
     <string name="library_scan_files">Сканировать файлы библиотеки</string>
     <string name="library_scan_files_deep">Сканировать файлы библиотеки (тщательно)</string>
-    <string name="library_auto_identify">Автоопределение (Komf)</string>
-    <string name="library_reset_metadata">Сбросить метаданные (Komf)</string>
     <string name="library_all_libraries">Все библиотеки</string>
 </resources>

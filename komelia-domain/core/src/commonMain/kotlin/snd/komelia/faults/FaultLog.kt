@@ -40,7 +40,7 @@ data class Fault(
  * user can copy one from the list. It is written while the app may be ending, so at once and not in a coroutine, and
  * nothing that goes wrong with the file gets in the way of what is done about the fault.
  *
- * [file] null (the web app): nothing is kept.
+ * [file] null: nothing is kept.
  */
 class FaultLog(
     private val file: Path?,

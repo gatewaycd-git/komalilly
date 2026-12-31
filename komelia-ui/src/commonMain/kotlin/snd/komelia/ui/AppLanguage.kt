@@ -29,7 +29,7 @@ interface LanguageChoice {
     fun choose(tag: String?): Boolean
 }
 
-/** Null where the language can't be chosen (the web app). */
+/** Null where the language can't be chosen. */
 val LocalLanguageChoice = staticCompositionLocalOf<LanguageChoice?> { null }
 
 /** Static: when it changes, everything below it is composed again, and so reads its texts in the new language. */

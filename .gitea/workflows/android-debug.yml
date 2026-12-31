@@ -1,7 +1,11 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 # Runs the linter and the unit tests, then builds a debug APK, on the self-hosted Gitea runner for every push to main
 # (or on demand). Work happens on short-lived branches that go into main.
-# The job runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
+# It is done in six parts side by side, so the runner has to take six jobs at once (capacity: 6 or more in its
+# config.yaml, which it only reads when its environment has CONFIG_FILE with that file's path); with less, some wait for
+# others. When one part fails, the others stop. The jobs' containers run beside the runner's own, whose limits don't count
+# for them: they may use every processor of the server, but have a small share, so its other apps go first.
+# Each runs in the CI image from .gitea/ci/Dockerfile; the prebuilt native libraries come from the
 # komelia-jnilibs generic package (they are not in git).
 name: Android debug APK
 
@@ -17,6 +21,10 @@ concurrency:
 
 jobs:
   build:
+    name: ${{ matrix.part }}
+    strategy:
+      matrix:
+        part: [lint for Android, lint for computers, tests, desktop app, debug app, release app]
     runs-on: ubuntu-latest
     container:
       # the CI image (built from .gitea/ci/Dockerfile and pushed to your Gitea registry), set as the repository
@@ -25,8 +33,10 @@ jobs:
       credentials:
         username: ${{ gitea.actor }}
         password: ${{ gitea.token }}
+      # in memory: the folders of the tests, and Gradle's own, which is unpacked from the cache at every start
+      options: --cpu-shares=256 --tmpfs /test-temp:exec,size=12g --tmpfs /root/.gradle:exec,size=16g
     env:
-      JNILIBS_VERSION: "0.20.0"
+      JNILIBS_VERSION: "1.2"
     steps:
       - uses: actions/checkout@v4
 
@@ -44,96 +54,141 @@ jobs:
             | tar xz -C komelia-infra/jni/src/androidMain
           ls komelia-infra/jni/src/androidMain/jniLibs
 
-      # The one for CBR books is small and built here; kept until its sources change. With it the CBR tests run, too.
+      # What is installed here is gone after the run: it needn't be safely on the disk before the next file.
+      - name: Quicker installing
+        run: echo force-unsafe-io > /etc/dpkg/dpkg.cfg.d/ci-no-sync
+
+      # The one for CBR books is small and built here; kept until its sources change. The tests and the desktop app only need
+      # the one for this computer (host), without the large Android tools. With it the CBR tests run, too.
       - name: What the CBR library is built from
         id: rar
-        run: echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sources=$(git rev-parse HEAD:komelia-infra/rar/native HEAD:third_party/libarchive HEAD:third_party/unarr HEAD:.gitea/ci/build-rar.sh | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "kind=${{ (matrix.part == 'tests' || matrix.part == 'desktop app' || matrix.part == 'lint for computers') && 'host' || 'all' }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v4
         id: rar-kept
         with:
           path: build/rar
-          key: rar-${{ steps.rar.outputs.sources }}
+          key: rar-${{ steps.rar.outputs.kind }}-${{ steps.rar.outputs.sources }}
 
       - name: Native library for CBR books
         if: steps.rar-kept.outputs.cache-hit != 'true'
-        run: bash .gitea/ci/build-rar.sh build/rar
+        run: bash .gitea/ci/build-rar.sh build/rar ${{ steps.rar.outputs.kind }}
 
       - name: The CBR library in its places
         run: |
           for abi in arm64-v8a x86_64; do
-            cp build/rar/$abi/libkomelia_rar.so komelia-infra/jni/src/androidMain/jniLibs/$abi/
+            [ ! -d build/rar/$abi ] || cp build/rar/$abi/libkomelia_rar.so komelia-infra/jni/src/androidMain/jniLibs/$abi/
           done
           mkdir -p komelia-infra/rar/build/native
           cp build/rar/host/libkomelia_rar.so komelia-infra/rar/build/native/
 
-      # 48 GB, 12 core runner: 12 GB for Gradle (the Kotlin compiler runs inside it), the rest is headroom for test JVMs
-      # and, later, an emulator.
-      - name: Gradle settings for a 48 GB runner
+      # Every part may use all of the server; the Kotlin compiler runs inside Gradle, so it gets much memory.
+      - name: Gradle settings for this part
         run: |
           mkdir -p ~/.gradle
           cat > ~/.gradle/gradle.properties <<'PROPS'
-          org.gradle.jvmargs=-Xmx12g -XX:MaxMetaspaceSize=2g
+          org.gradle.jvmargs=-Xmx16g -XX:MaxMetaspaceSize=2g
           org.gradle.daemon=false
           org.gradle.workers.max=10
+          org.gradle.caching=true
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
+      # Each part has its own: with one for all, the part that ended first stored only what it needed, and the others had to
+      # download the rest again every time.
       - uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.npm
-          key: gradle-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-
+          key: gradle-${{ matrix.part }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ matrix.part }}-
+            gradle-
+
+      # What was compiled in earlier runs is used again where nothing it is made from has changed. Only that: tests, lint and
+      # detekt really run every time.
+      - name: What may be used again
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compiled.gradle <<'INIT'
+          gradle.settingsEvaluated { settings ->
+              settings.buildCache { local { directory = new File(System.getProperty("user.home"), "compiled") } }
+          }
+          allprojects {
+              tasks.withType(Test).configureEach { outputs.cacheIf("tests always run") { false } }
+              tasks.matching { it.name ==~ /(lint|detekt).*/ }.configureEach { outputs.cacheIf("checks always run") { false } }
+          }
+          INIT
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/compiled
+          key: compiled-${{ matrix.part }}-${{ github.sha }}
+          restore-keys: compiled-${{ matrix.part }}-
+
+      # Kept until their sources or the build script that puts them in place change.
+      - name: What the EPUB readers are built from
+        id: epub
+        run: echo "sources=$(git rev-parse HEAD:komelia-epub-reader HEAD:build.gradle.kts HEAD:gradle/libs.versions.toml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: epub-kept
+        with:
+          path: |
+            komelia-ui/src/commonMain/composeResources/files/*.html
+            komelia-ui/src/commonMain/composeResources/files/*-licenses.json
+          key: epub-readers-${{ steps.epub.outputs.sources }}
 
       - name: EPUB reader bundles
+        if: steps.epub-kept.outputs.cache-hit != 'true'
         run: ./gradlew --no-configuration-cache buildEpubReaders
+
+      - name: The EPUB readers are in their place
+        run: cd komelia-ui/src/commonMain/composeResources/files && ls -l komga.html ttsu.html komga-licenses.json ttsu-licenses.json
 
       # The linter (detekt; rules in config/detekt/detekt.yml). Findings that predate it are in
       # config/detekt/baseline.xml; a new finding stops the job.
+      # Android lint on the library modules is ./gradlew libraryLint in two halves, as built for Android and for computers, so
+      # that each compiles only its own version of the app. Rules switched off are in komelia-ui/lint.xml. Clean on
+      # 5 December; an error stops the job. In one call, as starting Gradle takes a minute; --continue: one that fails
+      # doesn't hide what the other finds.
       - name: Lint
-        run: ./gradlew --no-configuration-cache detekt
+        if: startsWith(matrix.part, 'lint')
+        run: ./gradlew --no-configuration-cache ${{ matrix.part == 'lint for Android' && 'lintAndroidMain' || '--continue detekt lintJvm' }}
 
-      - name: Keep the lint report when the linter fails
-        if: failure()
+      - name: Keep the lint reports when lint fails
+        if: failure() && startsWith(matrix.part, 'lint')
         uses: actions/upload-artifact@v4
         with:
-          name: lint-report
-          path: build/reports/detekt
-          retention-days: 14
-
-      # Android lint on the library modules (./gradlew libraryLint; rules switched off are in komelia-ui/lint.xml).
-      # Clean on 5 December; an error stops the job.
-      - name: Android lint
-        run: ./gradlew --no-configuration-cache libraryLint
-
-      - name: Keep the Android lint reports when lint fails
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-lint-reports
-          path: "**/build/reports/lint-results*.html"
+          name: reports of ${{ matrix.part }}
+          path: |
+            build/reports/detekt
+            **/build/reports/lint-results*.html
           retention-days: 14
 
       # The UI tests draw with Skia, whose native library needs libGL and fontconfig even off screen; the CI image
       # gets them on its next rebuild (.gitea/ci/Dockerfile), until then they're installed here (quick if present).
       - name: Graphics libraries for the UI tests
+        if: matrix.part == 'tests'
         run: |
           if ! ldconfig -p | grep -q libGL.so.1; then
             apt-get update -qq && apt-get install -y -qq --no-install-recommends libgl1 libfontconfig1
           fi
 
-      # A failing test stops the job before the APK is built. Add a module here when it gets its first test.
+      # Add a module here when it gets its first test.
       - name: Unit tests
+        if: matrix.part == 'tests'
         run: >-
-          ./gradlew --no-configuration-cache
+          ./gradlew --no-configuration-cache -Pkomalilly.testForks=10 -Pkomalilly.testTemp=/test-temp
           :komelia-domain:core:jvmTest :komelia-domain:offline:jvmTest :komelia-domain:finder:jvmTest :komelia-ui:jvmTest
-          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-app:desktopApp:test
+          :komelia-infra:database:sqlite:jvmTest :komelia-infra:rar:jvmTest :komelia-infra:webview:jvmTest :komelia-app:desktopApp:test
 
       - name: Keep the test reports when a test fails
-        if: failure()
+        if: failure() && matrix.part == 'tests'
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
@@ -142,34 +197,38 @@ jobs:
             **/build/reports/tests/test
           retention-days: 14
 
-      # Compiled only: running or packaging it needs native libraries the CI image doesn't have.
-      - name: Web app compiles
-        run: ./gradlew --no-configuration-cache :komelia-app:webApp:compileKotlinWasmJs
+      # In the log, as an upload can fail and would stop the job. A result file's second line starts with
+      # <testsuite name="..." tests="..." and has time="..." (seconds).
+      - name: The slowest tests
+        if: always() && matrix.part == 'tests'
+        run: |
+          find . -path '*/build/test-results/*' -name '*.xml' -exec grep -hm1 '<testsuite ' {} + \
+            | sed -E 's/.* name="([^"]*)" tests="([0-9]*)".* time="([0-9.]*)".*/\3 s  \1 (\2)/' | sort -rn > /tmp/times.txt || true
+          awk '{ s += $1 } END { print NR " classes, " s " s added up" }' /tmp/times.txt || true
+          head -25 /tmp/times.txt || true
 
       # its release jars too: what a library finds by name only is missing there unless desktop.pro keeps it
       - name: Desktop app compiles, and its release build opens PDFs and archives
+        if: matrix.part == 'desktop app'
         run: ./gradlew --no-configuration-cache :komelia-app:desktopApp:releaseJarsTest
 
       - name: Build debug APK
+        if: matrix.part == 'debug app'
         run: |
           ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug
           mkdir -p build/apks && cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-debug.apk
 
-      # F-Droid's build leaves Find details out; the check fails the job if anything of it got in.
-      - name: Build the F-Droid debug APK
-        run: |
-          ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleDebug -Psnd.android.variant=fdroid
-          cp komelia-app/androidApp/build/outputs/apk/debug/*.apk build/apks/komalilly-fdroid-debug.apk
-
-      - name: Find details is not in the F-Droid build
-        run: bash .gitea/ci/check-builds.sh build/apks/komalilly-debug.apk build/apks/komalilly-fdroid-debug.apk
+      # F-Droid's build (-Psnd.android.variant=fdroid) isn't made here for now, as it isn't offered yet. When it is, build it
+      # here again and compare the two with .gitea/ci/check-builds.sh: nothing of Find details may be in it.
 
       # The version people get is shrunk and obfuscated (R8), which can fail where the debug build doesn't. Google Play's,
       # as it has the most taken out and renamed. Not signed: the key never comes here. Built only, nothing is kept.
       - name: The release version builds
+        if: matrix.part == 'release app'
         run: ./gradlew --no-configuration-cache :komelia-app:androidApp:assembleRelease -Psnd.android.variant=play
 
       - uses: actions/upload-artifact@v4
+        if: matrix.part == 'debug app'
         with:
           name: komalilly-debug-apk
           path: build/apks/*.apk

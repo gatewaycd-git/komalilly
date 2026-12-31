@@ -3,7 +3,6 @@ package snd.komelia.db.offline
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import snd.komelia.api.RemoteSeriesApi
 import snd.komga.client.KomgaClientFactory
@@ -24,7 +23,7 @@ class LetterCountsTest {
         .ktor(HttpClient(OkHttp) { expectSuccess = true })
         .baseUrl { komga.url }
         .build()
-    private val api = RemoteSeriesApi(clients.seriesClient(), flowOf(null), clients.ktor())
+    private val api = RemoteSeriesApi(clients.seriesClient(), clients.ktor())
     private val search = KomgaSeriesSearch(
         allOfSeries { library { isEqualTo(KomgaLibraryId("lib1")) } }.toSeriesCondition(), "word",
     )

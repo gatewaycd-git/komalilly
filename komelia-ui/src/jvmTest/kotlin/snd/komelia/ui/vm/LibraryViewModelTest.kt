@@ -172,6 +172,30 @@ class LibraryViewModelTest {
     }
 
     @Test
+    fun `the sidebar's Series opens on Series even when Books was last, and is then the last`() = runTest {
+        settings = Store(mapOf("BrowseShowsBooks" to true))
+        val library = library()
+
+        library.initialize(tab = LibraryTab.SERIES)
+        library.openTab(LibraryTab.SERIES)
+
+        assertEquals(LibraryTab.SERIES, library.currentTab)
+        assertEquals(false, settings.repo.getBrowseShowsBooks().first())
+    }
+
+    @Test
+    fun `the sidebar's Books ends the selecting of series`() = runTest {
+        val library = library()
+        library.initialize()
+        library.seriesTabState.onEditModeChange(true)
+
+        library.openTab(LibraryTab.BOOKS)
+
+        assertEquals(LibraryTab.BOOKS, library.currentTab)
+        assertEquals(false, library.seriesTabState.isInEditMode.value)
+    }
+
+    @Test
     fun `the Collections tab with nothing left in it goes back to Series`() = runTest {
         val library = library()
         library.initialize()

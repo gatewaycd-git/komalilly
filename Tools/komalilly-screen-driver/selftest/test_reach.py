@@ -1,9 +1,11 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 """The line from a device to a server on this computer: one that can't be set up is mended, or said.
 python -m unittest discover selftest"""
+import socket
 import unittest
 from unittest import mock
 
+from driver import kit
 from driver.app import App
 from driver.droid import Stuck
 
@@ -40,6 +42,15 @@ class Reach(unittest.TestCase):
     def test_another_computer_needs_no_line(self):
         d = Device(9); d.reach('http://192.168.1.5:25600')
         self.assertEqual(d.said, [])
+
+
+class FreePort(unittest.TestCase):
+    def test_it_is_none_that_android_takes_for_itself(self):
+        self.assertTrue(all(20000 <= kit.free_port() < 32000 for _ in range(20)))
+
+    def test_one_that_is_taken_is_passed_over(self):
+        with socket.create_server(('127.0.0.1', 0)) as taken, mock.patch('driver.kit.random.sample', lambda *_: [taken.getsockname()[1], 31999]):
+            self.assertEqual(31999, kit.free_port())
 
 
 if __name__ == '__main__': unittest.main()

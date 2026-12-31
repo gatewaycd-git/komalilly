@@ -1,11 +1,7 @@
 package snd.komelia.api
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import snd.komelia.komga.api.KomgaCollectionsApi
 import snd.komelia.komga.api.model.KomeliaSeries
-import snd.komf.api.KomfServerSeriesId
-import snd.komf.client.KomfMangaBakaClient
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.collection.KomgaCollectionClient
 import snd.komga.client.collection.KomgaCollectionCreateRequest
@@ -19,7 +15,6 @@ import snd.komga.client.library.KomgaLibraryId
 
 class RemoteCollectionsApi(
     private val collectionsClient: KomgaCollectionClient,
-    private val komfMangaBakaClient: Flow<KomfMangaBakaClient?>,
 ) : KomgaCollectionsApi {
     override suspend fun getAll(
         search: String?,
@@ -42,12 +37,7 @@ class RemoteCollectionsApi(
         id: KomgaCollectionId,
         query: KomgaCollectionQuery?,
         pageRequest: KomgaPageRequest?
-    ): Page<KomeliaSeries> {
-        val seriesPage = collectionsClient.getSeriesForCollection(id, query, pageRequest)
-        val komfIds = seriesPage.content.map { KomfServerSeriesId(it.id.value) }
-        val mangaBaka = komfMangaBakaClient.first()?.getAllLinked(komfIds).orEmpty()
-        return seriesPage.toKomeliaPage(mangaBaka)
-    }
+    ): Page<KomeliaSeries> = collectionsClient.getSeriesForCollection(id, query, pageRequest).toKomeliaPage()
 
     override suspend fun getDefaultThumbnail(collectionId: KomgaCollectionId) =
         collectionsClient.getDefaultThumbnail(collectionId)

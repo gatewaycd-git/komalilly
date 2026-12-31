@@ -90,7 +90,7 @@ private const val FILE_VERSION = 1
  * in the app's own folder; a file that can't be read counts as nothing remembered (the app then waits for the server
  * as before), and it is written again with the next answer.
  *
- * [file] null (the web app): nothing is kept.
+ * [file] null: nothing is kept.
  */
 class RememberedStart(
     private val file: Path?,

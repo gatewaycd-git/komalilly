@@ -18,6 +18,8 @@ import javax.swing.event.AncestorListener
 class WebviewPanel(
     private val onCreated: (KomeliaWebview) -> Unit,
     private val onFailed: (WebviewFailure) -> Unit,
+    /** fork (27 Dec): right before it is closed */
+    private val onClosing: (KomeliaWebview) -> Unit = {},
 ) : JPanel() {
 
     private val drawSurface: Component = Canvas().apply { background = Color.black }
@@ -53,6 +55,7 @@ class WebviewPanel(
         addComponentListener(object : ComponentAdapter() {
             override fun componentResized(e: ComponentEvent) {
                 val shown = synchronized(lock) { webview } ?: return
+                if (e.component.width == 0 || e.component.height == 0) return
                 shown.ifOpen { shown.updateSize(e.component.width, e.component.height) }
             }
         })
@@ -102,6 +105,7 @@ class WebviewPanel(
             isGone = true
             webview.also { webview = null }
         }
+        shown?.let { onClosing(it) }
         shown?.close()
         window?.removeWindowFocusListener(giveKeyboardAgain)
         window = null

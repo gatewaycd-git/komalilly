@@ -1,34 +1,30 @@
-Komalilly reads the comics, manga and books on your Komga servers, and in folders on your device. Download what you want to keep close, and read it anywhere, even with no connection.
+Read comics, manga and books from folders on your device. No server needed.
+If you use a Komga server (komga.org), you can read from it too.
 
-READING
-• Comics and manga (CBZ, CBR or even a folder of pictures) and PDF: page by page, two pages side by side, or one continuous strip.
-• EPUB books. Choose from two readers.
-• Tap, swipe or use the volume keys to turn pages. Color correction, border cropping and e-ink flashing, set per book.
-• Jump to the next book right away.
-• Protected CBR, CBZ and PDF files ask for their password. Tick "Remember this password" and it is kept encrypted on the device.
-• Open with Komalilly: a comic, PDF or EPUB from another app opens straight away. Close it and your place in it is kept.
+Komalilly opens CBZ, CBR, CB7 and CBT comics, as well as PDFs, EPUBs and folders of pictures.
 
-SEVERAL SERVERS, ONE LIBRARY
-• Sign in to as many Komga servers as you like, all at once.
-• Each server gets its own name: pick one, or let the app choose one for you.
-• Home and Browse show everything together, or just the libraries you pick.
+Read one page at a time or put two pages side by side. For long strips, scroll continuously.
 
-DOWNLOADS AND OFFLINE
-• Download books, whole series or only the unread ones.
-• When a server stops answering, the app says so in plain words and shows your downloads. Reading progress made offline is sent to your Komga server when you reconnect.
+In Panels mode, you read one panel at a time. Komalilly follows each row in your reading direction. If it can't find the panels, you get the whole page. Panel detection runs on your device with nothing extra to download.
 
-FOLDERS ON YOUR DEVICE
-• Add a folder of comics and books (CBZ, CBR, PDF, EPUB or folders of pictures, HEIC and JPEG XL included) as a library. No server needed.
-• Your files are read where they are: never copied, moved or deleted.
+To jump to another issue in the series while you're reading, pick it from the strip of covers.
 
-FIND DETAILS
-• Look up titles, summaries, genres, writers and artists, and covers on AniList, MangaUpdates or ComicVine.
-• Nothing is saved unseen: pick the match, untick what you don't want, then Save.
-• Do a whole library at once, in the background: matches are sorted into Good, Maybe and None for you to review.
-• Details are saved with your local files as well as your Komga library.
+Folders on your device
 
-MAKE IT YOURS
-• Light, dark or black themes, 13 palettes, or your own colors with up to two accents.
-• Choose the cover size and which badges show.
+Add a folder as a library. Komalilly reads your files where they are, without copying, moving or deleting them. It saves your place in the folder with your books.
 
-Komalilly is free and open source, with no account, no ads and no tracking. It is a fork of Komelia by Snd-R, and is not affiliated with or endorsed by Komelia, Komga, AniList, MangaUpdates or ComicVine. To read from a server you need your own Komga (komga.org); folders on the device need nothing else.
+Your Komga library
+
+Sign in to multiple Komga servers and browse their libraries together. If your server has an extra sign-in page, like Cloudflare Access or Authelia, it opens inside Komalilly.
+
+Download a whole series or just the issues you haven't read. Your reading progress syncs through your Komga server. If you read offline, it syncs when you reconnect.
+
+Details and themes
+
+Look up covers, summaries and other details on AniList, MangaUpdates or ComicVine. Pick a match and choose what to save.
+
+Pick a light, dark or black theme, change the colors and set the size of the covers.
+
+Komalilly is free and open source. It has no ads and doesn't track you. You don't need a Komalilly account. To use Komga, sign in with your account on your server.
+
+Komalilly is a fork of Komelia by Snd-R. It is not affiliated with or endorsed by Komelia, Komga, AniList, MangaUpdates or ComicVine.

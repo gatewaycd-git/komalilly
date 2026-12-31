@@ -20,7 +20,9 @@ import snd.komelia.offline.server.ServerEvent
 import snd.komelia.offline.server.ServerSignIn
 import snd.komelia.offline.sync.ServerClockWatch
 import snd.komelia.offline.tasks.toTheUser
+import snd.komelia.http.FrontRenewal
 import snd.komelia.http.ServerSessions
+import snd.komelia.http.withSignIns
 import snd.komelia.api.DeviceProgressMirror
 import snd.komelia.api.ProgressMirror
 import coil3.ImageLoader
@@ -30,8 +32,6 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.serialization.kotlinx.json.json
 import snd.komelia.http.PlainHttpChoices
 import snd.komelia.http.PlainHttpGuard
 import snd.komelia.offline.server.model.OfflineMediaServer
@@ -53,9 +53,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.io.files.Path
-import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
-import snd.komelia.AppNotification
 import snd.komelia.api.LocalFirstBookApi
 import snd.komelia.api.LocalFirstSeriesApi
 import snd.komelia.heartbeat.ServerHeartbeat
@@ -76,8 +74,6 @@ import snd.komelia.api.RemoteUserApi
 import snd.komelia.http.ApiKeyStore
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.coil.CoilAwareDecoder
@@ -107,17 +103,10 @@ import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.local.ArchivePasswords
 import snd.komelia.offline.OfflineRepositories
 import snd.komelia.offline.opened.OpenedFilesSource
-import snd.komelia.offline.user.model.accountOf
-import snd.komelia.onnxruntime.OnnxRuntime
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.error.notificationsWithWords
 import snd.komelia.ui.DependencyContainer
 import snd.komelia.ui.error.tellFailuresIn
-import snd.komelia.updates.OnnxModelDownloader
-import snd.komelia.updates.OnnxRuntimeInstaller
-import snd.komelia.updates.UpdateClient
-import snd.komf.client.KomfClientFactory
-import snd.komf.client.KomfMangaBakaClient
 import snd.komga.client.KomgaClientFactory
 import snd.komga.client.sse.KomgaEvent
 import snd.komga.client.user.KomgaUser
@@ -161,28 +150,30 @@ abstract class AppModule {
         // fork (19 Dec): each server's clock noted from its answers, so progress read offline goes up in the right
         // order even when this device's clock is wrong (ServerClocks)
         val watchClocks: HttpClient.() -> HttpClient = { config { install(ServerClockWatch) } }
-        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks()
-        val ktorWithoutCache = createKtorClientWithoutCache().guardPlainHttp().watchClocks()
-
-        val updateClient = UpdateClient(
-            ktor = ktor.config {
-                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-            },
-            ktorWithoutCache = ktorWithoutCache.config {
-                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-            }
-        )
-
-        val baseUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
-        val komfUrl = appRepositories.komfSettingsRepository.getKomfUrl().stateIn(initScope)
-        val komfEnabled = appRepositories.komfSettingsRepository.getKomfEnabled()
-        val mangaBakaEnabled = appRepositories.komfSettingsRepository.getMangaBakaEnabled()
-
         // fork (several servers): each server's sign-in apart; a request gets those of the server it goes to
         val sessions = ServerSessions(appRepositories.secretsRepository)
+        // fork (27 Dec): a sign-in service's session that ran out is renewed, and what it turned away sent again
+        val renewal = FrontRenewal(createKtorClientWithoutCache().guardPlainHttp(), sessions, initScope) {
+            appRepositories.settingsRepository.getRenewSignIns().first()
+        }
+        val ktor = createKtorClient(coverCacheBytes).guardPlainHttp().watchClocks().withSignIns(sessions, renewal)
+        val ktorWithoutCache =
+            createKtorClientWithoutCache().guardPlainHttp().watchClocks().withSignIns(sessions, renewal)
+
+
+        val baseUrl = appRepositories.settingsRepository.getServerUrl().stateIn(initScope)
+
         sessions.load(baseUrl.value)
         val cookiesStorage = sessions.cookiesByAddress { baseUrl.value }
-        val apiKeyStore = ApiKeyStore(baseUrl, sessions)
+        // fork (several servers): a client that only ever talks to the server at [url], with its sign-in
+        fun clientsOf(url: String, http: HttpClient): KomgaClientFactory = KomgaClientFactory.Builder()
+            .ktor(http)
+            .baseUrl { url }
+            .cookieStorage(sessions.cookiesOf(url))
+            .apiKey { sessions.session(url).apiKey }
+            .build()
+
+        val apiKeyStore = ApiKeyStore(baseUrl, sessions) { clientsOf(it, ktorWithoutCache).userClient().getMe() }
 
         val komgaClientFactory = KomgaClientFactory.Builder()
             .ktor(ktor)
@@ -196,14 +187,6 @@ abstract class AppModule {
             .baseUrl { baseUrl.value }
             .cookieStorage(cookiesStorage)
             .apiKey { apiKeyStore.apiKey }
-            .build()
-
-        // fork (several servers): a client that only ever talks to the server at [url], with its sign-in
-        fun clientsOf(url: String, http: HttpClient): KomgaClientFactory = KomgaClientFactory.Builder()
-            .ktor(http)
-            .baseUrl { url }
-            .cookieStorage(sessions.cookiesOf(url))
-            .apiKey { sessions.session(url).apiKey }
             .build()
 
         // fork: the same client asking the HTTP cache only, never the network: covers saved while online, for
@@ -237,13 +220,6 @@ abstract class AppModule {
             httpClient = ktorWithoutCache,
             copies = appRepositories.findDetailsCopiesRepository,
         )
-
-        val komfClientFactory = KomfClientFactory.Builder()
-            .baseUrl { komfUrl.value }
-            .ktor(ktor)
-            .build()
-        val komfMangaBaka = komfEnabled.combine(mangaBakaEnabled) { komf, mangabaka -> komf && mangabaka }
-            .map { enabled -> if (enabled) komfClientFactory.mangaBaka() else null }
 
         val imageDecoder = createImageDecoder()
 
@@ -295,6 +271,7 @@ abstract class AppModule {
                 it.isVisible = isVisible
                 it.archivePasswords = archivePasswords
                 it.dropIdleConnections = ::dropIdleConnections
+                it.canSignInOnPage = sessions::canBeSignInService
             }?.initDependencies()?.copy(
                 openedFiles = openedFilesSource { repositories ->
                     createOfflineModule(
@@ -365,7 +342,6 @@ abstract class AppModule {
                         offlineEvents = null,
                         serverEvents = null,
                         serverUrl = { connection.url },
-                        komfMangaBaka = komfMangaBaka,
                         localBookApi = module.komgaApi.bookApi,
                         localSeriesApi = module.komgaApi.seriesApi,
                         preferLocalContent = preferLocalContent,
@@ -404,7 +380,6 @@ abstract class AppModule {
                 offlineEvents = deviceEvents,
                 serverEvents = offlineModule?.komgaServerEvents,
                 serverUrl = { baseUrl.value },
-                komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 localSeriesApi = offlineModule?.komgaApi?.seriesApi,
                 preferLocalContent = preferLocalContent,
@@ -425,7 +400,6 @@ abstract class AppModule {
                 offlineEvents = deviceEvents,
                 serverEvents = offlineModule?.komgaServerEvents,
                 serverUrl = { baseUrl.value },
-                komfMangaBaka = komfMangaBaka,
                 localBookApi = offlineModule?.komgaApi?.bookApi,
                 localSeriesApi = offlineModule?.komgaApi?.seriesApi,
                 preferLocalContent = preferLocalContent,
@@ -462,6 +436,7 @@ abstract class AppModule {
                 scope = initScope,
                 isVisible = isVisible,
                 dropIdleConnections = ::dropIdleConnections,
+                canSignInOnPage = { sessions.canBeSignInService(baseUrl.value) },
             ).also { it.start() }
         }
         serverHeartbeat?.let { heartbeat ->
@@ -484,33 +459,14 @@ abstract class AppModule {
             appNotifications.onServerUnreachableError = { if (!isOffline.value) heartbeat.wake() }
         }
         if (serverHeartbeat != null && offlineRepositories != null) {
-            // only with "Go offline automatically" on; with it off the user is offered "Go offline" instead
-            serverHeartbeat.state.map { it.serverDown }
-                .combine(offlineRepositories.offlineSettingsRepository.getAutoOfflineOnStartup()) { down, auto ->
-                    down to auto
-                }
-                // fork (several servers, step 5): with another server answering the app just goes on
-                .combine(othersAnswer) { (down, auto), othersAnswer -> down && (auto || othersAnswer) }
-                // ... and with the sign-in refused, what's on the device is shown until it's renewed
-                .combine(serverHeartbeat.state.map { it.signInNeeded }) { fallback, signIn -> fallback || signIn }
-                .distinctUntilChanged()
-                .onEach { down ->
-                    if (!down) {
-                        serverDownFallback.value = false
-                        return@onEach
-                    }
-                    // the offline api shows the selected offline user's data: select this account's
-                    val server = offlineRepositories.mediaServerRepository.findByUrl(currentServerUrl.value)
-                    // the account signed in now, else another of this server's (two people sharing a device and
-                    // a server used to get whichever account was stored first, with that account's progress)
-                    val signedIn = currentUserFlow.value?.id
-                    val user = server?.let { s ->
-                        offlineRepositories.userRepository.findAll().accountOf(s.id, signedIn)
-                    } ?: return@onEach // nothing downloaded from this server: nothing to fall back to
-                    offlineRepositories.offlineSettingsRepository.putUserId(user.id)
-                    serverDownFallback.value = true
-                }
-                .launchIn(initScope)
+            followServerDown(
+                heartbeat = serverHeartbeat,
+                repositories = offlineRepositories,
+                othersAnswer = othersAnswer,
+                serverUrl = currentServerUrl,
+                signedIn = currentUserFlow,
+                fallback = serverDownFallback,
+            ).launchIn(initScope)
         }
 
 
@@ -519,29 +475,8 @@ abstract class AppModule {
             cropBorders = appRepositories.imageReaderSettingsRepository.getCropBorders().stateIn(initScope),
             colorCorrectionStep = colorCorrectionStep
         )
-        val onnxRuntimeInstaller = createOnnxRuntimeInstaller(updateClient)
-        val onnxModelDownloader = createOnnxModelDownloader(updateClient)
-        val onnxRuntime = createOnnxRuntime()
-
-        val upscaler = if (onnxRuntime != null && onnxModelDownloader != null) {
-            createUpscaler(
-                onnxRuntime,
-                onnxModelDownloader,
-                appRepositories.imageReaderSettingsRepository
-            )
-        } else null
-
-        val panelDetector = if (onnxRuntime != null && onnxModelDownloader != null) {
-            createPanelDetector(
-                onnxRuntime,
-                onnxModelDownloader,
-                appRepositories.imageReaderSettingsRepository
-            )
-        } else null
-
         val coil = createCoil(
             komgaApi = komgaApi,
-            komfMangaBaka = komfClientFactory.mangaBaka(),
             context = androidContext,
             decoder = imageDecoder,
             savedCovers = savedCovers,
@@ -557,7 +492,6 @@ abstract class AppModule {
             imageDecoder = imageDecoder,
             pipeline = imagePipeline,
             settings = appRepositories.imageReaderSettingsRepository,
-            onnxRuntimeUpscaler = upscaler,
         )
 
         val rememberedStart = RememberedStart(rememberedStartFile)
@@ -567,7 +501,6 @@ abstract class AppModule {
 
             komgaApi = komgaApi,
             isOffline = isOffline,
-            komfClientFactory = komfClientFactory,
             appNotifications = appNotifications,
             komgaSharedState = komgaSharedState,
             komgaEvents = komgaEvents,
@@ -583,11 +516,6 @@ abstract class AppModule {
             readerImageFactory = readerImageFactory,
             windowState = createWindowState(),
             colorCorrectionStep = colorCorrectionStep,
-            onnxRuntimeInstaller = onnxRuntimeInstaller,
-            onnxModelDownloader = onnxModelDownloader,
-            onnxRuntime = onnxRuntime,
-            upscaler = upscaler,
-            panelDetector = panelDetector,
             offlineDependencies = offlineModule,
             serverHeartbeat = serverHeartbeat,
             serverDownFallback = serverDownFallback,
@@ -616,15 +544,15 @@ abstract class AppModule {
         return dependencies
     }
 
-    /** False where the platform decides the scheme itself (the web app runs on the server's own page). */
+    /** False where the platform decides the scheme itself. */
     protected open val enforcePlainHttpSetting: Boolean = true
-    /** fork: covers are kept by our HTTP client's disk cache (not the web app, where the browser caches). */
+    /** fork: covers are kept by our HTTP client's disk cache. */
     protected open val hasCoverCache: Boolean = true
 
-    /** fork: the file the app keeps what it opens with in ([RememberedStart]); null keeps nothing (the web app). */
+    /** fork: the file the app keeps what it opens with in ([RememberedStart]); null keeps nothing. */
     protected open val rememberedStartFile: kotlinx.io.files.Path? = null
 
-    /** fork: the faults no code caught; nothing is kept on the web app. */
+    /** fork: the faults no code caught. */
     protected open val faultLog: FaultLog = FaultLog(null)
 
     /**
@@ -644,7 +572,6 @@ abstract class AppModule {
         offlineEvents: SharedFlow<KomgaEvent>?,
         serverEvents: MutableSharedFlow<ServerEvent>?,
         serverUrl: () -> String,
-        komfMangaBaka: Flow<KomfMangaBakaClient?>,
         localBookApi: KomgaBookApi?,
         /** fork: the device's series, for a series Komga deleted whose downloaded books are kept */
         localSeriesApi: KomgaSeriesApi?,
@@ -671,7 +598,7 @@ abstract class AppModule {
             )
             else remote
         },
-        collectionsApi = RemoteCollectionsApi(komgaClientFactory.collectionClient(), komfMangaBaka),
+        collectionsApi = RemoteCollectionsApi(komgaClientFactory.collectionClient()),
         fileSystemApi = RemoteFileSystemApi(komgaClientFactory.fileSystemClient()),
         libraryApi = RemoteLibraryApi(komgaClientFactory.libraryClient()),
         readListApi = RemoteReadListApi(
@@ -686,7 +613,7 @@ abstract class AppModule {
             serverUrl = serverUrl,
             onOldServer = { onOldServer(it) },
         ),
-        seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komfMangaBaka, komgaClientFactory.ktor()).let {
+        seriesApi = RemoteSeriesApi(komgaClientFactory.seriesClient(), komgaClientFactory.ktor()).let {
             if (localSeriesApi != null) LocalFirstSeriesApi(it, localSeriesApi) else it
         },
         settingsApi = RemoteSettingsApi(komgaClientFactory.settingsClient()),
@@ -701,7 +628,6 @@ abstract class AppModule {
 
     protected fun createCoil(
         komgaApi: StateFlow<KomgaApi>,
-        komfMangaBaka: KomfMangaBakaClient,
         context: PlatformContext,
         decoder: KomeliaImageDecoder,
         savedCovers: SavedCovers?,
@@ -714,7 +640,7 @@ abstract class AppModule {
                 .components {
                     add(FileMapper())
                     add(CoilDecoder.Factory(coilAwareDecoder))
-                    add(KomeliaFetcherFactory(komgaApi, komfMangaBaka, coilAwareDecoder, savedCovers))
+                    add(KomeliaFetcherFactory(komgaApi, coilAwareDecoder, savedCovers))
                 }
                 .memoryCache(createCoilMemoryCache())
                 // fork: no Coil disk cache. Our fetchers hand Coil decoded images, which it never writes to disk;
@@ -818,26 +744,10 @@ abstract class AppModule {
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,
         settings: ImageReaderSettingsRepository,
-        onnxRuntimeUpscaler: KomeliaUpscaler?,
     ): ReaderImageFactory
 
     protected abstract fun createWindowState(): AppWindowState
     protected abstract fun createCoilContext(): PlatformContext
-    protected abstract fun createOnnxRuntimeInstaller(updateClient: UpdateClient): OnnxRuntimeInstaller?
-    protected abstract fun createOnnxModelDownloader(updateClient: UpdateClient): OnnxModelDownloader?
-    protected abstract fun createOnnxRuntime(): OnnxRuntime?
-    protected abstract suspend fun createUpscaler(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaUpscaler?
-
-    protected abstract suspend fun createPanelDetector(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaPanelDetector?
-
     protected abstract fun createCoilMemoryCache(): MemoryCache?
     protected abstract fun getReaderCacheDirectory(): Path?
 

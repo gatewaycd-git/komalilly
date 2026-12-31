@@ -1,11 +1,17 @@
 # Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-"""droid.leave_no_ports: the answer arrives whole, and hanging up leaves no port of this computer taken."""
+"""How the driver connects to a device. leave_no_ports: the answer arrives whole, and hanging up leaves no port of this
+computer taken. fast_reader: a device that hangs is not waited for without end."""
+import contextlib
+import io
 import socket
+import sys
 import threading
+import types
 import unittest
 from http.client import HTTPConnection
+from unittest import mock
 
-from driver.droid import leave_no_ports
+from driver.droid import fast_reader, leave_no_ports
 
 SAID = b'x' * 300_000    # as long as a full screen
 
@@ -42,6 +48,17 @@ class Ports(unittest.TestCase):
 
     def test_others_are_left_alone(self):
         self.assertEqual((SAID, ['goodbye']), self.ask(HTTPConnection))
+
+
+class HangingDevice(unittest.TestCase):
+    def test_a_device_that_never_answers_is_given_up(self):
+        """uiautomator2 waited for good (30 Dec); the slow way has time limits, and the driver goes on from there."""
+        for_good, said = threading.Event(), io.StringIO()
+        self.addCleanup(for_good.set)
+        library = types.SimpleNamespace(connect=lambda serial: for_good.wait(), core=types.SimpleNamespace(AdbHTTPConnection=mock.MagicMock()))
+        with mock.patch.dict(sys.modules, uiautomator2=library), contextlib.redirect_stdout(said):
+            self.assertIsNone(fast_reader('emulator-1', secs=.2))
+        self.assertIn('did not answer', said.getvalue())
 
 
 if __name__ == '__main__': unittest.main()

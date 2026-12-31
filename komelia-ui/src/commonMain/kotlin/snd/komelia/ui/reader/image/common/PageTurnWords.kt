@@ -77,12 +77,12 @@ internal fun readingWay(
     readerType: ReaderType,
     paged: PagedReaderState,
     continuous: ContinuousReaderState,
-    panels: PanelsReaderState?,
+    panels: PanelsReaderState,
 ): ReadingWay = when (readerType) {
     ReaderType.PAGED -> ReadingWay(TurnWords.PAGES, directionOf(paged.readingDirection.collectAsState().value))
     ReaderType.PANELS -> ReadingWay(
         TurnWords.PANELS,
-        directionOf(panels?.readingDirection?.collectAsState()?.value ?: PagedReadingDirection.LEFT_TO_RIGHT)
+        directionOf(panels.readingDirection.collectAsState().value)
     )
 
     ReaderType.CONTINUOUS -> when (continuous.readingDirection.collectAsState().value) {

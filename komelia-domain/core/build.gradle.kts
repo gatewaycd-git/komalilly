@@ -1,5 +1,4 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 
@@ -44,10 +43,6 @@ kotlin {
     }
 
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
     compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 
     sourceSets {
@@ -56,7 +51,6 @@ kotlin {
             languageSettings.optIn("kotlin.ExperimentalUnsignedTypes")
             languageSettings.optIn("kotlin.time.ExperimentalTime")
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
-            languageSettings.optIn("kotlin.js.ExperimentalWasmJsInterop")
         }
         commonMain {
             kotlin.srcDir(if (hasFindDetails) "src/findDetails/kotlin" else "src/noFindDetails/kotlin")
@@ -74,7 +68,6 @@ kotlin {
             api(projects.komeliaDomain.offline)
             api(projects.komeliaInfra.database.transaction)
             api(projects.komeliaInfra.imageDecoder.shared)
-            api(projects.komeliaInfra.onnxruntime.api)
 
             implementation(libs.kotlin.logging)
             implementation(libs.kotlinx.datetime)
@@ -86,7 +79,6 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
             implementation(libs.filekit.core)
-            api(libs.komf.client)
             api(libs.komga.client)
             api(libs.ktor.client.core)
             api(libs.ktor.client.content.negotiation)
@@ -100,18 +92,15 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.appcompat)
-            implementation(libs.commons.compress)
             api(libs.ktor.client.okhttp)
             api(libs.logback.android)
             api(libs.okhttp)
             api(libs.okhttp.logging.interceptor)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         jvmMain.dependencies {
-            implementation(libs.commons.compress)
             api(libs.directories)
             // fork: its types are in what LinuxSecretService calls; the version third_party/secret-service uses
             implementation(libs.dbus.java.core)
@@ -126,7 +115,6 @@ kotlin {
             implementation(libs.secret.service)
             implementation(libs.slf4j.api)
             implementation(projects.komeliaInfra.imageDecoder.vips)
-            implementation(projects.komeliaInfra.onnxruntime.jvm)
         }
 
         jvmTest.dependencies {

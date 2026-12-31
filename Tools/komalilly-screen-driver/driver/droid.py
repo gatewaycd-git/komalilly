@@ -9,16 +9,20 @@
 """
 import html
 import contextlib
+import io
 import os
 import re
 import shutil
 import socket
 import struct
 import subprocess
+import threading
 import time
 from pathlib import Path
 
-from . import disk
+from PIL import Image
+
+from . import disk, private
 from .ear import SYSTEM, Ear
 
 
@@ -49,18 +53,27 @@ class Over(Stuck):
     """Nothing more can come of this step: the app is gone, the device hangs, its time is over. Not to be tried again."""
 
 
-def fast_reader(serial):
-    """uiautomator2 for this device, or None where it isn't installed or doesn't work."""
+def fast_reader(serial, secs=90):
+    """uiautomator2 for this device, or None where it isn't installed or doesn't work. It has no time limit of its own:
+    with a device that hangs it waited for good, before the first step and without a word (30 Dec, Android 10)."""
     os.environ.setdefault('ADBUTILS_ADB_PATH', ADB)
-    try:
-        import uiautomator2
-        leave_no_ports(uiautomator2.core.AdbHTTPConnection)
-        reader = uiautomator2.connect(serial)
-        reader.dump_hierarchy()
-        return reader
-    except Exception as e:
-        print(f'reading screens the slow way: {type(e).__name__}: {e}')
-        return None
+    found = []
+
+    def connect():
+        try:
+            import uiautomator2
+            leave_no_ports(uiautomator2.core.AdbHTTPConnection)
+            reader = uiautomator2.connect(serial)
+            reader.dump_hierarchy()
+            found.append((reader, None))
+        except Exception as e: found.append((None, f'{type(e).__name__}: {e}'))
+
+    waiting = threading.Thread(target=connect, daemon=True)
+    waiting.start()
+    waiting.join(secs)
+    reader, why = found[0] if found else (None, f'the device did not answer within {secs} s')
+    if why: print(f'reading screens the slow way: {why}')
+    return reader
 
 
 def leave_no_ports(connection):
@@ -153,6 +166,7 @@ TOO_SLOW = 4    # seconds for one look: a notice can come and go in between, so 
 SLOW_LOOKS = 4    # so many slow ones in a row, and the test goes no further
 SLUGGISH = 2    # the same for one look while a late step is looked into; mostly it takes a tenth of that
 LATE = 30    # seconds until a step is looked into whose usual time isn't known, and between two such looks
+SLUGGISH_ANSWER = 1.5    # seconds for a simple question before a test; mostly it takes a tenth of one
 AT_REST = .4    # a device that is well is under a tenth with nothing to do, a worn-out one over half
 
 
@@ -336,7 +350,7 @@ class Dev:
             try: r = subprocess.run([ADB, '-s', self.serial, *a], capture_output=True, timeout=min(timeout, 10) if self.mute else timeout)
             except subprocess.TimeoutExpired:
                 self.mute = True
-                raise Over(f'the device was too slow to tell: no answer to "{" ".join(a)[:60]}" in {timeout} s')
+                raise Over(f'the device was too slow to tell: no answer to "{private.hide(" ".join(a))[:60]}" in {timeout} s')
             gone = r.returncode and NOT_THERE.search(r.stderr)
             if not gone and not (r.returncode and NOT_SENT in r.stderr): break
             if not wait and gone: raise Over('the device was too slow to tell: adb no longer finds it')
@@ -354,8 +368,28 @@ class Dev:
 
     def shot(self, name):
         p = f'{self.out}/{name}.png'
-        disk.write(p, self.picture())    # whole: a report or watch-out.py may open it the moment it is there
+        picture = self.picture()
+        if self.covered: picture = self.with_covered(picture)
+        disk.write(p, picture)    # whole: a report or watch-out.py may open it the moment it is there
         return p
+
+    covered = ()    # private values that stand readable on the screen
+
+    def cover(self, value):
+        """From now on this value is hidden in what is written down, and blacked out in every picture."""
+        private.know(value)
+        self.covered = (*self.covered, str(value))
+
+    def with_covered(self, picture):
+        """The picture without them. When the screen can't be read, nobody knows where they are: all of it is black."""
+        image = Image.open(io.BytesIO(picture)).convert('RGB')
+        try: boxes = [n.box for n in self.read_screen().nodes if any(v in f'{n.text} {n.label}' for v in self.covered)]
+        except Exception as e:
+            print(f'    a picture is black: the screen could not be read to cover what is private ({type(e).__name__})')
+            boxes = [(0, 0, *image.size)]
+        for box in boxes: image.paste('black', tuple(int(x) for x in box))
+        image.save(done := io.BytesIO(), 'PNG')
+        return done.getvalue()
 
     @contextlib.contextmanager
     def unstoppable(self):
@@ -451,8 +485,9 @@ class Dev:
                 self.turn_back()
 
     def stop(self, why, s=None, kind=Stuck):
+        why = private.hide(why)    # before it is cut for the picture's name
         picture = self.shot('stuck-' + re.sub(r'\W+', '-', why)[:40].strip('-'))
-        raise kind(f'{why}; on screen: {(s or self.look()).labels()[:40]}', picture)
+        raise kind(private.hide(f'{why}; on screen: {(s or self.look()).labels()[:40]}'), picture)
 
     # --- whether it is fit to be tested
     def busy(self):
@@ -465,8 +500,18 @@ class Dev:
     def unfit(self):
         """Why it should be started again before the next test, or ''."""
         if self.ear.jammed: return f'the device jammed: {self.ear.jammed}'
-        try: return self.worn_out() or self.without_wifi()
+        try: return self.sluggish() or self.worn_out() or self.without_wifi()
         except Stuck as e: return str(e)
+
+    def sluggish(self):
+        """Why its next test would better wait for a restart, or '': Android takes seconds for the simplest question. An
+        emulator is often like that for a while before it freezes for good."""
+        took = []
+        for _ in range(3):
+            at = time.time()
+            if hangs(self.adb('shell', ASK_ANDROID, timeout=15)): return 'the device jammed: Android itself hangs'
+            took.append(time.time() - at)
+        return f'the device is slow to answer: {sorted(took)[1]:.0f} s for a simple question' if sorted(took)[1] > SLUGGISH_ANSWER else ''
 
     def without_wifi(self, secs=20):
         """Why its Wi-Fi is of no use although it is turned on, or ''. 23 Dec: an emulator's own access point can fail as
@@ -572,6 +617,11 @@ class Dev:
                             + '/sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
             if '<node' in said: return Screen(said, self.size())
             time.sleep(.7)
+            # the fast one had nothing for a moment, as the screen turned (30 Dec): Android lets no other read while that runs
+            if self.reader:
+                with contextlib.suppress(Exception):
+                    xml = self.reader.dump_hierarchy()
+                    if '<node' in xml: return Screen(xml, self.size())
         raise Stuck('the screen can not be read: ' + said.strip()[:200])
 
     def still(self, tries=10):
@@ -610,6 +660,9 @@ class Dev:
 
     # --- touching it
     def guard(self, s):
+        if s.pkg == 'com.android.systemui':
+            # an app that is just starting shows an empty window, and only the status bar has something to read (30 Dec)
+            s = self.until(lambda s: s.pkg != 'com.android.systemui', 10, 'the app in front') or s
         if s.pkg not in (self.pkg, *PICKERS, *CHOOSERS): self.stop(f'{s.pkg} is in front, not the test app', s)
 
     def touch(self, x, y):
@@ -705,6 +758,7 @@ class Dev:
 
     def fill(self, label, value, secret=False):
         """Types value in the field with this label, only once that field has the focus, and reads it back."""
+        if secret: private.know(value)
         for _ in range(3):
             s, f = self.reveal(label, test=lambda s: s.field(label))
             if not f: self.stop(f'no field called {label}', s)
@@ -837,7 +891,7 @@ class Dev:
         """result: PASS; FAIL, the app did wrong; STUCK, the test could not get on, which says nothing of the app."""
         lost = '' if result == 'PASS' else self.lost()
         if lost and result == 'FAIL': raise Stuck(lost)
-        why = lost or why + ('' if result == 'PASS' else self.complaints())
+        name, why = private.hide(name), private.hide(lost or why + ('' if result == 'PASS' else self.complaints()))
         step, test = (self.test.at, self.test.name) if self.test else (0, 'check')
         words = re.sub(r'\W+', '-', name)[:50].strip('-')
         try: picture = picture or self.shot(f"{re.sub(r'[^-.A-Za-z0-9]+', '-', test).strip('-')}-{step:02}-{'' if result == 'PASS' else result + '-'}{words}")

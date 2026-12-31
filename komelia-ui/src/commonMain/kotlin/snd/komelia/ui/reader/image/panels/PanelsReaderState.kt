@@ -18,7 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -33,10 +35,10 @@ import kotlinx.coroutines.launch
 import snd.komelia.AppNotifications
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.ImageRect
-import snd.komelia.image.KomeliaPanelDetector
+import snd.komelia.image.KomeliaImage
 import snd.komelia.image.ReaderImage.PageId
 import snd.komelia.image.ReaderImageResult
-import snd.komelia.onnxruntime.OnnxRuntimeException
+import snd.komelia.image.panels.PagePanels
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
@@ -48,7 +50,6 @@ import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
-import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -64,7 +65,7 @@ class PanelsReaderState(
     private val readerState: ReaderState,
     private val imageLoader: BookImageLoader,
     private val pageChangeFlow: MutableSharedFlow<Unit>,
-    private val onnxRuntimeRfDetr: KomeliaPanelDetector,
+    private val pagePanels: PagePanels,
     val screenScaleState: ScreenScaleState,
 ) {
     private val stateScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -100,11 +101,7 @@ class PanelsReaderState(
     val readingDirection = MutableStateFlow(LEFT_TO_RIGHT)
 
     suspend fun initialize() {
-        readingDirection.value = when (readerState.series.value?.metadata?.readingDirection) {
-            KomgaReadingDirection.LEFT_TO_RIGHT -> LEFT_TO_RIGHT
-            KomgaReadingDirection.RIGHT_TO_LEFT -> RIGHT_TO_LEFT
-            else -> settingsRepository.getPagedReaderReadingDirection().first()
-        }
+        readingDirection.value = readerState.pagedReadingDirection()
 
         screenScaleState.setScrollState(null)
         screenScaleState.setScrollOrientation(Orientation.Vertical, false)
@@ -122,35 +119,45 @@ class PanelsReaderState(
             }
             .launchIn(stateScope)
 
-        readingDirection.drop(1).onEach { readingDirection ->
-            val page = currentPage.value
-            val panelData = page?.panelData
-            if (panelData != null) {
-                val sortedPanels = sortPanels(
-                    panels = panelData.panels,
-                    imageSize = panelData.originalImageSize,
-                    readingDirection = readingDirection
-                )
-                currentPage.value = page.copy(panelData = panelData.copy(panels = sortedPanels))
-                currentPageIndex.update { it.copy(panel = 0, isLastPanelZoomOutActive = false) }
-
-                if (sortedPanels.isNotEmpty()) {
-                    scrollToPanel(
-                        imageSize = page.panelData.originalImageSize,
-                        screenSize = screenScaleState.areaSize.value,
-                        targetSize = screenScaleState.targetSize.value.toIntSize(),
-                        panel = sortedPanels.first()
-                    )
-                }
-
-            }
-
-        }.launchIn(stateScope)
+        readingDirection.drop(1).onEach { startPageOver(it) }.launchIn(stateScope)
 
         readerState.booksState
             .filterNotNull()
             .onEach { newBook -> onNewBookLoaded(newBook) }
             .launchIn(stateScope)
+    }
+
+    /** Puts the panels of the page shown in the order of [direction] and goes to the first one. */
+    private fun startPageOver(direction: PagedReadingDirection) {
+        val page = currentPage.value ?: return
+        val panelData = page.panelData ?: return
+        val sortedPanels = sortPanels(panelData.panels, panelData.originalImageSize, direction)
+        currentPage.value = page.copy(panelData = panelData.copy(panels = sortedPanels))
+        currentPageIndex.update { it.copy(panel = 0, isLastPanelZoomOutActive = false) }
+        if (transitionPage.value == null) scrollToCurrentPanel()
+    }
+
+    private fun scrollToCurrentPanel() {
+        val panelData = currentPage.value?.panelData ?: return
+        val panel = panelData.panels.getOrNull(currentPageIndex.value.panel) ?: return
+        scrollToPanel(
+            imageSize = panelData.originalImageSize,
+            screenSize = screenScaleState.areaSize.value,
+            targetSize = screenScaleState.targetSize.value.toIntSize(),
+            panel = panel
+        )
+    }
+
+    /** The card before or after a book is seen in full, also when a panel was zoomed in on. */
+    private fun showCard(card: TransitionPage) {
+        transitionPage.value = card
+        screenScaleState.showWhole()
+    }
+
+    /** Back from the card to where the page was left. */
+    private fun putCardAway() {
+        transitionPage.value = null
+        if (!currentPageIndex.value.isLastPanelZoomOutActive) scrollToCurrentPanel()
     }
 
     fun stop() {
@@ -229,7 +236,7 @@ class PanelsReaderState(
 
     fun onReadingDirectionChange(readingDirection: PagedReadingDirection) {
         this.readingDirection.value = readingDirection
-        stateScope.launch { settingsRepository.putPagedReaderReadingDirection(readingDirection) }
+        readerState.onPagedReadingDirectionChange(readingDirection)
     }
 
 
@@ -243,7 +250,7 @@ class PanelsReaderState(
     fun nextPanel() {
         val pageIndex = currentPageIndex.value
         val currentPage = currentPage.value
-        if (currentPage == null || currentPage.panelData == null) {
+        if (currentPage?.panelData == null || transitionPage.value != null) {
             nextPage()
             return
         }
@@ -281,20 +288,17 @@ class PanelsReaderState(
         val currentTransitionPage = transitionPage.value
         when {
             currentPageIndex < pageMetadata.value.size - 1 -> {
-                if (currentTransitionPage != null) this.transitionPage.value = null
+                if (currentTransitionPage != null) putCardAway()
                 else onPageChange(currentPageIndex + 1)
             }
 
             currentTransitionPage == null -> {
                 val bookState = readerState.booksState.value ?: return
-                this.transitionPage.value = BookEnd(
-                    currentBook = bookState.currentBook,
-                    nextBook = bookState.nextBook
-                )
+                showCard(BookEnd(bookState.currentBook, bookState.nextBook))
             }
 
             // fork (23 Dec): a book of one page: back to it from "previous book"
-            currentTransitionPage is BookStart -> this.transitionPage.value = null
+            currentTransitionPage is BookStart -> putCardAway()
 
             currentTransitionPage is BookEnd && currentTransitionPage.nextBook != null -> goToBook { loadNextBook() }
         }
@@ -303,7 +307,7 @@ class PanelsReaderState(
     fun previousPanel() {
         val pageIndex = currentPageIndex.value
         val currentPage = currentPage.value
-        if (currentPage == null || currentPage.panelData == null) {
+        if (currentPage?.panelData == null || transitionPage.value != null) {
             previousPage()
             return
         }
@@ -337,20 +341,17 @@ class PanelsReaderState(
         val currentTransitionPage = transitionPage.value
         when {
             currentPgeIndex != 0 -> {
-                if (currentTransitionPage != null) this.transitionPage.value = null
+                if (currentTransitionPage != null) putCardAway()
                 else onPageChange(currentPgeIndex - 1)
             }
 
             currentTransitionPage == null -> {
                 val bookState = readerState.booksState.value ?: return
-                this.transitionPage.value = BookStart(
-                    currentBook = bookState.currentBook,
-                    previousBook = bookState.previousBook
-                )
+                showCard(BookStart(bookState.currentBook, bookState.previousBook))
             }
 
             // fork (23 Dec): a book of one page: back to it from its end
-            currentTransitionPage is BookEnd -> this.transitionPage.value = null
+            currentTransitionPage is BookEnd -> putCardAway()
 
             currentTransitionPage is BookStart && currentTransitionPage.previousBook != null ->
                 goToBook { loadPreviousBook() }
@@ -418,12 +419,9 @@ class PanelsReaderState(
         }
 
         val page = downloadJob.await()
+        val direction = readingDirection.value
         val sortedPanelsPage = if (page.panelData != null) {
-            val sortedPanels = sortPanels(
-                page.panelData.panels,
-                page.panelData.originalImageSize,
-                readingDirection.value
-            )
+            val sortedPanels = sortPanels(page.panelData.panels, page.panelData.originalImageSize, direction)
             page.copy(panelData = page.panelData.copy(panels = sortedPanels))
         } else page
 
@@ -435,6 +433,10 @@ class PanelsReaderState(
         currentPage.value = sortedPanelsPage
         screenScaleState.enableOverscrollArea(true)
         screenScaleState.apply(scale)
+        // the card was gone to while the page was being put on screen
+        if (transitionPage.value != null) screenScaleState.showWhole()
+        // the direction was changed while the page was being put on screen
+        if (readingDirection.value != direction) startPageOver(readingDirection.value)
     }
 
     private fun loadRange(pageIndex: Int): IntRange {
@@ -491,41 +493,13 @@ class PanelsReaderState(
                 )
 
             val imageSize = IntSize(originalImage.width, originalImage.height)
-            val (panels, duration) = measureTimedValue {
-                try {
-                    logger.info { "rf detr before run" }
-                    onnxRuntimeRfDetr.detect(originalImage).map { it.boundingBox }
-                } catch (e: OnnxRuntimeException) {
-                    return@async PanelsPage(
-                        metadata = meta,
-                        imageResult = ReaderImageResult.Error(e),
-                        panelData = null
-                    )
-                }
-            }
-            logger.info { "page ${meta.pageNumber} panel detection completed in $duration" }
-
-
-            val panelsArea = areaOfRects(panels.map { it.toRect() })
-            val imageArea = originalImage.width * originalImage.height
-            val untrimmedRatio = panelsArea / imageArea
-
-            val panelRatio = if (untrimmedRatio < .8f) {
-                val trim = originalImage.findTrim()
-                val trimmedArea = trim.width * trim.height
-                // fork (24 Dec): a blank page is border all over
-                val ratio = if (trimmedArea <= 0) untrimmedRatio else panelsArea / trimmedArea
-                logger.info { "trimmed panels area coverage ${ratio * 100}%" }
-                ratio
-            } else {
-                logger.info { "untrimmed panels area coverage ${untrimmedRatio * 100}%" }
-                untrimmedRatio
-            }
+            val (panels, duration) = measureTimedValue { pagePanels.find(originalImage) }
+            logger.info { "page ${meta.pageNumber}: ${panels.size} panels in $duration" }
 
             val panelData = PanelData(
                 panels = panels,
                 originalImageSize = imageSize,
-                panelCoversMajorityOfImage = panelRatio > .8f
+                panelCoversMajorityOfImage = shareCovered(originalImage, panels) > .8f
             )
 
             return@async PanelsPage(
@@ -536,6 +510,23 @@ class PanelsReaderState(
         }
         imageCache.put(pageId, loadJob)
         return loadJob
+    }
+
+    /** How much of a page its panels cover, the blank border left out where that matters. */
+    private suspend fun shareCovered(image: KomeliaImage, panels: List<ImageRect>): Float {
+        if (panels.isEmpty()) return 0f
+        val panelsArea = areaOfRects(panels.map { it.toRect() })
+        val share = panelsArea / (image.width.toFloat() * image.height)
+        if (share >= .8f) return share
+        return try {
+            val trim = image.findTrim()
+            // fork (24 Dec): a blank page is border all over
+            if (trim.width <= 0 || trim.height <= 0) share else panelsArea / (trim.width.toFloat() * trim.height)
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            logger.warn(e) { "the page's border was not found" }
+            share
+        }
     }
 
     private suspend fun getScaleFor(

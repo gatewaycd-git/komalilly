@@ -56,9 +56,9 @@ class SchemeButtonTest {
 
     @Test
     fun `http to https in Settings`() =
-        assertEquals("https://komf.example", addressAfter("http://komf.example", HTTP, signInForm = false))
+        assertEquals("https://komga.example", addressAfter("http://komga.example", HTTP, signInForm = false))
 
     @Test
     fun `https to http in Settings`() =
-        assertEquals("http://komf.example", addressAfter("https://komf.example", HTTPS, signInForm = false))
+        assertEquals("http://komga.example", addressAfter("https://komga.example", HTTPS, signInForm = false))
 }

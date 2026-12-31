@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -36,8 +35,6 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import snd.komelia.ui.LocalKeyEvents
-import snd.komelia.ui.LocalPlatform
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komelia.ui.reader.image.ScreenScaleState
 import kotlin.math.abs
 
@@ -46,14 +43,11 @@ fun ScalableContainer(
     scaleState: ScreenScaleState,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val platform = LocalPlatform.current
     var isCtrlPressed by remember { mutableStateOf(false) }
     val keyEvents: SharedFlow<KeyEvent> = LocalKeyEvents.current
     LaunchedEffect(Unit) {
         keyEvents.collect { event ->
-            isCtrlPressed =
-                if (platform == WEB_KOMF) event.isShiftPressed
-                else event.isCtrlPressed
+            isCtrlPressed = event.isCtrlPressed
         }
     }
 

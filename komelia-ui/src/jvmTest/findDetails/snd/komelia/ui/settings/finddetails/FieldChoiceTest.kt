@@ -26,7 +26,6 @@ class FieldChoiceTest {
                 s.copy(metadata = s.metadata.copy(publisher = publisher, publisherLock = publisherLock,
                     genres = listOf("Humor"), genresLock = genresLock))
             },
-            null,
         )
 
     private val details = SeriesDetails(

@@ -263,6 +263,25 @@ class RootBudStatus {
 
 val LocalRootBudStatus = staticCompositionLocalOf<RootBudStatus?> { null }
 
+/**
+ * fork (29 Dec): what the pages under a window's top bar are doing. The top bar's bud breathes for it, and the pages
+ * show none of their own: on a computer a second bud came up beside Customize whenever Home refreshed.
+ */
+@Stable
+class PagesWork {
+    private var underWay by mutableIntStateOf(0)
+    val isUnderWay: Boolean get() = underWay > 0
+
+    @Composable
+    internal fun Working() = DisposableEffect(this) {
+        underWay += 1
+        onDispose { underWay -= 1 }
+    }
+}
+
+/** Set where a top bar has the bud (the desktop's main window); null: each page has its own. */
+val LocalPagesWork = staticCompositionLocalOf<PagesWork?> { null }
+
 /** The [BudStatus] for a bud here: the main screen's, else the one left at the root. */
 @Composable
 fun currentBudStatus(): BudStatus? = LocalBudStatus.current ?: LocalRootBudStatus.current?.status
@@ -284,6 +303,11 @@ fun StatusBud(
     atEnd: Boolean = false,
     status: BudStatus? = currentBudStatus(),
 ) {
+    val underTopBar = LocalPagesWork.current
+    if (underTopBar != null) {
+        if (refreshing) underTopBar.Working()
+        return
+    }
     val root = LocalRootBudStatus.current
     // taken from the root: the root shows the message while it is on screen
     val fromRoot = status != null && LocalBudStatus.current == null && status === root?.status

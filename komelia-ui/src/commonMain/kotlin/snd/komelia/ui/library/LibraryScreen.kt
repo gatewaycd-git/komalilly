@@ -151,10 +151,16 @@ class LibraryScreen(
         }
         val reloadEvents = LocalReloadEvents.current
 
+        val tabs = LocalBrowseTabs.current
         LaunchedEffect(vm) {
-            vm.initialize(seriesFilter)
+            vm.initialize(seriesFilter, tabs.asked)
             reloadEvents.collect { vm.reload() }
         }
+        LaunchedEffect(vm, tabs.asked) {
+            tabs.asked?.let(vm::openTab)
+            tabs.asked = null
+        }
+        LaunchedEffect(vm.currentTab) { tabs.shown = vm.currentTab }
         DisposableEffect(vm) {
             vm.startKomgaEventHandler()
             onDispose { vm.stopKomgaEventHandler() }

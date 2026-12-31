@@ -196,7 +196,7 @@ class OpenSourceLicensesScreen : Screen {
                 EntryGroup(notices.sourceIncluded) { navigator.push(noticeScreen(it)) }
             }
 
-            if (platform != PlatformType.WEB_KOMF && notices.epubReaders.isNotEmpty()) {
+            if (notices.epubReaders.isNotEmpty()) {
                 GroupLabel(stringResource(Res.string.oss_group_epub))
                 HubGroup {
                     notices.epubReaders.forEachIndexed { i, reader ->
@@ -283,7 +283,7 @@ private fun libraryScreen(library: LibraryEntry, data: LicensesData): LicenseTex
 
 /**
  * One licence (or several): the entry's details and links, then the texts, drawn paragraph by paragraph so even
- * very long notices (ONNX Runtime's) scroll smoothly. [files] are under files/licenses/; [packagesFile] is an EPUB
+ * very long notices scroll smoothly. [files] are under files/licenses/; [packagesFile] is an EPUB
  * reader's list of bundled npm packages, each shown with its licence.
  */
 class LicenseTextScreen(

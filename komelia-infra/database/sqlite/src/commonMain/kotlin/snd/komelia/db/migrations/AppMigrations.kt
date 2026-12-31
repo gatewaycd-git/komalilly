@@ -63,6 +63,9 @@ class AppMigrations : MigrationResourcesProvider() {
         "V53__old_servers_told.sql",
         "V54__page_turning.sql",
         "V55__gamer_mode_hint.sql",
+        "V56__renew_sign_ins.sql",
+        // its column is no longer used: Panels mode has its switch in the reader. Kept, as it was already installed
+        "V57__panels_mode.sql",
     )
 
     override suspend fun getMigration(name: String): ByteArray? {

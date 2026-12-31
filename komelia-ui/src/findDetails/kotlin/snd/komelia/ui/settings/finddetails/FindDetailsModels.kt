@@ -250,7 +250,7 @@ class FindDetailsModels(
 
     /**
      * Find details book by book for [seriesId], matched to [match]; null where the books' undo copies have nowhere
-     * to go (the web app).
+     * to go.
      */
     fun getFindDetailsBooksViewModel(
         seriesId: KomgaSeriesId,

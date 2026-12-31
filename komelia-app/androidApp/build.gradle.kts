@@ -33,11 +33,11 @@ dependencies {
     implementation(projects.komeliaUi)
     implementation(projects.komeliaDomain.core)
     implementation(projects.komeliaDomain.offline)
+    implementation(projects.komeliaInfra.imageDecoder.vips)
     implementation(projects.komeliaInfra.database.shared)
     implementation(projects.komeliaInfra.database.transaction)
     implementation(projects.komeliaInfra.webview)
     implementation(projects.komeliaInfra.database.sqlite)
-    implementation(projects.komeliaInfra.onnxruntime.jvm)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

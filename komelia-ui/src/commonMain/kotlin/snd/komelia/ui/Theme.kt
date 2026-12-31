@@ -14,7 +14,7 @@ import snd.komelia.ui.theme.ThemeBuilder
  * The app's resolved colours: a Material [colorScheme], whether it is light or dark, and the fork's extra
  * colours ([colors]: second accent, status colours, reader background).
  * In this fork themes are generated from [ThemeSettings] by [ThemeBuilder]; [DARK], [LIGHT] and [DARKER] are
- * the fixed upstream looks, still used by the Komf browser extension, the error view and the log view.
+ * the fixed upstream looks, still used by the error view and the log view.
  */
 @Immutable
 class Theme(

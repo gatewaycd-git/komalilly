@@ -1,6 +1,7 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui
 
+import snd.komelia.image.panels.PagePanels
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import snd.komelia.offline.user.model.accountOf
 import kotlinx.coroutines.flow.flow
@@ -14,7 +15,6 @@ import snd.komelia.offline.server.model.OfflineMediaServer
 import snd.komelia.ui.reader.image.common.PageTurning
 import snd.komelia.ui.settings.hub.SettingsReset
 import snd.komelia.ui.settings.finddetails.FindDetailsModels
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
@@ -63,11 +63,6 @@ import snd.komelia.ui.dialogs.book.editbulk.BookBulkEditDialogViewModel
 import snd.komelia.ui.dialogs.collectionadd.AddToCollectionDialogViewModel
 import snd.komelia.ui.dialogs.collectionedit.CollectionEditDialogViewModel
 import snd.komelia.ui.dialogs.filebrowser.FileBrowserDialogViewModel
-import snd.komelia.ui.dialogs.komf.identify.KomfIdentifyDialogViewModel
-import snd.komelia.ui.dialogs.komf.identify.KomfLibraryIdentifyViewmodel
-import snd.komelia.ui.dialogs.komf.mangabaka.KomfMangaBakaLinkViewModel
-import snd.komelia.ui.dialogs.komf.mangabaka.KomfMangaBakaUnlinkViewModel
-import snd.komelia.ui.dialogs.komf.reset.KomfResetMetadataDialogViewModel
 import snd.komelia.ui.dialogs.libraryedit.LibraryEditDialogViewModel
 import snd.komelia.ui.dialogs.oneshot.OneshotEditDialogViewModel
 import snd.komelia.ui.dialogs.readlistadd.AddToReadListDialogViewModel
@@ -101,24 +96,12 @@ import snd.komelia.ui.settings.appearance.AppSettingsViewModel
 import snd.komelia.ui.settings.authactivity.AuthenticationActivityViewModel
 import snd.komelia.ui.settings.epub.EpubReaderSettingsViewModel
 import snd.komelia.ui.settings.imagereader.ImageReaderSettingsViewModel
-import snd.komelia.ui.settings.komf.KomfSharedState
-import snd.komelia.ui.settings.komf.general.KomfSettingsViewModel
-import snd.komelia.ui.settings.komf.jobs.KomfJobsViewModel
-import snd.komelia.ui.settings.komf.mangabaka.KomfMangaBakaSettingsViewModel
-import snd.komelia.ui.settings.komf.notifications.KomfNotificationSettingsViewModel
-import snd.komelia.ui.settings.komf.processing.KomfProcessingSettingsViewModel
-import snd.komelia.ui.settings.komf.providers.KomfProvidersSettingsViewModel
 import snd.komelia.ui.settings.navigation.SettingsNavigationViewModel
 import snd.komelia.ui.settings.offline.OfflineSettingsViewModel
 import snd.komelia.ui.settings.server.ServerSettingsViewModel
 import snd.komelia.ui.settings.users.UsersViewModel
 import snd.komelia.ui.topbar.NotificationsState
 import snd.komelia.ui.topbar.SearchBarState
-import snd.komf.api.KomfServerLibraryId
-import snd.komf.api.KomfServerSeriesId
-import snd.komf.api.MediaServer
-import snd.komf.api.MediaServer.KAVITA
-import snd.komf.api.MediaServer.KOMGA
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.collection.KomgaCollection
 import snd.komga.client.collection.KomgaCollectionId
@@ -172,13 +155,6 @@ class ViewModelFactory(
                     .collect { appRepositories.settingsRepository.putLastOpenedBookId(it.value) }
             }
         }
-
-    private val komfSharedState = KomfSharedState(
-        komfConfigClient = dependencies.komfClientFactory.configClient(),
-        komgaServerClient = dependencies.komfClientFactory.mediaServerClient(KOMGA),
-        kavitaServerClient = dependencies.komfClientFactory.mediaServerClient(KAVITA),
-        notifications = dependencies.appNotifications,
-    )
 
     /** What lists leave out: switched-off libraries (Komga or local) and, unless shown, unavailable books. */
     private val listScope: Flow<Any> = dependencies.komgaSharedState.hiddenLibraries
@@ -357,8 +333,6 @@ class ViewModelFactory(
         seriesApi = komgaApi.seriesApi,
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
         offlineBookRepository = dependencies.offlineDependencies?.repositories?.bookRepository,
-        komfMangaBakaClient = dependencies.komfClientFactory.mangaBaka(),
-        komfSettingsRepository = dependencies.appRepositories.komfSettingsRepository,
         bookApi = komgaApi.bookApi,
         collectionApi = komgaApi.collectionsApi,
         notifications = dependencies.appNotifications,
@@ -415,6 +389,8 @@ class ViewModelFactory(
     /** fork (23 Dec): "Gamer Mode", and the explanation that comes with the first book on a computer. */
     val pageTurning = PageTurning(appRepositories.settingsRepository)
 
+    private val pagePanels = PagePanels { Res.readBytes("files/panel-finder.bin") }
+
     fun getBookReaderViewModel(
         navigator: Navigator,
         markReadProgress: Boolean,
@@ -432,9 +408,7 @@ class ViewModelFactory(
             currentBookId = imageReaderCurrentBook,
             colorCorrectionRepository = appRepositories.bookColorCorrectionRepository,
             colorCorrectionIsActive = dependencies.colorCorrectionStep.isActive,
-            onnxRuntime = dependencies.onnxRuntime,
-            panelDetector = dependencies.panelDetector,
-            upscaler = dependencies.upscaler,
+            pagePanels = pagePanels,
             bookSiblingsContext = bookSiblingsContext,
             markReadProgress = markReadProgress,
             komgaEvents = dependencies.komgaEvents.events,
@@ -859,7 +833,6 @@ class ViewModelFactory(
             currentServerUrl = appRepositories.settingsRepository.getServerUrl(),
             bookApi = komgaApi.bookApi,
             seriesApi = komgaApi.seriesApi,
-            komfEnabled = appRepositories.komfSettingsRepository.getKomfEnabled(),
             platformType = platformType,
             user = dependencies.komgaSharedState.authenticatedUser,
             settingsRepository = appRepositories.settingsRepository,
@@ -915,127 +888,6 @@ class ViewModelFactory(
         return MediaAnalysisViewModel(
             bookApi = apiOf(serverUrl).bookApi,
             appNotifications = dependencies.appNotifications,
-        )
-    }
-
-    fun getKomfSettingsViewModel(
-        enableKavita: Boolean,
-        integrationToggleEnabled: Boolean,
-    ): KomfSettingsViewModel {
-        return KomfSettingsViewModel(
-            komfConfigClient = dependencies.komfClientFactory.configClient(),
-            komgaMediaServerClient = dependencies.komfClientFactory.mediaServerClient(KOMGA),
-            kavitaMediaServerClient = if (enableKavita) dependencies.komfClientFactory.mediaServerClient(KAVITA)
-                else null,
-            appNotifications = dependencies.appNotifications,
-            settingsRepository = appRepositories.komfSettingsRepository,
-            integrationToggleEnabled = integrationToggleEnabled,
-            komfSharedState = komfSharedState,
-        )
-    }
-
-    fun getKomfNotificationViewModel(): KomfNotificationSettingsViewModel {
-        return KomfNotificationSettingsViewModel(
-            komfConfigClient = dependencies.komfClientFactory.configClient(),
-            komfNotificationClient = dependencies.komfClientFactory.notificationClient(),
-            appNotifications = dependencies.appNotifications,
-            komfConfig = komfSharedState
-        )
-    }
-
-    fun getKomfProcessingViewModel(serverType: MediaServer): KomfProcessingSettingsViewModel {
-        return KomfProcessingSettingsViewModel(
-            komfConfigClient = dependencies.komfClientFactory.configClient(),
-            appNotifications = dependencies.appNotifications,
-            serverType = serverType,
-            komfSharedState = komfSharedState
-        )
-    }
-
-    fun getKomfProvidersViewModel(): KomfProvidersSettingsViewModel {
-        return KomfProvidersSettingsViewModel(
-            komfConfigClient = dependencies.komfClientFactory.configClient(),
-            appNotifications = dependencies.appNotifications,
-            komfSharedState = komfSharedState
-        )
-    }
-
-    fun getKomfJobsViewModel(): KomfJobsViewModel {
-        return KomfJobsViewModel(
-            jobClient = dependencies.komfClientFactory.jobClient(),
-            seriesApi = komgaApi.seriesApi,
-            appNotifications = dependencies.appNotifications
-        )
-    }
-
-    fun getKomfMangaBakaSettingsViewModel(): KomfMangaBakaSettingsViewModel {
-        return KomfMangaBakaSettingsViewModel(
-            settingsRepository = dependencies.appRepositories.komfSettingsRepository,
-            configClient = dependencies.komfClientFactory.configClient(),
-            appNotifications = dependencies.appNotifications,
-            komfSharedState = komfSharedState
-        )
-    }
-
-    fun getKomfIdentifyDialogViewModel(
-        series: KomeliaSeries,
-        onDismissRequest: () -> Unit
-    ): KomfIdentifyDialogViewModel {
-        return KomfIdentifyDialogViewModel(
-            seriesId = KomfServerSeriesId(series.id.value),
-            libraryId = KomfServerLibraryId(series.libraryId.value),
-            seriesName = series.metadata.title,
-            komfConfig = komfSharedState,
-            komfMetadataClient = dependencies.komfClientFactory.metadataClient(KOMGA),
-            komfJobClient = dependencies.komfClientFactory.jobClient(),
-            appNotifications = dependencies.appNotifications,
-            onDismiss = onDismissRequest,
-        )
-    }
-
-    fun getKomfResetMetadataDialogViewModel(
-        onDismissRequest: () -> Unit
-    ): KomfResetMetadataDialogViewModel {
-        return KomfResetMetadataDialogViewModel(
-            komfMetadataClient = dependencies.komfClientFactory.metadataClient(KOMGA),
-            appNotifications = dependencies.appNotifications,
-            onDismiss = onDismissRequest,
-        )
-    }
-
-    fun getKomfLibraryIdentifyViewModel(
-        library: KomgaLibrary
-    ): KomfLibraryIdentifyViewmodel {
-        return KomfLibraryIdentifyViewmodel(
-            libraryId = KomfServerLibraryId(library.id.value),
-            komfMetadataClient = dependencies.komfClientFactory.metadataClient(KOMGA),
-            appNotifications = dependencies.appNotifications,
-        )
-    }
-
-    fun getKomfMangaBakaLinkDialogViewModel(
-        series: KomeliaSeries,
-        onDismissRequest: () -> Unit
-    ): KomfMangaBakaLinkViewModel {
-        return KomfMangaBakaLinkViewModel(
-            series = series,
-            mangaBakaClient = dependencies.komfClientFactory.mangaBaka(),
-            appNotifications = dependencies.appNotifications,
-            appEvents = dependencies.komgaEvents,
-            onDismiss = onDismissRequest
-        )
-    }
-
-    fun getKomfMangaBakaUnlinkDialogViewModel(
-        series: KomeliaSeries,
-        onDismissRequest: () -> Unit
-    ): KomfMangaBakaUnlinkViewModel {
-        return KomfMangaBakaUnlinkViewModel(
-            series = series,
-            mangaBakaClient = dependencies.komfClientFactory.mangaBaka(),
-            appNotifications = dependencies.appNotifications,
-            appEvents = dependencies.komgaEvents,
-            onDismiss = onDismissRequest
         )
     }
 
@@ -1100,7 +952,6 @@ class ViewModelFactory(
 
     fun getSeriesBulkActions() = SeriesBulkActions(
         seriesApi = komgaApi.seriesApi,
-        komfClient = dependencies.komfClientFactory.metadataClient(KOMGA),
         taskEmitter = dependencies.offlineDependencies?.taskEmitter,
         notifications = dependencies.appNotifications,
     )
@@ -1125,13 +976,6 @@ class ViewModelFactory(
         return ImageReaderSettingsViewModel(
             settingsRepository = appRepositories.imageReaderSettingsRepository,
             appNotifications = dependencies.appNotifications,
-
-            onnxRuntime = dependencies.onnxRuntime,
-            upscaler = dependencies.upscaler,
-            panelDetector = dependencies.panelDetector,
-            onnxRuntimeInstaller = dependencies.onnxRuntimeInstaller,
-            onnxModelDownloader = dependencies.onnxModelDownloader,
-
             coilMemoryCache = dependencies.coilImageLoader.memoryCache,
             readerDiskCache = dependencies.bookImageLoader.diskCache,
         )

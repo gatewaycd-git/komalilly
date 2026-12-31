@@ -59,6 +59,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `opened-first` | a book only opened, in each reader (comic, PDF, both for EPUB), is offered under Continue reading on Home; a finished one stays finished, one read incognito isn't offered |
 | `next-book` | reading on past the last page opens the next book, and the one before counts as read |
 | `image-formats` | a comic with a JPEG, PNG, GIF, WebP, BMP and AVIF page: each is shown in its own colour |
+| `panels-mode` | the reader goes from one panel to the next, on a comic made for it; its switch in the reader, on and off |
 | `print-pages` | a comic with a CMYK page and pages of 16 bits for each colour, as print shops and scanners make them |
 | `scanned-pdf` | a PDF of black-and-white scans (JBIG2), as scanning programs save them: each page is shown |
 | `marked-read` | a book is marked as read, and as unread again |
@@ -82,6 +83,7 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `crash-in-file` | after a fault in a file opened from another app, that file is there again, and never the rest of the app |
 | `crash-page` | after a fault the app starts itself again where it was, says so when that doesn't help, and lists it |
 | `damaged-data` | a damaged file of saved data is said plainly at the start and repaired, and the damaged one is kept |
+| `service-token` | a server behind Cloudflare Access opens with a token, a wrong one is said to be that, and it is kept with the sign-in; it is only read |
 | `demo-server` | the public demo server takes its account over HTTPS and a book opens; it is only read |
 | `drawn-cover` | a book or series with no picture gets a drawn cover |
 | `epub-books` | EPUB books of each kind open, or say why not |
@@ -112,6 +114,9 @@ What they cover, and what has no test yet: [COVERAGE.md](COVERAGE.md).
 | `sign-in-after-offline` | signing in after offline mode, with downloads and a sign-in that wasn't kept |
 | `sign-in-from-settings` | the sign-in page offers local libraries at the first start only, not when opened from Settings |
 | `sign-in-page` | a sign-in page in front of the server (Authelia, Authentik) is said as such, not as a wrong password |
+| `sign-in-on-the-page` | a server behind a sign-in service is signed in to on the service's own page |
+| `service-session-runs-out` | the session of such a service ends: it is renewed unseen, or signed in to again, and reading goes on |
+| `closed-sign-in` | the X on the sign-in form opens the app without a server, or goes back to where the form came from |
 
 The lists say what to run after which change. Each can be given further tests while it runs.
 

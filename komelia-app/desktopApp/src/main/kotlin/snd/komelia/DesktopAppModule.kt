@@ -1,6 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import snd.komelia.db.offline.ExposedItemOwnerRepository
 import snd.komelia.offline.server.ServerSignIn
 import coil3.PlatformContext
@@ -13,7 +16,6 @@ import io.ktor.client.plugins.UserAgent
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeoutConfig
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.io.files.Path
 import okhttp3.Cache
@@ -21,13 +23,11 @@ import snd.komelia.http.SavedCoverFallback
 import snd.komelia.http.savedCoverCacheControl
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import snd.komelia.AppDirectories.onnxRuntimeWorkingDir
 import snd.komelia.db.AppSettings
 import snd.komelia.db.EpubReaderSettings
 import snd.komelia.db.ExposedTransactionTemplate
 import snd.komelia.db.ImageReaderSettings
 import snd.komelia.db.KomeliaDatabase
-import snd.komelia.db.KomfSettings
 import snd.komelia.db.OfflineSettings
 import snd.komelia.db.SettingsStateWrapper
 import snd.komelia.db.color.ExposedBookColorCorrectionRepository
@@ -57,22 +57,16 @@ import snd.komelia.db.offline.dto.ExposedOfflineReferentialRepository
 import snd.komelia.db.offline.dto.ExposedSeriesDtoRepository
 import snd.komelia.db.repository.EpubReaderSettingsRepositoryWrapper
 import snd.komelia.db.repository.HomeScreenFilterRepositoryWrapper
-import snd.komelia.db.repository.KomfSettingsRepositoryWrapper
 import snd.komelia.db.repository.OfflineSettingsRepositoryWrapper
 import snd.komelia.db.repository.ReaderSettingsRepositoryWrapper
 import snd.komelia.db.repository.SettingsRepositoryWrapper
 import snd.komelia.db.settings.ExposedEpubReaderSettingsRepository
 import snd.komelia.db.settings.ExposedImageReaderSettingsRepository
-import snd.komelia.db.settings.ExposedKomfSettingsRepository
 import snd.komelia.db.settings.ExposedSettingsRepository
 import snd.komelia.http.APP_USER_AGENT
-import snd.komelia.image.DesktopOnnxRuntimeUpscaler
-import snd.komelia.image.DesktopPanelDetector
 import snd.komelia.image.DesktopPdfPageDrawer
 import snd.komelia.image.DesktopReaderImageFactory
 import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.KomeliaPanelDetector
-import snd.komelia.image.KomeliaUpscaler
 import snd.komelia.image.PdfPages
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.image.SkiaBitmap
@@ -83,28 +77,14 @@ import snd.komelia.image.processing.ImageProcessingPipeline
 import snd.komelia.offline.DesktopOfflineModule
 import snd.komelia.offline.OfflineModule
 import snd.komelia.offline.OfflineRepositories
-import snd.komelia.onnxruntime.JvmOnnxRuntime
-import snd.komelia.onnxruntime.JvmOnnxRuntimeRfDetr
-import snd.komelia.onnxruntime.JvmOnnxRuntimeUpscaler
-import snd.komelia.onnxruntime.OnnxRuntime
-import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider.CPU
-import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider.CUDA
-import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider.DirectML
-import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider.TENSOR_RT
-import snd.komelia.onnxruntime.OnnxRuntimeSharedLibraries
 import snd.komelia.secrets.AppKeyring
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.KeyringSecretsRepository
 import snd.komelia.ui.error.NonRestartableException
 import snd.komelia.ui.home.edit.getDefaultFilters
-import snd.komelia.updates.DesktopOnnxModelDownloader
-import snd.komelia.updates.DesktopOnnxRuntimeInstaller
-import snd.komelia.updates.OnnxModelDownloader
-import snd.komelia.updates.UpdateClient
 import snd.komga.client.KomgaClientFactory
 import snd.webview.WebviewSharedLibraries
 import java.util.concurrent.TimeUnit
-import kotlin.concurrent.thread
 import kotlin.io.path.createDirectories
 import kotlin.time.measureTime
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -114,6 +94,13 @@ private val logger = KotlinLogging.logger("snd.komelia.DesktopAppModule")
 class DesktopAppModule(
     private val windowState: AwtWindowState
 ) : AppModule() {
+    // fork (29 Dec): beside the databases, not after them: the app is ready sooner. On Linux main() loads them first
+    private val libraries = if (DesktopPlatform.Current == DesktopPlatform.Linux) null
+    else initScope.async(Dispatchers.IO) {
+        loadVipsLibraries()
+        loadWebviewLibraries()
+    }
+
     private val databases = KomeliaDatabase(AppDirectories.databaseDirectory.toString())
 
     // fork (24 Dec): PDF books' pages are drawn here, not by Komga
@@ -142,12 +129,9 @@ class DesktopAppModule(
     }
 
     override suspend fun beforeInit() {
-        if (DesktopPlatform.Current != DesktopPlatform.Linux) {
-            loadVipsLibraries()
-            loadWebviewLibraries()
-        }
+        libraries?.await()
         checkVipsLibraries()
-        loadOnnxRuntimeLibraries()
+        initScope.launch(Dispatchers.IO) { OnnxLeftovers.delete(AppDirectories.onnxLeftovers) }
     }
 
 
@@ -161,12 +145,6 @@ class DesktopAppModule(
             )
         SkiaBitmap.load()
     }
-
-    private fun loadOnnxRuntimeLibraries() {
-        runCatching { OnnxRuntimeSharedLibraries.load() }
-            .onFailure { logger.error(it) { "Couldn't load ONNX Runtime" } }
-    }
-
 
     override suspend fun createAppRepositories(): AppRepositories {
         return AppRepositories(
@@ -203,14 +181,6 @@ class DesktopAppModule(
             secretsRepository = KeyringSecretsRepository(
                 AppKeyring(forgotten = AppDirectories.databaseDirectory.resolve("forgotten-passwords.json").toFile())
             ),
-            komfSettingsRepository = ExposedKomfSettingsRepository(databases.app).let { repository ->
-                KomfSettingsRepositoryWrapper(
-                    SettingsStateWrapper(
-                        settings = repository.get() ?: KomfSettings(),
-                        saveSettings = repository::save
-                    )
-                )
-            },
             homeScreenFilterRepository = ExposedHomeScreenFilterRepository(databases.app).let { repository ->
                 HomeScreenFilterRepositoryWrapper(
                     SettingsStateWrapper(
@@ -317,7 +287,6 @@ class DesktopAppModule(
         imageDecoder: KomeliaImageDecoder,
         pipeline: ImageProcessingPipeline,
         settings: ImageReaderSettingsRepository,
-        onnxRuntimeUpscaler: KomeliaUpscaler?,
     ): ReaderImageFactory {
         return DesktopReaderImageFactory(
             imageDecoder = imageDecoder,
@@ -326,7 +295,6 @@ class DesktopAppModule(
             linearLightDownSampling = settings.getLinearLightDownsampling().stateIn(initScope),
             processingPipeline = pipeline,
             stretchImages = settings.getStretchToFit().stateIn(initScope),
-            onnxUpscaler = onnxRuntimeUpscaler,
         )
     }
 
@@ -339,60 +307,6 @@ class DesktopAppModule(
         kotlinx.io.files.Path(AppDirectories.databaseDirectory.resolve("remembered-start.json").toString())
 
     override val faultLog = faults
-
-    override fun createOnnxRuntimeInstaller(updateClient: UpdateClient) = DesktopOnnxRuntimeInstaller(updateClient)
-
-    override fun createOnnxModelDownloader(updateClient: UpdateClient) =
-        DesktopOnnxModelDownloader(updateClient, appNotifications)
-
-    override fun createOnnxRuntime(): OnnxRuntime? {
-        if (!OnnxRuntimeSharedLibraries.isAvailable) {
-            logger.warn { "OnnxRuntime is not available" }
-            return null
-        }
-        onnxRuntimeWorkingDir.createDirectories()
-        return JvmOnnxRuntime.create(onnxRuntimeWorkingDir.toString())
-    }
-
-    override suspend fun createUpscaler(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaUpscaler {
-        val upscaler = JvmOnnxRuntimeUpscaler.create(onnxRuntime as JvmOnnxRuntime)
-        return DesktopOnnxRuntimeUpscaler(
-            settingsRepository = settings,
-            executionProvider = OnnxRuntimeSharedLibraries.executionProvider,
-            ortUpscaler = upscaler,
-            updateFlow = modelDownloader.downloadCompletionEvents.filterIsInstance()
-        ).also {
-            it.initialize()
-            Runtime.getRuntime().addShutdownHook(thread(start = false) { it.clearCache() })
-        }
-    }
-
-    override suspend fun createPanelDetector(
-        onnxRuntime: OnnxRuntime,
-        modelDownloader: OnnxModelDownloader,
-        settings: ImageReaderSettingsRepository,
-    ): KomeliaPanelDetector {
-        val rfDetr = JvmOnnxRuntimeRfDetr.create(onnxRuntime as JvmOnnxRuntime)
-        val provider = when (OnnxRuntimeSharedLibraries.executionProvider) {
-            TENSOR_RT -> CUDA // TRT is broken. fallback to cuda
-            DirectML -> CPU // DirectML is broken. fallback to cpu
-            else -> OnnxRuntimeSharedLibraries.executionProvider
-        }
-        val detector = DesktopPanelDetector(
-            rfDetr = rfDetr,
-            executionProvider = provider,
-            deviceId = settings.getOnnxRuntimeDeviceId().stateIn(initScope),
-            updateFlow = modelDownloader.downloadCompletionEvents.filterIsInstance()
-
-        )
-        detector.initialize()
-
-        return detector
-    }
 
     override fun createCoilMemoryCache(): MemoryCache {
         return MemoryCache.Builder()

@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.navigationBarsPadding
 import snd.komelia.ui.common.components.SteadyRow
 import snd.komelia.ui.common.components.SteadyItem
 import snd.komelia.ui.common.components.ChipText
@@ -73,7 +76,9 @@ fun WelcomeContent(
 ) {
     val uriHandler = LocalUriHandler.current
     Column(
-        modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(horizontal = 24.dp),
+        // scrolls on a low screen, clear of Android's navigation buttons
+        modifier = Modifier.navigationBarsPadding().widthIn(max = 420.dp).fillMaxWidth()
+            .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

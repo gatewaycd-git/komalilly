@@ -53,4 +53,34 @@ class KeyringApiKeyTest {
         secrets.deleteApiKey(url)
         assertNull(secrets.getApiKey(url))
     }
+
+    /** Windows keeps little under one name: the session of a sign-in service in front of a server is longer. */
+    @Test
+    fun aLongSecretComesBackWholeAndGoesWhole() = runBlocking {
+        val store = Store()
+        val long = (1..3500).joinToString("") { ('a' + it % 26).toString() }
+        KeyringSecretsRepository(AppKeyring(store)).setSecret("front:$url", long)
+
+        assertEquals(true, store.kept.values.all { it.length <= 1000 }, "${store.kept.values.map { it.length }}")
+        val next = KeyringSecretsRepository(AppKeyring(store))
+        assertEquals(long, next.getSecret("front:$url"))
+        // a shorter one after it leaves nothing of the long one behind
+        next.setSecret("front:$url", "short")
+        assertEquals("short", next.getSecret("front:$url"))
+        assertEquals(1, store.kept.size)
+
+        next.setSecret("front:$url", long)
+        next.deleteSecret("front:$url")
+        assertNull(next.getSecret("front:$url"))
+        assertEquals(emptyMap(), store.kept)
+    }
+
+    @Test
+    fun aLongSecretWithAPieceMissingIsNone() = runBlocking {
+        val store = Store()
+        val secrets = KeyringSecretsRepository(AppKeyring(store))
+        secrets.setSecret("front:$url", "x".repeat(2500))
+        store.kept.remove("secret:front:$url#2")
+        assertNull(secrets.getSecret("front:$url"))
+    }
 }

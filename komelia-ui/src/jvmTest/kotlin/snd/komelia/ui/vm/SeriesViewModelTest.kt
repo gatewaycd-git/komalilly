@@ -1,9 +1,6 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.vm
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.defaultRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,7 +12,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import snd.komelia.AppNotification
 import snd.komelia.AppNotifications
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaCollectionsApi
@@ -24,7 +20,6 @@ import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.settings.CommonSettingsRepository
-import snd.komelia.settings.KomfSettingsRepository
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.fake
 import snd.komelia.ui.series.SeriesViewModel
@@ -33,7 +28,6 @@ import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.TestData.book
 import snd.komelia.ui.vm.TestData.page
 import snd.komelia.ui.vm.TestData.series
-import snd.komf.client.KomfMangaBakaClient
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.library.KomgaLibraryId
 import snd.komga.client.series.KomgaSeriesId
@@ -57,7 +51,6 @@ class SeriesViewModelTest {
 
     private val events = MutableSharedFlow<KomgaEvent>(extraBufferCapacity = 10)
     private val notifications = AppNotifications()
-    private var komf = Store<KomfSettingsRepository>()
 
     private val bookApi = fake<KomgaBookApi> { method, args ->
         when (method.name) {
@@ -88,9 +81,6 @@ class SeriesViewModelTest {
         }
     }
 
-    /** A Komf that doesn't answer: nothing listens on port 1. */
-    private val komfClient = KomfMangaBakaClient(HttpClient(OkHttp) { defaultRequest { url("http://127.0.0.1:1/") } })
-
     private fun TestScope.seriesPage(given: KomeliaSeries? = null, isOld: Boolean = false): SeriesViewModel {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         return fresh {
@@ -103,8 +93,6 @@ class SeriesViewModelTest {
                 seriesApi = seriesApi,
                 taskEmitter = null,
                 offlineBookRepository = null,
-                komfMangaBakaClient = komfClient,
-                komfSettingsRepository = komf.repo,
                 bookApi = bookApi,
                 collectionApi = fake<KomgaCollectionsApi>(),
                 referentialApi = referentialApi,
@@ -262,18 +250,6 @@ class SeriesViewModelTest {
         page.initialize()
 
         assertIs<LoadState.Error>(page.state.value)
-    }
-
-    @Test
-    fun `MangaBaka tags that can't load leave the page standing, with a notice`() = runTest {
-        komf = Store(mapOf("KomfEnabled" to true, "MangaBakaEnabled" to true))
-        val page = seriesPage(series("s1"))
-
-        page.initialize()
-
-        assertIs<LoadState.Success<Unit>>(page.state.value)
-        val notices = notifications.getNotifications().first().map { (it as AppNotification.Error).message }
-        assertEquals(1, notices.size, notices.toString())
     }
 
     // --- Komga's changes

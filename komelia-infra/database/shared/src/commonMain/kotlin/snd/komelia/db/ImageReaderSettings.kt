@@ -1,11 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db
 
-import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.serialization.Serializable
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
-import snd.komelia.image.UpscaleMode
 import snd.komelia.settings.model.ContinuousReadingDirection
 import snd.komelia.settings.model.LayoutScaleType
 import snd.komelia.settings.model.PageDisplayLayout
@@ -40,8 +38,4 @@ data class ImageReaderSettings(
     val swipeToTurnPages: Boolean = true,
     val controlsByDoubleTap: Boolean = false,
 
-    val ortUpscalerMode: UpscaleMode = UpscaleMode.NONE,
-    val ortUpscalerUserModelPath: PlatformFile? = null,
-    val ortUpscalerDeviceId: Int = 0,
-    val ortUpscalerTileSize: Int = 512,
 )

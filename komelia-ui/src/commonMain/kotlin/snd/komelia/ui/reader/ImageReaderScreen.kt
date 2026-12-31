@@ -282,7 +282,6 @@ class ImageReaderScreen(
             continuousReaderState = vm.continuousReaderState,
             panelsReaderState = vm.panelsReaderState,
             screenScaleState = vm.screenScaleState,
-            onnxRuntimeSettingsState = vm.onnxRuntimeSettingsState,
             isColorCorrectionActive = vm.colorCorrectionIsActive.collectAsState(false).value,
             onColorCorrectionClick = {
                 vm.readerState.booksState.value?.currentBook?.let { book ->

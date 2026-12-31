@@ -27,16 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_komf_future
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_announcements
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_komf_settings
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_server_auth_activity
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_server_general
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_navigation_server_media_management
@@ -93,14 +90,6 @@ internal fun ServerAdminSection(
                 }
                 AdminLine(stringResource(Res.string.settings_navigation_announcements)) {
                     push(AnnouncementsScreen(serverUrl))
-                }
-                // Komf (series details from online catalogues) is left for a later version
-                Column(Modifier.padding(start = 32.dp, top = 10.dp, bottom = 4.dp).alpha(0.6f)) {
-                    Text(
-                        stringResource(Res.string.settings_navigation_komf_settings),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(stringResource(Res.string.settings_komf_future), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

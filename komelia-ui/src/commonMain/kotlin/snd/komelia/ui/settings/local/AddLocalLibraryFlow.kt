@@ -1,6 +1,9 @@
 // Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.settings.local
 
+import androidx.compose.material.icons.filled.Close
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.dialog_close
+import snd.komelia.ui.common.components.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -163,15 +166,27 @@ private fun AddLocalLibrarySheet(
 
     val sheetState = rememberExpandedSheetState()
     ModalBottomSheet(onDismissRequest = onCancel, sheetState = sheetState) {
+        // fork (27 Dec, the user): a way out that is always in sight; Cancel is at the end of what scrolls
+        Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                stringResource(Res.string.local_libraries_add_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f),
+            )
+            RoundIconButton(Icons.Default.Close, stringResource(Res.string.dialog_close), onCancel)
+        }
         Column(
             // fork: scrolls, so the buttons stay reachable on a phone on its side
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 20.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(Res.string.local_libraries_add_title), style = MaterialTheme.typography.headlineSmall)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

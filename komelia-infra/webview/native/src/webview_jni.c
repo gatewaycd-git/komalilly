@@ -5,10 +5,10 @@
 #include <webview/webview.h>
 #include "komelia_webview.h"
 
-komelia_webview_t *komelia_webview_from_jvm(JNIEnv *env, jobject jvm_webview) {
+komelia_webview_t komelia_webview_from_jvm(JNIEnv *env, jobject jvm_webview) {
     jclass class = (*env)->GetObjectClass(env, jvm_webview);
     jfieldID ptr_field = (*env)->GetFieldID(env, class, "_ptr", "J");
-    komelia_webview_t *webview = (komelia_webview_t *) (*env)->GetLongField(env, jvm_webview, ptr_field);
+    komelia_webview_t webview = (komelia_webview_t) (*env)->GetLongField(env, jvm_webview, ptr_field);
 
     if (webview == NULL) {
         komelia_throw_jvm_exception(env, "webview pointer is null\n");

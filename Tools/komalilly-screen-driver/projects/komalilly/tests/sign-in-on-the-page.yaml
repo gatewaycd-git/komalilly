@@ -1,0 +1,53 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+# A stand-in for Cloudflare Access, Authelia and the like, before the test Komga: a page at another address, a session for
+# the server and one for itself. The real ones were tried by hand (27 Dec 2026).
+name: A server behind a sign-in service is signed in to on the service's own page
+values:
+  raw: /Exception|ktor|Unauthorized|\b(30|40)[0-9]\b|DOCTYPE|html/
+steps:
+  - sign-in service: ${KOMGA_HOST:-127.0.0.1:25600}
+    user: rose
+    password: thorn
+    save as: gate
+  - fresh start
+  - tap: Connect to a server
+    then: Sign in to Komga
+  - send sign-in form: ${gate}
+    user: ${KOMGA_USER}
+    password: ${KOMGA_PASSWORD}
+  - wait for: Let me in
+    within: 30
+    check: the service's page opens by itself
+  - see: "/^http://127[.]0[.]0[.]1:[0-9]+$/"
+    check: the address it is at is shown
+  - picture: page
+  - tap: Close
+    then: ~is behind a sign-in page
+    check: closed, the form says what is in front
+  - do not see: ${raw}
+    check: no technical text
+  - picture: closed
+  - tap: Open the sign-in page
+    then: Let me in
+  - sign in on the page: rose
+    password: wrong
+  - wait for: ~Wrong account
+    check: the page itself says what is wrong
+  - sign in on the page: rose
+    password: thorn
+  - wait for: ~Signed in to http://
+    within: 60
+    check: past the service, the app signs in to Komga with what was typed
+  - tap: ~Use “
+    then: Home
+  - open series: ${KOMGA_SERIES}
+  - picture: covers
+  - end app
+  - start app
+  - home
+  - open series: ${KOMGA_SERIES}
+  - do not see: ~sign-in page
+    check: kept for the next start
+afterwards:
+  - fresh start
+  - run: parts/signed-in.yaml

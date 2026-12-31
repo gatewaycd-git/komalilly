@@ -58,10 +58,8 @@ import snd.komelia.settings.model.ContinuousReadingDirection
 import snd.komelia.settings.model.ContinuousReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.ContinuousReadingDirection.RIGHT_TO_LEFT
 import snd.komelia.settings.model.ContinuousReadingDirection.TOP_TO_BOTTOM
-import snd.komelia.ui.LocalPlatform
 import snd.komelia.ui.LocalWindowWidth
 import snd.komelia.ui.dialogs.AppDialog
-import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.platform.WindowSizeClass.COMPACT
 import snd.komelia.ui.platform.WindowSizeClass.EXPANDED
 import snd.komelia.ui.platform.WindowSizeClass.FULL
@@ -112,7 +110,6 @@ fun ContinuousReaderHelpDialog(
 private fun PagedDialogContent(
     elementsModifier: Modifier = Modifier,
 ) {
-    val platform = LocalPlatform.current
     val keys = LocalReaderKeys.current
     val wheel = stringResource(Res.string.reader_help_wheel)
     KeyDescriptionColumn(
@@ -122,11 +119,7 @@ private fun PagedDialogContent(
             listOf(keys.right) to Res.string.reader_help_next_page,
             listOf("Home") to Res.string.reader_help_first_page,
             listOf("End") to Res.string.reader_help_last_page,
-            if (platform == PlatformType.WEB_KOMF) {
-                listOf("Shift", wheel) to Res.string.reader_help_zoom
-            } else {
-                listOf("Ctrl", wheel) to Res.string.reader_help_zoom
-            }
+            listOf("Ctrl", wheel) to Res.string.reader_help_zoom,
         ),
         elementsModifier
     )
@@ -162,7 +155,6 @@ private fun ContinuousDialogContent(
     orientation: Orientation,
     elementsModifier: Modifier = Modifier,
 ) {
-    val platform = LocalPlatform.current
     val keys = LocalReaderKeys.current
     val wheel = stringResource(Res.string.reader_help_wheel)
     val scrollDirection = when (orientation) {
@@ -183,11 +175,7 @@ private fun ContinuousDialogContent(
         scrollDirection + mapOf(
             listOf("Home") to Res.string.reader_help_first_page,
             listOf("End") to Res.string.reader_help_last_page,
-            if (platform == PlatformType.WEB_KOMF) {
-                listOf("Shift", wheel) to Res.string.reader_help_zoom
-            } else {
-                listOf("Ctrl", wheel) to Res.string.reader_help_zoom
-            }
+            listOf("Ctrl", wheel) to Res.string.reader_help_zoom,
         ),
         elementsModifier
     )

@@ -32,7 +32,6 @@ import snd.komelia.image.coil.ReadListThumbnailRequest
 import snd.komelia.image.coil.SeriesDefaultThumbnailRequest
 import snd.komelia.image.coil.SeriesThumbnailRequest
 import snd.komelia.komga.api.KomgaApi
-import snd.komf.client.KomfMangaBakaClient
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.collection.KomgaCollectionId
 import snd.komga.client.common.KomgaThumbnailId
@@ -160,7 +159,7 @@ class LiveEventsAndCoversTest {
             }
         }
         val factory = KomeliaFetcherFactory(
-            MutableStateFlow(server), unused<KomfMangaBakaClient>(), CoilAwareDecoder(fake<KomeliaImageDecoder>()),
+            MutableStateFlow(server), CoilAwareDecoder(fake<KomeliaImageDecoder>()),
         )
         val cover = KomgaThumbnailId("t")
         val wanted = listOf(

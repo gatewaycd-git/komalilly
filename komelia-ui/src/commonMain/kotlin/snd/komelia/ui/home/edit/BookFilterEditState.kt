@@ -48,10 +48,8 @@ class BookFilterEditState(
 ) : FilterEditState {
     override val label = MutableStateFlow(initialFilter?.label ?: "")
 
-    init {
-        if (initialFilter == null) coroutineScope.launch {
-            label.compareAndSet("", getString(Res.string.home_filter_books_name))
-        }
+    override val naming = if (initialFilter != null) null else coroutineScope.launch {
+        label.compareAndSet("", getString(Res.string.home_filter_books_name))
     }
 
     override val hidden = initialFilter?.hidden ?: false

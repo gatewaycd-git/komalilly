@@ -7,7 +7,7 @@ steps:
   - home
   - take folder access away
   - start app
-  - bud says: ~Komalilly no longer has access to the folder of Changed Files
+  - bud says: ~Komalilly lost access to the folder of Changed Files
     within: 130
     check: the bud's card says the app may no longer read it, not that it's missing
   - picture: bud-card
@@ -16,16 +16,16 @@ steps:
   # the book's own page says it beside Read (reached through its series: on a phone Home's row hides it to the side)
   - open series: Alpha
   - tap: Alpha 01
-  - see: ~Android has forgotten that Komalilly may read this book's folder
+  - see: ~Android dropped Komalilly's access to this book's folder
     check: the book's page says it too
   - picture: book-page
-  # the reader says it in place of "the file may have been moved"
+  # the reader says it in place of "the file may have moved"
   - tap: Read
-  - wait for: ~Android has forgotten that Komalilly may read it
+  - wait for: ~folder is still there, but Android dropped Komalilly's access
     within: 20
     check: the reader says it, with Choose it again
   - see: Choose it again
-  - do not see: ~may have been moved
+  - do not see: ~may have moved
   - picture: reader
   - leave reader
   # another folder first: nothing changes, and it says which one it needs
@@ -39,10 +39,10 @@ steps:
   - picture: another-folder
   - tap: Choose again
   - pick folder: KomalillyChanged/Changed Files
-  - bud does not say: ~no longer has access
+  - bud does not say: ~lost access
     within: 40
     check: chosen again, the mark goes
-  - do not see: ~Android has forgotten
+  - do not see: ~Android dropped
     check: the book's page reads normally again
   - read again
   - page is: / 8

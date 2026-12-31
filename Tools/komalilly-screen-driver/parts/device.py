@@ -13,7 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import frame
-from driver import cases, health, inventory, modules, onward, project
+from driver import cases, health, inventory, modules, onward, private, project
 from driver.droid import TOO_SLOW, Halted, Stuck
 from driver.home import CORE, renewed
 from driver.valid import mistakes, needs
@@ -193,12 +193,13 @@ def work(name, start, shared, to_run):
     if options['cut_off']: left_alone(out)
     if not again:
         for old in out.glob('*.png'): old.unlink()    # the last run's pictures
-    sys.stdout = sys.stderr = open(out / 'log.txt', 'a' if again else 'w', encoding='utf8', buffering=1)
+    private.know_serial(serial); private.know_values(options['given'])
+    sys.stdout = sys.stderr = private.Log(out / 'log.txt', again)
     about = {'device': name, 'serial': serial, 'android': '', 'screen': '', 'app': ''}
     threading.Thread(target=stop_with_run, args=(stop,), daemon=True).start()
 
     def send(point):
-        point = json.loads(json.dumps(point, default=str))    # a module's step can keep anything
+        point = private.for_others(json.loads(json.dumps(point, default=str)))    # a module's step can keep anything
         try: to_run.send(point)
         except OSError: stop.set()    # the run is gone: nobody listens
 
@@ -208,6 +209,7 @@ def work(name, start, shared, to_run):
         """The device as get_ready() gave it; when it answers by another name now, that is its name from here on."""
         nonlocal serial
         if d.serial != serial:
+            private.know_serial(d.serial)
             tell('moved', serial=d.serial, was=serial)
             serial = about['serial'] = d.serial
         return d

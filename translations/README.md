@@ -17,8 +17,6 @@ completely: a mix of two languages helps nobody. Until then it waits in [unfinis
    don't use Git. An unfinished translation is welcome too: it goes into `translations/unfinished`, and others can
    go on from there.
 
-The file `later.xml` next to `strings.xml` can be left out: its texts are on pages that can't be opened now.
-
 You don't need to build the app for this. If a text is unclear, ask in an issue: a clearer English text helps
 everyone.
 

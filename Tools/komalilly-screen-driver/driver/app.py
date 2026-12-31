@@ -130,8 +130,12 @@ class App(Dev):
         esc = lambda n: '^' + re.escape(n) + '$'
 
         def down(s=None):
-            s = self.still(); nxt = path[deepest(s)]
-            s, n = self.reveal(None, test=lambda s: next((n for n in s.nodes if n.label == nxt and n.y >= s.H * .22), None))
+            s = self.still(); depth = deepest(s); nxt = path[depth]
+            find = lambda s: next((n for n in s.nodes if n.label == nxt and n.y >= s.H * .22), None)
+            # it opens in the folder used last, which can be beside the one wanted: up to the one they share (27 Dec)
+            at = depth and not find(s) and next((n for n in top(s) if n.label == path[depth - 1]), None)
+            if at: self.touch(at.x, at.y); time.sleep(1.5)
+            s, n = self.reveal(None, test=find)
             if not n: self.stop(f'the picker has no folder {nxt}', s)
             self.touch(n.x, n.y); time.sleep(1.5)
 
@@ -163,7 +167,10 @@ class App(Dev):
             if not row: self.stop(f'the picker gave {asked}, not {path[-1]}, and shows no {path[-1]}')
             self.touch(row.x, row.y); time.sleep(1.5)
 
+        # on a phone the menu of places slides over the folder, and the button under it can't be tapped (Android 10, 30 Dec)
+        covered = lambda s: picker(s) and s.find('^Open from$') and s.find('^Show roots$') and deepest(s) == len(path)
         self.go(lambda s: not picker(s) and s.pkg == self.pkg, self.anywhere + [
+            ('the menu of places over that folder', covered, self.back),
             ('that folder', lambda s: picker(s) and deepest(s) == len(path), lambda: (self.tap(use), time.sleep(1.5))),
             ('access is asked', lambda s: s.find('^(ALLOW|Allow)$'), answer),
             ('the list of places', lambda s: picker(s) and (s.find('^Open from$') or not s.find('^(List view|Grid view)$')) and roots(s), choose_root),
@@ -207,7 +214,10 @@ def home(d, _): d.home()
 
 
 @step('pick folder')
-def pick_folder(d, path): d.pick_folder(*path.split('/'))
+def pick_folder(d, path):
+    # it can take a moment to open; looked at before that, the app's own page counted as "picked" (Android 12, 27 Dec)
+    if not d.until(lambda s: 'documentsui' in s.pkg, 15, 'the picker'): d.stop("Android's folder picker did not open")
+    d.pick_folder(*path.split('/'))
 
 
 @step('reach')

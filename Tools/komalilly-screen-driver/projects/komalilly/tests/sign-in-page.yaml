@@ -2,7 +2,7 @@
 name: A sign-in page in front of the server (Authelia, Authentik) is said as such, not as a wrong password
 values:
   raw: /Exception|ktor|Unauthorized|\b40[0-9]\b|DOCTYPE|html/
-  words: ~A sign-in page stands in front of the server at
+  words: ~is behind a sign-in page
 steps:
   - sign-in page server: sends to its page
     save as: sends
@@ -14,16 +14,17 @@ steps:
   - send sign-in form: ${sends}
     user: nobody@example.org
     password: not sent
+  - tap: Close    # its page opened by itself
   - wait for: ${words}
     within: 30
     check: one that sends to its own page is said as a sign-in page in front
-  - see: ~can't sign in there
   - picture: sends-to-its-page
   - do not see: ${raw}
     check: no technical text
   - send sign-in form: ${refuses}
     user: nobody@example.org
     password: not sent
+  - tap: Close
   - wait for: ${words}
     within: 30
     check: one that answers 401 is no wrong password

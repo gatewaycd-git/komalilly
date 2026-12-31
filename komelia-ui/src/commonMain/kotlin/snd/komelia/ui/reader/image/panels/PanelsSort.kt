@@ -1,232 +1,129 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.reader.image.panels
 
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
-import io.github.oshai.kotlinlogging.KotlinLogging
 import snd.komelia.image.ImageRect
 import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.PagedReadingDirection.LEFT_TO_RIGHT
 import snd.komelia.settings.model.PagedReadingDirection.RIGHT_TO_LEFT
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-private const val IMAGE_WIDTH = 1000.0f
-private const val IMAGE_HEIGHT = 1000.0f
-private val logger = KotlinLogging.logger("snd.komelia.ui.reader.image.panels.PanelsSort")
+/** How far two panels may reach past a line between them, as a part of the smaller one. */
+private const val ALLOWED_OVERLAP = 0.4f
+
+/** How much of a panel is within a larger one when it lies on it. */
+private const val LIES_ON = 0.8f
+
+/**
+ * Puts the panels of a page in the order they are read in. The page is cut into rows where a line can go across between
+ * its panels. Where none can, as beside a tall panel, it is cut into columns. Each part is then cut in the same way.
+ */
 fun sortPanels(
     panels: List<ImageRect>,
     imageSize: IntSize,
     readingDirection: PagedReadingDirection
 ): List<ImageRect> {
-//    val start = TimeSource.Monotonic.markNow()
-    val scaleRatio = max(
-        IMAGE_WIDTH / imageSize.width,
-        IMAGE_HEIGHT / imageSize.height
-    )
-    val scaledPanels = panels.associateBy {
-        val scaled = Rect(
-            left = it.left * scaleRatio,
-            top = it.top * scaleRatio,
-            right = it.right * scaleRatio,
-            bottom = it.bottom * scaleRatio
-        )
-        when (readingDirection) {
-            RIGHT_TO_LEFT -> scaled
-            LEFT_TO_RIGHT -> flipX(scaled)
+    val boxes = when (readingDirection) {
+        LEFT_TO_RIGHT -> panels
+        RIGHT_TO_LEFT -> panels.map { it.copy(left = imageSize.width - it.right, right = imageSize.width - it.left) }
+    }
+    val placed = panels.mapIndexed { i, panel ->
+        val liesOnIt = boxes.filter { it.area() < boxes[i].area() && it.partWithin(boxes[i]) > LIES_ON }
+        PlacedPanel(panel, largestFreePart(boxes[i], liesOnIt))
+    }
+    return readingOrder(placed).map { it.panel }
+}
+
+/** @param place where it counts as being: a panel with others lying on it is where most of it can be seen */
+private class PlacedPanel(val panel: ImageRect, val place: ImageRect)
+
+private class Cut(val overlap: Float, val before: List<PlacedPanel>, val after: List<PlacedPanel>) {
+    val isClean = overlap <= ALLOWED_OVERLAP
+}
+
+private fun readingOrder(panels: List<PlacedPanel>): List<PlacedPanel> {
+    if (panels.size < 2) return panels
+    val rows = rowCuts(panels).minByOrNull { it.overlap }
+    if (rows != null && rows.isClean) return readingOrder(rows.before) + readingOrder(rows.after)
+
+    val columns = columns(panels)
+    if (columns.size > 1) return columns.flatMap { readingOrder(it) }
+
+    val leastOverlap = (listOfNotNull(rows) + columnCuts(panels)).minByOrNull { it.overlap }
+    // all of them have the same middle
+        ?: return panels.sortedWith(compareBy({ it.place.top }, { it.place.left }))
+    return readingOrder(leastOverlap.before) + readingOrder(leastOverlap.after)
+}
+
+/** Neighboring columns stay together as long as a row goes across them, as in four small panels beside a tall one. */
+private fun columns(panels: List<PlacedPanel>): List<List<PlacedPanel>> {
+    val columns = mutableListOf<List<PlacedPanel>>()
+    var rest = panels
+    for (cut in columnCuts(panels).filter { it.isClean }) {
+        columns += rest - cut.after.toSet()
+        rest = cut.after
+    }
+    columns += rest
+    return columns.fold(emptyList()) { together, column ->
+        val both = together.lastOrNull().orEmpty() + column
+        if (together.isNotEmpty() && rowCuts(both).any { it.isClean }) together.dropLast(1) + listOf(both)
+        else together + listOf(column)
+    }
+}
+
+private fun rowCuts(panels: List<PlacedPanel>) = cuts(panels, { it.top }, { it.bottom })
+private fun columnCuts(panels: List<PlacedPanel>) = cuts(panels, { it.left }, { it.right })
+
+/** Every line that parts the panels in two, from the first to the last. */
+private fun cuts(panels: List<PlacedPanel>, start: (ImageRect) -> Int, end: (ImageRect) -> Int): List<Cut> {
+    fun middle(panel: PlacedPanel) = start(panel.place) + end(panel.place)
+    fun overlap(before: ImageRect, after: ImageRect): Float {
+        val common = end(before) - max(start(before), start(after))
+        val smaller = min(end(before) - start(before), end(after) - start(after))
+        return max(common, 0).toFloat() / max(smaller, 1)
+    }
+
+    val sorted = panels.sortedBy { middle(it) }
+    return (1 until sorted.size)
+        .filter { middle(sorted[it - 1]) < middle(sorted[it]) }
+        .map { count ->
+            val before = sorted.take(count)
+            val after = sorted.drop(count)
+            Cut(before.maxOf { a -> after.maxOf { b -> overlap(a.place, b.place) } }, before, after)
+        }
+}
+
+private fun largestFreePart(panel: ImageRect, liesOnIt: List<ImageRect>): ImageRect {
+    if (liesOnIt.isEmpty()) return panel
+    val heights = (liesOnIt.flatMap { listOf(it.top, it.bottom) } + panel.top + panel.bottom)
+        .filter { it in panel.top..panel.bottom }.distinct().sorted()
+    val parts = heights.flatMapIndexed { i, top ->
+        heights.drop(i + 1).flatMap { bottom ->
+            freeWidths(panel, liesOnIt.filter { it.top < bottom && it.bottom > top })
+                .map { (left, right) -> ImageRect(left = left, top = top, right = right, bottom = bottom) }
         }
     }
-    val rows = sortByRows(scaledPanels.keys)
-    val result = rows.flatten().mapNotNull { scaledPanels[it] }
-//    val duration = TimeSource.Monotonic.markNow() - start
-//    logger.info { "sorted panels in $duration" }
-    return result
-
+    return parts.maxByOrNull { it.area() } ?: panel
 }
 
-private fun flipX(panel: Rect) = panel.copy(
-    left = IMAGE_WIDTH - panel.right,
-    right = IMAGE_WIDTH - panel.left,
-)
-
-private fun sortByRows(panels: Collection<Rect>): Collection<List<Rect>> {
-    val rows = LinkedHashMap<Float, List<Rect>>()
-    var currentRowStart = 0f
-    for (panel in panels.sortedBy { it.top }) {
-
-        val thisRow = rows[currentRowStart]
-        if (thisRow != null && !panelBelongsToRow(row = thisRow, panel = panel)
-        ) {
-            currentRowStart = panel.top
-        }
-
-        val currentRow = rows[currentRowStart]
-        if (currentRow == null) {
-            rows[currentRowStart] = listOf(panel)
-        } else {
-            rows[currentRowStart] = insertPanel(currentRow, panel)
-        }
+/** What is left of the panel's width beside the ones in the way, from left to right. */
+private fun freeWidths(panel: ImageRect, inTheWay: List<ImageRect>): List<Pair<Int, Int>> {
+    val free = mutableListOf<Pair<Int, Int>>()
+    var left = panel.left
+    for (other in inTheWay.sortedBy { it.left }) {
+        if (other.left > left) free += left to other.left
+        left = max(left, other.right)
     }
-    return rows.values
+    if (left < panel.right) free += left to panel.right
+    return free
 }
 
-private fun insertPanel(row: List<Rect>, panel: Rect): List<Rect> {
-    val row = row.toMutableList()
-    val commonVerticalEdgePanels =
-        row.filter { rowPanel -> (rowPanel.top < panel.bottom) && (panel.top < rowPanel.bottom) }
-    val rightPanels = commonVerticalEdgePanels.filter { it.left > panel.left }
-    val closestRightPanel = rightPanels
-        .minByOrNull { it.left }
-    val leftPanels = commonVerticalEdgePanels.filter { it.right < panel.right }
-    val closestLeftPanel = leftPanels
-        .maxByOrNull { it.right }
-    val commonHorizontalEdgePanels =
-        row.filter { rowPanel -> (rowPanel.left < panel.right) && (panel.left < rowPanel.right) }
+private fun ImageRect.area() = (right - left).toLong() * (bottom - top)
 
-    val topNeighbors = commonHorizontalEdgePanels.filter { it.top < panel.bottom }
-        .filter { it.horizontalEdgePercentage(panel) > .2f }
-
-    val closestTopNeighbor = if (topNeighbors.isNotEmpty()) {
-        val closestTop = topNeighbors.maxBy { it.top }
-        topNeighbors.filter { abs(it.top - closestTop.top) < 50 }.minByOrNull { it.left }
-    } else {
-        commonHorizontalEdgePanels.maxByOrNull { it.top }
-    }
-
-
-    if (closestTopNeighbor != null) {
-        when {
-            closestLeftPanel != null && closestTopNeighbor == closestLeftPanel ->
-                addOverlappingPanel(row, closestTopNeighbor, panel)
-
-            closestRightPanel != null && closestTopNeighbor == closestRightPanel ->
-                row.add(row.indexOf(closestRightPanel) + 1, panel)
-
-            closestRightPanel != null -> {
-                val verticalEdge = closestRightPanel.verticalEdgePercentage(panel)
-                val horizontalEdge = closestTopNeighbor.horizontalEdgePercentage(panel)
-                when {
-                    verticalEdge > .8f -> row.add(row.indexOf(closestRightPanel) + 1, panel)
-                    verticalEdge < horizontalEdge -> row.add(row.indexOf(closestTopNeighbor) + 1, panel)
-                    else -> row.add(row.indexOf(closestTopNeighbor) + 1, panel)
-                }
-            }
-
-            //full overlap
-            panel.isInside(closestTopNeighbor) -> {
-                // if on the right part of the panel insert before
-                if (closestTopNeighbor.right - panel.right < closestTopNeighbor.width / 2)
-                    row.add(row.indexOf(closestTopNeighbor), panel)
-                else
-                    row.add(row.indexOf(closestTopNeighbor) + 1, panel)
-            }
-
-            else -> row.add(row.indexOf(closestTopNeighbor) + 1, panel)
-        }
-
-    } else if (closestLeftPanel != null) {
-        row.add(row.indexOf(closestLeftPanel), panel)
-
-    } else if (closestRightPanel != null) {
-        row.add(row.indexOf(closestRightPanel) + 1, panel)
-
-    } else row.add(panel)
-
-    return row
-}
-
-private fun Rect.isInside(other: Rect): Boolean {
-    if (!this.overlaps(other)) return false
-    val intersection = this.intersect(other)
-    return intersection.width == this.width && intersection.height == this.height
-}
-
-private fun addOverlappingPanel(row: MutableList<Rect>, leftAndTopOverlapping: Rect, panel: Rect) {
-    if (!leftAndTopOverlapping.overlaps(panel)) {
-        row.add(row.indexOf(leftAndTopOverlapping), panel)
-        return
-    }
-
-    val intersection = leftAndTopOverlapping.intersect(panel)
-    val minPanelWidth = min(leftAndTopOverlapping.width, panel.width)
-    val minPanelHeight = min(leftAndTopOverlapping.height, panel.height)
-    val intersectionWidthPercentage = (intersection.width / minPanelWidth)
-    val intersectionHeightPercentage = (intersection.height / minPanelHeight)
-    if (intersectionWidthPercentage > .8f && intersectionHeightPercentage > .8f) {
-        row.add(row.indexOf(leftAndTopOverlapping), panel)
-        return
-    }
-
-    val commonEdgeWidth = min(leftAndTopOverlapping.right, panel.right) - max(leftAndTopOverlapping.left, panel.left)
-    val newPanelRatio = commonEdgeWidth / panel.width
-    val topPanelRatio = commonEdgeWidth / leftAndTopOverlapping.width
-
-    // if more than 80% of panel is above insert after
-    if (newPanelRatio > .8f || topPanelRatio > .8f) {
-        row.add(row.indexOf(leftAndTopOverlapping) + 1, panel)
-    } else { // else consider it to be a neighboring panel to the right
-        row.add(row.indexOf(leftAndTopOverlapping), panel)
-    }
-}
-
-
-private fun panelBelongsToRow(
-    row: List<Rect>,
-    panel: Rect,
-): Boolean {
-    if (row.isEmpty()) return false
-
-    val commonHorizontalEdgePanels =
-        row.filter { rowPanel -> (rowPanel.left < panel.right) && (panel.left < rowPanel.right) }
-
-    if (commonHorizontalEdgePanels.isNotEmpty()) {
-
-        val (panelAboveOrBelow, commonTopWidth) = commonHorizontalEdgePanels
-            .map { it to min(it.right, panel.right) - max(it.left, panel.left) }
-            .maxBy { (_, commonWidth) -> commonWidth }
-        val upperRowIsFullWidth = panelAboveOrBelow.width / IMAGE_WIDTH > 0.9f
-        val thisPanelIsFullWidth = panel.width / IMAGE_WIDTH > 0.9f
-
-        val maxHeightPanel = commonHorizontalEdgePanels.maxBy { it.height }
-        val isFullyBellow = panel.bottom > maxHeightPanel.bottom
-        if ((upperRowIsFullWidth || thisPanelIsFullWidth) && isFullyBellow)
-            return false
-    }
-
-    val commonVerticalEdgePanels =
-        row.filter { rowPanel -> (rowPanel.top < panel.bottom) && (panel.top < rowPanel.bottom) }
-    for (rowPanel in commonVerticalEdgePanels) {
-        if (rowPanel.overlaps(panel)) {
-            val intersection = rowPanel.intersect(panel)
-            val minPanelWidth = min(rowPanel.width, panel.width)
-            val minPanelHeight = min(rowPanel.height, panel.height)
-
-            val intersectionWidthPercentage = (intersection.width / minPanelWidth)
-            val intersectionHeightPercentage = (intersection.height / minPanelHeight)
-            if (intersectionWidthPercentage > .8f && intersectionHeightPercentage > .8f)
-                return true
-        }
-
-        val commonEdgeHeight = min(rowPanel.bottom, panel.bottom) - max(rowPanel.top, panel.top)
-
-        val panelEdgePercentage = commonEdgeHeight / panel.height
-        val commonEdgePercentage = commonEdgeHeight / rowPanel.height
-        if (panelEdgePercentage > .8f || commonEdgePercentage > .25f)
-            return true
-
-    }
-
-    return false
-
-}
-
-private fun Rect.horizontalEdgePercentage(to: Rect): Float {
-    val commonEdgeWidth = min(this.right, to.right) - max(this.left, to.left)
-    return commonEdgeWidth / this.width
-}
-
-private fun Rect.verticalEdgePercentage(to: Rect): Float {
-    val commonEdgeWidth = min(this.bottom, to.bottom) - max(this.top, to.top)
-    return commonEdgeWidth / this.height
+private fun ImageRect.partWithin(other: ImageRect): Float {
+    val width = min(right, other.right) - max(left, other.left)
+    val height = min(bottom, other.bottom) - max(top, other.top)
+    if (width <= 0 || height <= 0) return 0f
+    return (width.toLong() * height).toFloat() / area()
 }

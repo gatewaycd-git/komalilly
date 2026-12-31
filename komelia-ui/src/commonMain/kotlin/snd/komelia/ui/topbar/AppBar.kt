@@ -1,7 +1,6 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.topbar
 
-import snd.komelia.offline.server.ServerConnection
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -63,9 +62,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AppBar(
     onMenuButtonPress: suspend () -> Unit,
-    /** fork: the sidebar is slid away, and what there is to say about the servers while it is */
+    /** fork: the sidebar is slid away */
     sidebarHidden: Boolean,
-    serverTroubles: Map<String, ServerConnection.Trouble>,
     query: String,
     onQueryChange: (String) -> Unit,
     isLoading: Boolean,
@@ -86,13 +84,14 @@ fun AppBar(
     onGoOnline: () -> Unit,
     /** fork: the servers' state for the bud and its marks (the retrying and server-down chips before) */
     budStatus: BudStatus?,
+    /** fork: a page under the bar is refreshing: the bar's bud breathes for it */
+    pageRefreshing: Boolean = false,
 ) {
     PlatformTitleBar {
         val coroutineScope = rememberCoroutineScope()
 
         SidebarButton(
             hidden = sidebarHidden,
-            troubles = serverTroubles,
             onClick = { coroutineScope.launch { onMenuButtonPress() } },
             modifier = Modifier.align(Alignment.Start),
         )
@@ -143,7 +142,12 @@ fun AppBar(
         }
 
         // fork: the bud and its marks, at the bar's right end as on the pages under the top level (the user, 5 Dec)
-        StatusBud(status = budStatus, besideMenu = true, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
+        StatusBud(
+            status = budStatus,
+            refreshing = pageRefreshing,
+            besideMenu = true,
+            modifier = Modifier.align(Alignment.End).padding(end = 6.dp),
+        )
         if (showGoOnline) {
             GoOnlineButton(
                 isChecking = isCheckingServer,

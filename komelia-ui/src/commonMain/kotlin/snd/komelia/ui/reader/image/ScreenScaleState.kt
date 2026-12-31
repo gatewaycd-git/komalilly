@@ -143,9 +143,9 @@ class ScreenScaleState {
     }
 
     fun scrollTo(offset: Offset) {
-        val coroutineScope = composeScope
-        check(coroutineScope != null)
         scrollJob?.cancel()
+        // fork (29 Dec): with nothing on screen to scroll it is there at once, it was an error
+        val coroutineScope = composeScope ?: return setOffset(offset)
         scrollJob = coroutineScope.launch {
             logger.info { "current offset $currentOffset" }
             AnimationState(
@@ -160,6 +160,13 @@ class ScreenScaleState {
             }
             logger.info { "scrolled to offset $currentOffset" }
         }
+    }
+
+    /** fork (30 Dec): all of the page (or what is in its place) in the middle, at once. */
+    fun showWhole() {
+        scrollJob?.cancel()
+        setZoom(0f)
+        setOffset(Offset.Zero)
     }
 
     suspend fun performFling(spec: DecayAnimationSpec<Offset>) {

@@ -50,6 +50,7 @@ import snd.komelia.ui.book.BookScreen
 import snd.komelia.ui.collection.CollectionScreen
 import snd.komelia.ui.common.menus.LibraryMenuActions
 import snd.komelia.ui.home.HomeScreen
+import snd.komelia.ui.library.BrowseTabs
 import snd.komelia.ui.library.LibraryScreen
 import snd.komelia.ui.login.LoginScreen
 import snd.komelia.ui.oneshot.OneshotScreen
@@ -195,8 +196,8 @@ class MainScreenViewModel(
         (serverConnections?.troubles ?: flowOf(emptyMap()))
             .stateIn(screenModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /** The desktop sidebar's: [serverTroubles] and the server shown, by address; none in offline mode. */
-    val sidebarTroubles: StateFlow<Map<String, ServerConnection.Trouble>> = combine(
+    /** [serverTroubles] and the server shown, by address; none in offline mode. */
+    private val allTroubles: StateFlow<Map<String, ServerConnection.Trouble>> = combine(
         serverTroubles,
         this.serverUrl,
         serverHeartbeat?.state?.map { it.serverDown } ?: flowOf(false),
@@ -230,20 +231,11 @@ class MainScreenViewModel(
         .distinctUntilChanged()
         .stateIn(screenModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** The desktop sidebar: whether it is shown (in a wide window), and what is folded in it. */
+    /** The desktop sidebar: whether it is shown (in a wide window). */
     val sidebarOpen = settingsRepository.getSidebarOpen()
-    val sidebarFolded = settingsRepository.getSidebarFolded()
-        .stateIn(screenModelScope, SharingStarted.Eagerly, emptySet())
 
     fun setSidebarOpen(open: Boolean) {
         screenModelScope.launch { settingsRepository.putSidebarOpen(open) }
-    }
-
-    fun toggleSidebarFold(key: String) {
-        val folded = sidebarFolded.value
-        screenModelScope.launch {
-            settingsRepository.putSidebarFolded(if (key in folded) folded - key else folded + key)
-        }
     }
 
     /** fork (several servers, step 7): the servers signed in to, those you're an admin on, and whose each list is. */
@@ -273,10 +265,10 @@ class MainScreenViewModel(
     }
 
     val localLibraryIds: StateFlow<Set<KomgaLibraryId>> = localLibraries?.libraryIds ?: MutableStateFlow(emptySet())
-    /** Greyed in the sidebar and the library menu; looked up again when books come or go while a server is down. */
+    /** Greyed in the library menu; looked up again when books come or go while a server is down. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val nothingHere: StateFlow<Set<KomgaLibraryId>> = combine(
-        sidebarTroubles,
+        allTroubles,
         libraries,
         otherServers,
         localLibraryIds,
@@ -486,6 +478,10 @@ class MainScreenViewModel(
 
     val navBarState = DrawerState(DrawerValue.Closed)
 
+    /** fork: kept here, so a book read or Settings opened in between doesn't empty it. */
+    val pageHistory = PageHistory()
+    val browseTabs = BrowseTabs()
+
     suspend fun toggleNavBar() {
         if (navBarState.currentValue == DrawerValue.Closed) navBarState.open()
         else navBarState.close()
@@ -549,6 +545,7 @@ class MainScreenViewModel(
     }
 
     private fun onBookDeletedEvent(navigator: Navigator, event: BookDeleted) {
+        pageHistory.forget { it is BookScreen && it.bookId == event.bookId }
         val lastScreen = navigator.lastItem
         if (lastScreen is BookScreen && lastScreen.bookId == event.bookId)
             navigator.replaceAll(SeriesScreen(event.seriesId))
@@ -561,16 +558,21 @@ class MainScreenViewModel(
             is OneshotScreen -> lastScreen.seriesId
             else -> null
         }
+        pageHistory.forget {
+            it is SeriesScreen && it.seriesId == event.seriesId || it is OneshotScreen && it.seriesId == event.seriesId
+        }
         if (seriesOpen == event.seriesId) navigator.replaceAll(LibraryScreen(event.libraryId))
     }
 
     private fun onLibraryDeleted(navigator: Navigator, event: LibraryDeleted) {
+        pageHistory.forget { it is LibraryScreen && it.libraryId == event.libraryId }
         val lastScreen = navigator.lastItem
         if (lastScreen is LibraryScreen && lastScreen.libraryId == event.libraryId)
             navigator.replaceAll(HomeScreen())
     }
 
     private fun onCollectionDeleted(navigator: Navigator, event: CollectionDeleted) {
+        pageHistory.forget { it is CollectionScreen && it.collectionId == event.collectionId }
         val lastScreen = navigator.lastItem
         if (lastScreen is CollectionScreen && lastScreen.collectionId == event.collectionId) {
             val success = navigator.popUntil { it is LibraryScreen }
@@ -579,6 +581,7 @@ class MainScreenViewModel(
     }
 
     private fun onReadListDeleted(navigator: Navigator, event: ReadListDeleted) {
+        pageHistory.forget { it is ReadListScreen && it.readListId == event.readListId }
         val lastScreen = navigator.lastItem
         if (lastScreen is ReadListScreen && lastScreen.readListId == event.readListId) {
             val success = navigator.popUntil { it is LibraryScreen }

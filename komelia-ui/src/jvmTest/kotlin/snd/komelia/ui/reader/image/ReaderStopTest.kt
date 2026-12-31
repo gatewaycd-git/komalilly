@@ -16,13 +16,11 @@ import snd.komelia.AppNotifications
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
-import snd.komelia.image.KomeliaPanelDetector
 import snd.komelia.image.ReaderImageFactory
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
-import snd.komelia.onnxruntime.OnnxRuntimeExecutionProvider
-import snd.komelia.onnxruntime.OnnxRuntimeRfDetr
+import snd.komelia.image.panels.PagePanels
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.fake
@@ -87,11 +85,6 @@ class ReaderStopTest {
         colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
         pageChangeFlow = MutableSharedFlow(),
     )
-    private val panelDetector = object : KomeliaPanelDetector(
-        fake<OnnxRuntimeRfDetr>(), OnnxRuntimeExecutionProvider.CPU, MutableStateFlow(0), emptyFlow(),
-    ) {
-        override fun getModelPath() = null
-    }
     private val pages = (1..5).map { PageMetadata(KomgaBookId("book"), it, null) }
 
     private fun checkStopped(stop: () -> Unit) = runBlocking {
@@ -118,7 +111,7 @@ class ReaderStopTest {
     fun panels() {
         val reader = PanelsReaderState(
             scope, settings, AppNotifications(), readerState, loader, MutableSharedFlow(),
-            panelDetector, ScreenScaleState(),
+            PagePanels { ByteArray(0) }, ScreenScaleState(),
         )
         reader.pageMetadata.value = pages
         reader.onPageChange(2)

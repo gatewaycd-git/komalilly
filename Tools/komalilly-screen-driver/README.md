@@ -583,7 +583,7 @@ Steps for any app; those marked ✓ are checks. A project adds its own.
 | `hold: label` | `then: label`, `number: 2`, `within: 10` | keeps a finger on it, which in most lists chooses it; `then` is what has to come |
 | `nowhere: label` ✓, `nowhere: [labels]` ✓ | `within: 10` | none of it on the whole page, scrolled from end to end; `do not see` and `wait until gone` only look at what is shown just now |
 | `switch: label` | `to: true` | turns the switch or box beside that label on or off; nothing when it is that already |
-| `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords |
+| `fill: field label` | `value:`, `secret: true` | types into that field and reads it back; `secret` for passwords: the value is in no log |
 | `back` | | the back button |
 | `wait for: label` ✓ | `within: 15` | waits until it is there |
 | `wait until gone: label` ✓ | `within: 30` | waits until it isn't |
@@ -820,7 +820,7 @@ together, never one without the other. `hooks`: the hooks it has; when the file 
 
 | | |
 | --- | --- |
-| from `driver.kit` | `step` (names a step), `rx` (a label as tests write it, as a pattern), `Stuck`, `web` (asks a server), `do`, and `App` for an `app.py` |
+| from `driver.kit` | `step` (names a step), `rx` (a label as tests write it, as a pattern), `Stuck`, `web` (asks a server), `do`, `free_port` (for a server on this computer that a device reaches), and `App` for an `app.py` |
 | of the device, `d` | finding: `look()`, `still()` (once nothing moves), `until(what, seconds, its name)`, `reveal(label)` (scrolls to it), `main(screen)` (whether it is a main page), `where()` |
 | | doing: `tap(label, expect=...)`, `fill(label, text)`, `back()`, `xy(x, y)`, `go(goal, ways)` (with `anywhere`, what can come at any time), `home()`, `reach(address)`, `pick_folder(...)`, `sh(command)` on the device, `adb(...)`, `pause(seconds)`, `stop(why)` |
 | | knowing: `pkg`, `serial`, `out` (its folder of results), `test.file(name)`, `at_end` (what is put back after the test) |
@@ -911,7 +911,14 @@ In the folder `out`:
   {"at": "10:25:12", "device": "android12", "serial": "emulator-5558", "android": "12", "screen": "1080 x 1920", "app": "1.0.0 2026-12-12 09:56:59", "test": "replaced-file", "step": 8, "check": "says that the file was replaced", "result": "PASS", "why": "", "picture": "out/android12/replaced-file-08-says-that-the-file-was-replaced.png"}
   ```
 - **`PICTURE.png.txt`** beside the picture of a check that didn't pass: the steps, the screen's words and the app's log
-  of that moment. Values named like a password are left out.
+  of that moment.
+- **What is private is in none of them** (`driver/private.py`): not in the logs, the reasons, the names of pictures, or what
+  the app itself logged. `***` stands for values named like a password, a key or a token, for what `fill` types with
+  `secret: true`, for sign-in headers and cookies, for sign-in data inside an address, and for email addresses; `(serial)`
+  for a real device's own number. Three exceptions: a picture shows what was on the screen; `points.jsonl` and
+  `results.json` name each device by its serial number, which the run needs to find it again; and a value of three
+  letters or fewer isn't hidden, nor a made-up password of plain words that stands in the test file itself. A secret that a step kept with `save as` isn't written down either, so a test that is to
+  go on in the middle after its process ended begins again at its first step. Look through the folder before you give it away.
 - **`history.jsonl`**: what came of each check in all runs, with the app and the state of the test it was made with.
   `--why` and `--wait` make a first guess at the cause from it: the app, the test or the tool changed since it last passed,
   only this device, comes and goes, or never passed yet. It only says where to look first. A step that took three times
@@ -1058,6 +1065,8 @@ The tool looks after its devices before and during a run (`driver/health.py`):
 | the notification shade is down | it is closed at once, before the next look; the log says so |
 | the device asks about an install (Play Protect: "Send app for a security check?") | the run says so at once, in its window and `watch-out.py`: somebody answers it on the device. The install waits for that, 200 s at most; nothing in the driver answers for you |
 | a phone on Wi-Fi answers by another name, or port | adb names it anew each time Wi-Fi debugging starts again. After 10 s without an answer the driver looks for it (adb's list, and adb's search for phones on the network), connects to it, and goes on with it under its new name; the run's record says so. `devices.yaml` needs only one of its names |
+| an emulator freezes: Android on it gives no answer three times in a row, asked every ten seconds | notices it after about a minute, starts the emulator again, and does the test it was in again |
+| an emulator is slow to answer, worn out or jammed as a test ends | starts it again before the next test, so that none is spoiled |
 | a device's process gives no sign for four minutes, or ends by itself | starts it again, with the test it was in and those after it; after four minutes without a sign an emulator is started again first. The second time in the same test that one is `STUCK` and the device goes on with the next; a device that doesn't even get to a test is given up, and the others go on |
 
 What is on an emulator stays. A real device is only connected again, unless the run has `--autopilot`: then it is

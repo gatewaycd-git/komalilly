@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import snd.komelia.image.panels.PagePanels
 import snd.komelia.AppNotifications
 import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.BookImageLoader
@@ -70,9 +71,7 @@ class ReaderLoadAgainTest {
             currentBookId = MutableStateFlow(null),
             bookSiblingsContext = BookSiblingsContext.Series,
             colorCorrectionRepository = fake<BookColorCorrectionRepository>(),
-            onnxRuntime = null,
-            panelDetector = null,
-            upscaler = null,
+            pagePanels = PagePanels { ByteArray(0) },
             colorCorrectionIsActive = flowOf(false),
         )
 

@@ -137,6 +137,8 @@ def plan(a):
         was = before.get((device, job.name), {})
         first = int(was.get('step') or 1) if a.first == 'failed' else int(a.first)
         if a.first == 'failed' and was.get('marks'): return replace(job, so_far=was)    # what it still owes, wherever that is in it
+        # a secret that a step before that one kept is written nowhere (driver/private.py): from the first step, then
+        if a.first == 'failed' and was.get('not_kept'): first = 1
         return replace(job, first=first, kept=was.get('kept', {}) if first > 1 else {})
 
     def to_do(device, serial):

@@ -37,7 +37,7 @@ class FindDetailsRun(
     private val search: suspend (KomgaSeriesId) -> SearchOutcome,
     /** How long until ComicVine answers again, when its hour is used up. */
     private val comicVineWait: suspend () -> Duration?,
-    /** Where the run is kept between restarts; null (the web app) keeps it in memory only. */
+    /** Where the run is kept between restarts; null keeps it in memory only. */
     private val copies: FindDetailsCopiesRepository?,
     private val server: suspend () -> String,
     private val scope: CoroutineScope,

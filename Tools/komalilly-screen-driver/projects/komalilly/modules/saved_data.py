@@ -59,6 +59,19 @@ def put_back_saved_data(d, _=True):
                f'rm -rf {kept(d)}')
 
 
+def put_back(d, folder, pieces):
+    """Installs an app from its pieces in a folder on the device, all in one go; says what Android said."""
+    said = d.sh('pm install-create -r')
+    session = said.partition('[')[2].partition(']')[0]
+    if not session.isdigit(): return said
+    for piece in pieces:
+        wrote = d.sh(f'pm install-write {session} {piece} {folder}/{piece}')
+        if 'Success' not in wrote:
+            d.sh(f'pm install-abandon {session}')
+            return wrote
+    return d.sh(f'pm install-commit {session}')
+
+
 @step('take folder access away')
 def take_folder_access_away(d, _=True):
     """Every folder the app was given leave to read (local libraries, the downloads folder) is no longer, as after a
@@ -67,19 +80,22 @@ def take_folder_access_away(d, _=True):
     (19 Dec: this stopped and started Android's framework before, which hung the phone emulator and made the tablet's
     crash: never again.)"""
     end(d)
-    apk = '/data/local/tmp/folder-access.apk'
-    found = d.sh(f'pm path {d.pkg}').strip().splitlines()
-    if not found or not found[0].startswith('package:'): d.stop(f'{d.pkg} is not installed here')
-    d.sh(f'cp {found[0][len("package:"):]} {apk}')
+    kept_in = '/data/local/tmp/folder-access'
+    found = [x.strip()[len('package:'):] for x in d.sh(f'pm path {d.pkg}').splitlines() if x.startswith('package:')]
+    if not found: d.stop(f'{d.pkg} is not installed here')
+    # every piece: an app from Google Play has several, and none of them goes back without the others
+    copied = d.sh(f'rm -rf {kept_in}; mkdir -p {kept_in} && cp {" ".join(found)} {kept_in}/ && ls {kept_in}').split()
+    if len(copied) != len(found): d.stop(f'only {len(copied)} of the app\'s {len(found)} pieces could be kept: left as it is')
     try:
         said = d.sh(f'cmd package uninstall -k {d.pkg} || pm uninstall -k {d.pkg}')
         if 'Success' not in said: d.stop(f'the app could not be taken off with its data kept: {said.strip()}')
-        said = d.sh(f'pm install -r {apk}')
+        said = put_back(d, kept_in, copied)
     finally:
         # never leave the device without the app, whatever happened above
-        if not d.sh(f'pm path {d.pkg}').strip(): said = d.sh(f'pm install -r {apk}')
-        d.sh(f'rm -f {apk}')
-    if not d.sh(f'pm path {d.pkg}').strip(): d.stop(f'the app could not be put back: {said.strip()}')
+        if not d.sh(f'pm path {d.pkg}').strip(): said = put_back(d, kept_in, copied)
+        there = d.sh(f'pm path {d.pkg}').count('package:')
+        if there == len(copied): d.sh(f'rm -rf {kept_in}')
+    if there != len(copied): d.stop(f'the app could not be put back (its {len(copied)} pieces are in {kept_in}): {said.strip()}')
     # each grant: "targetPkg=<app>" with "persisted=0x3" on the line after it; none may be left for this app
     grants = d.sh(f'dumpsys activity permissions | grep -A1 "targetPkg={d.pkg}$" | grep -c "persisted=0x[1-3]" || true')
     if grants.strip() not in ('', '0'): d.stop(f'the app still has {grants.strip()} folder grants')

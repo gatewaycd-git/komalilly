@@ -47,6 +47,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import snd.komelia.AppNotifications
 import snd.komelia.image.BookImageLoader
@@ -204,17 +206,15 @@ class ContinuousReaderState(
         }
     }
 
-    // fork: initialize's three cases as their own functions (was one long block; same steps)
     private suspend fun onBooksStateChange(newState: BookState) {
         val currentIntervals = pageIntervals.value
-        val currentBook = currentIntervals.getOrNull(currentIntervalIndex.value)?.book
-        val movedToPreviousBook = currentBook?.id == newState.nextBook?.id
+        val openBook = currentIntervals.indexOfFirst { it.book.id == newState.currentBook.id }
 
-        when {
-            currentIntervals.isEmpty() -> showFirstBooks(newState)
-            currentBook?.id == newState.currentBook.id -> onBookFileChanged(newState, currentIntervals)
-            movedToPreviousBook -> onMovedToPreviousBook(newState, currentIntervals)
-            else -> onMovedToNextBook(newState, currentIntervals)
+        when (openBook) {
+            // the reader opened, or went on to a book that isn't beside the ones shown
+            -1 -> showFirstBooks(newState)
+            currentIntervalIndex.value -> onBookFileChanged(newState, currentIntervals)
+            else -> onMovedToBook(openBook, newState, currentIntervals)
         }
     }
 
@@ -268,57 +268,23 @@ class ContinuousReaderState(
         lazyListState.requestScrollToItem(itemOf(readNow, readerState.readProgressPage.value))
     }
 
-    /** Scrolled back into the previous book: its own previous book is put in front, if not there yet. */
-    private suspend fun onMovedToPreviousBook(newState: BookState, currentIntervals: List<BookPagesInterval>) {
-        val isNew = newState.previousBook != null &&
-            currentIntervals.none { it.book.id == newState.previousBook.id }
+    /**
+     * Scrolled into another book of the list, at [openBook]. When it is the first one there, the book before it is put
+     * in front; when it is the last, the one after it is added. fork (27 Dec): the open book is looked up. It was
+     * counted, a book on or back each time: when books changed faster than the list on a slow device, one was left
+     * out, and the reader waited for good for a book it had passed, and saved no more pages.
+     */
+    private fun onMovedToBook(openBook: Int, newState: BookState, currentIntervals: List<BookPagesInterval>) {
+        fun isShown(book: KomeliaBook) = currentIntervals.any { it.book.id == book.id }
+        // https://issuetracker.google.com/issues/273025639
+        // can only prepend 130 elements without losing current items position
+        val before = newState.previousBook?.takeIf { openBook == 0 && !isShown(it) }
+            ?.let { BookPagesInterval(it, newState.previousBookPages.takeLast(100)) }
+        val after = newState.nextBook?.takeIf { openBook == currentIntervals.lastIndex && !isShown(it) }
+            ?.let { BookPagesInterval(it, newState.nextBookPages) }
 
-        // on new interval prepend interval index stays the same because old previous interval becomes
-        // current one
-        // int4 -> int5 -> int6
-        //          ^current
-        // becomes
-        //  int3 -> int4 -> int5 -> int6
-        //           ^current
-        if (isNew) {
-            withContext(Dispatchers.Default) {
-                pageIntervals.value = listOf(
-                    BookPagesInterval(
-                        newState.previousBook,
-                        // https://issuetracker.google.com/issues/273025639
-                        // can only prepend 130 elements without losing current items position
-                        newState.previousBookPages.takeLast(100)
-                    )
-                ).plus(currentIntervals)
-            }
-        }
-        // decrement interval index if previous interval already exists
-        // int4 -> int5 -> int6 -> int7
-        //                  ^current
-        // becomes
-        // int4 -> int5 -> int6 -> int7
-        //          ^current
-        else {
-            currentIntervalIndex.update { it - 1 }
-        }
-    }
-
-    /** Scrolled on into the next book: its own next book is added at the end, if not there yet. */
-    private suspend fun onMovedToNextBook(newState: BookState, currentIntervals: List<BookPagesInterval>) {
-        val isNew = newState.nextBook != null &&
-            currentIntervals.none { it.book.id == newState.nextBook.id }
-
-        if (isNew) {
-            withContext(Dispatchers.Default) {
-                pageIntervals.value = currentIntervals.plus(
-                    BookPagesInterval(
-                        newState.nextBook,
-                        newState.nextBookPages
-                    )
-                )
-            }
-        }
-        currentIntervalIndex.update { it + 1 }
+        pageIntervals.value = listOfNotNull(before) + currentIntervals + listOfNotNull(after)
+        currentIntervalIndex.value = if (before == null) openBook else openBook + 1
     }
 
     fun stop() {
@@ -347,7 +313,13 @@ class ContinuousReaderState(
      * before or after (very short ones can be scrolled past at once). False when the reader stays where it is: the
      * user would rather have the next book's newer version, or it opens by itself.
      */
-    private suspend fun goToBook(book: KomgaBookId, page: Int): Boolean {
+    private suspend fun goToBook(book: KomgaBookId, page: Int): Boolean =
+        goingToBook.withLock { goBookByBook(book, page) }
+
+    /** One way at a time: scrolling and a card's button can both go to another book. */
+    private val goingToBook = Mutex()
+
+    private suspend fun goBookByBook(book: KomgaBookId, page: Int): Boolean {
         while (true) {
             val current = readerState.booksState.value?.currentBook?.id
             if (current == book) return true
@@ -360,7 +332,9 @@ class ContinuousReaderState(
 
             val now = readerState.booksState.value?.currentBook?.id
             if (now == current) return false
-            bookInView.first { it?.book?.id == now }
+            // the list follows; whichever book is open by then, so this can't wait for one that is passed already
+            combine(bookInView, readerState.booksState) { inView, books -> inView?.book?.id == books?.currentBook?.id }
+                .first { it }
         }
     }
 

@@ -33,7 +33,8 @@ internal class FailedDownloads(val titles: List<String?>, val error: Throwable)
 /** Whether the server's own check already tells the user of this, in the bar with what to do about it. */
 fun isToldByServerCheck(error: Throwable): Boolean = errorKind(error) in TOLD_BY_SERVER_CHECK
 
-private val TOLD_BY_SERVER_CHECK = setOf(ErrorKind.NO_ANSWER, ErrorKind.CERTIFICATE, ErrorKind.SIGN_IN_REFUSED)
+private val TOLD_BY_SERVER_CHECK =
+    setOf(ErrorKind.NO_ANSWER, ErrorKind.CERTIFICATE, ErrorKind.SIGN_IN_REFUSED, ErrorKind.SIGN_IN_PAGE)
 
 /**
  * fork (23 Dec): the downloads that failed for good, for a notice (only the Downloads page said so). A series' books

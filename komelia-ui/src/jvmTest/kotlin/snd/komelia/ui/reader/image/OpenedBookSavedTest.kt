@@ -19,6 +19,7 @@ import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
 import snd.komelia.komga.api.model.KomeliaBook
 import snd.komelia.settings.ImageReaderSettingsRepository
+import snd.komelia.settings.model.ReaderType
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.fake
@@ -38,6 +39,8 @@ class OpenedBookSavedTest {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val saved = mutableListOf<Int?>()
     private var pageCount = 10
+    private var keptType = ReaderType.PAGED
+    private var direction = "LEFT_TO_RIGHT"
 
     @AfterTest
     fun cleanup() = scope.cancel()
@@ -53,13 +56,13 @@ class OpenedBookSavedTest {
         "getUpsamplingMode" -> flowOf(snd.komelia.image.UpsamplingMode.NEAREST)
         "getDownsamplingKernel" -> flowOf(snd.komelia.image.ReduceKernel.NEAREST)
         "getFlashWith" -> flowOf(snd.komelia.settings.model.ReaderFlashColor.BLACK)
-        "getReaderType" -> flowOf(snd.komelia.settings.model.ReaderType.PAGED)
+        "getReaderType" -> flowOf(keptType)
         "getFlashDuration" -> flowOf(1L)
         "getFlashEveryNPages" -> flowOf(1)
         else -> flowOf(false)
     }
 
-    private suspend fun open(book: KomeliaBook, markReadProgress: Boolean = true) {
+    private suspend fun open(book: KomeliaBook, markReadProgress: Boolean = true): ReaderState {
         val bookApi = fake<KomgaBookApi> { method, args ->
             when {
                 method.name.startsWith("isContentLocal") -> false
@@ -79,7 +82,7 @@ class OpenedBookSavedTest {
         val state = ReaderState(
             bookApi = bookApi,
             seriesApi = fake<KomgaSeriesApi> { method, _ ->
-                if (method.name.startsWith("getOneSeries")) TestData.series("s1") else null
+                if (method.name.startsWith("getOneSeries")) TestData.series("s1", direction = direction) else null
             },
             readListApi = fake<KomgaReadListApi>(),
             navigator = navigator,
@@ -96,6 +99,7 @@ class OpenedBookSavedTest {
         )
         withTimeout(5_000) { state.initialize(book.id) }
         assertIs<LoadState.Success<Unit>>(state.state.value)
+        return state
     }
 
     @Test
@@ -127,5 +131,20 @@ class OpenedBookSavedTest {
     fun `a book read without recording is not saved`() = runBlocking {
         open(TestData.book("b1"), markReadProgress = false)
         assertEquals(emptyList(), saved)
+    }
+
+    @Test
+    fun `Panels mode stays on for every series but webtoons`() = runBlocking {
+        val opensWith = { kept: ReaderType, readingDirection: String ->
+            keptType = kept
+            direction = readingDirection
+            runBlocking { open(TestData.book("b1")).readerType.value }
+        }
+        assertEquals(ReaderType.PANELS, opensWith(ReaderType.PANELS, "LEFT_TO_RIGHT"))
+        assertEquals(ReaderType.PANELS, opensWith(ReaderType.PANELS, "RIGHT_TO_LEFT"))
+        assertEquals(ReaderType.PANELS, opensWith(ReaderType.PANELS, "VERTICAL"))
+        assertEquals(ReaderType.CONTINUOUS, opensWith(ReaderType.PANELS, "WEBTOON"))
+        assertEquals(ReaderType.PAGED, opensWith(ReaderType.CONTINUOUS, "RIGHT_TO_LEFT"))
+        assertEquals(ReaderType.CONTINUOUS, opensWith(ReaderType.CONTINUOUS, "VERTICAL"))
     }
 }

@@ -161,12 +161,6 @@ class SettingsRepositoryWrapper(
 
     override suspend fun putSidebarOpen(open: Boolean) = wrapper.transform { it.copy(sidebarOpen = open) }
 
-    override fun getSidebarFolded(): Flow<Set<String>> =
-        wrapper.state.map { it.sidebarFolded }.distinctUntilChanged()
-
-    override suspend fun putSidebarFolded(keys: Set<String>) =
-        wrapper.transform { it.copy(sidebarFolded = keys) }
-
     override fun getLibraryButtonHomeOnly(): Flow<Boolean> {
         return wrapper.state.map { it.libraryButtonHomeOnly }.distinctUntilChanged()
     }
@@ -234,6 +228,10 @@ class SettingsRepositoryWrapper(
     override suspend fun putHiddenLibraries(libraryIds: Set<String>) {
         wrapper.transform { it.copy(hiddenLibraries = libraryIds) }
     }
+
+    override fun getRenewSignIns(): Flow<Boolean> = wrapper.state.map { it.renewSignIns }.distinctUntilChanged()
+
+    override suspend fun putRenewSignIns(renew: Boolean) = wrapper.transform { it.copy(renewSignIns = renew) }
 
     override fun getUseNewLookups(): Flow<Boolean> {
         return wrapper.state.map { it.useNewLookups }.distinctUntilChanged()

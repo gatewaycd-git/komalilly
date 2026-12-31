@@ -1,13 +1,11 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.db.repository
 
-import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.Flow
 import snd.komelia.db.ImageReaderSettings
 import snd.komelia.db.SettingsStateWrapper
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
-import snd.komelia.image.UpscaleMode
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.ContinuousReadingDirection
 import snd.komelia.settings.model.LayoutScaleType
@@ -188,38 +186,6 @@ class ReaderSettingsRepositoryWrapper(
 
     override suspend fun putControlsByDoubleTap(enable: Boolean) {
         wrapper.transform { it.copy(controlsByDoubleTap = enable) }
-    }
-
-    override fun getUpscalerMode(): Flow<UpscaleMode> {
-        return wrapper.mapState { it.ortUpscalerMode }
-    }
-
-    override suspend fun putUpscalerMode(mode: UpscaleMode) {
-        wrapper.transform { it.copy(ortUpscalerMode = mode) }
-    }
-
-    override fun getOnnxRuntimeDeviceId(): Flow<Int> {
-        return wrapper.mapState { it.ortUpscalerDeviceId }
-    }
-
-    override suspend fun putOnnxRuntimeDeviceId(deviceId: Int) {
-        wrapper.transform { it.copy(ortUpscalerDeviceId = deviceId) }
-    }
-
-    override fun getOnnxRuntimeTileSize(): Flow<Int> {
-        return wrapper.mapState { it.ortUpscalerTileSize }
-    }
-
-    override suspend fun putOnnxRuntimeTileSize(tileSize: Int) {
-        wrapper.transform { it.copy(ortUpscalerTileSize = tileSize) }
-    }
-
-    override fun getUpscalerOnnxModel(): Flow<PlatformFile?> {
-        return wrapper.mapState { it.ortUpscalerUserModelPath }
-    }
-
-    override suspend fun putUpscalerOnnxModel(name: PlatformFile?) {
-        wrapper.transform { it.copy(ortUpscalerUserModelPath = name) }
     }
 
     override suspend fun resetToDefaults() {

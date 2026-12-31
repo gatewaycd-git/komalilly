@@ -56,6 +56,7 @@ import snd.komelia.komga.api.model.pageReached
 import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.settings.ImageReaderSettingsRepository
 import snd.komelia.settings.model.ReaderFlashColor
+import snd.komelia.settings.model.PagedReadingDirection
 import snd.komelia.settings.model.ReaderType
 import snd.komelia.ui.BookSiblingsContext
 import snd.komelia.ui.LoadState
@@ -75,6 +76,7 @@ import snd.komelia.ui.reader.OpenBookChange
 import snd.komelia.ui.reader.OpenBookWatch
 import snd.komelia.ui.reader.issues.IssueList
 import snd.komelia.ui.reader.readerScreen
+import kotlin.concurrent.Volatile
 
 typealias SpreadIndex = Int
 
@@ -230,11 +232,15 @@ class ReaderState(
 
             val currentSeries = opened.series
             series.value = currentSeries
+            val keptType = readerSettingsRepository.getReaderType().first()
             readerType.value = when (currentSeries.metadata.readingDirection) {
-                KomgaReadingDirection.LEFT_TO_RIGHT -> ReaderType.PAGED
-                KomgaReadingDirection.RIGHT_TO_LEFT -> ReaderType.PAGED
+                // Panels mode is a way of reading pages too: once on, it stays on for these
+                KomgaReadingDirection.LEFT_TO_RIGHT,
+                KomgaReadingDirection.RIGHT_TO_LEFT ->
+                    if (keptType == ReaderType.PANELS) ReaderType.PANELS else ReaderType.PAGED
+
                 KomgaReadingDirection.WEBTOON -> ReaderType.CONTINUOUS
-                KomgaReadingDirection.VERTICAL, null -> readerSettingsRepository.getReaderType().first()
+                KomgaReadingDirection.VERTICAL, null -> keptType
             }
 
             state.value = LoadState.Success(Unit)
@@ -533,6 +539,23 @@ class ReaderState(
         if (state.currentBook.id == book.id) isPageUnsaved = true
         booksState.value = state.withPages(book, pages)
         return true
+    }
+
+    /** The one picked in this reader, for as long as it is open: also after Panels mode is switched on or off. */
+    @Volatile
+    private var pickedReadingDirection: PagedReadingDirection? = null
+
+    /** For reading by pages and by panels: the one picked here, else the series' own, else the one last picked. */
+    suspend fun pagedReadingDirection(): PagedReadingDirection =
+        pickedReadingDirection ?: when (series.value?.metadata?.readingDirection) {
+            KomgaReadingDirection.LEFT_TO_RIGHT -> PagedReadingDirection.LEFT_TO_RIGHT
+            KomgaReadingDirection.RIGHT_TO_LEFT -> PagedReadingDirection.RIGHT_TO_LEFT
+            else -> readerSettingsRepository.getPagedReaderReadingDirection().first()
+        }
+
+    fun onPagedReadingDirectionChange(direction: PagedReadingDirection) {
+        pickedReadingDirection = direction
+        stateScope.launch { readerSettingsRepository.putPagedReaderReadingDirection(direction) }
     }
 
     fun onReaderTypeChange(type: ReaderType) {

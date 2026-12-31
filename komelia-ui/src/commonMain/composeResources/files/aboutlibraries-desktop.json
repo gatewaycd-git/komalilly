@@ -606,24 +606,6 @@
             ]
         },
         {
-            "uniqueId": "io.github.snd-r.komf:api-models",
-            "artifactVersion": "2.1.0",
-            "name": "Komf API models",
-            "website": "https://github.com/Snd-R/komf",
-            "licenses": [
-                "MIT"
-            ]
-        },
-        {
-            "uniqueId": "io.github.snd-r.komf:client",
-            "artifactVersion": "2.1.0",
-            "name": "Komf API client",
-            "website": "https://github.com/Snd-R/komf",
-            "licenses": [
-                "MIT"
-            ]
-        },
-        {
             "uniqueId": "io.github.snd-r:komga-client",
             "artifactVersion": "0.11.0",
             "name": "komga-client",

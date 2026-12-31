@@ -105,22 +105,25 @@ class BaselineProfileGenerator {
     private fun MacrobenchmarkScope.need(selector: BySelector): UiObject2 =
         device.wait(Until.findObject(selector), WAIT) ?: error("not on the screen: $selector")
 
-    /** Scrolls the page down until it shows, a few times at most. */
+    /** Scrolls the page until it shows: down, then up, as the page stays where the last part left it. */
     private fun MacrobenchmarkScope.reveal(selector: BySelector): UiObject2 {
         device.wait(Until.findObject(selector), 5_000)?.let { return it }
-        repeat(6) {
-            scrollDown()
+        for (direction in listOf(Direction.DOWN, Direction.UP)) repeat(6) {
+            scroll(direction)
             device.findObject(selector)?.let { return it }
         }
         error("not found by scrolling: $selector")
     }
 
-    private fun MacrobenchmarkScope.scrollDown() {
-        val list = device.findObject(By.scrollable(true))
+    private fun MacrobenchmarkScope.scrollDown() = scroll(Direction.DOWN)
+
+    private fun MacrobenchmarkScope.scroll(direction: Direction) {
+        // the page itself: on a narrow screen the row of tabs above it scrolls too, sideways
+        val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
         val x = device.displayWidth / 2
         val h = device.displayHeight
-        if (list != null) list.scroll(Direction.DOWN, 0.8f)
-        else device.swipe(x, h * 3 / 4, x, h / 4, 20)
+        val (from, to) = if (direction == Direction.DOWN) h * 3 / 4 to h / 4 else h / 4 to h * 3 / 4
+        if (list != null) list.scroll(direction, 0.8f) else device.swipe(x, from, x, to, 20)
         device.waitForIdle()
     }
 }

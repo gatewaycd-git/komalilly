@@ -3,9 +3,6 @@ package snd.komelia.ui.reader.epub
 
 import cafe.adriel.voyager.navigator.Navigator
 import snd.komelia.offline.local.LocalEpubMap
-import com.fleeksoft.ksoup.Ksoup
-import com.fleeksoft.ksoup.nodes.Element
-import com.fleeksoft.ksoup.parser.Parser.Companion.xmlParser
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +31,6 @@ import snd.komelia.ui.platform.PlatformType
 import snd.komelia.ui.reader.issues.EpubIssues
 import snd.komelia.ui.reader.issues.IssueList
 import snd.komelia.ui.reader.readerScreen
-import snd.komelia.ui.platform.PlatformType.WEB_KOMF
 import snd.komga.client.book.KomgaBookId
 import snd.komga.client.book.R2Progression
 import snd.komga.client.readlist.KomgaReadListId
@@ -235,8 +231,8 @@ class KomgaEpubReaderState(
                 when (val urlString = request.url.toString()) {
                     "http://komelia/komga.html" -> {
                         val bytes = Res.readBytes("files/komga.html")
-                        // fork: nothing in a book runs or reaches out (the web app's page is made another way)
-                        val page = if (platformType == WEB_KOMF) bytes else withBookPolicy(bytes, serverUrl.first())
+                        // fork: nothing in a book runs or reaches out
+                        val page = withBookPolicy(bytes, serverUrl.first())
                         ResourceLoadResult(data = page, contentType = "text/html")
                     }
 
@@ -281,11 +277,7 @@ class KomgaEpubReaderState(
                 urlString = url,
                 serverUrl = serverUrl
             ).data.decodeToString()
-            if (platformType == WEB_KOMF) {
-                val document = Ksoup.parse(textResponse, xmlParser()) //strict xhtml rules
-                addCrossOriginToElements(document)
-                document.outerHtml()
-            } else cleanBookXhtml(textResponse)
+            cleanBookXhtml(textResponse)
         }
             .onFailure {
                 logger.catching(it)
@@ -293,13 +285,5 @@ class KomgaEpubReaderState(
                 if (url.endsWith("/manifest") && it !is CancellationException) onLoadFailed(it)
             }
             .getOrNull()
-    }
-
-    private fun addCrossOriginToElements(body: Element) {
-        buildList {
-            addAll(body.getElementsByTag("link"))
-            addAll(body.getElementsByTag("img"))
-            addAll(body.getElementsByTag("image"))
-        }.forEach { it.attr("crossorigin", "use-credentials") }
     }
 }

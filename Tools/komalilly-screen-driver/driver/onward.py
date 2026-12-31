@@ -24,6 +24,7 @@ def stays(had, steps, app):
     begins at its first step. had: its end, or what it had told until its process was gone. app: the app that is on the
     device now; what passed with another one says nothing of this one."""
     if not had or not had.get('marks') or not app or had.get('app') != app: return None
+    if had.get('not_kept'): return None    # a secret one of its steps kept is written nowhere (driver/private.py)
     checks = had.get('checks', [])
     of_steps = checks[:had.get('of_steps', len(checks))]
     # after its steps comes whether the app crashed: in which step it did can't be told

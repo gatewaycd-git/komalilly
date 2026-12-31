@@ -1,11 +1,9 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.settings
 
-import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.Flow
 import snd.komelia.image.ReduceKernel
 import snd.komelia.image.UpsamplingMode
-import snd.komelia.image.UpscaleMode
 import snd.komelia.settings.model.ContinuousReadingDirection
 import snd.komelia.settings.model.LayoutScaleType
 import snd.komelia.settings.model.PageDisplayLayout
@@ -79,18 +77,6 @@ interface ImageReaderSettingsRepository {
     /** Experimental: the reader controls open by double tap or a long swipe up, not a tap in the middle. */
     fun getControlsByDoubleTap(): Flow<Boolean>
     suspend fun putControlsByDoubleTap(enable: Boolean)
-
-    fun getUpscalerMode(): Flow<UpscaleMode>
-    suspend fun putUpscalerMode(mode: UpscaleMode)
-
-    fun getOnnxRuntimeDeviceId(): Flow<Int>
-    suspend fun putOnnxRuntimeDeviceId(deviceId: Int)
-
-    fun getOnnxRuntimeTileSize(): Flow<Int>
-    suspend fun putOnnxRuntimeTileSize(tileSize: Int)
-
-    fun getUpscalerOnnxModel(): Flow<PlatformFile?>
-    suspend fun putUpscalerOnnxModel(name: PlatformFile?)
 
     /** fork: "Reset all to system defaults" */
     suspend fun resetToDefaults()

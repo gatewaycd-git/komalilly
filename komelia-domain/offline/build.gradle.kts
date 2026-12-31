@@ -1,5 +1,4 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -22,10 +21,6 @@ kotlin {
     }
 
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
     compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 
     sourceSets {
@@ -50,7 +45,6 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.komga.client)
             implementation(libs.ksoup) // reads local EPUBs' package and navigation files
-            implementation(libs.komf.client)
             implementation(libs.ktor.client.core)
         }
 

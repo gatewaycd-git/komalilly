@@ -23,6 +23,9 @@ if (WIN32)
             src/komelia_callbacks.h
             src/komelia_callbacks.c
             src/komelia_webview.h
+            src/sign_in_pages.h
+            src/sign_in_pages.c
+            src/webview2/sign_in_pages_webview2.c
             src/webview2/komelia_webview_webview2.c
             src/webview2/win32_strings.h
             src/webview2/win32_strings.c
@@ -49,6 +52,10 @@ else ()
                 src/komelia_callbacks.h
                 src/komelia_callbacks.c
                 src/komelia_webview.h
+                src/sign_in_pages.h
+                src/sign_in_pages.c
+                src/webkit2gtk/sign_in_pages_webkit2gtk.h
+                src/webkit2gtk/sign_in_pages_webkit2gtk.c
                 src/webkit2gtk/komelia_webview_webkit2gtk.c
         )
         add_library(

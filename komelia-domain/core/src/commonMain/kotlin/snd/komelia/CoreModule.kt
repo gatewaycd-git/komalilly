@@ -10,7 +10,6 @@ import snd.komelia.offline.OfflineModule
 import snd.komelia.settings.CommonSettingsRepository
 import snd.komelia.settings.EpubReaderSettingsRepository
 import snd.komelia.settings.ImageReaderSettingsRepository
-import snd.komelia.settings.KomfSettingsRepository
 import snd.komelia.settings.SecretsRepository
 
 class CoreModule(
@@ -27,8 +26,7 @@ data class AppRepositories(
     val colorLevelsPresetRepository: ColorLevelsPresetRepository,
     val bookColorCorrectionRepository: BookColorCorrectionRepository,
     val secretsRepository: SecretsRepository,
-    val komfSettingsRepository: KomfSettingsRepository,
     val homeScreenFilterRepository: HomeScreenFilterRepository,
-    /** fork: Find details' copies for Komga series; null where Find details isn't available (the web app). */
+    /** fork: Find details' copies for Komga series; null where Find details isn't available. */
     val findDetailsCopiesRepository: snd.komelia.finder.FindDetailsCopiesRepository? = null,
 )

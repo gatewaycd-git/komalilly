@@ -17,7 +17,6 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -37,7 +36,6 @@ import snd.komelia.komga.api.model.KomeliaSeries
 import snd.komelia.offline.tasks.OfflineTaskEmitter
 import snd.komelia.offline.book.repository.OfflineBookRepository
 import snd.komelia.settings.CommonSettingsRepository
-import snd.komelia.settings.KomfSettingsRepository
 import snd.komelia.ui.LoadState
 import snd.komelia.ui.LoadState.Error
 import snd.komelia.ui.LoadState.Loading
@@ -46,9 +44,6 @@ import snd.komelia.ui.LoadState.Uninitialized
 import snd.komelia.ui.collection.SeriesCollectionsState
 import snd.komelia.ui.common.cards.DEFAULT_CARD_WIDTH
 import snd.komelia.ui.common.menus.SeriesMenuActions
-import snd.komelia.ui.series.mangabaka.state.MangaBakaMetadataState
-import snd.komf.api.mangabaka.KomfMangaBakaTag
-import snd.komf.client.KomfMangaBakaClient
 import snd.komga.client.library.KomgaLibrary
 import snd.komga.client.series.KomgaSeriesId
 import snd.komga.client.sse.KomgaEvent
@@ -64,8 +59,6 @@ class SeriesViewModel(
     private val seriesApi: KomgaSeriesApi,
     private val taskEmitter: OfflineTaskEmitter?,
     private val offlineBookRepository: OfflineBookRepository?,
-    private val komfMangaBakaClient: KomfMangaBakaClient,
-    private val komfSettingsRepository: KomfSettingsRepository,
     private val bookApi: KomgaBookApi,
     collectionApi: KomgaCollectionsApi,
     referentialApi: KomgaReferentialApi,
@@ -130,16 +123,6 @@ class SeriesViewModel(
         val repository = offlineBookRepository ?: return
         downloadedBooksCount.value = repository.findAll(seriesId).count { it.fileDownloaded }
     }
-    private val mangaBakaTags = MutableStateFlow<List<KomfMangaBakaTag>?>(null)
-    val mangaBakaState = this.series.map { series ->
-        series?.mangaBakaMetadata?.let {
-            MangaBakaMetadataState(
-                metadata = it,
-                allTags = mangaBakaTags,
-                coroutineScope = screenModelScope
-            )
-        }
-    }.stateIn(screenModelScope, SharingStarted.Lazily, null)
 
     val library = MutableStateFlow<KomgaLibrary?>(null)
     var currentTab by mutableStateOf(defaultTab)
@@ -187,15 +170,6 @@ class SeriesViewModel(
                 mutableState.value = Success(Unit)
             }.onFailure { mutableState.value = Error(it) }
         }
-
-        notifications.runCatchingToNotifications {
-            val komfEnabled = komfSettingsRepository.getKomfEnabled().first()
-            val mangaBakaEnabled = komfSettingsRepository.getMangaBakaEnabled().first()
-            if (komfEnabled && mangaBakaEnabled) {
-                mangaBakaTags.value = komfMangaBakaClient.getTags()
-            }
-        } // fork: MangaBaka's tags are extras: when Komf doesn't answer, the notice says so and the page stays
-        // (it turned the whole series page into an error)
 
         series.filterNotNull()
             .combine(libraries) { series, libraries ->

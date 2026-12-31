@@ -461,7 +461,6 @@ class SeriesBooksState(
             }
         },
         markAsUnread = { books -> launchWithReloadLock { books.forEach { bookApi.deleteReadProgress(it.id) } } },
-        delete = { books -> launchWithReloadLock { books.forEach { bookApi.deleteBook(it.id) } } },
         download =
             { books -> launchWithReloadLock { books.forEach { requireNotNull(taskEmitter).downloadBook(it.id) } } },
         deleteDownloaded = { books -> launchWithReloadLock { books.forEach { taskEmitter?.deleteBook(it.id) } } }

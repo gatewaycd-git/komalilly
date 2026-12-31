@@ -149,17 +149,16 @@ class KomeliaDataCopyTest {
     }
 
     @Test
-    fun `fonts and helper files come along`() {
+    fun `fonts come along, and what belonged to ONNX Runtime does not`() {
         oldData()
         old.resolve("fonts").mkdirs()
         old.resolve("fonts/serif.ttf").writeText("font")
         old.resolve("onnxruntime/data").mkdirs()
         old.resolve("onnxruntime/data/runtime.dll").writeText("dll")
-        new.resolve("onnxruntime").mkdirs() // made by the start of the app
         assertTrue(copier().run())
         assertCopied()
         assertEquals("font", new.resolve("fonts/serif.ttf").readText())
-        assertEquals("dll", new.resolve("onnxruntime/data/runtime.dll").readText())
+        assertFalse(new.resolve("onnxruntime").exists())
         assertEquals(
             new.resolve("fonts/serif.ttf").path,
             connect(new, "komelia.sqlite").text("SELECT path FROM UserFonts")
@@ -177,14 +176,14 @@ class KomeliaDataCopyTest {
     }
 
     @Test
-    fun `no room for the helper files only leaves those out`() {
+    fun `no room for the fonts only leaves those out`() {
         oldData()
-        old.resolve("onnxruntime").mkdirs()
-        old.resolve("onnxruntime/runtime.dll").writeBytes(ByteArray(2_000_000))
+        old.resolve("fonts").mkdirs()
+        old.resolve("fonts/serif.ttf").writeBytes(ByteArray(2_000_000))
         // room for the databases but not for the 2 MB
         assertTrue(copier(free = 50L * 1024 * 1024 + 1_000_000).run())
         assertCopied()
-        assertFalse(new.resolve("onnxruntime/runtime.dll").exists())
+        assertFalse(new.resolve("fonts/serif.ttf").exists())
     }
 
     @Test

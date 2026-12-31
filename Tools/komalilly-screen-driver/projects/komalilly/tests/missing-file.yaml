@@ -22,7 +22,7 @@ steps:
     within: 90
     check: says that the file is gone
   - turn to page: 14
-  - wait for: ~couldn't be read from the book's file
+  - wait for: ~Couldn't read this page
     check: a page that wasn't loaded yet says why, in plain words
   - no notice: ~file is gone
     check: that the file is gone is said once, not at every page

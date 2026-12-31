@@ -185,6 +185,27 @@ class AfterACrash(Quiet):
 
 
 class Fitness(Quiet):
+    def test_a_fast_reader_with_nothing_for_a_moment_is_asked_again(self):
+        """While it runs Android refuses the slow one, so only it can say what is there (30 Dec: 20 looks in vain)."""
+        full = '<hierarchy><node text="Home" bounds="[0,0][10,10]"/></hierarchy>'
+        self.d.halt, self.d.alive, self.d.size = None, mock.Mock(), lambda: (10, 10)
+        self.d.quirk, self.d.adb = lambda *a: 20, mock.Mock(return_value='cat: /sdcard/u.xml: No such file or directory')
+        self.d.reader = mock.Mock(); self.d.reader.dump_hierarchy.side_effect = ['<hierarchy/>'] * 5 + [full]
+        with mock.patch('driver.droid.time.sleep'), mock.patch('driver.droid.fast_reader', return_value=self.d.reader), mock.patch('driver.droid.Screen', side_effect=lambda x, size: x):
+            self.assertEqual(type(self.d).read_screen(self.d), full)
+
+    def test_an_app_that_is_just_starting_is_waited_for(self):
+        bar, app, other = (types.SimpleNamespace(pkg=p) for p in ('com.android.systemui', self.d.pkg, 'com.example.other'))
+        self.d.until = lambda test, secs, what: app if test(app) else None
+        self.d.stop = mock.Mock()
+        type(self.d).guard(self.d, bar)
+        self.d.stop.assert_not_called()
+        type(self.d).guard(self.d, other)
+        self.d.stop.assert_called_once()
+        self.d.until = lambda *a: None    # the bar and nothing else, for good: that is said
+        type(self.d).guard(self.d, bar)
+        self.assertEqual(self.d.stop.call_count, 2)
+
     def test_a_jammed_device_is_unfit(self):
         self.d.ear.jammed = 'Android hangs'
         self.assertEqual(self.d.unfit(), 'the device jammed: Android hangs')
@@ -200,7 +221,7 @@ class Fitness(Quiet):
 
     def test_wifi_that_is_on_and_not_connected_makes_it_unfit(self):
         """23 Dec, Android 8: its access point had failed as it started, and no download came."""
-        self.d.worn_out, self.d.alive = mock.Mock(return_value=''), mock.Mock()
+        self.d.sluggish, self.d.worn_out, self.d.alive = mock.Mock(return_value=''), mock.Mock(return_value=''), mock.Mock()
         self.d.sh = mock.Mock(return_value='1\n3: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500')
         with mock.patch.object(droid.time, 'time', side_effect=[0, 10, 30]):
             self.assertEqual(self.d.unfit(), 'its Wi-Fi is on, but not connected')

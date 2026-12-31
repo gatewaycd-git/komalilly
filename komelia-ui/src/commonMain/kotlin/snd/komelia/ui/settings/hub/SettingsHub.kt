@@ -313,6 +313,7 @@ private fun searchIndex(): List<SearchEntry> {
             stringResource(Res.string.settings_offline_mode_switch),
             stringResource(Res.string.settings_navigation_log_out),
             stringResource(Res.string.settings_use_new_lookups),
+            stringResource(Res.string.settings_renew_sign_ins),
             stringResource(Res.string.settings_allow_plain_http)))
         // a server's settings are on its card, for its admins
         if (isServerAdmin) addAll(e(SettingsSection.ACCOUNT,

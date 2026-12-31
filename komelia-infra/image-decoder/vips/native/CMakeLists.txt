@@ -2,10 +2,6 @@ cmake_minimum_required(VERSION 3.25)
 project(komelia_image_decoder C CXX)
 set(CMAKE_C_STANDARD 23)
 
-OPTION(CUDA_GPU_ENUMERATION "build gpu enumeration shared lib for cuda" OFF)
-OPTION(DXGI_GPU_ENUMERATION "build gpu enumeration shared lib for dxgi" OFF)
-OPTION(ROCM_GPU_ENUMERATION "build gpu enumeration shared lib for rocm" OFF)
-
 if (ANDROID)
     find_package(JNI REQUIRED)
 else ()

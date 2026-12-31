@@ -197,24 +197,6 @@
    "website": "https://github.com/zlib-ng/zlib-ng",
    "source": "12731092979c6d07f42da27da673a9f6c7b13586",
    "note": null
-  },
-  {
-   "name": "ONNX Runtime",
-   "version": "1.25.0",
-   "license": "MIT",
-   "file": "native-onnxruntime.txt",
-   "website": "https://github.com/microsoft/onnxruntime",
-   "source": "7a71bc575b189cdedea7fa2c0f87389f870bd10e",
-   "note": "Used for image upscaling. Its third-party notices are included with the licence."
-  },
-  {
-   "name": "LLVM OpenMP runtime (libomp)",
-   "version": null,
-   "license": "Apache-2.0 WITH LLVM-exception",
-   "file": "native-libomp.txt",
-   "website": "https://github.com/llvm/llvm-project",
-   "source": "Android NDK",
-   "note": "Comes with the Android NDK; used by ONNX Runtime on Android."
   }
  ],
  "sourceIncluded": [
@@ -267,7 +249,6 @@
  "licenseFiles": {
   "cafe.adriel.voyager:": "lib-adrielcafe_voyager.txt",
   "com.fleeksoft.ksoup:": "lib-fleeksoft_ksoup.txt",
-  "io.github.snd-r.komf:": "lib-Snd-R_komf.txt",
   "io.github.snd-r:komga-client": "lib-Snd-R_komga-client.txt",
   "io.github.vinceglb:filekit": "lib-vinceglb_FileKit.txt",
   "org.slf4j:": "lib-qos-ch_slf4j.txt",

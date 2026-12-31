@@ -3,7 +3,6 @@ package snd.komelia.ui.settings.imagereader
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.Res
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_image_clear_cache_button
@@ -26,9 +25,6 @@ import snd.komelia.ui.settings.hub.HubActionRow
 import snd.komelia.ui.settings.hub.HubGroup
 import snd.komelia.ui.settings.hub.HubSwitchRow
 import snd.komelia.ui.settings.hub.RowDivider
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeLaterSection
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
-import snd.komelia.ui.settings.imagereader.onnxruntime.isOnnxRuntimeSupported
 
 @Composable
 fun ImageReaderSettingsContent(
@@ -45,7 +41,6 @@ fun ImageReaderSettingsContent(
     onControlsByDoubleTapChange: (Boolean) -> Unit = {},
 
     onCacheClear: () -> Unit,
-    onnxRuntimeSettingsState: OnnxRuntimeSettingsState,
 ) {
     // fork: the card-group style of the other settings pages
     val platform = LocalPlatform.current
@@ -96,12 +91,5 @@ fun ImageReaderSettingsContent(
                 Text(stringResource(Res.string.settings_image_clear_cache_button))
             }
         }
-    }
-
-    if (isOnnxRuntimeSupported()) {
-        // fork: left for a later version; OnnxRuntimeSettingsContent has its settings
-        OnnxRuntimeLaterSection(
-            panelModelIsDownloaded = onnxRuntimeSettingsState.panelModelIsDownloaded.collectAsState().value,
-        )
     }
 }

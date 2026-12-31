@@ -303,7 +303,7 @@ class SettingsPagesTest {
             null
         }
         val page = fresh {
-            ImageReaderSettingsViewModel(settings.repo, notifications, null, null, null, null, null, covers, null)
+            ImageReaderSettingsViewModel(settings.repo, notifications, covers, null)
         }
         page.initialize()
         val upsampling = page.availableUpsamplingModes.last()
@@ -326,7 +326,7 @@ class SettingsPagesTest {
             assertEquals(listOf(name to value), settings.puts.drop(before))
         }
         val again = fresh {
-            ImageReaderSettingsViewModel(settings.repo, notifications, null, null, null, null, null, covers, null)
+            ImageReaderSettingsViewModel(settings.repo, notifications, covers, null)
         }
         again.initialize()
         assertEquals(upsampling to kernel, again.upsamplingMode.value to again.downsamplingKernel.value)

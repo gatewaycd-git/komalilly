@@ -180,7 +180,8 @@ class LibraryViewModel(
         clearLibraryGroup()
     }
 
-    fun initialize(seriesFilter: SeriesScreenFilter? = null) {
+    /** [tab]: the one asked for (see [openTab]), in place of the last chosen one. */
+    fun initialize(seriesFilter: SeriesScreenFilter? = null, tab: LibraryTab? = null) {
         if (state.value !is Uninitialized) return
         // fork: a pill's group of libraries narrows every tab of this page
         val group = seriesFilter?.libraries.orEmpty()
@@ -193,7 +194,7 @@ class LibraryViewModel(
 
         // Browse reopens on the last chosen Series | Books tab; a series filter (e.g. a genre link) shows series
         if (seriesFilter != null) currentTab = SERIES
-        else screenModelScope.launch {
+        else if (tab == null) screenModelScope.launch {
             if (settingsRepository.getBrowseShowsBooks().first()) currentTab = BOOKS
         }
 
@@ -246,6 +247,20 @@ class LibraryViewModel(
             if (readListsCount == 0 && currentTab == READ_LISTS) currentTab = SERIES
             mutableState.value = Success(Unit)
         }.onFailure { mutableState.value = Error(it) }
+    }
+
+    /** From outside the page, which can be in the middle of selecting: that ends. */
+    fun openTab(tab: LibraryTab) {
+        if (tab != currentTab) {
+            seriesTabState.onEditModeChange(false)
+            booksTabState.setSelectionMode(false)
+        }
+        when (tab) {
+            SERIES -> toBrowseTab()
+            BOOKS -> toBooksTab()
+            COLLECTIONS -> toCollectionsTab()
+            READ_LISTS -> toReadListsTab()
+        }
     }
 
     fun toBrowseTab() {

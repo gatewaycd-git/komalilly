@@ -33,10 +33,6 @@ object ImageReaderSettingsTable : Table("ImageReaderSettings") {
     val linearLightDownsampling = bool("linear_light_downsampling")
     val upsamplingMode = text("upsampling_mode")
 
-    val ortDeviceId = integer("onnx_runtime_device_id")
-    val ortUpscalerMode = text("onnx_runtime_mode")
-    val ortUpscalerTileSize = integer("onnx_runtime_tile_size")
-    val ortUpscalerUserModelPath = text("onnx_runtime_model_path").nullable()
 
     override val primaryKey = PrimaryKey(bookId)
 }

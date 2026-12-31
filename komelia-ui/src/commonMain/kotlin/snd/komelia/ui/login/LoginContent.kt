@@ -1,6 +1,17 @@
 // Modified in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
 package snd.komelia.ui.login
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.ScrollState
+import androidx.compose.material.icons.filled.Close
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_close
+import snd.komelia.ui.common.components.RoundIconButton
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.BorderStroke
 import snd.komelia.ui.theme.cornerShape
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.welcome_add_local_library
@@ -68,7 +79,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -88,11 +98,10 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_keep_sign
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_cancel
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_login
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_signing_in
+import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_page_open
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_hide
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_password_show
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_title
-import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_url
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_username
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_apikey
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_api_key_hint
@@ -105,10 +114,13 @@ import snd.komelia.ui.platform.cursorForHand
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import snd.komelia.ui.common.components.OutlinedHttpTextField
+import snd.komelia.http.HeaderEntry
 import snd.komelia.http.needsPlainHttp
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.semantics.Role
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_plain_http_hint
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.settings_allow_plain_http
@@ -116,7 +128,6 @@ import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_lib
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_local_libraries_desc
 import io.github.snd_r.komelia.ui.komelia_ui.generated.resources.login_open_local_libraries
 import snd.komelia.ui.common.components.withTextFieldNavigation
-import snd.komelia.ui.dialogs.ConfirmationDialog
 import snd.komelia.ui.common.components.AgreeRow
 import snd.komelia.ui.platform.hasLanPermission
 import kotlin.time.Duration.Companion.seconds
@@ -144,6 +155,8 @@ fun LoginContent(
     allowPlainHttp: Boolean = false,
     onAllowPlainHttpChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
+    /** fork (27 Dec, the user): the X at the top right: into the app without signing in */
+    onClose: (() -> Unit)? = null,
     /** fork: "No server? Add a local library"; null where local libraries aren't available. */
     onAddLocalLibrary: (() -> Unit)? = null,
     /** fork: opens the app on this device's local libraries; null when there are none */
@@ -156,6 +169,10 @@ fun LoginContent(
     onKeepSignedInChange: (Boolean) -> Unit = {},
     /** fork (19 Dec): an API key instead of a username and password; null: the form offers no key */
     apiKeySignIn: ApiKeySignIn? = null,
+    /** fork (27 Dec): the token of a sign-in service in front of the server; null: the form has no Advanced */
+    extraHeaders: ExtraHeaders? = null,
+    /** fork (27 Dec): opens the page of the sign-in service the sign-in stopped at */
+    onOpenPage: (() -> Unit)? = null,
 ) {
 
     var showAutoLoginError by remember { mutableStateOf(true) }
@@ -172,6 +189,7 @@ fun LoginContent(
     } else {
         LoginLayout(
             onBack = onBack,
+            onClose = onClose,
             offlineIsAvailable = offlineIsAvailable,
             onOfflineSelect = onOfflineSelect,
             onAddLocalLibrary = onAddLocalLibrary,
@@ -194,6 +212,8 @@ fun LoginContent(
                 keepSignedIn = keepSignedIn.takeIf { keepsSignIns },
                 onKeepSignedInChange = onKeepSignedInChange,
                 apiKeySignIn = apiKeySignIn,
+                extraHeaders = extraHeaders,
+                onOpenPage = onOpenPage,
             )
             if (!keepsSignIns) Text(
                 stringResource(Res.string.no_password_store),
@@ -211,6 +231,7 @@ fun LoginContent(
 @Composable
 private fun LoginLayout(
     onBack: (() -> Unit)?,
+    onClose: (() -> Unit)?,
     offlineIsAvailable: Boolean,
     onOfflineSelect: () -> Unit,
     onAddLocalLibrary: (() -> Unit)?,
@@ -219,12 +240,20 @@ private fun LoginLayout(
     form: @Composable ColumnScope.() -> Unit,
 ) {
     // the keyboard's room comes off what scrolls, not into it: the field typed in is then scrolled up above it
-    BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
+    // so does the room of Android's navigation buttons: on a low screen the message was brought into view behind them
+    BoxWithConstraints(
+        Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
+        contentAlignment = Alignment.Center,
+    ) {
         val wide = maxWidth >= 840.dp
         val scroll = rememberScrollState()
+        // the X has the corner to itself: where the form reaches under it, the form starts below it
+        val besideForm = (maxWidth - if (wide) WIDE_FORM else NARROW_FORM) / 2
+        val aboveForm = if (onClose != null && besideForm < CLOSE_ROOM) CLOSE_ROOM else 0.dp
         if (wide) {
             Row(
-                modifier = Modifier.verticalScroll(scroll).padding(24.dp),
+                modifier = Modifier.padding(top = aboveForm).softTop(scroll, aboveForm > 0.dp)
+                    .verticalScroll(scroll).padding(24.dp),
                 horizontalArrangement = Arrangement.spacedBy(48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -239,10 +268,12 @@ private fun LoginLayout(
         } else {
             Column(
                 modifier = Modifier
-                    .widthIn(max = 460.dp)
+                    .padding(top = aboveForm)
+                    .widthIn(max = NARROW_FORM)
                     .fillMaxWidth()
+                    .softTop(scroll, aboveForm > 0.dp)
                     .verticalScroll(scroll)
-                    .padding(horizontal = 16.dp, vertical = 24.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = if (aboveForm > 0.dp) 0.dp else 24.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -253,8 +284,32 @@ private fun LoginLayout(
                 onAddLocalLibrary?.let { NoServerStrip(it, onOpenLocalLibraries) }
             }
         }
+        if (onClose != null) RoundIconButton(
+            Icons.Default.Close,
+            stringResource(Res.string.login_close),
+            onClose,
+            Modifier.align(Alignment.TopEnd).padding(12.dp),
+        )
     }
 }
+
+/** The sizes of [LoginLayout]: its columns with their edges, and the X with its own. */
+private val WIDE_FORM = 876.dp
+private val NARROW_FORM = 460.dp
+private val CLOSE_ROOM = 64.dp
+
+/** What is scrolled up under the X's row fades out there; cut off, the title looked broken with the keyboard open. */
+private fun Modifier.softTop(scroll: ScrollState, isUnderClose: Boolean): Modifier =
+    if (!isUnderClose) this
+    else graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val height = minOf(24.dp.toPx(), scroll.value.toFloat())
+        if (height > 0f) drawRect(
+            Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = height),
+            size = size.copy(height = height),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /**
  * fork: for reading without a server: a strip that adds a local library (a folder on this device), or opens the ones
@@ -383,6 +438,8 @@ fun ColumnScope.LoginForm(
     keepSignedIn: Boolean? = null,
     onKeepSignedInChange: (Boolean) -> Unit = {},
     apiKeySignIn: ApiKeySignIn? = null,
+    extraHeaders: ExtraHeaders? = null,
+    onOpenPage: (() -> Unit)? = null,
 ) {
     val hasLanPermission = hasLanPermission()
     var showLanPermissionRequest by remember { mutableStateOf(false) }
@@ -466,6 +523,8 @@ fun ColumnScope.LoginForm(
         )
     }
 
+    if (extraHeaders != null) LoginAdvanced(extraHeaders)
+
     if (keepSignedIn != null) AgreeRow(
         text = stringResource(Res.string.login_keep_signed_in),
         checked = keepSignedIn,
@@ -479,11 +538,7 @@ fun ColumnScope.LoginForm(
 
     if (lanRefused && !hasLanPermission) HomeNetworkRefused()
     else if (errorMessage != null) {
-        Text(
-            errorMessage,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
+        SignInError(errorMessage, extraHeaders?.entries?.isNotEmpty() == true, onOpenPage)
     }
 
     // fork: says that it is trying: a server that doesn't answer took a quarter of a minute in which nothing showed
@@ -508,12 +563,42 @@ fun ColumnScope.LoginForm(
     }
 }
 
+/**
+ * What went wrong, scrolled into view: it is under the fields, and Advanced opening by itself ([formGrows]) pushed it
+ * off the screen (27 Dec). With it the way on, if there is one: the service's page ([onOpenPage]).
+ */
+@Composable
+private fun SignInError(message: String, formGrows: Boolean, onOpenPage: (() -> Unit)?) {
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(message, formGrows, onOpenPage != null) {
+        // once the form has its new height
+        repeat(2) { withFrameNanos { } }
+        view.bringIntoView()
+    }
+    Column(Modifier.bringIntoViewRequester(view), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (onOpenPage != null) OutlinedButton(onOpenPage, Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.login_page_open))
+        }
+    }
+}
+
 /** fork (19 Dec): what the form needs to offer signing in with an API key. */
 class ApiKeySignIn(
     val use: Boolean,
     val onUseChange: (Boolean) -> Unit,
     val key: String,
     val onKeyChange: (String) -> Unit,
+)
+
+/** fork (27 Dec): what the form needs to offer extra headers. */
+class ExtraHeaders(
+    val entries: List<HeaderEntry>,
+    val onChange: (List<HeaderEntry>) -> Unit,
 )
 
 /** fork (19 Dec): which way to sign in: "Password" or "API key", the whole width of the form. */

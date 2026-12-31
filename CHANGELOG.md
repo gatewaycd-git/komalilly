@@ -2,6 +2,55 @@
 
 What is new in each version, the newest at the top.
 
+## 1.2 (not out yet)
+
+- A server behind a sign-in service (Cloudflare Access, Authelia, Authentik) can be signed in to on the
+  service's own page, which opens in the app. The app stays signed in there as long as the service allows it.
+- When the service's session runs out, the app renews it by itself. If the service wants its page used again, the app
+  says so and has a Sign in button; until then downloads can be read, and the pages read are sent later. **Renew sign-ins
+  automatically**, on the Account page in Settings, turns the renewing off.
+- A server behind a sign-in service such as Cloudflare Access can be used with a token, under Advanced on the
+  sign-in form. Cloudflare Access and Pangolin only need the two parts of the token; for another service, the names and
+  values of its headers. They are sent to that server only.
+- Where such a service takes Komga's password for its own (Authelia does), the form says so and asks for an API key.
+- An API key stays with its server. Where a sign-in page stands in front of the server and sent the app on to its own
+  address, the key went along to it.
+- A reading place or an edit that a sign-in page in front of the server turned away is said to be that. It was an
+  unexplained error.
+- The sign-in form has an X at the top right. It opens the app without signing in, or goes back to where the form was
+  opened from. Adding a local library has one too.
+- The app could close by itself while covers were loading, on phones and tablets.
+- On devices with the three navigation buttons, the sign-in pages ran on behind them, and a message could be hidden there.
+- A check of a folder made by itself could remove the library of its loose books, with the places in them, when the
+  books couldn't be listed just then. The files themselves were never touched.
+- On a computer, **Libraries** in the sidebar is now **Browse**, as on phones, with **Series** and **Books** under it.
+  Libraries are picked with the button on the Browse page. A server that needs you is shown by the Komalilly button.
+- A row just added to Home could be saved without a name when the editor was left at once.
+- Continuous mode: scrolled quickly past very short books on a slow device, the reader could lose track of the book it
+  was in and no longer save your place.
+- On a computer, the mouse's Back and Forward buttons go through the pages, also from one part of the sidebar to
+  another. In Settings, Back closes it. An open book leaves them alone.
+- On a computer, a second Komalilly button no longer comes up beside Customize while Home refreshes. The one in the top
+  bar shows it.
+- On a computer, the app starts faster: Home is there after about two thirds of the time. This goes for the installed
+  app (.msi, .deb, .rpm), left in the folder the installer puts it in.
+- On a computer, the app could close with an error when a menu or tooltip went away at the wrong moment.
+- **How local libraries work** is now a short manual, in plainer words. Two more example folders show how a folder of
+  pictures becomes a book, and why books are missing when a folder one level too high was picked.
+- **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there, or how
+  many pages are loaded ahead.
+- The menus of books and series no longer hold any call that deletes files on the server. No button ever led to it.
+- **Panels mode**, a switch in the comic reader: it goes from one panel to the next, and stays on until switched off.
+  A small panel finder of our own does it, nothing to download. It also finds panels that lie on a larger picture.
+  It reads them row by row, from the side the reading direction says. Pages it can't make out are shown whole.
+- In Panels mode, going back from the first panel of a book left the screen black.
+- A reading direction picked in the reader stays while the book is open. For a series with one of its own, it was lost
+  when the reader type changed.
+- ONNX Runtime is gone, and with it the enlarging of pages. What the app had downloaded for it is deleted, which can
+  free hundreds of MB.
+- Komf is gone from the app, with its entries in the menus and its line in Settings, greyed out until now. Komf itself
+  goes on working with Komga. Its browser extension and web page are no longer made here.
+
 ## 1.1.55 (26 December 2026)
 
 - **Jump to another issue without leaving the reader.** The covers of the series come up at the top together with the

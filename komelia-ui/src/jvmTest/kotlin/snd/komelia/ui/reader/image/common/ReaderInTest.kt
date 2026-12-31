@@ -32,6 +32,7 @@ import snd.komelia.color.repository.BookColorCorrectionRepository
 import snd.komelia.image.BookImageLoader
 import snd.komelia.image.KomeliaImageDecoder
 import snd.komelia.image.ReaderImageFactory
+import snd.komelia.image.panels.PagePanels
 import snd.komelia.komga.api.KomgaBookApi
 import snd.komelia.komga.api.KomgaReadListApi
 import snd.komelia.komga.api.KomgaSeriesApi
@@ -55,6 +56,7 @@ import snd.komelia.ui.reader.image.ReaderState
 import snd.komelia.ui.reader.image.ScreenScaleState
 import snd.komelia.ui.reader.image.continuous.ContinuousReaderState
 import snd.komelia.ui.reader.image.paged.PagedReaderState
+import snd.komelia.ui.reader.image.panels.PanelsReaderState
 import snd.komelia.ui.suspending
 import snd.komelia.ui.vm.Store
 import snd.komelia.ui.vm.TestData
@@ -130,6 +132,9 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
     val paged = PagedReaderState(scope, settings, AppNotifications(), reader, loader, pageChanges, scale)
     val continuous = ContinuousReaderState(
         scope, reader, loader, settings, AppNotifications(), fake<ReaderImageFactory>(), pageChanges, scale,
+    )
+    val panels = PanelsReaderState(
+        scope, settings, AppNotifications(), reader, loader, pageChanges, PagePanels { ByteArray(0) }, scale,
     )
 
     var exits = 0
@@ -218,8 +223,7 @@ internal class ReaderInTest(markReadProgress: Boolean = false) : AutoCloseable {
                         commonReaderState = reader,
                         pagedReaderState = paged,
                         continuousReaderState = continuous,
-                        panelsReaderState = null,
-                        onnxRuntimeSettingsState = null,
+                        panelsReaderState = panels,
                         screenScaleState = scale,
                         isColorCorrectionActive = false,
                         onColorCorrectionClick = {},

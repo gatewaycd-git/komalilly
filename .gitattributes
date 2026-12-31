@@ -4,3 +4,5 @@
 gradlew text eol=lf
 Dockerfile text eol=lf
 *.Dockerfile text eol=lf
+# Java reads it line by line
+komelia-app/desktopApp/quick-start-classes.txt text eol=lf

@@ -13,6 +13,7 @@ import urllib.request
 
 from PIL import Image
 
+from . import private
 from .droid import PICKERS, TOO_SLOW, Over, Stuck
 
 STEPS = {}
@@ -325,6 +326,7 @@ def web(d, url, method='GET', user=None, password=None, send=None, pick=None, ex
             ok = str(found) == str(expected)
             if ok or time.time() > end: return ok, f'the server says {found!r}, not {expected!r}'
             d.pause(2)
+    private.know_sign_in(user, password)
     r = urllib.request.Request(url, method=method, data=None if send is None else json.dumps(send).encode())
     r.add_header('Content-Type', 'application/json')
     if user: r.add_header('Authorization', 'Basic ' + base64.b64encode(f'{user}:{password}'.encode()).decode())

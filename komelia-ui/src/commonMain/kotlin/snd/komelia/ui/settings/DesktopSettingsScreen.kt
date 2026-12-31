@@ -41,6 +41,7 @@ import snd.komelia.ui.LocalKeyEvents
 import snd.komelia.ui.LocalViewModelFactory
 import snd.komelia.ui.platform.BackPressHandler
 import snd.komelia.ui.platform.PlatformTitleBar
+import snd.komelia.ui.platform.mouseNavigation
 import snd.komelia.ui.platform.cursorForHand
 import snd.komelia.ui.settings.appearance.AppSettingsScreen
 
@@ -70,7 +71,8 @@ class SettingsScreen(private val initialSection: SettingsSection? = null) : Scre
             onBackPressed = null
         ) { navigator ->
             val open: (SettingsSection) -> Unit = { section = it; navigator.openSection(it.screen()) }
-            Column {
+            // fork (29 Dec): the mouse's Back button leaves Settings, as Escape does
+            Column(Modifier.mouseNavigation(onBack = { currentNavigator.pop() })) {
                 PlatformTitleBar()
                 SettingsScreenLayout(
                     navMenu = {

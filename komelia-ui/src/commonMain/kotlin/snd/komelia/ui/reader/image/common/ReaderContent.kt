@@ -74,7 +74,6 @@ import snd.komelia.ui.reader.image.panels.PanelsReaderState
 import snd.komelia.ui.reader.image.settings.SettingsOverlay
 import snd.komelia.ui.reader.issues.ReaderIssues
 import snd.komelia.ui.reader.issues.rememberIssueStripState
-import snd.komelia.ui.settings.imagereader.onnxruntime.OnnxRuntimeSettingsState
 import snd.komelia.ui.strings.AppStrings
 
 @Composable
@@ -82,8 +81,7 @@ fun ReaderContent(
     commonReaderState: ReaderState,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
-    onnxRuntimeSettingsState: OnnxRuntimeSettingsState?,
+    panelsReaderState: PanelsReaderState,
     screenScaleState: ScreenScaleState,
 
     isColorCorrectionActive: Boolean,
@@ -221,7 +219,6 @@ fun ReaderContent(
             }
 
             PANELS -> {
-                check(panelsReaderState != null)
                 PanelsReaderContent(
                     showHelpDialog = showHelpDialog,
                     onShowHelpDialogChange = { showHelpDialog = it },
@@ -243,7 +240,6 @@ fun ReaderContent(
             pagedReaderState = pagedReaderState,
             continuousReaderState = continuousReaderState,
             panelsReaderState = panelsReaderState,
-            onnxRuntimeSettingsState = onnxRuntimeSettingsState,
             screenScaleState = screenScaleState,
             isColorCorrectionsActive = isColorCorrectionActive,
             onColorCorrectionClick = onColorCorrectionClick,
@@ -372,7 +368,7 @@ private fun ReaderTypeNotification(
     commonReaderState: ReaderState,
     pagedReaderState: PagedReaderState,
     continuousReaderState: ContinuousReaderState,
-    panelsReaderState: PanelsReaderState?,
+    panelsReaderState: PanelsReaderState,
 ) {
     val notifications = LocalNotifications.current
     val environment = rememberResourceEnvironment()
@@ -399,7 +395,7 @@ private fun ReaderTypeNotification(
                 append(
                     getString(
                         environment,
-                        AppStrings.forReadingDirection(panelsReaderState!!.readingDirection.value)
+                        AppStrings.forReadingDirection(panelsReaderState.readingDirection.value)
                     )
                 )
             }

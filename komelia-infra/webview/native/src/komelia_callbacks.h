@@ -32,6 +32,8 @@ typedef struct {
     char *content_type;
 } load_result_t;
 
+int jvm_attach_if_necessary(JavaVM *jvm, JNIEnv **env);
+
 void komelia_main_started_callback(webview_t webview, /*main_started_callback_t*/ void *data);
 
 load_result_t *komelia_interceptor_run(request_interceptor *interceptor, const char *uri);

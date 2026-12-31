@@ -53,7 +53,6 @@ import snd.komelia.ui.reader.image.common.LOADING_PAGE_RATIO
 import snd.komelia.ui.reader.image.SpreadIndex
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookEnd
 import snd.komelia.ui.reader.image.paged.PagedReaderState.TransitionPage.BookStart
-import snd.komga.client.common.KomgaReadingDirection
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -110,11 +109,7 @@ class PagedReaderState(
     suspend fun initialize() {
         layout.value = settingsRepository.getPagedReaderDisplayLayout().first()
         scaleType.value = settingsRepository.getPagedReaderScaleType().first()
-        readingDirection.value = when (readerState.series.value?.metadata?.readingDirection) {
-            KomgaReadingDirection.LEFT_TO_RIGHT -> LEFT_TO_RIGHT
-            KomgaReadingDirection.RIGHT_TO_LEFT -> RIGHT_TO_LEFT
-            else -> settingsRepository.getPagedReaderReadingDirection().first()
-        }
+        readingDirection.value = readerState.pagedReadingDirection()
 
         screenScaleState.setScrollState(null)
         screenScaleState.setScrollOrientation(Orientation.Vertical, false)
@@ -681,7 +676,7 @@ class PagedReaderState(
 
     fun onReadingDirectionChange(readingDirection: PagedReadingDirection) {
         this.readingDirection.value = readingDirection
-        stateScope.launch { settingsRepository.putPagedReaderReadingDirection(readingDirection) }
+        readerState.onPagedReadingDirectionChange(readingDirection)
     }
 
     private suspend fun calculateScreenScale(

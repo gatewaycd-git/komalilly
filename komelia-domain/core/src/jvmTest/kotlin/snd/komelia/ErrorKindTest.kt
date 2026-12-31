@@ -4,6 +4,7 @@ package snd.komelia
 import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.patch
 import io.ktor.http.URLParserException
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.IOException
@@ -11,14 +12,21 @@ import kotlinx.serialization.SerializationException
 import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 /** What an error is said to be: never a request, a server's raw reply or a class name on screen. */
 class ErrorKindTest {
-    private fun kindOf(status: Int, answer: String = "", contentType: String? = null): ErrorKind {
+    private fun kindOf(
+        status: Int,
+        answer: String = "",
+        contentType: String? = null,
+        header: Pair<String, String>? = null,
+    ): ErrorKind {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
             val body = answer.encodeToByteArray()
             contentType?.let { exchange.responseHeaders.add("Content-Type", it) }
+            header?.let { (name, value) -> exchange.responseHeaders.add(name, value) }
             exchange.sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
             if (body.isNotEmpty()) exchange.responseBody.write(body)
             exchange.close()
@@ -94,6 +102,10 @@ class ErrorKindTest {
         val komga = """{"status":401,"error":"Unauthorized","message":"Unauthorized","path":"/api/v2/users/me"}"""
         assertEquals(ErrorKind.SIGN_IN_REFUSED, kindOf(401, komga, "application/json"))
         assertEquals(ErrorKind.NOT_ALLOWED, kindOf(403, komga, "application/json"))
+        // so is Cloudflare Access's of a token that is wrong or has run out, as it was on 27 Dec
+        val access = """{"message":"Unauthorized. You don't have permission to view this. Please contact your """ +
+            """system administrator.","status_code":401,"aud":"c5d9","ray_id":"a70a","ip_address":"192.0.2.1"}"""
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOf(401, access, "application/json", "Cf-Access-Aud" to "c5d9"))
 
         // sent away from the API to a sign-in page, as kept in the log
         val sentAway = "NoTransformationFoundException: Expected response body of the type 'class KomgaUser' but was " +
@@ -103,6 +115,34 @@ class ErrorKindTest {
         // a page at the API's own address isn't one: something else answers there (a wrong address)
         val notKomga = sentAway.replace("/sso/login?rd=/api/v2/users/me", "/komga/api/v2/users/me")
         assertEquals(ErrorKind.UNREADABLE_ANSWER, errorKindOfText(notKomga))
+    }
+
+    /** Reads are sent on to the page by the client, writes stop at the redirect. */
+    @Test
+    fun aWriteSentAwayToASignInPageIsSaidAsSuch() {
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo("https://auth.example/authorize/?to=/api/v1"))
+        assertEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo("/login"))
+        // the same place, only asked for with https
+        assertNotEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo("https://books.example/api/v1/books/1/read-progress"))
+        assertNotEquals(ErrorKind.SIGN_IN_PAGE, kindOfWriteSentTo(null))
+    }
+
+    private fun kindOfWriteSentTo(address: String?): ErrorKind {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            address?.let { exchange.responseHeaders.add("Location", it) }
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        server.start()
+        try {
+            return runBlocking {
+                val client = HttpClient { expectSuccess = true }
+                errorKind(runCatching { client.patch("http://127.0.0.1:${server.address.port}/") }.exceptionOrNull()!!)
+            }
+        } finally {
+            server.stop(0)
+        }
     }
 
     @Test

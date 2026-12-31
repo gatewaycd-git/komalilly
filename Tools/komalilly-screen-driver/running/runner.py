@@ -186,6 +186,7 @@ class Run:
         ready = multiprocessing.connection.wait([w.pipe for w in busy], timeout=2)
         for w in busy:
             if w.pipe in ready: self.came(w)
+            elif w.frozen(): self.lost(w, 'its emulator froze', jammed=True)
             elif w.hangs(): self.lost(w, f'it gave no sign for {QUIET // 60} minutes', jammed=True)
         self.settle()
         return None

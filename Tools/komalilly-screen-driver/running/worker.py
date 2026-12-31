@@ -12,6 +12,7 @@ from driver import inventory, onward, project
 from driver.home import CORE
 from driver.lists import Job
 from running import remedies
+from running.pulse import Pulse
 
 SPEAKS = {'device': 1, 'run': 1}    # frame.py: what start() hands a device's process, which can be in a core on trial; what a Worker holds
 
@@ -28,6 +29,7 @@ class Worker:
     so_far = None    # {test: what it came to until it was cut off or did not pass}, of those that can go on from there (driver/onward.py)
     got = None    # {test: how many of its steps were done when its process ended}
     anew = frozenset()    # tests that had not failed and are done once more all the same, as somebody said (--fixed TEST)
+    pulse = None    # an emulator's, from its first start on (running/pulse.py)
     process = None    # until its first start; and still none, whatever starts says, when a run taken over from another core found it through
 
     def __init__(self, serial, name, jobs, options, shared):
@@ -74,6 +76,10 @@ class Worker:
         self.sign_to_stop().unlink(missing_ok=True)
         self.process = frame.start_device(self.name, self.core, start, self.shared, end, self.options['out'])
         end.close()    # ours: so that the pipe ends when the process does
+        if self.serial.startswith('emulator-') and self.options.get('restart'):
+            self.pulse = (self.pulse or Pulse(self.serial, lambda: not self.over and not self.paused).watch()).begin()
+
+    def frozen(self): return bool(self.pulse and self.pulse.frozen)
 
     def sign_to_stop(self):
         """The file that stops this device alone where it is (parts/device.py, Halt)."""
@@ -92,13 +98,13 @@ class Worker:
             if not point.get('marks'): return
             on = point.get('goes_on', [])
             checks = before.get('checks', [])
-            had[name] = {'app': point.get('app', ''), 'marks': point['marks'], 'done': list(on), 'kept': before.get('kept', {}), 'took': before.get('took', {}),
+            had[name] = {'app': point.get('app', ''), 'marks': point['marks'], 'done': list(on), 'kept': before.get('kept', {}), 'not_kept': before.get('not_kept', []), 'took': before.get('took', {}),
                          'checks': [c for c in checks[:before.get('of_steps', len(checks))] if c['step'] in on and c['result'] == 'PASS' and c['check'] != onward.CRASHED]}
         elif event == 'ends':
             had.pop(name, None)
             if point['whole'].get('marks') and not point['whole']['passed']: had[name] = point['whole']
         elif name not in had: return
-        elif event == 'step done': had[name].update(done=[*had[name]['done'], point['step']], kept=point['kept'], took={**had[name]['took'], **point['took']})
+        elif event == 'step done': had[name].update(done=[*had[name]['done'], point['step']], kept=point['kept'], not_kept=point.get('not_kept', []), took={**had[name]['took'], **point['took']})
         elif event is None: had[name]['checks'].append({k: point[k] for k in ('step', 'check', 'result', 'why', 'picture')})
 
     def count_end(self, why):
