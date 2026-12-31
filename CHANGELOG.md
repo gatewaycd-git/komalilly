@@ -2,7 +2,7 @@
 
 What is new in each version, the newest at the top.
 
-## 1.2 (not out yet)
+## 1.2.63 (30 December 2026)
 
 - A server behind a sign-in service (Cloudflare Access, Authelia, Authentik) can be signed in to on the
   service's own page, which opens in the app. The app stays signed in there as long as the service allows it.
