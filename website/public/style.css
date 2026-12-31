@@ -1,94 +1,109 @@
 /* Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
    komalilly.app: the colours and type of the project dashboard, light and dark by the visitor's system. */
-@font-face{font-family:Literata;font-weight:600;font-display:block;src:url(fonts/literata-semibold.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#eef5f0,#101512);--side:light-dark(#e2eee6,#151c17);--card:light-dark(#fbfefc,#19211c);--ink:light-dark(#15211a,#e7f0ea);--mut:light-dark(#516057,#9fb0a5);--line:light-dark(#cfddd4,#2c3830);--lily:#79a68a;--deep:light-dark(#2f6e4b,#9ed1b2);--tint:light-dark(#d7e9dd,#22352a);--bd:light-dark(#9c3550,#f2b3c1);--bt:light-dark(#fae6ea,#3a232a);--shadow:light-dark(rgb(32 70 48/.08),rgb(0 0 0/.3))}
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(fonts/literata-semibold.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --bg:#fbfaf3; --side:#edf3e9; --card:#fffef9; --ink:#142f26; --mut:#475e54;
+  --line:#cbd6ca; --lily:#397454; --deep:#176144; --tint:#dcecd9; --shadow:#142f2621;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#101e19; --side:#182c24; --card:#1b3228; --ink:#f3f3e5; --mut:#bdcfc2;
+    --line:#40594b; --lily:#95d3a9; --deep:#a4e2b7; --tint:#294a39; --shadow:#0005;
+  }
+}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
+html{overflow-wrap:anywhere;scroll-padding-block:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Segoe UI",Roboto,sans-serif}
 h1,h2,.brand b{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0}
 h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}h2{font-size:26px;margin:0 0 18px}h3{font-size:17px;margin:0 0 6px}
 p{margin:8px 0}ul{padding-left:22px;margin:8px 0}li{margin:6px 0}a{color:var(--deep)}
 code{background:var(--tint);padding:1px 6px;border-radius:5px;font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--deep);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.wrap{max-width:1216px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
 
 /* Header and footer */
-header{background:var(--side);border-bottom:1px solid var(--line)}
+header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:14px;padding-bottom:14px}
 .brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}.brand .mark{width:40px;height:40px;flex:none}.brand b{font-size:22px}
-nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:7px 14px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600}
-nav a:hover{background:var(--tint)}nav a[aria-current=page]{background:var(--lily);color:#0d1a12}
+nav{display:flex;gap:12px;flex-wrap:wrap}header nav a{padding:7px 14px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600}
+nav a:hover{background:var(--tint)}header nav a[aria-current=page]{color:var(--deep);text-decoration:underline 3px;text-underline-offset:8px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer .wrap{padding-top:22px;padding-bottom:30px;display:flex;flex-wrap:wrap;gap:6px 22px}
 
-/* Shared pieces */
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 1px 2px var(--shadow),0 6px 20px var(--shadow)}
-.small{color:var(--mut);font-size:14px}.center{text-align:center}
-.icon{display:block;width:44px;height:44px;padding:10px;border-radius:12px;background:var(--tint);color:var(--deep);margin:0 0 14px}
-.block{padding-top:64px;padding-bottom:64px}
-.band{background:var(--side);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.band h2{text-align:center}
 
-/* Hero: words and the download button on the left, the lily bud in soft rings on the right */
-.hero{background:radial-gradient(ellipse 70% 90% at 80% 40%,var(--tint),transparent 70%)}
-.hero-in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:72px;padding-bottom:72px}
-.eyebrow{text-wrap:balance;color:var(--deep);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 14px}
-.lead{color:var(--mut);font-size:19px;margin:18px 0 0;max-width:56ch}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:30px 0 0}
-.also{font-weight:600}
-.hero-art{display:flex;justify-content:center}
-.hero-art .mark{width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--lily) 16%,transparent),0 0 0 46px color-mix(in srgb,var(--lily) 8%,transparent)}
-
-/* The download button */
-.get{display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;background:var(--deep);color:var(--card);text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.18);white-space:nowrap;transition:transform .15s,filter .15s}
-.get:hover{filter:brightness(1.1);transform:translateY(-1px)}.get svg{flex:none}.get span{display:flex;flex-direction:column;line-height:1.25}
-.get b{font-size:18px}.get small{font-size:13.5px;font-weight:500;opacity:.85}
-
-/* What it does */
-.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.feature p{color:var(--mut);margin:0}
-
+a{text-underline-offset:.19em}
+a:hover{text-decoration-thickness:2px}
+.small{color:var(--mut);font-size:.93rem}
+.center{text-align:center}
+.icon{width:1.35em;height:1.35em;flex:none;color:var(--deep)}
+.block,.hero{padding-block:clamp(3rem,6vw,5.5rem)}
+.hero,.tour,.downloads,.closing{display:grid;gap:clamp(2rem,5vw,5rem)}
+.hero{grid-template-columns: .87fr 1.13fr;align-items:center}
+.hero h1{font-size:clamp(2.6rem,5vw,4.1rem);letter-spacing:-.04em;text-wrap:balance;line-height:1.09}
+.hero h1 span{color:var(--deep)}
+.hero h1 span::after{content:".";color:var(--lily)}
+.lead{font-size:clamp(1.06rem,1.52vw,1.24rem);margin:1.4rem 0 1.8rem;max-width:44ch;color:var(--mut);line-height:1.55}
+.actions,.get,.also,.options{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.get,.also{border:1.5px solid var(--deep);border-radius:12px;min-height:4rem;padding:.66rem 1.2rem;justify-content:center;text-decoration:none;font-weight:650;line-height:1.25}
+.get{background:var(--deep);color:var(--bg);flex-wrap:nowrap}
+.get small{display:block;font-weight:500;margin-top:.2rem}
+.get:hover{background:var(--ink)}
+.also:hover,.way:hover{background:var(--tint)}
+.options{font-size:.92rem;margin-top:1.1rem;gap:.5rem}
+.devices{position:relative;padding:7% 7% 9% 0;isolation:isolate}
+.devices:before{content:"";position:absolute;inset:0 0 0 12%;z-index:-1;border-radius:50%;background:radial-gradient(var(--lily) 1px,transparent 1.4px) 0 0/7px 7px;opacity:.32}
+.devices img{display:block;height:auto;border:clamp(5px,.74vw,10px) solid #172521;background:#172521;box-shadow:0 18px 30px -10px #102f2544,0 2px 3px #1115}
+.tablet{width:100%;border-radius:4% / 6%}
+.devices .phone{position:absolute;bottom:2%;right:0;width:26%;border-width:clamp(3px,.42vw,6px);border-radius:13% / 6%}
+.band{
+  background:#123d31;color:#fffdf1;--ink:#fffdf1;--deep:#bdeabf;--mut:#d4e4d6;
+  --card:#1d493b;--line:#81a38d;--tint:#305947;
+}
+.tour{grid-template-columns: .77fr 1.23fr;align-items:center}
+.block h2{font-size:clamp(2rem,3vw,2.5rem);letter-spacing:-.035em}
+.story h3,.platforms h3{display:flex;align-items:center;gap:.65rem;font-size:1.12rem}
+.story h3{margin-top:1.55rem}
+.story h3 a{color:inherit;text-decoration-color:var(--line)}
+.story h3+p{color:var(--mut);margin:.35rem 0 0 2.25rem;line-height:1.55}
 /* The pictures */
 .carousel{--ratio:16/10;position:relative;max-width:900px;margin:0 auto 8px}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:16px}
-.track::-webkit-scrollbar{display:none}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;border-radius:16px}
+.track.enhanced{scrollbar-width:none}
+.track.enhanced::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;margin:0}
 .frame{aspect-ratio:var(--ratio);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .frame img{display:block;width:100%;height:100%;object-fit:contain}
 .frame.two{display:flex;justify-content:center;gap:4%;padding:3% 0}.frame.two img{width:auto;max-width:44%;height:100%;border-radius:10px;box-shadow:0 2px 10px var(--shadow)}
 .slide figcaption{color:var(--mut);font-size:15px;text-align:center;margin:12px 0 0;padding:0 8px}
-.arrows{position:absolute;top:0;left:0;right:0;aspect-ratio:var(--ratio);display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
-.arrow{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 24px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.15);opacity:.92}
-.arrow:hover{opacity:1;background:var(--tint)}
-.controls{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 0}
-.controls button{border:0;background:none;cursor:pointer;padding:8px;color:var(--mut)}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--line)!important;padding:0!important;margin:0 4px}
-.dot[aria-current=true]{background:var(--deep)!important}
-.pause{font:600 14px system-ui,sans-serif;margin-left:8px}
-
-/* Get Komalilly */
-.intro{margin:-8px 0 22px}
-.platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0 0 18px}
-.platforms .card p:first-of-type{margin-top:0}
-
-/* Closing words */
-.block:has(>.closing){padding-top:0}
-.closing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;border-top:1px solid var(--line);padding-top:40px}
-.closing h2{font-size:21px;margin:0 0 8px}.closing p{color:var(--mut)}
-
-/* Privacy page */
-.page{padding-top:40px;padding-bottom:64px}
-.doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px clamp(18px,4vw,40px) 30px;max-width:78ch}
-.doc h1{margin-bottom:10px}.doc h2{font-size:22px;margin:30px 0 8px}.doc h3{margin:22px 0 6px}
-
-/* The guide: contents beside the answers on a wide screen, above them on a narrow one */
-.to-guide{margin:16px 0 0;font-weight:600}
-.guide{padding-top:44px;padding-bottom:72px}
-.guide-top h1{font-size:clamp(30px,4.4vw,44px)}.guide-top .lead{font-size:18px;margin-top:12px;max-width:60ch}
-.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 38px}
-.way{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 2px var(--shadow)}
-.way:hover{background:var(--tint)}.way .icon{flex:none;margin:0}.way span{display:flex;flex-direction:column;line-height:1.35}.way small{color:var(--mut);font-size:14.5px}
-.guide-in{display:grid;grid-template-columns:282px minmax(0,1fr);gap:36px;align-items:start}
-.guide-side{position:sticky;top:0;max-height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:14px 6px 24px 2px;margin-top:-14px}
+.arrows,.controls{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px}
+.carousel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:1rem}
+.track{width:100%}
+.arrow,.controls button{color:inherit;background:none;cursor:pointer;border:1px solid transparent;font:600 .95rem/1 system-ui,sans-serif;border-radius:50%;padding:0;min-height:36px}
+.arrow{width:40px;height:40px;font-size:26px;border-color:var(--line)}
+.arrow:hover,.controls button:hover{background:var(--tint)}
+.dot{width:24px}
+.dot:before{content:"";display:block;margin:auto;width:8px;height:8px;border-radius:50%;border:1px solid currentColor}
+.dot[aria-current=true]:before{background:var(--deep)}
+.controls .pause{border-radius:6px;padding-inline:8px}
+.downloads{grid-template-columns:1fr 2fr}
+.downloads .small{max-width:32ch;margin-top:1rem}
+.platforms>div{display:grid;grid-template-columns:9rem 1fr;gap:4px 1rem;border-top:1px solid var(--line);padding:1.2rem 0;align-items:start}
+.platforms h3{grid-row:span 2;margin:0}
+.platforms p{margin:0;color:var(--mut)}
+.platforms a{font-weight:600}
+.closing{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-block:3rem}
+.closing h2{font-size:1.4rem;margin-bottom:.8rem}
+.closing p{color:var(--mut)}
+.page{padding-block:clamp(2rem,6vw,5rem)}
+.doc{max-width:72ch;margin:auto;font-size:1.08rem}
+.doc h2{margin:2rem 0 1rem}
+.doc h3{margin:1.5rem 0 .5rem}
+.guide{padding-block:3rem 5rem;max-width:1152px}
+.ways{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;border-block:1px solid var(--line);padding-block:.75rem;margin:2rem 0 2.5rem}
+.way{display:flex;align-items:center;gap:.6rem;font-weight:650;padding:.5rem .25rem}
+.guide-in{display:grid;grid-template-columns:282px minmax(0,1fr);gap:clamp(36px,6vw,80px);align-items:start}
+.guide-side{position:sticky;top:0;max-height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--mut) transparent;margin-top:-14px}
 .find{margin:0 0 18px}.find label{display:block;font-weight:600;margin:0 0 6px}
 .find input{width:100%;height:48px;padding:0 14px;font:17px system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:12px}
 .find input::placeholder{color:var(--mut);opacity:1}#found{margin:8px 0 0}#found:empty{display:none}
@@ -112,12 +127,12 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 .q:target h3{background:var(--tint);border-radius:8px;box-shadow:0 0 0 7px var(--tint)}
 .here{text-decoration:none;font-weight:400;padding:0 8px;opacity:0}.q h3:hover .here,.here:focus-visible{opacity:1}
 .answers ol{padding-left:26px;margin:8px 0}.answers li{margin:7px 0}
-.answers kbd{display:inline-block;margin:1px 0;min-width:26px;padding:0 7px;border:1px solid var(--mut);border-bottom-width:2px;border-radius:6px;background:var(--card);font:600 14.5px/1.55 system-ui,sans-serif;text-align:center;white-space:nowrap}
+.answers kbd{display:inline-block;margin:1px 0;min-width:26px;padding:0 7px;border:1px solid var(--mut);border-bottom-width:2px;border-radius:6px;background:var(--card);font:600 14.5px/1.55 system-ui,sans-serif;text-align:center;white-space:normal}
 .signs{position:absolute;width:0;height:0}.sign{width:1.3em;height:1.3em;vertical-align:-.28em;color:var(--deep)}
 .note{border:1px solid var(--line);border-left:4px solid var(--lily);border-radius:10px;background:var(--card);padding:12px 16px;margin:14px 0}
 .answers pre{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:14.5px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .answers table{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px;line-height:1.5}
-.answers th,.answers td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);overflow-wrap:break-word}.answers th{color:var(--mut);font-size:14.5px}
+.answers th,.answers td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.answers th{color:var(--mut);font-size:14.5px}
 .shot{display:block;height:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;margin:18px 0}.shot.tall{width:250px}
 .more{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--side)}
 .more summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 14px;font-weight:600;font-size:16px;color:var(--deep);cursor:pointer;list-style:none;border-radius:12px}
@@ -126,30 +141,63 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}footer
 .to-contents{display:none}#not-there{margin:10px 0 0}#not-there[hidden]{display:none}#answers:focus{outline:none}
 .skip{position:absolute;left:12px;top:-80px;z-index:9;padding:11px 18px;border-radius:10px;background:var(--deep);color:var(--card);font-weight:600}.skip:focus{top:10px}
 
-@media(prefers-reduced-motion:reduce){html,.track{scroll-behavior:auto}.get{transition:none}}
-@media(max-width:900px){.features,.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Phones: the download button in the first screen, compact cards with the icon beside the words, a square
-   frame so the phone pictures are big enough to see. */
-@media(max-width:700px){
-.hero-in{grid-template-columns:1fr;gap:0;padding-top:36px;padding-bottom:40px}.hero-art{display:none}
-.eyebrow{font-size:12.5px}.lead{font-size:17px}
-.actions{flex-direction:column;align-items:stretch;gap:12px;margin-top:24px}.get{justify-content:center}.also{text-align:center;padding:4px}.to-guide{text-align:center;margin-top:10px}
-.features,.platforms,.closing{grid-template-columns:1fr}.features,.platforms{gap:12px}
-.block{padding-top:40px;padding-bottom:40px}h2{font-size:23px;margin-bottom:14px}
-.card{padding:16px 18px;border-radius:14px}
-.feature,.platforms .card{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;align-items:start}
-.feature>*,.platforms .card>*{grid-column:2}.feature>.icon,.platforms .card>.icon{grid-column:1;grid-row:1/span 4;width:40px;height:40px;padding:9px;margin:0}
-.feature h3,.platforms h3{margin-top:9px}
-.carousel{--ratio:1/1}.frame{background:none;border:0}.arrow{width:36px;height:36px;font-size:20px}.arrows{padding:0 6px}
-.closing{gap:20px;padding-top:32px}.closing h2{font-size:20px}
-footer .wrap{flex-direction:column;gap:4px}}
+
+.q+.q{border-top:1px solid var(--line);margin-top:12px;padding-top:24px}
+.part>h2{color:var(--deep);font-size:2rem}
+.answers ol li::marker{font-weight:700;color:var(--deep)}
+.answers>.small{margin-bottom:1rem}
+.guide-side{background:var(--side);border-radius:12px;padding:18px}
+@media(max-width:999px){
+  .hero,.tour{grid-template-columns:1fr 1fr;gap:2rem}
+  .actions a{padding-inline:.8rem;font-size:.94rem}
+  .story h3+p{margin-left:0}
+  .downloads{grid-template-columns:1fr 1.6fr}
+  .platforms>div{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+  .hero,.tour,.downloads,.closing{grid-template-columns:1fr}
+  .hero,.tour,.downloads{max-width:660px}
+  .hero h1{font-size:clamp(2.25rem,8.4vw,3.5rem)}
+  .hero{padding-top:2.25rem}
+  .lead{margin:1rem 0 1.3rem}
+  .frame.two{padding:1% 0}
+  .downloads .small{max-width:none}
+  .platforms>div:last-child{padding-bottom:0}
+  .guide-top h1{font-size:clamp(2rem,6vw,3rem)}
+  .ways{margin:1.2rem 0}
+}
+@media(max-width:540px){
+  header .wrap{gap:6px}
+  header nav{gap:4px}
+  header nav a{font-size:.9rem;padding:8px 5px}
+  .brand{gap:6px}
+  .brand .mark{width:28px;height:28px}
+  .brand b{font-size:1.1rem}
+  .actions{flex-direction:column;align-items:stretch;gap:.6rem}
+  .also{min-height:44px}
+  .options{font-size:.85rem;justify-content:center;gap:.3rem}
+  .controls{gap:0}
+  .carousel{--ratio:1/1}
+  .frame:not(.two){background:transparent;border:0}
+  .answers table{font-size:.9rem}
+  .answers td,.answers th{padding-right:5px}
+  .answers kbd{font-size:.83rem;padding-inline:3px}
+  .ways{display:grid;gap:0}
+  .guide-side{padding:12px}
+  .answers table{table-layout:fixed}
+  .answers th,.answers td{overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+  header .wrap{justify-content:center;flex-direction:column;padding-block:8px}
+  header nav{gap:1rem}
+  .options span{display:none}
+  .options{flex-direction:column}
+}
 /* The guide on anything narrower than a computer: contents first, and a button that leads back to them */
 @media(max-width:999px){
-.guide{padding-top:30px}.guide-in{grid-template-columns:1fr;gap:26px}.guide-side{position:static;max-height:none;overflow:visible;padding:0;margin:0;scroll-margin-top:10px}
+.guide{padding-top:30px}.guide-in{grid-template-columns:1fr;gap:26px}.guide-side{position:static;max-height:none;overflow:visible;margin:0;scroll-margin-top:10px}
 .answers{margin-top:14px}.contents{scroll-margin-top:12px}
-.to-contents{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;position:sticky;bottom:16px;float:right;background:var(--deep);color:var(--card);font-weight:600;text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.25)}}
-@media(max-width:700px){.not-on-phones{display:none}.answers .jump{columns:1}.ways{grid-template-columns:1fr;gap:10px;margin:20px 0 28px}.way{padding:12px 14px}.part>h2{font-size:25px}.contents h2{margin-bottom:4px}.here{padding:0 4px}}
-@media(max-width:480px){header .wrap{gap:8px}.brand{gap:10px}.brand .mark{width:34px;height:34px}.brand b{font-size:20px}nav a{padding:8px 9px;font-size:15px}}
-@media(hover:none){.here{display:none}}
+.to-contents{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;margin-top:1rem;background:var(--deep);color:var(--card);font-weight:600;text-decoration:none;box-shadow:0 3px 12px rgb(0 0 0/.25)}}
+@media(max-width:700px){.not-on-phones{display:none}.answers .jump{columns:1}.part>h2{font-size:25px}.contents h2{margin-bottom:4px}.here{padding:0 4px}}
 /* On paper: the answers alone. guide.js unfolds every "More detail" first. */
 @media print{header,footer,.ways,.guide-side,.to-contents,.skip,.here{display:none}.guide-in{display:block}.answers{max-width:none}.q h3,.part>h2{break-after:avoid}.shot,tr{break-inside:avoid}}

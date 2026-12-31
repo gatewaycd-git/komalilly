@@ -26,6 +26,14 @@ GITHUB_MARK = (
     '.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
 )
 
+# Google Play's mark in one color (Simple Icons, CC0), for the button beside it.
+PLAY_MARK = (
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M22.018 13.298l'
+    "-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568"
+    "v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946"
+    '-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg>'
+)
+
 
 def inline(text):
     """Markdown inline marks used in the policy: code, bold, links. Everything else is plain text."""
@@ -89,9 +97,9 @@ def page(title, current, body, description, root, head_extra="", skip=""):
 <link rel="preload" href="{root}fonts/literata-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}style.css">
 {head_extra}</head>
-<body>{skip}
+<body>{skip or '<a class="skip" href="#main">Skip to content</a>'}
 <header><div class="wrap"><a class="brand" href="{root}index.html">{mark}<b>Komalilly</b></a><nav aria-label="Site">{nav}</nav></div></header>
-<main>
+<main id="main">
 {body}
 </main>
 <footer><div class="wrap"><span>© 2026 {OWNER}</span><a href="{root}privacy/index.html">Privacy policy</a>
@@ -102,7 +110,7 @@ def page(title, current, body, description, root, head_extra="", skip=""):
 
 
 def icon(paths):
-    """A small line icon in the site's style: 24 by 24, drawn in the text colour around it."""
+    """A small line icon in the site's style: 24 by 24, drawn in the text color around it."""
     return (
         '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
         f'stroke-linecap="round" stroke-linejoin="round">{paths}</svg>'
@@ -124,20 +132,6 @@ ICONS = {
     "terminal": icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>'),
 }
 
-FEATURES = [
-    ("read", "Read", "Comics and manga page by page or as one long strip; EPUB books in two readers; PDF and folders "
-     "of pictures."),
-    ("servers", "All your servers", "Every Komga server you use, signed in at once: Home and Browse show them "
-     "together, and reading progress stays in step with each."),
-    ("offline", "Offline", "Download single books or whole series. When a server stops answering, the app carries on "
-     "with what is on the device and sends your progress back later."),
-    ("folder", "Local libraries", "Pick a folder and its series and books show up next to Komga's, read in place: "
-     "never copied, moved or deleted."),
-    ("find", "Find details", "Look up a series on AniList, MangaUpdates or ComicVine and save what you choose. Off "
-     "until you switch it on."),
-    ("look", "Your look", "Light, dark and black themes, palettes, typefaces, cover sizes and badges."),
-]
-
 # The carousel's slides, in order: a caption, then one tablet picture or two phone pictures side by side (file in
 # public/shots, width, height, what it shows). Tablet and phone slides take turns. The pictures come from the Play
 # listing's screenshots (packaging/play/graphics/screenshots), scaled to 1280 x 800 and 432 x 960; every comic in
@@ -145,7 +139,7 @@ FEATURES = [
 # choice). The sign-in picture comes from a screen-driver run (an empty form, nothing personal in it).
 TABLET, PHONE = (1280, 800), (432, 960)
 SLIDES = [
-    ("Sign in to your Komga server, or start with a folder on the device and no server at all.", [
+    ("Sign in to Komga or open a folder on your device.", [
         ("tablet-sign-in.jpg", TABLET, "Sign in to Komga on a tablet: server address, password or API key, and a way "
          "to add a local library instead")]),
     ("Themes, palettes and cover sizes, with a preview of your own books.", [
@@ -155,17 +149,20 @@ SLIDES = [
         ("phone-reader.jpg", PHONE, "The reader on a phone in continuous mode: one page runs straight into the next"),
         ("phone-reader-settings.jpg", PHONE, "Reader settings on a phone: paged or continuous, reading direction, "
          "page spacing")]),
+    ("Panels mode moves from one panel to the next. Turn it on in the reader.", [
+        ("phone-panels.jpg", PHONE, "Panels mode on a phone: one panel of a comic page fills the width of the screen"),
+        ("phone-panels-switch.jpg", PHONE, "Reader settings on a phone with Panels mode switched on")]),
     ("Home picks up where you left off, with the next books in the series.", [
         ("tablet-home.jpg", TABLET, "Home on a tablet: the book being read, the next books in its series, and shelves "
          "of covers")]),
-    ("Home on a phone, and Accounts & libraries: every server and folder, each with its own name and colour.", [
+    ("Home on a phone, and Accounts & libraries: every server and folder, each with its own name and color.", [
         ("phone-home.jpg", PHONE, "Home on a phone: the book being read and the next books in its series"),
         ("phone-libraries.jpg", PHONE, "Accounts and libraries on a phone: a Komga server and a folder on the device, "
-         "each with its own name and colour")]),
+         "each with its own name and color")]),
     ("Browse every series, each cover showing how many of its books you haven't opened.", [
         ("tablet-browse.jpg", TABLET, "Browse on a tablet: a grid of series covers with counts of books not yet "
          "opened, and an A to Z strip down the side")]),
-    ("A series, and Find details filling in its summary: you tick what to take.", [
+    ("Choose which details to save for a series.", [
         ("phone-series.jpg", PHONE, "A series on a phone: its cover, a Continue button, a short summary and its "
          "books"),
         ("phone-find-details.jpg", PHONE, "Find details on a phone: a summary and publisher found on ComicVine, each "
@@ -174,72 +171,71 @@ SLIDES = [
         ("tablet-book.jpg", TABLET, "A book's details on a tablet: cover, number, page count, release date, reading "
          "progress and tags")]),
     ("Two pages side by side on a tablet.", [
-        ("tablet-reader.jpg", TABLET, "The reader on a tablet: two comic pages side by side, the reading progress bar "
-         "beneath")]),
+        ("tablet-reader.jpg", TABLET, "The reader on a tablet: two comic pages side by side")]),
 ]
 
 PLAY = "https://play.google.com/store/apps/details?id=app.komalilly.garden"
 
-HOME = """<section class="hero"><div class="wrap hero-in">
-<div class="hero-text">
-<p class="eyebrow">Free and open source · Android, Windows and Linux</p>
-<h1>A reader for comics, manga and books</h1>
-<p class="lead">Komalilly reads your <a href="https://komga.org">Komga</a> libraries, keeps what you download readable
-offline, and reads folders of files on the device itself, with no server at all.</p>
+HOME = """<section class="wrap hero">
+<div>
+<h1>Your comics, manga and <span>books</span></h1>
+<p class="lead">Komalilly is a free, open source reader for the books on your device and on your <a href="https://komga.org">Komga</a> servers.
+Browse them together and pick up where you left off.</p>
 <div class="actions"><a class="get" href="{releases}">{github}<span><b>Download from GitHub</b>
 <small id="get-os">Android, Windows and Linux</small></span></a>
-<a class="also" href="{play}">or get it on Google Play</a></div>
-<p class="to-guide"><a href="guide/index.html">How to use it: the guide</a></p>
+<a class="also" href="{play}">{play_mark}Google Play</a></div>
+<p class="options"><a href="#get">Android, Windows and Linux</a> <span aria-hidden="true">·</span>
+<a href="guide/index.html">Read the guide</a></p>
 </div>
-<div class="hero-art">{mark}</div>
-</div></section>
+<div class="devices">
+<img class="tablet" src="shots/tablet-home.jpg" width="1280" height="800" alt="Komalilly Home on a tablet with a Continue button above shelves of comic covers">
+<img class="phone" src="shots/phone-reader.jpg" width="432" height="960" alt="A comic in continuous mode on a phone">
+</div>
+</section>
 
-<section class="wrap block"><h2>What it does</h2>
-<div class="features">
-{features}
-</div></section>
-
-<section class="band"><div class="wrap block">
-<h2>A look inside</h2>
-<!-- carousel.js turns this into a carousel that moves by itself; without it the pictures still swipe side to side. -->
+<section class="band"><div class="wrap block tour">
+<div class="story">
+<h2>From shelf to page</h2>
+<h3>{i_folder}<a href="guide/index.html#folder">Open a folder</a></h3>
+<p>Give each series its own folder. Komalilly reads the files where they are. You don’t need a server or an account.
+It opens CBZ, CBR, CB7, CBT, PDF and EPUB, and folders of pictures.</p>
+<h3>{i_servers}<a href="guide/index.html#connect">Connect to Komga</a></h3>
+<p>Have an address and a password? Sign in to one server or several. Download a series for a trip. Your place syncs when you reconnect.</p>
+<h3>{i_read}<a href="guide/index.html#panels">Read one panel at a time</a></h3>
+<p>On a small screen, try Panels mode. It follows the panels across each row, even in right-to-left manga. You can also scroll a long strip or read two pages side by side.</p>
+</div>
+<div>
 <div class="carousel" id="shots" role="region" aria-roledescription="carousel" aria-label="Pictures of the app">
-<div class="track" tabindex="0">
+<div class="track" tabindex="0" role="group" aria-label="Screenshots. Use the left and right arrow keys to browse.">
 {slides}
 </div>
 </div>
 <p class="small center">The comics shown are in the public domain.</p>
+</div>
 </div></section>
 
-<section class="wrap block" id="get"><h2>Get Komalilly</h2>
-<p class="intro">The version on the downloads page is 1.1.55. It is free everywhere: if anyone asks you to pay for it, it isn't ours.</p>
+<section class="wrap block downloads" id="get">
+<div><h2>Get Komalilly</h2>
+<p>It’s free on every platform. If anyone asks you to pay for it, it isn’t ours.</p>
+<p class="small">The current version is {version}. The <a href="{releases}">downloads page</a> lists a SHA-256 sum for each file.
+<a href="https://github.com/gatewaycd-git/komalilly">View the source on GitHub</a>.</p></div>
 <div class="platforms">
-<div class="card">{i_phone}<h3>Android</h3><p>On <a href="{play}">Google Play</a>, or the APK from the
-<a href="{releases}">downloads page</a>. Android 8.0 or newer, phones and tablets.</p>
-<p class="small">Both are the same app and can sit side by side, but each updates only from where it came.</p></div>
-<div class="card">{i_desktop}<h3>Windows</h3><p>The .msi installer from the <a href="{releases}">downloads page</a>.
-Windows 10 or 11, 64-bit.</p></div>
-<div class="card">{i_terminal}<h3>Linux</h3><p>A .deb, .rpm, AppImage, .tar.gz or Flatpak from the
-<a href="{releases}">downloads page</a>. 64-bit Intel or AMD, with glibc 2.36 or newer (Debian 12, Ubuntu 23.04,
-Fedora 37 and later); the Flatpak runs on older systems too.</p></div>
-</div>
-<p class="small">Every download on that page is listed with its SHA-256 sum. The source is on
-<a href="https://github.com/gatewaycd-git/komalilly">GitHub</a>.</p>
-</section>
+<div><h3>{i_phone}Android</h3><p>Phones and tablets with Android 8.0 or later. Update from the same place you installed it.</p>
+<div><a href="{play}">Google Play</a> or <a href="{releases}">APK</a></div></div>
+<div><h3>{i_desktop}Windows</h3><p>Windows 10 or 11, 64-bit.</p><div><a href="{releases}">MSI installer</a></div></div>
+<div><h3>{i_terminal}Linux</h3><p>64-bit Intel or AMD with OpenGL and glibc 2.36 or later.</p>
+<div><a href="{releases}">.deb, .rpm, AppImage, .tar.gz or Flatpak</a></div></div>
+</div></section>
 
-<section class="wrap block"><div class="closing">
-<div><h2>Free, and nothing collected</h2><p>No account, no ads, no tracking, no analytics. The app talks only to the
-servers and services you choose; the <a href="privacy/index.html">privacy policy</a> says exactly what goes where.</p></div>
-<div><h2>Where it comes from</h2><p>Komalilly is a fork of <a href="https://github.com/Snd-R/Komelia">Komelia</a> by
-Snd-R, made from its release 0.20.0 and distributed under the same Apache License 2.0. It is not affiliated with or
-endorsed by the Komelia or Komga projects.</p></div>
-</div></section>"""
+<div class="wrap"><div class="closing">
+<section><h2>Nothing collected</h2><p>No ads, tracking or analytics. Komalilly sends nothing to its makers.
+The <a href="privacy/index.html">privacy policy</a> explains what goes to the servers and services you choose.</p></section>
+<section><h2>Where it comes from</h2><p>Komalilly is a fork of <a href="https://github.com/Snd-R/Komelia">Komelia</a> 0.20.0 by
+Snd-R, under the same Apache License 2.0. Neither Komelia nor Komga is affiliated with Komalilly or endorses it.</p></section>
+</div></div>"""
 
 
-def home_page(mark):
-    """The home page's body: HOME with its marks, links, icons and feature cards filled in."""
-    features = "\n".join(
-        f'<div class="card feature">{ICONS[key]}<h3>{title}</h3><p>{text}</p></div>' for key, title, text in FEATURES
-    )
+def home_page():
     def picture(name, size, alt):
         return (f'<img src="shots/{name}" width="{size[0]}" height="{size[1]}" loading="lazy"\n'
                 f'alt="{html.escape(alt)}">')
@@ -255,11 +251,12 @@ def home_page(mark):
         sys.exit(f"build.py: these carousel pictures are not in public/shots: {missing}; nothing was written.")
     filled = {
         "{slides}": slides,
-        "{mark}": mark.replace('id="disc"', 'id="disc2"').replace("url(#disc)", "url(#disc2)"),
+        "{version}": GUIDE_VERSION,
         "{releases}": RELEASES,
         "{play}": PLAY,
         "{github}": GITHUB_MARK,
-        "{features}": features,
+        "{play_mark}": PLAY_MARK,
+        "{i_folder}": ICONS["folder"], "{i_servers}": ICONS["servers"], "{i_read}": ICONS["read"],
         "{i_phone}": ICONS["phone"],
         "{i_desktop}": ICONS["desktop"],
         "{i_terminal}": ICONS["terminal"],
@@ -276,17 +273,15 @@ def home_page(mark):
 GUIDE = """<div class="wrap guide">
 {signs}
 <div class="guide-top"><h1>How to use Komalilly</h1>
-<p class="lead">Free, without ads, and it never deletes your own files. Don't have it yet?
-<a href="../index.html#get">Get the app</a>. You can leave <b>More detail</b> closed.</p>
 <div class="ways">
-<a class="way" href="#folder">{i_folder}<span><b>I have comics on this device</b><small>No server needed</small></span></a>
-<a class="way" href="#connect">{i_servers}<span><b>Someone gave me an address and a password</b><small>Sign in to a Komga server</small></span></a>
-<a class="way" href="#help">{i_help}<span><b>Something isn't working</b><small>What to try</small></span></a>
+<a class="way" href="#folder">{i_folder}Open a folder</a>
+<a class="way" href="#connect">{i_servers}Sign in to Komga</a>
+<a class="way" href="#help">{i_help}Fix a problem</a>
 </div></div>
 <div class="guide-in">
 <div class="guide-side">
 <!-- guide.js shows this and makes it search the page; without it the contents below lead to every answer. -->
-<div class="find" id="find" hidden><label for="q">Search this guide</label>
+<div class="find" id="guide-search" hidden><label for="q">Search this guide</label>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="password, folder, zoom">
 <p class="small" id="found" role="status"></p><ol id="results"></ol>
 <p class="small" id="not-there" hidden>Not there? Try one word, such as password, or
@@ -295,13 +290,13 @@ GUIDE = """<div class="wrap guide">
 {contents}
 </nav></div>
 <div class="answers" id="answers" tabindex="-1">
-<p class="small">For Komalilly {version} on Android, Windows and Linux. <a href="#reference">Formats, keys and defaults</a>.</p>
+<p class="small">New in {version} · <a href="#panels">Panels mode</a> and <a href="#sign-in-page">extra sign-in pages</a><br>
+<a href="#reference">Formats, keys and defaults</a></p>
 {answers}
-<a class="to-contents" href="#contents">Contents</a>
 </div></div></div>"""
 
 # The app's version the guide was checked against: look through guide.md before raising it.
-GUIDE_VERSION = "1.1.55"
+GUIDE_VERSION = "1.2"
 
 
 def picture_sizes():
@@ -311,9 +306,12 @@ def picture_sizes():
 
 def guide_page(mark):
     guide = Guide((HERE / "guide.md").read_text(encoding="utf-8"), app_names(REPO / STRINGS), mark, picture_sizes())
+    # The guide's top-level sections are the topics. Keep a return link between them on small screens.
+    back = '<a class="to-contents" href="#contents">Back to contents</a>'
+    answers = guide.answers().replace('\n<section class="part"', f'\n{back}<section class="part"') + back
     filled = {"{signs}": guide.signs(), "{i_folder}": ICONS["folder"], "{i_servers}": ICONS["servers"],
               "{i_help}": ICONS["help"], "{version}": GUIDE_VERSION, "{contents}": guide.contents(),
-              "{answers}": guide.answers()}
+              "{answers}": answers}
     body = GUIDE
     for key, value in filled.items():
         body = body.replace(key, value)
@@ -325,7 +323,7 @@ def main():
     if not policy.lstrip().startswith("# "):
         sys.exit("PRIVACY_POLICY.MD should start with its '# ' title; nothing was written.")
     mark = (HERE / "mark.svg").read_text(encoding="utf-8").strip()
-    home = home_page(mark)
+    home = home_page()
     try:
         guide = guide_page(mark)
     except (GuideError, OSError) as wrong:

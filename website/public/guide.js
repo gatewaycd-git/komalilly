@@ -94,7 +94,7 @@
   }
 
   function startSearch() {
-    var box = document.getElementById("find");
+    var box = document.getElementById("guide-search");
     var input = document.getElementById("q");
     var list = document.getElementById("results");
     var status = document.getElementById("found");

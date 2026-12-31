@@ -4,778 +4,620 @@ Every name in [[double brackets]] is checked against the app's own texts when th
 
 ## Getting started {#start}
 
-### How do I read comics from a folder on my device? {#folder}
+### How do I add a folder? {#folder}
 words: comics phone tablet computer local library add pick files sd card usb no server start android download manga many pdf nas smb network share drive
 
-**Just one or two comics?** Tap the file in your phone's files app and choose Komalilly. On a computer, double-click it. If Komalilly isn't offered, use the steps below.
+Have [one file](#one-file)? You can open it directly. For a collection, add the folder once.
 
-**Many comics?** Do this once:
+1. Choose [[Add a local library]]. Already in the app? Go to [[Settings]] › [[Accounts & libraries]] › [[Add]] › [[Local library]].
+2. Pick your folder and allow access if asked. Android won't let you pick Download itself. Move your books to a folder like Documents/Comics first.
+3. Review what Komalilly found. If you're unsure, keep its choice. Choose [[Add and scan]].
 
-1. Open Komalilly and choose [[Add a local library]]. If you are past the first screen, go to [[Settings]] › [[Accounts & libraries]] › [[Add]] › [[Local library]].
-2. **On a phone or tablet:** if they are in the Download folder, Android won't let you pick it. In your files app, make a folder inside Documents, for example Comics, and move them there.
-3. Pick the folder your comics are in. If Android asks whether Komalilly may use it, allow it.
-4. Komalilly shows what it found. If you don't know which choice to take, leave it as it is.
-5. Choose [[Add and scan]].
-
-Your books are now under Home and Browse. The files stay where they are: Komalilly never moves, changes or deletes them.
+Look in [[Home]] or [[Browse]]. Your books stay where they are.
 
 +++
-- [[One library]] is right when each folder inside is a series. [[A library per folder]] is for whole collections side by side, such as Comics and Manga.
-- Komalilly sees only the folder you pick and what is inside it.
-- Android also keeps apps out of the top level of the storage.
-- On a computer, a double-click doesn't open a PDF in Komalilly: add its folder instead.
-- Next to your books it keeps a hidden `.komalilly` folder, and a `series.json` file for a series you edit. They hold the library's name and color, your edits and your reading place, so all of it comes back if you add the folder again, on another device too.
-- A folder can't be added when it overlaps a local library you already have, or when it is the one downloads are kept in.
-- What can be read: [file formats](#formats).
+- Choose [[One library]] for a folder of series. Use [[A library per folder]] for separate collections.
+- Android also blocks the top level of storage. Avoid folders that overlap another library or your downloads.
+- Komalilly saves your place and library settings in hidden `.komalilly` folders. It saves series edits in `series.json`. Keep these with your books to restore them when you add the folder again.
+- Check the [file formats](#formats).
 +++
 
 ### Do I need a server? {#need-a-server}
 words: komga what is server account beginner new local without
 phrases: is a server, is komga
 
-No. Komalilly can read the comics and books in a folder on your phone, tablet or computer. If that is what you have, go to [reading from a folder](#folder).
+No. [Open a folder](#folder) on your device, even without internet access.
 
-A server is a computer, often one at home, that keeps a book collection and sends the books to your devices. Komalilly works with one kind, called **Komga**: a free program that you, or someone you know, runs. If you were given a server address and an account, go to [signing in to a Komga server](#connect).
+[Komga](https://komga.org) is free software for sharing a book collection across devices. If a friend gave you an address and a password, [sign in to Komga](#connect). You can use both sources together.
 
-You can also use both at the same time.
-
-+++
-- Downloading, and the same reading place on all your devices, come from Komga. A folder on the device needs neither a network nor an account.
-- Komga is a separate project: [komga.org](https://komga.org).
-+++
-
-### How do I sign in to my Komga server? {#connect}
-words: sign in login log in address url username password api key account port adress paper nephew friend gave token docker reverse proxy
+### How do I sign in to Komga? {#connect}
+words: sign in login sign in address url username password api key account port adress paper nephew friend gave token docker reverse proxy
 phrases: api key
 
-You need three things from the person who runs the server: its **address**, a **username** and a **password**.
+1. Choose [[Connect to a server]]. Already in the app? Open [[Settings]] › [[Accounts & libraries]] › [[Add]] › [[Komga account]].
+2. Enter the [[Server address]] you received, including any port number. It might look like `https://komga.example.com`. If it starts with `http://`, [check the connection first](#insecure).
+3. Enter your Komga username and password. To skip this step next time, check [[Keep me signed in on this device]].
+4. Choose [[Sign in]]. If [another sign-in page](#sign-in-page) opens, follow its prompts.
 
-1. On the first screen choose [[Connect to a server]]. If you are past it, go to [[Settings]] › [[Accounts & libraries]] › [[Add]] › [[Komga account]].
-2. Type the address in [[Server address]]. It looks like `https://komga.example.com` or `http://192.168.1.20:25600`.
-3. Does your address start with `http://`, without the s? If the server is in the home you are in now, also turn on [[Allow insecure connections]]; that is usual there. If it is somewhere else, ask the person who gave you the address first.
-4. Type your username and password.
-5. Tick [[Keep me signed in on this device]] if you don't want to sign in every time.
-6. Choose [[Sign in]].
+Komalilly gives each server a flower name and a color. If you can't connect, [try these steps](#help).
 
-Komalilly then gives the server a flower name and a color, so you can tell its books apart. Keep them or choose your own.
-
-If it doesn't work, see [Something isn't working](#help).
-
-![The sign-in page on a tablet, with fields for the server address, username and password](tablet-sign-in.jpg not on phones)
+![Komga sign-in form with the server address, username and password](tablet-sign-in.jpg not on phones)
 
 +++
-- **API key:** a long code that Komga makes and that takes the place of a username and password. In Komga's web page, open your account menu, then API Keys. In Komalilly, switch from [[Password]] to [[API key]] and paste it.
-- **http:// addresses** need [[Allow insecure connections]]. See [what that means](#insecure).
-- A sign-in page in front of Komga, such as Authelia or Authentik, can't be passed yet. Let the app through to Komga without it.
-- 25600 is the port Komga uses unless it was set up otherwise.
-- [[Use Komga's newer lookups]] (on) is for Komga 1.26.0 and newer; on an older server the app goes back to the older ones by itself. It is under [[Settings]] › [[Accounts & libraries]] › [[Account]].
+To use a key instead of your password, open your account menu on Komga's website and choose API Keys. In Komalilly, switch from [[Password]] to [[API key]] and paste the key.
+
+Use the X at the top right to leave the form.
 +++
 
-### How should I arrange my folders? {#arrange}
+### Why is there another sign-in page? {#sign-in-page}
+words: cloudflare access authelia authentik pangolin proxy token sso headers renew session
+phrases: sign in page, service token, cloudflare access
+
+Some servers ask you to sign in before you reach Komga. Follow the page that opens in the app. If the service uses the password field, Komalilly asks for a Komga [[API key]]. [Here's how to get one](#connect).
+
+Komalilly renews the session when it can. If it needs you, choose [[Sign in]]. You can read downloads while you wait. Your place syncs later.
+
++++
+- Got a service token? Open [[Advanced]] on the sign-in form. For Cloudflare Access or Pangolin, enter both parts. For other services, enter the header names and values. They go only to that server.
+- To stop automatic renewal, open [[Settings]] › [[Accounts & libraries]] › [[Account]] and turn off [[Renew sign-ins automatically]].
++++
+
+### How should I organize my books? {#arrange}
 words: structure series library name folders layout organize
 
-Give each series a folder of its own, and put its books in it. Then pick the folder that holds them all.
+Make a folder for each series. In this example, pick **Comics**.
 
 ```
-Comics            your folder
-  Space Patrol    a series
+Comics
+  Space Patrol
     Patrol 1.cbz
     Patrol 2.cbz
-  Moon Tales      another series
+  Moon Tales
     Moon 1.pdf
 ```
 
-Names come from your folders and files. Numbers sort the way you expect: 2 comes before 10.
+Komalilly uses your file and folder names. Issue 2 comes before issue 10.
 
 +++
-- Books lying loose in the library folder make one more series, named after the library.
-- A folder of pictures inside a series folder is read as one book, its pages in name order.
-- Folders deeper than that are skipped.
-- With [[A library per folder]] there is one level more: each folder inside is a library with its own series folders.
-- Details come from `ComicInfo.xml` inside a comic and from Mylar's `series.json` beside it, where there are any.
+Loose books form a series named after the library. A folder of pictures inside a series counts as one book, in filename order. Komalilly skips deeper folders.
+
+With [[A library per folder]], each collection has its own set of series folders.
 +++
 
-### Can I open one file without adding a library? {#one-file}
+### Can I open a single file? {#one-file}
 words: open with double click file manager association default app whatsapp email attachment downloads download friend freind sent got one single
 
-Yes.
+On Android, tap the file in your files app and choose Komalilly. On Windows or Linux, double-click it or choose **Open with** and select Komalilly. For a PDF on a computer, [add its folder](#folder).
 
-- **Android:** tap the file in your files app and choose Komalilly.
-- **Windows and Linux:** double-click the file, or use Open with and choose Komalilly.
+Komalilly remembers your place without adding the file to a library.
 
-+++
-- Android: CBZ, CBR, CB7, CBT, PDF and EPUB. Windows and Linux: the same without PDF. To read a PDF on a computer, [add its folder](#folder) as a local library.
-- The file isn't added to any library, but your place in it is remembered.
-- On a computer each file opens in a window of its own.
-+++
-
-### What are the main buttons? {#buttons}
+### Where do I find my books and settings? {#buttons}
 words: menu navigation browse home settings tabs sidebar bottom
 
-On phones and tablets there are three buttons at the bottom of the screen. With a phone on its side they are on the left.
+Look at the bottom of the screen, or on the left on a computer or sideways phone.
 
-- [[Browse]]: all your series and books.
-- [[Home]]: what you are reading, and what comes next.
-- [[Settings]]: everything you can change.
+- [[Home]] shows your current book and what's next.
+- [[Browse]] lists [[Series]] and [[Books]]. Use the button at the top to pick libraries.
+- [[Settings]] lets you add accounts and change how the app works.
 
-On a computer, these are in the sidebar on the left. There, Browse is called [[Libraries]].
+![Home on a phone with Browse, Home and Settings along the bottom](phone-home.jpg)
 
-![Home on a phone: the book being read, the next books in the series, and the Browse, Home and Settings buttons](phone-home.jpg)
-
-### What do the signs mean? {#signs}
+### What do the icons mean? {#signs}
 words: icons symbols flower bud pictures arrow dots gear cloud tablet
 
-Some of these are buttons you can tap, others only tell you something.
-
-| Sign | What it means |
+| Icon | Meaning |
 |---|---|
-| {sign:bud} | **What's happening.** Tap it to see whether a server or a folder can't be reached, and what you can do. |
-| {sign:download} | Tap it to **download** the book or series to this device. |
-| {sign:find} | Tap it to **find details** for a series. |
-| {sign:more} | Tap it for **more:** other things you can do with this book or series. |
-| {sign:settings} | In the reader: tap it for the **reading settings.** |
-| {sign:device} | Only tells you: the book is on this device. |
-| {sign:cloud} | Only tells you: the book comes from the server while you read. |
+| {sign:bud} | Check a server or folder that needs attention. |
+| {sign:download} | Download a book or series. |
+| {sign:find} | Find series details. |
+| {sign:more} | See more options. |
+| {sign:settings} | Change reading settings. |
+| {sign:device} | The book is on this device. |
+| {sign:cloud} | Pages come from the server as you read. |
 
-The marks on covers are explained in [what the marks on a cover mean](#badges).
+See also [marks on covers](#badges).
 
 ## Reading {#reading}
 
 ### How do I open a book? {#open}
 words: start continue read button resume
 
-Tap a series, then the big button at the top. It says [[Start reading]], **Start #1** or **Continue #4**, and opens the right book at the right page.
+Tap a series, then [[Start reading]] or [[Continue]]. To pick a different issue, tap its cover and choose [[Read]].
 
-To read another one, tap its cover in the list, then [[Read]]. The small round button with an open book on a cover opens it straight away.
+![The Continue button below a series cover](phone-series.jpg)
 
-![A series on a phone, with the Continue button under its cover](phone-series.jpg)
-
-### How do I go on where I stopped? {#continue}
+### How do I pick up where I left off? {#continue}
 words: continue resume stopped stop yesterday left off back where was again page find my place keep reading
 phrases: which page
 
-Open Komalilly, tap [[Home]], then [[Continue]]. The book opens at the page you were on.
+Choose [[Home]] › [[Continue]] to return to your page.
 
 ### How do I turn the page? {#turn}
 words: next previous swipe tap click arrow keys volume keys page
 
-Tap the right side of the screen to go on and the left side to go back. Or swipe sideways.
+Tap the right side to go forward or the left to go back. For right-to-left manga, tap the left side to go forward. You can also swipe or use <<←>> and <<→>> on a computer.
 
-On a computer, click the right or left side of the page, or use the <<←>> and <<→>> keys.
-
-For a manga read right to left it is the other way round: the left side goes on.
+Tap the middle for the [reader controls](#reader-buttons).
 
 +++
-- The screen has three parts of equal width: left, middle and right. The middle opens the [reader's buttons](#reader-buttons).
-- [[Swipe to turn pages]] is on. [[Volume keys navigation]] is off: turned on, the volume buttons of a phone or tablet turn the pages of comics instead of changing the volume. Both are in [[Settings]] › [[Reading]].
-- With two pages side by side, each turn goes on by one page.
-- In [[Continuous]], a tap on the side moves by a screen.
-- All the keys: [keyboard](#keys).
+- Under [[Settings]] › [[Reading]], choose [[Swipe to turn pages]] or enable [[Volume keys navigation]] for comics.
+- A turn advances one page in a spread or one screen in [[Continuous]] mode.
+- See [keyboard shortcuts](#keys).
 +++
 
-### How do I get the buttons back, or close the book? {#reader-buttons}
+### How do I read one panel at a time? {#panels}
+words: panel panels mode comic frame zoom guided small screen manga
+phrases: panel by panel, panels mode
+
+Turn on [[Panels mode]] in the comic reader. Turn pages as usual to move between panels. Komalilly follows each row in your reading direction. If it can't find the panels, it shows the whole page.
+
+The switch stays on until you turn it off. There's nothing extra to download.
+
+![Panels mode switched on in the reader's settings](phone-panels-switch.jpg)
+
+### How do I bring back the controls or close a book? {#reader-buttons}
 words: exit leave quit menu controls stuck full screen back hidden toolbar get out book trapped black
 
-Tap or click the middle of the page. The buttons appear; the arrow at the top left closes the book. Tap the page again to hide them.
-
-On a computer or a large tablet, the buttons are in a panel at the side: choose [[Close book]]. On a computer you can also press <<Esc>>.
-
-Your place is kept.
+Tap the middle of the page. Use the top left arrow to close the book. On a computer or large tablet, choose [[Close book]] in the side panel. Your place is saved.
 
 +++
-- <<Esc>> closes the menu first, then leaves full screen, then closes the book.
-- If a tap in the middle opens the buttons when you don't want it to, turn on [[Reader controls by double tap or swipe up]] in [[Settings]] › [[Reading]]. It is for comics.
+<<Esc>> closes the menu, exits full screen, then closes the book on successive presses.
+
+Opening the controls by accident? In [[Settings]] › [[Reading]], turn on [[Reader controls by double tap or swipe up]] for comics.
 +++
 
-### How do I make the page bigger? {#zoom}
+### How do I zoom in? {#zoom}
 words: zoom enlarge small text fit width pinch magnify words letters biger page read tiny
 
-In a comic, spread two fingers on the page, then drag to move around. On a computer, hold <<Ctrl>> and turn the mouse wheel.
+Spread two fingers on a comic page, then drag to move around. On a computer, hold <<Ctrl>> and turn the mouse wheel.
 
-To have every page fill the width of the screen: tap the middle of the page, open [[Reading settings]] {sign:settings}, and under [[Scale type]] choose [[Fit width]].
+For wider pages, tap the middle and open [[Reading settings]] {sign:settings}. In [[Paged]] mode choose [[Scale type]] › [[Fit width]]. To trim empty margins, use [[Image settings]] › [[Crop borders]].
 
-For a book with only text (EPUB), see [text size](#epub-text).
+For EPUB books, [change the text size](#epub-text).
 
-+++
-- [[Scale type]] is there when [[Reader type]] is [[Paged]]: [[Screen]] (at the start), [[Fit width]], [[Fit height]] and [[Original]].
-- [[Crop borders]], under [[Image settings]], cuts away empty margins. It is off at the start.
-+++
-
-### How do I read right to left, or as one long strip? {#direction}
+### How do I read right to left or scroll a long strip? {#direction}
 words: rtl ltr manga webtoon continuous vertical scroll manhwa direction japanese
 
-Open the book and tap the middle of the page. On a phone or a smaller tablet, open [[Reading settings]] {sign:settings}; on a computer or a large tablet the settings are in a panel at the side.
+Tap the middle of a comic. Open [[Reading settings]] {sign:settings} or use the side panel on larger screens.
 
-- **Manga, right to left:** under [[Reading direction]] choose [[Right to left]].
-- **One long strip to scroll:** under [[Reader type]] choose [[Continuous]].
+- For manga, choose [[Reading direction]] › [[Right to left]].
+- For a long strip, choose [[Reader type]] › [[Continuous]]. Scroll down or sideways.
 
-![Reading settings on a phone: Paged or Continuous, and the reading direction](phone-reader-settings.jpg)
+![Reading direction and reader type on a phone](phone-reader-settings.jpg)
 
 +++
-- What you choose is used for the next books too.
-- If a series' details name a reading direction, its books open that way instead: right to left, left to right, or, for a webtoon, as a strip.
-- [[Continuous]] scrolls from top to bottom, left to right or right to left, with [[Side padding]] and [[Page spacing]].
+A series can set its own direction when you open a book. Your choice holds while the book is open, even if you switch reader types. In [[Continuous]] mode you can change [[Side padding]] and [[Page spacing]].
 +++
 
-### How do I see two pages at once? {#two-pages}
+### How do I see two pages together? {#two-pages}
 words: double spread side by side landscape
 
-Open a comic, tap the middle of the page, open the reading settings, and under [[Page layout]] choose [[Double pages]]. It suits a large screen, or a tablet held sideways.
+Tap the middle of a comic. In reading settings choose [[Reader type]] › [[Paged]], then [[Page layout]] › [[Double pages]].
 
 +++
-- [[Reader type]] must be [[Paged]].
-- [[Double pages (no cover)]] pairs the first page with the second instead of showing the cover alone.
-- If facing pages come out in the wrong pairs, turn on [[Offset pages]].
+Use [[Double pages (no cover)]] to pair pages one and two. If the pairs look wrong, try [[Offset pages]].
 +++
 
-### How do I change the text size in an EPUB book? {#epub-text}
+### How do I change the text in an EPUB? {#epub-text}
 words: font letters bigger ebook novel night theme sepia contents bookmark words small
 
-Tap the middle of the page and choose **Settings**. There you can change the font size, the space between lines and the colors.
-
-The same bar opens the table of contents and sets a bookmark.
+Tap the middle and choose **Settings** for text size, line spacing and colors. The same bar has bookmarks and the table of contents.
 
 +++
-- There are two EPUB readers: [[ッツ Ebook Reader]] (at the start) and [[Komga EPUB reader]]. Choose in [[Settings]] › [[Reading]].
-- The ッツ reader loads the whole book at once, so a big book can take a while to open. It scrolls at the start; its **View mode** can also show pages.
-- Books with a fixed page layout always open in the Komga EPUB reader.
-- A book can't run scripts or reach the internet.
+Choose [[ッツ Ebook Reader]] or [[Komga EPUB reader]] under [[Settings]] › [[Reading]]. The first loads the whole book, so large books may take a while. Use **View mode** to switch from scrolling to pages. Fixed layouts always use the Komga reader.
 +++
 
-### How do I go on to the next issue? {#next-book}
+### How do I open the next issue? {#next-book}
 words: next chapter volume series following jump strip
 phrases: next comic, next book
 
-Turn the page once more after the last one. A card shows the next book: choose [[Start from the cover]], or go on from the page you had reached in it.
+Turn past the last page. Choose [[Start from the cover]] or resume the next book.
 
-To jump to any other book of the series, tap the middle of the page. The covers are at the top: tap one, then [[Open]].
+To skip ahead, tap the middle of the page, choose a cover at the top, then [[Open]].
 
-### How do I mark a book as read, or read without a trace? {#mark}
+### Can I mark a book as read or keep my place while I browse? {#mark}
 words: unread finished incognito reset progress private
 
-On the page of a book or series, open {sign:more} and choose [[Mark as read]] or [[Mark as unread]].
+On a book or series, open {sign:more} and choose [[Mark as read]] or [[Mark as unread]].
 
-To look into a book without changing your place in it, tap the small arrow beside the [[Read]] button and choose [[Read incognito]].
+To peek ahead without losing your place, use the arrow beside [[Read]] and choose [[Read incognito]].
 
 ## Finding a book {#find}
 
-### How do I search for a book? {#search}
+### How do I search by title? {#search}
 words: find title name look for lookup
 
-1. Open [[Browse]]. On a computer it is [[Libraries]] in the sidebar.
-2. Choose [[Series]] or [[Books]].
-3. Type part of the name in the search box. On a phone, tap the magnifying glass first.
+In [[Browse]], pick [[Series]] or [[Books]]. Type part of the title. On a phone, tap the magnifying glass first.
 
-On a computer there is also a search box at the top of the window, on every page.
+On a computer you can also search from the top of any page.
 
-### How do I see only what I haven't read? {#filter}
+### How do I find unread books? {#filter}
 words: filters sort unread genre tag author letter alphabet order
 
-Open [[Browse]] and choose [[Filters]]. Under [[Read status]] choose [[Unread]].
+Choose [[Browse]] › [[Filters]] › [[Read status]] › [[Unread]]. Try a genre, author or tag to narrow the list. Tap a filter above the covers to remove it, or choose [[Clear all]].
 
-You can also filter by genre, tag, author, publisher, language and more, and change the order. What you have chosen is shown above the covers: tap a filter there to remove it, or [[Clear all]].
-
-![Browse on a tablet: covers of series, with the search box and Filters at the top and the letters A to Z on the right](tablet-browse.jpg)
+![Browse with Filters at the top and an alphabet along the right edge](tablet-browse.jpg)
 
 +++
-- The letters down the side jump to that place in the list, which is then sorted by title. Turn them off with [[A–Z strip in Browse]] in [[Settings]] › [[Library & browsing]].
-- [[Split by letter]] puts a heading over each letter.
-- [[Endless scrolling]] is on; turned off, the list has numbered pages.
-- Tabs for [[Collections]] and [[Read lists]] appear when your server has any.
+Tap a letter to jump through titles. Change [[A–Z strip in Browse]], [[Split by letter]] or [[Endless scrolling]] under [[Settings]] › [[Library & browsing]]. Servers can also offer [[Collections]] and [[Read lists]].
 +++
 
-### How do I see only one of my libraries? {#pick-library}
+### How do I pick a library? {#pick-library}
 words: library menu switch choose hide server several
 
-Tap [[All libraries]] at the top of Home or Browse and choose one. To see a few together, tick the boxes beside them. The choice holds for Home and Browse.
+Choose [[All libraries]] at the top of [[Browse]] or [[Home]]. Your choice applies to both. To pick several, turn on [[Choose several libraries]] and check the ones you want.
 
-To hide a library for good, go to [[Settings]] › [[Accounts & libraries]] and turn off its switch. Nothing is deleted.
+To hide a library without deleting anything, turn it off under [[Settings]] › [[Accounts & libraries]].
 
-On a computer, your libraries are also in the sidebar.
-
-+++
-- No boxes in the menu? Turn on [[Choose several libraries]] at the end of it.
-+++
-
-### What is on Home, and can I change it? {#home}
+### Can I change the shelves on Home? {#home}
 words: shelves customize on deck keep reading order
 
-At the top is the book you are reading, with the next ones of its series. Below are shelves, such as [[Keep reading]] and [[Recently added books]].
-
-Choose [[Customize]] to turn shelves on or off and to drag them into another order.
+Yes. Choose [[Customize]] to show, hide or reorder shelves. Choose [[Edit or add filters…]] to make your own.
 
 +++
-- [[On deck]]: the next unread book of a series you have started.
-- [[On device]] shows only what can be read without a connection; [[Everything]] shows it all again.
-- [[Edit or add filters…]] under [[Customize]] makes shelves of your own.
-- The other shelves: [[Recently released books]], [[Recently added series]], [[Recently updated series]] and [[Recently read books]].
+[[On deck]] shows what's next in series you've started. Choose [[On device]] for offline books or [[Everything]] for the full list.
 +++
 
 ### What do the marks on a cover mean? {#badges}
 words: badge number circle icon tablet red check count progress bar
 
-- **A number** on a series: how many of its books you have left to read.
-- **New** or **Read**, in words: a book you haven't opened, or have finished.
-- **An open book:** tap it to start reading.
-- **A small tablet:** the book is on this device. In red: the book's file on the server has changed or is gone since you downloaded it.
-- **An arrow pointing down in a ring:** it is being downloaded.
-- **A line at the bottom:** how far you are in a book you have started.
+- A number counts unread books in a series.
+- **New** means unopened. **Read** means finished.
+- Tap the open book to read.
+- A tablet marks a copy on this device. Red means the server file changed or disappeared.
+- A down arrow in a ring means a download is underway.
+- The line along the bottom shows your progress.
 
 +++
-- Turn marks off, move them or make them see-through: [[Settings]] › [[Appearance]] › [[Badge options]].
-- [[Count shows total books]] (off) shows how many books the series has instead.
-- A small tablet with a number, on a series: how many of its books are on the device.
-- To be asked about a newer version when you open a downloaded book, turn on [[Check downloaded books for newer versions]] in [[Settings]] › [[Downloads & offline]].
+Under [[Settings]] › [[Appearance]] › [[Badge options]], change the marks or turn on [[Count shows total books]]. A number beside the tablet counts downloaded books.
+
+For updates, turn on [[Check downloaded books for newer versions]] under [[Settings]] › [[Downloads & offline]].
 +++
 
-### I added new books. Why don't I see them? {#new-books}
+### Where are the books I added? {#new-books}
 words: refresh missing rescan scan not showing new files
 
-**In a folder on the device:** Komalilly looks for new files when you come back to it, and once a minute while it is open. To look right away, go to [[Settings]] › [[Accounts & libraries]] and choose [[Rescan]] on the library's card.
+**For a local folder**, Komalilly checks when you return and once a minute while open. To check now, go to [[Settings]] › [[Accounts & libraries]] and choose [[Rescan]] on the library.
 
-**On a Komga server:** Komga has to find them first. Then pull down the list on Android, or press <<F5>> on a computer.
+**For Komga**, wait for the server to find your books. Then pull down on Android or press <<F5>> on a computer.
 
-Still missing? See [my folder's books don't show up](#nothing-found).
+[Still missing books?](#nothing-found)
 
 +++
-- If you are an administrator of the server: turn off [[Hide Komga edit and library tools]] in [[Settings]] › [[Library & browsing]]. The server's card in [[Accounts & libraries]] and its library menus then have [[Scan library files]].
+Server administrators can turn off [[Hide Komga edit and library tools]] under [[Settings]] › [[Library & browsing]], then choose [[Scan library files]] from the library menu.
 +++
 
-### Can I do something with many books at once? {#select}
+### How do I select several books? {#select}
 words: select multiple bulk several mark download all
 
-Yes. On a phone or tablet, hold your finger on a cover until it is selected, then tap the others. On a computer, point at a cover and click the round button in its corner.
+Press and hold a cover, then tap others. On a computer, point at a cover and click the circle in its corner. [[Select all]] selects the whole page.
 
-Then choose what to do, such as marking them as read or downloading them. [[Select all]] takes everything on the page.
+Now you can download the books or mark them as read.
 
 ## Downloads and reading offline {#offline}
 
-### How do I download a book? {#download}
+### How do I download a book or series? {#download}
 words: save offline keep device series unread put get tablet phone
 
-Open the book or series and tap the round button {sign:download}.
+Open a Komga book or series and tap {sign:download}. For a series, choose [[Download series]] or [[Download unread]]. Keep reading while it downloads.
 
-For a series you can choose [[Download series]] or [[Download unread]]. You can go on reading while they download.
+Check progress under [[Settings]] › [[Downloads & offline]] › [[Downloads]]. Local books are already on your device.
 
-To see how far they are, go to [[Settings]] › [[Downloads & offline]] › [[Downloads]].
-
-! Downloading is for books on a Komga server. Books in a folder on your device are there already.
-
-### What happens when there is no connection? {#no-connection}
+### Can I read without internet access? {#no-connection}
 words: offline airplane travel plane train internet wifi down server gone gray grey aeroplane holiday trip vacation without read reading
 
-**Before a trip:** while you still have internet, [download the books](#download). Books in a folder on your device are ready already.
+Yes. [Download your Komga books](#download) before you leave. Local folders work offline too.
 
-Komalilly goes on by itself with what is on the device: the books you downloaded, and the folders you added. When the server answers again, everything else is back too.
-
-Your reading place is kept, and sent to the server later.
+If a server stops responding, Komalilly switches to books on your device. It sends your progress back when the server returns.
 
 +++
-- The switch comes when a server hasn't answered for 15 seconds. Change that, or have the app ask first, with [[Go offline automatically when the server is unreachable]] in [[Settings]] › [[Downloads & offline]].
-- With several servers, the others carry on. Books of the one that doesn't answer are gray if they aren't on the device.
-- [[Keep a copy of the Komga library list]] is on, and [[Keep more covers]] is off.
+Other servers stay available. If one doesn't answer, its books that aren't on your device appear gray. To change the 15-second wait or ask first, open [[Settings]] › [[Downloads & offline]] › [[Go offline automatically when the server is unreachable]].
 +++
 
-### Can I go offline myself? {#go-offline}
+### Can I choose to go offline? {#go-offline}
 words: offline mode manual save data go online stuck
 
-Yes, once something from your server is on the device. Go to [[Settings]] › [[Accounts & libraries]], choose [[Account]] on the server's card, and turn on [[Offline mode]]. Komalilly then shows only what is on the device.
+After downloading a book, open [[Settings]] › [[Accounts & libraries]]. Choose [[Account]] on that server and turn on [[Offline mode]]. Choose [[Go online]] to reconnect.
 
-It stays that way until you choose [[Go online]] or turn the switch off.
-
-### Is my reading place the same on all my devices? {#progress}
+### Will my place sync across devices? {#progress}
 words: sync progress synchronize devices page kept another phone offline conflict conflicts newest unread
 
-Yes, for books on a Komga server: sign in to the same account on each device.
+For Komga books, sign in to the same account on each device. Offline progress syncs later. The most recent place wins.
 
-For a folder on the device, your place is kept next to the books, in that folder.
+For local books, your place stays in the folder with the books.
 
 +++
-- What you read offline is sent when the server answers again. What couldn't be sent is tried again.
-- If you read the same book on two devices, the newer place wins, even when a device's clock is wrong.
-- Marking a book as unread while offline isn't sent to the server.
-- The place of a local library is in its hidden `.komalilly` folders. It isn't sent anywhere.
+Marking a book unread while offline doesn't sync to Komga.
 +++
 
-### How do I remove downloads to free up space? {#free-space}
+### How do I free up space? {#free-space}
 words: delete downloaded storage full space remove
 phrases: phone is full, tablet is full
 
-- **One book:** open its page and tap the red round button with a trash can, [[Delete downloaded]].
-- **A whole series:** on its page tap {sign:download}, then [[Delete downloaded series]].
-- **All the books you have finished:** [[Settings]] › [[Downloads & offline]] › [[Storage]] › [[Free up space]].
+- Open a book and tap the red trash can, [[Delete downloaded]].
+- For a series, tap {sign:download} › [[Delete downloaded series]].
+- For finished books, go to [[Settings]] › [[Downloads & offline]] › [[Storage]] › [[Free up space]].
 
-This deletes only the copy on this device. The book stays on the server and can be downloaded again.
+The originals stay on the server. These options leave local libraries alone.
 
-+++
-- Books in a local library can't be deleted in Komalilly at all. Use your files app for that.
-+++
-
-### Where are my downloads kept? {#download-folder}
+### Where are my downloads? {#download-folder}
 words: location folder path sd card storage change uninstall where stored kept files
 
-At the start they are in the app's own storage. **On Android that is deleted together with the app.** To keep them, choose a folder of your own:
+Komalilly uses its own storage by default. **Android clears that storage when you uninstall the app.**
 
-1. Go to [[Settings]] › [[Downloads & offline]] and find [[Storage locations]].
-2. Choose [[Change location]] and pick or make a folder, for example Documents/Komalilly.
-
-Books you have already downloaded move there too.
+To keep downloads elsewhere, go to [[Settings]] › [[Downloads & offline]] › [[Storage locations]]. Choose [[Change location]] and pick a folder outside your local libraries.
 
 +++
-- [[Move downloads when the location changes]] is on. Turned off, only new downloads go to the new folder.
-- The folder can't be part of a local library, or hold one.
+Existing downloads move too, unless you turn off [[Move downloads when the location changes]]. Keep download folders and library folders separate.
 +++
 
-### How do I keep downloads off mobile data? {#wifi}
+### Can I limit downloads to Wi-Fi? {#wifi}
 words: cellular data plan wifi metered roaming
 
-You don't have to do anything: on Android, books are only downloaded over Wi-Fi. Elsewhere they wait until you are back on Wi-Fi.
+Android already does this. To allow mobile data, turn off [[Download over Wi-Fi only]] under [[Settings]] › [[Downloads & offline]].
 
-To change that, turn off [[Download over Wi-Fi only]] in [[Settings]] › [[Downloads & offline]].
-
-Reading a book that isn't downloaded does use mobile data.
-
-+++
-- A Wi-Fi that Android treats as metered, such as a phone's hotspot, counts as mobile data.
-+++
+Metered hotspots count as mobile data. Reading directly from a server can still use mobile data.
 
 ## Several servers and folders {#servers}
 
 ### How do I add another server or folder? {#add-more}
 words: second multiple two servers more libraries several accounts
 
-Go to [[Settings]] › [[Accounts & libraries]] and choose [[Add]] at the bottom. Then choose [[Another Komga server]] or [[Local library]].
+Open [[Settings]] › [[Accounts & libraries]] › [[Add]]. Choose [[Another Komga server]] or [[Local library]].
 
-The ones you have stay as they are, and Home and Browse show all of them together.
+You can use one account per server. [[Home]] and [[Browse]] show your libraries together.
 
-![Accounts & libraries on a phone: a Komga server and a folder on the device](phone-libraries.jpg)
+![A server and a local folder in Accounts & libraries](phone-libraries.jpg)
 
-+++
-- One account per server.
-- Each library has a switch that hides or shows it in this app.
-+++
+### Can I rename a server or library? {#name-color}
+words: rename flower color nickname
 
-### How do I change the name or color of a server or library? {#name-color}
-words: rename flower colour nickname
+Under [[Settings]] › [[Accounts & libraries]], choose [[Name & color]]. Try [[Spin again]] for a flower name or [[Name it yourself]].
 
-In [[Settings]] › [[Accounts & libraries]], choose [[Name & color]] on its card. Choose [[Spin again]] for another flower name, or [[Name it yourself]].
-
-### What is the difference between Sign out and Remove? {#sign-out}
+### Should I sign out or remove a server? {#sign-out}
 words: logout log out delete account server leave
 
-[[Sign out]] stops using a server for now. Its card stays, and the books you downloaded from it can still be read. Sign in again whenever you like.
+[[Sign out]] keeps the server on your list. You can still read downloads.
 
-[[Remove]] appears after signing out, and takes the card away. If you have downloads from that server, Komalilly asks what to do with them:
+After signing out, choose [[Remove]] to take the server off your list. For downloads, choose [[Keep them as local libraries]] or [[Delete them]]. Either way, the server keeps its books.
 
-- [[Keep them as local libraries]]: they stay on the device and can be read.
-- [[Delete them]]: the downloaded files are deleted from this device.
-
-Nothing changes on the server either way.
-
-### How do I remove a folder from the app? {#remove-folder}
+### How do I remove a local library? {#remove-folder}
 words: delete local library take away
 
-In [[Settings]] › [[Accounts & libraries]], choose [[Remove]] on its card. It only leaves the app: nothing in the folder is deleted.
-
-If you add the folder again, your edits and your reading places are back.
+Open [[Settings]] › [[Accounts & libraries]] and choose [[Remove]] on the library. Your files stay in the folder. Add it again to see your edits and reading progress.
 
 ## Changing the look {#look}
 
 ### How do I turn on dark mode? {#dark}
 words: night black theme light system lights bright
 
-Go to [[Settings]] › [[Appearance]]. At the top choose [[Light]], [[Dark]], [[Black]] or [[System]]. [[System]] follows your device.
+Under [[Settings]] › [[Appearance]], choose [[Dark]], [[Black]] or [[Light]]. Choose [[System]] to follow your device.
 
 +++
-- The start is [[Light]].
-- The space around a comic's pages is black in every theme. Turn on [[Reader follows the theme]] to change that.
-- The EPUB readers have themes of their own, in their settings.
+Comic pages have a black background around them unless you turn on [[Reader follows the theme]]. EPUB readers have separate themes.
 +++
 
-### How do I make the app's text bigger? {#text-size}
+### How do I make menus and lists larger? {#text-size}
 words: large font small read eyes tiny letters
 
-Go to [[Settings]] › [[Appearance]] › [[Text size]] and choose [[Large]].
+Choose [[Settings]] › [[Appearance]] › [[Text size]] › [[Large]].
 
-This is for the app's menus and lists. For a book, see [making the page bigger](#zoom) or [text in an EPUB](#epub-text).
+Inside a book, [zoom in](#zoom) or [change EPUB text size](#epub-text).
 
-### How do I change the colors, or the size of the covers? {#colors}
-words: palette accent colour covers bigger smaller corners typeface grid row
+### How do I change colors and cover sizes? {#colors}
+words: palette accent color covers bigger smaller corners typeface grid row
 
-Go to [[Settings]] › [[Appearance]]. A preview with your own books shows each change.
+Open [[Settings]] › [[Appearance]]. Pick a color under [[Palette]]. Under [[Card layout]], fit fewer covers per row to make them larger. Watch the preview as you go.
 
-- **Colors:** tap one of the circles under [[Palette]].
-- **Cover size:** move the slider under [[Card layout]]. Fewer in a row means bigger covers.
-
-![Appearance settings on a tablet, with a preview beside the themes and palettes](tablet-appearance.jpg)
+![Themes and palettes beside a preview of your shelves](tablet-appearance.jpg)
 
 +++
-- There are 13 palettes, and custom colors of your own. [[Palette strength]] makes them stronger, and [[Second accent]] adds another color.
-- Also here: [[Heading typeface]], [[Corners]], [[Badge options]] and [[Series and book details]].
+Try [[Palette strength]], [[Second accent]], [[Heading typeface]], [[Corners]] and [[Badge options]] here too.
 +++
 
 ## Details and summaries {#details}
 
-### My series have no summary. Can Komalilly find one? {#find-details}
+### Can I look up a series summary? {#find-details}
 words: metadata find details anilist mangaupdates comicvine publisher genre tags information scrape
 
-Yes. It can look a series up on the internet and fill in its summary, publisher, tags and more. This is off until you turn it on.
+1. In [[Settings]] › [[Find details]], turn on [[Find details online]] and choose sources.
+2. Open the series and tap {sign:find} or choose [[Find details…]] under {sign:more}.
+3. Pick the matching series. Check only the details you want and choose [[Save]].
 
-1. In [[Settings]] › [[Find details]], turn on [[Find details online]] and choose where to look.
-2. Open the series and tap {sign:find}, or choose [[Find details…]] under {sign:more}.
-3. Pick the right series from the list.
-4. Take away the ticks from what you don't want, and choose [[Save]].
+You need administrator access to save details on Komga. Local edits stay beside your books. The book files stay unchanged.
 
-Your book files are not changed.
-
-![Find details on a phone: a summary and a publisher that were found, each with a tick](phone-find-details.jpg)
+![A series summary and publisher with separate checkboxes](phone-find-details.jpg)
 
 +++
-- **AniList:** manga, manhwa and light novels. **MangaUpdates:** manga, manhwa and manhua. **ComicVine:** Western comics, with [a free key of your own](#comicvine).
-- Only the name searched for goes to the sources you chose, and only when you search.
-- For a series on a Komga server you must be an administrator of it, because the details are saved there. For a local library they are saved next to the books.
-- To go through a whole library, choose [[Find details]] on a local library's card, or, with one Komga library chosen at the top of Browse, open that menu again and choose [[Library actions…]] › [[Find details for this library…]].
+- Try AniList for manga, manhwa and light novels, MangaUpdates for manga, manhwa and manhua, or ComicVine for Western comics with [a free key](#comicvine).
+- The sources you pick receive the name you search for when you search.
+- For a whole local library, choose [[Find details]] on its card. For Komga, select one library in [[Browse]], reopen the menu and choose [[Library actions…]] › [[Find details for this library…]].
 +++
 
-### Why does ComicVine ask for a key? {#comicvine}
+### How do I get a ComicVine key? {#comicvine}
 words: api key comics marvel dc western
 
-ComicVine gives each person a key: a long code, free, that shows who is asking. In [[Settings]] › [[Find details]], [[How do I get a key?]] shows the steps. Paste the key under [[ComicVine key]] and choose [[Save and check]].
+ComicVine uses a free personal key to count searches per hour. In [[Settings]] › [[Find details]], choose [[How do I get a key?]]. Paste the result under [[ComicVine key]] and choose [[Save and check]]. Only ComicVine receives the key.
 
-+++
-- The key is kept on your device and only ever sent to ComicVine, which limits how many searches you can do per hour.
-+++
-
-### The wrong details were saved. How do I undo it? {#undo-details}
+### How do I undo a lookup? {#undo-details}
 words: revert restore edit wrong mistake correct metadata
 
-Open the series, choose [[Find details…]] under {sign:more}, and choose [[Undo]].
+Open the series and choose {sign:more} › [[Find details…]] › [[Undo]]. To fix one field, use {sign:more} › [[Edit]].
 
-To correct something by hand, choose [[Edit]] under {sign:more}. For a series on a Komga server you must be an administrator, and [[Hide Komga edit and library tools]] in [[Settings]] › [[Library & browsing]] must be off.
++++
+On Komga you'll need administrator access. Turn off [[Hide Komga edit and library tools]] under [[Settings]] › [[Library & browsing]].
++++
 
 ## Privacy, passwords and your files {#privacy}
 
-### Does Komalilly cost anything or collect anything? {#free}
+### Does Komalilly cost anything or collect data? {#free}
 words: price free ads tracking account data analytics cost money pay virus safe telemetry spyware changelog license licence source code open update check
 phrases: is it free, a virus
 
-No. It is free, without ads, and there is no Komalilly account. It sends nothing to its makers.
+No. There are no ads or Komalilly accounts. The app sends nothing to its makers. See the [privacy policy](../privacy/index.html) for what your chosen servers and services receive.
 
-The app talks only to the servers and services you choose. The [privacy policy](../privacy/index.html) says exactly what goes where.
-
-### Does it save my password? {#passwords}
+### Does the app save my password? {#passwords}
 words: secure safe store credentials remember encrypted keychain encryption api key token
 
-Your Komga password is never saved. If you tick [[Keep me signed in on this device]], only the sign-in your server gives back is kept, so you don't have to sign in each time.
+Komalilly never saves your Komga password. [[Keep me signed in on this device]] saves a server sign-in or API key.
 
-The password of a protected book is only kept if you tick [[Remember this password]]. To take that back: [[Settings]] › [[Accounts & libraries]] › [[Passwords of protected books]] › [[Forget]].
+For a protected book, you decide whether to check [[Remember this password]]. To clear it, choose [[Settings]] › [[Accounts & libraries]] › [[Passwords of protected books]] › [[Forget]].
 
 +++
-- What is kept is Komga's remember-me cookie, or the API key if you signed in with one. The server decides how long the cookie lasts.
-- **Android:** encrypted with AES-256 and a key held by the Android Keystore. **Windows:** in the Credential Manager. **Linux:** in GNOME Keyring or KWallet; without either, sign-ins last until Komalilly is closed.
+Android uses encryption with a key in Android Keystore. Windows uses Credential Manager. Linux uses GNOME Keyring or KWallet. Without either, closing the app ends your Linux sign-in.
 +++
 
-### Can Komalilly delete my files? {#files-safe}
+### Can Komalilly delete my books? {#files-safe}
 words: safe delete lose local library original photos deleted accident lost
 phrases: is it safe
 
-**No.** Your own files are safe: Komalilly has no delete button for them. It only deletes copies it downloaded from a server itself, and only when you tell it to.
+No. You can delete copies the app downloaded. Your own books stay in place.
 
 +++
-- In your folders it writes only its own files, `.komalilly` and `series.json`.
-- An administrator who has turned on Komga's library tools can remove a library from the server. The book files stay there.
+Komalilly writes its own data in `.komalilly` and `series.json`. Even if a Komga administrator removes a library, the book files stay on the server.
 +++
 
-### What do I lose if I uninstall it or get a new phone? {#uninstall}
+### What happens if I uninstall or switch phones? {#uninstall}
 words: reinstall backup move transfer reset phone broken new
 phrases: get rid of the app
 
-! Uninstalling on Android deletes the app's settings, your sign-ins, and the downloads kept in the app's own storage. To keep the downloads, first [choose a folder of your own](#download-folder) for them.
+! Uninstalling on Android clears settings, sign-ins and downloads in app storage. To keep downloads, [choose your own folder](#download-folder) first.
 
-Your own folders of books stay, with your reading places in them. Add the folder again and they are back. Your reading places on a Komga server are safe on the server.
-
-+++
-- Android's backup doesn't carry the app's data to a new phone.
-+++
+Android backup doesn't transfer app data. Keep your local folders, including hidden files, and add them again to recover your place. Komga keeps synced progress on the server.
 
 ## Something isn't working {#help list}
 
-### It says the username or password isn't right {#cant-sign-in}
+### My username or password isn't working {#cant-sign-in}
 words: cant sign in login failed wrong invalid credentials cannot refused forgot password working works work api key
-phrases: cant login, cant log in, cant sign in, cannot login, cannot log in, cannot sign in
+phrases: cant login, cant sign in, cannot login, cannot sign in
 
-1. Tap the eye beside the password to see what you typed. Look for capital letters and spaces.
-2. Check that these are your **Komga** username and password, not those of your email or your computer.
-3. Try them in a web browser, at the same address. If they fail there too, ask the person who runs the server to give you a new password.
+1. Tap the eye beside your password. Check spaces and capital letters.
+2. Try your Komga username and password in a browser at the same address.
+3. If that fails too, ask the server owner to reset your password.
 
-If you use an API key and Komga doesn't accept it, it may have been copied only in part, or deleted. Make a new one in Komga: your account menu, then API Keys.
+For a rejected API key, copy the whole key again or make a new one in Komga's account menu under API Keys.
 
-### It can't reach the server {#cant-reach}
+### I can't reach the server {#cant-reach}
 words: connection failed timeout unreachable offline network vpn address wrong not answering home docker reverse proxy authelia authentik cloudflare oidc oauth sso tailscale blocked
 
-1. Is this device connected? For a server at home you often have to be on the home Wi-Fi.
-2. Is the server on? Open its address in a web browser on the same device. If nothing comes there either, the server is off or the address is wrong.
-3. Check the address letter by letter, with the number after the colon if there is one.
-4. **Android 17 and newer:** if Android asks about your home network or nearby devices, allow it. If you said no before: Android's settings › Apps › Komalilly › Permissions › Nearby devices.
+1. Check your connection. You may need your home Wi-Fi.
+2. Open the server address in a browser on this device. Check the spelling and any number after the colon. Ask the owner if the server is running.
+3. On Android 17 or later, allow nearby devices when asked. To change this, open Android settings › Apps › Komalilly › Permissions › Nearby devices.
 
-Meanwhile you can read what you have downloaded.
+Seeing [another sign-in page](#sign-in-page)? Complete it in the app. You can still read downloads.
 
 +++
-- The start page has [[Try again]], [[Read downloaded books]] and [[Use another server or account]], and shows the technical reason.
-- `localhost` means the device you are holding. On a phone, use the address of the computer Komga runs on.
-- "There doesn't seem to be a Komga server" means something answered at that address, but not Komga. Check the port.
-- A sign-in page in front of Komga, such as Authelia or Authentik, can't be passed yet. Let the app through to Komga without it.
-- The app speaks to the server only over HTTP or HTTPS.
+Use the address of the computer running Komga. `localhost` means the device you're using. If something else answers, check the port. Komga normally uses 25600.
 +++
 
-### It says the connection isn't secure, or asks for https:// {#insecure}
+### Why does the app ask for https://? {#insecure}
 words: allow insecure connections http ssl encryption plain not secure
 
-Your server's address begins with `http://`, without the s. What you send, the password too, could be read by others on the same network.
+With `http://`, others on the network could read your password. Ask for an `https://` address on public Wi-Fi or over the internet.
 
-- **Server at home, and you are at home:** turn on [[Allow insecure connections]] on the sign-in page.
-- **Over the internet or on public Wi-Fi:** don't. Ask the person who runs the server for an `https://` address.
+If you're at home using your own home server and accept that risk, turn on [[Allow insecure connections]] for that server.
 
 +++
-- The switch is off at the start, and is set for each server.
-- An address on the device itself (`localhost`) needs no switch.
-- It allows `http://` only. It never makes the app accept a bad certificate.
-- Turning it off later, on the server's card, signs you out of a server with an `http://` address. Downloads stay.
+The switch starts off. It won't bypass certificate checks. Turning it off signs you out of an HTTP server but keeps downloads. Localhost needs no switch.
 +++
 
-### It says "Not a safe connection" {#certificate}
+### What does “Not a safe connection” mean? {#certificate}
 words: certificate expired self-signed ssl tls untrusted https wrong date ca private authority lets encrypt
 
-The server's proof of who it is, its **certificate**, didn't pass. Komalilly doesn't connect then, to protect your password.
-
-1. Check that the date and time on your device are right.
-2. If they are, tell the person who runs the server. The message says what is wrong, for example that the certificate has expired.
+Komalilly couldn't verify the server's certificate, so it stopped to protect your password. Check your device's date and time. If they're right, send the error message to the server owner.
 
 +++
-- The reasons it names: expired, not valid yet, for another name, self-signed, or from an authority this device doesn't trust.
-- There is no way to skip the check. On Android, a certificate authority of your own works once it is installed in Android's settings as a CA certificate. On a computer it isn't accepted, also when Windows or Linux trusts it.
+The certificate may have expired, belong to another address or come from an untrusted source. You can't skip the check. Android supports private authorities installed as CA certificates. The desktop app doesn't.
 +++
 
-### I have to sign in every time {#sign-in-again}
+### Why do I have to sign in again? {#sign-in-again}
 words: keep signed in remember logged out session expired
 
-Tick [[Keep me signed in on this device]] when you sign in. It isn't ticked beforehand.
+Check [[Keep me signed in on this device]] when signing in. If the server ends your session, open [[Settings]] › [[Accounts & libraries]] and choose [[Sign in]] on its card.
 
-If it says [[Its sign-in has run out]], the server has ended your sign-in: choose [[Sign in]] on the server's card in [[Settings]] › [[Accounts & libraries]].
-
-+++
-- On Linux, sign-ins are kept in GNOME Keyring or KWallet. Without either, they last until Komalilly is closed.
-+++
+If a separate service asks, [sign in on its page](#sign-in-page). On Linux, saving sign-ins requires GNOME Keyring or KWallet.
 
 ### A book won't open {#wont-open}
 words: cannot open error damaged corrupt format unsupported broken drm book opens opening stuck
 
-Tap [[Try again]]. If it still won't open, try another book. If that one opens, the first file is the trouble: ask whoever gave it to you for a new copy. If no book opens, see [Nothing here helps](#still-stuck).
+Choose [[Try again]], then try another book. If none open, [get help](#still-stuck). If only [EPUB books](#epub-wont-open) fail, check your system's browser components.
 
-What the page says, and what helps:
-
-| What it says | What helps |
+| Problem | What to try |
 |---|---|
-| The file may be damaged, or only partly copied | Copy or download the book again. |
-| It is protected with a password | See [a book asks for a password](#password-book). |
-| It has copy protection (DRM) | Only the app of the store it came from can open it. |
-| It is only one part of a comic that was split | On a computer, unpack it with all its parts in one folder, and save it again as one CBZ. |
-| It is packed in a way Komalilly can't open, or takes too much memory | Unpack it on a computer and save it again as an ordinary CBZ. |
-| Komga can't open the file, or can't read this kind | The trouble is on the server. Tell the person who runs it. |
-
-If only EPUB books fail, see [EPUB books](#epub-wont-open).
+| Incomplete or damaged file | Copy or download it again. |
+| Password required | [Open a protected book](#password-book). |
+| Copy protection (DRM) | Use the store's app. |
+| Split archive | Put all parts together on a computer, unpack and save as one CBZ. |
+| Unsupported compression or low memory | Unpack on a computer and save as CBZ. |
+| Komga can't open it | Ask the server owner to check the file. |
 
 +++
-- A CBZ is a ZIP file of pictures with another ending: zip the pictures, then rename `.zip` to `.cbz`.
-- Komga itself can't open solid RAR files or protected ones. In a local library, Komalilly can.
-- [All the formats](#formats).
+For a CBZ, zip the pictures and rename `.zip` to `.cbz`. Local libraries can open solid RAR files and protected archives that Komga can't. See [supported formats](#formats).
 +++
 
 ### A book asks for a password {#password-book}
 words: protected locked encrypted archive
 
-Type the password you were given with the book and choose [[Open]]. Komalilly can't find it out for you.
+Enter the book's password and choose [[Open]]. If you check [[Remember this password]], Komalilly tries it on other protected books too.
 
-Tick [[Remember this password]] and you won't be asked again. The password is also tried on your other protected books.
-
-! Protected PDFs open on Windows, Linux, and Android 15 or newer. On older Android they can't be opened.
-
-+++
-- This works for protected CBZ, CBR, CB7 and PDF files in local libraries. Protected books on a Komga server can't be read, because Komga itself can't open them.
-+++
+Protected CBZ, CBR, CB7 and PDF files need a local library. Protected PDFs require Windows, Linux or Android 15 or later.
 
 ### EPUB books won't open {#epub-wont-open}
 words: webview epub blank white ebook edge webkit
 
-EPUB books are shown with a small browser that is part of your system.
+- **On Android**, enable and update Android System WebView or Chrome.
+- **On Windows**, check that Microsoft Edge WebView2 Runtime is installed.
+- **On Linux**, check for WebKitGTK 4.1.
 
-- **Android:** open the Play Store and update **Android System WebView**, or Chrome. If it is turned off, turn it on in Android's settings › Apps.
-- **Windows:** check that **Microsoft Edge WebView2 Runtime** is installed. It is free from Microsoft.
-- **Windows and Linux:** one EPUB can be open at a time. Close the other one first.
+On a computer, close any other EPUB first. If only some books fail, switch readers under [[Settings]] › [[Reading]] › [[EPUB books]].
 
-Then open the book again.
-
-+++
-- Linux uses WebKitGTK 4.1.
-- If only some books fail, try the other reader: [[Settings]] › [[Reading]] › [[EPUB books]].
-+++
-
-### A page doesn't load, or pages come slowly {#slow}
+### Pages load slowly or stay blank {#slow}
 words: slow loading lag blank page missing try again buffering
 phrases: takes forever
 
-- Choose [[Try again]] on the page.
-- With a slow connection, [download the book](#download) first. Pages then come from the device.
-- If one page of a downloaded book fails, delete the download and download the book again.
+Tap [[Try again]]. On a slow connection, [download the book](#download) first. If a downloaded page fails, remove the download and try downloading again.
 
 +++
-- While you read from the server, the next 4 pages are fetched ahead, or 2 on mobile data. For a downloaded book it is 4 with [[Preload more pages for downloaded books]] (on), otherwise 2.
-- [[Clear image cache]] in [[Settings]] › [[Reading]] empties the store of covers and pages from the server. Downloads stay.
-- Not shown: some kinds of BMP pictures, and, on computers, PDF scans saved as JPEG 2000.
+[[Settings]] › [[Reading]] › [[Clear image cache]] clears cached covers and pages but keeps downloads. Some BMP images and desktop PDF scans in JPEG 2000 won't display.
 +++
 
-### My folder's books don't show up {#nothing-found}
+### My folder looks empty {#nothing-found}
 words: empty library no books found missing folder scan not showing
 phrases: find my file, find my files
 
-1. Check [how the folders are arranged](#arrange). Books more than one folder deep are skipped.
-2. Check the ending of the files: CBZ, CBR, CB7, CBT, PDF and EPUB work. [All of them](#formats).
-3. Check that the library's switch is on in [[Settings]] › [[Accounts & libraries]], and choose [[Rescan]].
-4. At the top of Home and Browse, choose [[All libraries]].
+1. Check the [folder layout](#arrange) and [file formats](#formats).
+2. Under [[Settings]] › [[Accounts & libraries]], turn on the library and choose [[Rescan]].
+3. Choose [[All libraries]] in [[Browse]].
 
-### It can't reach or find a folder {#folder-gone}
+### Komalilly can't find my folder {#folder-gone}
 words: sd card usb drive unplugged access permission removed moved choose again
 
-The card or drive may be out, the folder may have been moved, or Android has taken back Komalilly's permission. Your books are not lost, and neither is your place in them.
+Reconnect the drive or card. In [[Settings]] › [[Accounts & libraries]], choose [[Rescan]]. If you moved the folder or Android withdrew access, use [[Choose folder again]].
 
-1. Put the card or drive back.
-2. Go to [[Settings]] › [[Accounts & libraries]]. On the library's card choose [[Rescan]], or [[Choose folder again]] and pick the folder.
-
-### Downloads don't start {#download-waiting}
+### My downloads won't start {#download-waiting}
 words: waiting wifi queue stuck failed download
 
-If it says [[Waiting for Wi-Fi]], you are on mobile data. The download starts when you are back on Wi-Fi. To start it now, turn off [[Download over Wi-Fi only]] in [[Settings]] › [[Downloads & offline]].
+[[Waiting for Wi-Fi]] means downloads will resume on Wi-Fi. To use mobile data, turn off [[Download over Wi-Fi only]] under [[Settings]] › [[Downloads & offline]].
 
-If a download failed, try it again under [[Settings]] › [[Downloads & offline]] › [[Downloads]].
+Retry failed downloads under [[Downloads]] on that screen.
 
-### The flower bud is moving or has changed color {#bud}
+### Why is the flower bud moving or changing color? {#bud}
 words: breathing ring icon status round button warning red
 
-While it moves, the app is fetching something or asking a server again. When something stays wrong, such as a server that doesn't answer or a folder that can't be found, a colored ring appears around it. Tap {sign:bud} to read what it is and what you can do, for example [[Try now]] or [[Sign in]].
+Movement means the app is fetching something or retrying. A colored ring means a server or folder needs attention. Tap {sign:bud} to see why and choose an action such as [[Try now]] or [[Sign in]].
 
-### Nothing here helps {#still-stuck}
+### Where can I get help? {#still-stuck}
 words: update version contact support report bug crash problem email help reset
 phrases: who can i ask
 
-1. Close Komalilly completely and open it again.
-2. Make sure you have the newest version. The [downloads page](https://github.com/gatewaycd-git/komalilly/releases/latest) has it, or Google Play if you got it there.
-3. Write to [gatewaycd@justatheory.me](mailto:gatewaycd@justatheory.me). Say what you did, what happened, and whether you use Android, Windows or Linux.
+Restart Komalilly. Check for updates on the [downloads page](https://github.com/gatewaycd-git/komalilly/releases/latest) or Google Play if you installed it there.
 
-It helps to copy what the app noted: [[Settings]] › [[Advanced]] › [[Problems]]. Read it through first, because it can contain names of files or the address of your server. Nothing is sent by itself.
+Still stuck? Email [gatewaycd@justatheory.me](mailto:gatewaycd@justatheory.me) with your operating system, what you tried and what happened.
+
+! [[Settings]] › [[Advanced]] › [[Problems]] can help. Read the report before sharing. It may include filenames or your server address.
 
 +++
-- [[Reset all to system defaults]] in [[Settings]] › [[Advanced]] puts the settings back as they were at the start. Accounts, libraries, downloads and reading places stay.
-- [[Download and sync logs]], also there, lists what happened to downloads.
+[[Download and sync logs]] lists download activity. [[Reset all to system defaults]] resets settings but keeps accounts, libraries, downloads and progress.
 +++
 
 ## Formats, keys and defaults {#reference open}
@@ -783,7 +625,7 @@ It helps to copy what the app noted: [[Settings]] › [[Advanced]] › [[Problem
 ### Which file formats can it read? {#formats}
 words: cbz cbr cb7 cbt zip rar 7z tar pdf epub jpg png webp avif jxl heic supported format types rar5 zstd djvu mobi azw3
 
-Comics, manga, PDFs and EPUB books: **CBZ, CBR, CB7, CBT, PDF and EPUB**. Also folders of pictures.
+Local libraries support these formats. Komga handles files on its own server.
 
 +++
 | In a local library | Files |
@@ -796,7 +638,6 @@ Comics, manga, PDFs and EPUB books: **CBZ, CBR, CB7, CBT, PDF and EPUB**. Also f
 - RAR 1.5 to 7, solid ones too.
 - With a password: CBZ, CBR, CB7 and PDF (on Android from version 15).
 - **Not supported:** the parts of a split archive, EPUBs with DRM, CBZ or CB7 packed with Zstandard or PPMd, and a CB7 that needs more memory than the device has.
-- From a Komga server: whatever that server can read. Komga unpacks those files itself.
 - Metadata: `ComicInfo.xml` and Mylar's `series.json`.
 +++
 
@@ -809,8 +650,8 @@ On a computer, <<→>> and <<←>> turn the page and <<Esc>> closes the book. Pr
 +++
 | Key | [[Paged]] | [[Continuous]] |
 |---|---|---|
-| <<←>> <<→>> | Page to the left, to the right | Back and on by a screen, or scroll sideways when reading sideways |
-| <<↑>> <<↓>> | | Scroll, or back and on by a screen when reading sideways |
+| <<←>> <<→>> | Page to the left, to the right | Move one screen or scroll sideways |
+| <<↑>> <<↓>> | | Scroll or move one screen in horizontal mode |
 | <<Home>> <<End>> | First, last page | First, last page |
 | <<Ctrl>> + wheel | Zoom | Zoom |
 | <<L>> <<R>> | Left to right, right to left | Left to right, right to left |
@@ -841,17 +682,17 @@ The arrow keys move through the book and <<Esc>> closes it.
 
 | Key | What it does |
 |---|---|
-| <<Page Down>> <<Page Up>> | On, back |
+| <<Page Down>> <<Page Up>> | Forward, back |
 | <<N>> <<M>> | Previous, next chapter |
 | <<B>> <<R>> | Set the bookmark, go back to it |
-| <<Space>> | Start or stop scrolling by itself; <<A>> faster, <<D>> slower |
+| <<Space>> | Toggle automatic scrolling. <<A>> faster, <<D>> slower |
 
 **[[Komga EPUB reader]]**
 
 | Key | What it does |
 |---|---|
 | <<←>> <<→>> | Turn the page |
-| <<Space>>, <<Ctrl>> + <<Space>> | On, back |
+| <<Space>>, <<Ctrl>> + <<Space>> | Forward, back |
 | <<V>> | Scroll or pages |
 | <<P>> | Number of columns |
 | <<A>> | Viewing theme |
@@ -867,12 +708,14 @@ The arrow keys move through the book and <<Esc>> closes it.
 | <<F11>> | Full screen |
 | <<Ctrl>> + <<B>> | Hide or show the sidebar |
 | <<Alt>> + <<←>> | Back |
+
+Outside a book, the mouse Back and Forward buttons navigate the app. Back closes Settings.
 +++
 
 ### What are the default settings? {#defaults}
 words: default initial reset standard options start
 
-The app is ready to use as it comes: light, pages turned from left to right, and nothing sent to anyone but your server.
+Komalilly starts in the light theme. Comics open one page at a time.
 
 +++
 | Setting | At the start |
@@ -908,7 +751,7 @@ phrases: get the app, install
 **Android** 8.0 or newer, phones and tablets. **Windows** 10 or 11, 64-bit. **Linux**, 64-bit Intel or AMD. [Get Komalilly](../index.html#get).
 
 +++
-- Linux: glibc 2.36 or newer (Debian 12, Ubuntu 23.04, Fedora 37 and later), and OpenGL. The Flatpak should run on older systems too, but that hasn't been tried.
+- Linux: glibc 2.36 or newer (Debian 12, Ubuntu 23.04, Fedora 37 and later), and OpenGL. Flatpak support on older systems is untested.
 - Windows: EPUB books need Microsoft Edge WebView2 Runtime.
 - Google Play's version and the one from the downloads page are two apps that can sit side by side. Each has its own settings and downloads, and updates only from where it came.
 +++

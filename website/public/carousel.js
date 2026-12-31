@@ -15,7 +15,7 @@
   var HOLD_AFTER_USE_MS = 10000;
   var SETTLE_MS = 150; // no scrolling for this long = the track has come to rest (for browsers without scrollend)
   var smooth = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var hovered = false, focused = false, stopped = false, lastUse = 0;
+  var hovered = false, focused = false, stopped = !smooth, lastUse = 0;
 
   function copyOf(slide) {
     var copy = slide.cloneNode(true);
@@ -38,9 +38,7 @@
   }
   function jumpTo(pos) {
     // Straight there with no animation, whatever the stylesheet's scroll-behavior says.
-    track.style.scrollBehavior = "auto";
     track.scrollLeft = pos * width();
-    track.style.scrollBehavior = "";
   }
   function slideTo(pos) {
     var left = pos * width();
@@ -92,12 +90,13 @@
       controls.appendChild(d);
     })(i);
   }
-  var pause = button("pause", "Pause", "Pause the pictures", function () {
+  var pause = button("pause", stopped ? "Play" : "Pause", stopped ? "Play the pictures" : "Pause the pictures", function () {
     stopped = !stopped;
     pause.textContent = stopped ? "Play" : "Pause";
     pause.setAttribute("aria-label", stopped ? "Play the pictures" : "Pause the pictures");
   });
   controls.appendChild(pause);
+  track.classList.add("enhanced");
   box.appendChild(controls);
 
   function mark() {
