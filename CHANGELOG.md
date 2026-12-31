@@ -35,6 +35,8 @@ What is new in each version, the newest at the top.
 - On a computer, the app starts faster: Home is there after about two thirds of the time. This goes for the installed
   app (.msi, .deb, .rpm), left in the folder the installer puts it in.
 - On a computer, the app could close with an error when a menu or tooltip went away at the wrong moment.
+- **How local libraries work** is now a short manual, in plainer words. Two more example folders show how a folder of
+  pictures becomes a book, and why books are missing when a folder one level too high was picked.
 - **Shorter texts** all over the app. Some also said something that wasn't so, such as a button that isn't there, or how
   many pages are loaded ahead.
 - The menus of books and series no longer hold any call that deletes files on the server. No button ever led to it.

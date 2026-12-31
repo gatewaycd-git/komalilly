@@ -1,0 +1,28 @@
+# Added in this fork of Komelia (https://github.com/Snd-R/Komelia); see README.md, "About this fork".
+name: How local libraries work, with its four example folders
+steps:
+  - run: parts/signed-in.yaml
+  - settings page: Accounts & libraries
+  - tap: How local libraries work
+    then: Add a folder
+  - picture: manual-start
+  - see: "Comics: the library"
+    check: the first example is there, each line with what it becomes
+  - see: "In Comics, Solo.cbz: book in series Comics"
+  - picture: manual-one-library
+  - see: "In Books, Solo.cbz: book in library Books"
+    check: the second one
+  - picture: manual-library-per-folder
+  - see: "In Luma, Loose.jpg: skipped"
+    check: the book of pictures
+  - picture: manual-pictures
+  - see: "In Comics, Luma: too deep"
+    check: one folder too high
+  - see: ~Pick Comics instead
+  - picture: manual-too-high
+  - see: ~your edits and progress come back
+    check: it can be read to its end
+  - picture: manual-end
+  - tap: Got it
+  - wait until gone: Got it
+    check: and closed
