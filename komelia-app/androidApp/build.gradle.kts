@@ -27,6 +27,16 @@ aboutLibraries {
 group = "io.github.snd-r.komelia"
 version = libs.versions.app.version.get()
 
+// fork: Android's version code, from the same line as the version: 1.2.63 is 1002063. Feature and Patch have three digits
+// each: one more and the code would be another version's, and Android only updates to a higher one
+val androidVersionCode = libs.versions.app.version.get().let { name ->
+    val parts = name.split(".").map { it.toIntOrNull() ?: -1 }
+    require(parts.size == 3 && parts[0] in 0..2000 && parts[1] in 0..999 && parts[2] in 0..999) {
+        "app-version $name in gradle/libs.versions.toml: it has to be Major.Feature.Patch, the last two up to 999"
+    }
+    parts[0] * 1_000_000 + parts[1] * 1_000 + parts[2]
+}
+
 
 dependencies {
     implementation(projects.komeliaApp.shared)
@@ -125,7 +135,7 @@ android {
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = libs.versions.android.versionCode.get().toInt()
+        versionCode = androidVersionCode
         versionName = libs.versions.app.version.get()
 
         val enableSelfUpdates = when (androidVariant) {

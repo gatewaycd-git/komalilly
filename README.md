@@ -38,7 +38,15 @@ co-author.
 
 ## Roadmap
 
-Each new feature raises the middle number of the version (1.1, 1.2…); fixes in between raise the last.
+A version is Major.Feature.Patch. Feature goes up when the next feature on this list is done and works; Patch counts the
+commits since the last release:
+
+- **The feature is done:** Feature goes up by one, and Patch is the number of commits since the last release.
+- **It isn't, but a release is needed:** Feature stays, and that number is added to the last Patch.
+
+Merges count, and so does the commit that sets the version. `python packaging/next-version.py` works the number out
+(`--feature-done` when it is). In 1.1.55 and 1.2.63, Patch was counted from a later commit than the last release, so it is
+lower than this rule makes it.
 
 | Version | What it brings | State |
 | --- | --- | --- |
